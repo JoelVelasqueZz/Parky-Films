@@ -118,10 +118,11 @@ router.post('/checkout/process',
 
 /**
  * @route POST /api/orders
- * @desc Crear nueva orden
- * @access Private
+ * @desc Crear nueva orden (ninguna pantalla la usa: los clientes compran con /checkout/process)
+ * @access Admin
  */
 router.post('/',
+  requireAdmin,
   [
     body('total')
       .isFloat({ min: 0.01 })
@@ -146,10 +147,11 @@ router.post('/',
 
 /**
  * @route POST /api/orders/purchase
- * @desc Procesar compra completa (crear orden + procesar puntos)
- * @access Private
+ * @desc Procesar compra completa (ninguna pantalla la usa: los clientes compran con /checkout/process)
+ * @access Admin
  */
 router.post('/purchase',
+  requireAdmin,
   [
     body('total')
       .isFloat({ min: 0.01 })
@@ -216,9 +218,10 @@ router.get('/:orderId',
 /**
  * @route PUT /api/orders/:orderId/status
  * @desc Actualizar estado de orden
- * @access Private (Admin para ciertos estados)
+ * @access Admin
  */
 router.put('/:orderId/status',
+  requireAdmin,
   [
     param('orderId')
       .isUUID()

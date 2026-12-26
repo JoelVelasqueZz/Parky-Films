@@ -13,6 +13,7 @@
     "build": "ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:api": "npm --prefix backend run test:api --",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
   },
   "private": true,

@@ -85,7 +85,7 @@ router.get('/my/redemptions',
 
 /**
  * GET /api/rewards/validate/:codigo
- * Validar código de canje
+ * Validar código de canje (su dueño o un administrador)
  */
 router.get('/validate/:codigo',
   authenticateToken,
@@ -98,7 +98,7 @@ router.get('/validate/:codigo',
 
 /**
  * PATCH /api/rewards/use/:codigo
- * Marcar código de canje como usado
+ * Marcar código de canje como usado (su dueño o un administrador)
  */
 router.patch('/use/:codigo',
   authenticateToken,
@@ -304,19 +304,5 @@ router.get('/admin/redemptions',
   validation,
   rewardsController.getAllRedemptions
 );
-
-// ==================== RUTA DE HEALTH CHECK ====================
-
-/**
- * GET /api/rewards/health
- * Health check del servicio de recompensas
- */
-router.get('/health', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Servicio de recompensas funcionando correctamente',
-    timestamp: new Date().toISOString()
-  });
-});
 
 module.exports = router;

@@ -58,13 +58,11 @@ router.delete('/:funcionId', authenticateToken, requireAdmin, deleteFunction);
 // POST /api/functions/:funcionId/seats/generate - Generar asientos (solo admin)
 router.post('/:funcionId/seats/generate', authenticateToken, requireAdmin, generateSeatsForFunction);
 
-// ==================== RUTAS PROTEGIDAS (USUARIO AUTENTICADO) ====================
-
-// 🆕 RUTAS DE RESERVAS (USUARIO AUTENTICADO)
+// Reserva manual: ninguna pantalla la usa. Los clientes ocupan asientos solo al comprar
 // POST /api/functions/:funcionId/seats/reserve - Reservar asientos
-router.post('/:funcionId/seats/reserve', authenticateToken, reserveSeats);
+router.post('/:funcionId/seats/reserve', authenticateToken, requireAdmin, reserveSeats);
 
 // POST /api/functions/:funcionId/seats/release - Liberar asientos
-router.post('/:funcionId/seats/release', authenticateToken, releaseSeats);
+router.post('/:funcionId/seats/release', authenticateToken, requireAdmin, releaseSeats);
 
 module.exports = router;

@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const Movie = require('../models/Movie');
 const { authenticateToken } = require('../middleware/auth');
+const { requireAdmin } = require('../middleware/admin');
 const recommendationsController = require('../controllers/movies/recommendationsController');
 const {
   getAllMovies,
@@ -44,12 +45,12 @@ router.get('/:id/stats', getMovieStats);
 // Rutas para administradores
 
 // POST /api/movies - Crear nueva película
-router.post('/', createMovie);
+router.post('/', authenticateToken, requireAdmin, createMovie);
 
 // PUT /api/movies/:id - Actualizar película
-router.put('/:id', updateMovie);
+router.put('/:id', authenticateToken, requireAdmin, updateMovie);
 
 // DELETE /api/movies/:id - Eliminar película (soft delete)
-router.delete('/:id', deleteMovie);
+router.delete('/:id', authenticateToken, requireAdmin, deleteMovie);
 
 module.exports = router;

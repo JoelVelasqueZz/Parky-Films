@@ -28,27 +28,6 @@ router.get('/', (req, res) => {
   });
 });
 
-// Ruta de prueba para la base de datos
-router.get('/test-db', async (req, res, next) => {
-  try {
-    const { query } = require('../config/database');
-    
-    // Probar la conexión con una consulta simple
-    const result = await query('SELECT NOW() as servidor_tiempo, version() as version_postgresql');
-    
-    res.json({
-      success: true,
-      message: '✅ Conexión a base de datos exitosa',
-      data: {
-        servidor_tiempo: result.rows[0].servidor_tiempo,
-        version_postgresql: result.rows[0].version_postgresql.split(' ')[0] + ' ' + result.rows[0].version_postgresql.split(' ')[1]
-      }
-    });
-  } catch (error) {
-    next(error);
-  }
-});
-
 // 🆕 NUEVA RUTA: Health check para monitoreo
 router.get('/health', (req, res) => {
   res.json({
@@ -136,7 +115,6 @@ router.use('*', (req, res) => {
     available_endpoints: [
       '/api',
       '/api/health',
-      '/api/test-db',
       '/api/auth',
       '/api/users',
       '/api/movies',

@@ -2,6 +2,11 @@
 const Comment = require('../../models/Comment');
 const { validationResult } = require('express-validator');
 
+// Un comentario oculto o en moderación solo lo ven su autor y los administradores
+const puedeVer = (comentario, usuario) =>
+    Boolean(comentario) &&
+    (comentario.estado === 'activo' || comentario.usuario_id === usuario.id || usuario.role === 'admin');
+
 class CommentController {
     // ==================== MÉTODOS PÚBLICOS ====================
 
@@ -104,7 +109,7 @@ class CommentController {
 
             // Verificar que el comentario padre existe
             const comentarioPadre = await Comment.findById(comentario_id);
-            if (!comentarioPadre) {
+            if (!puedeVer(comentarioPadre, req.user)) {
                 return res.status(404).json({
                     success: false,
                     message: 'Comentario no encontrado'
@@ -372,7 +377,7 @@ class CommentController {
             const { id } = req.params;
             const comentario = await Comment.findById(id);
 
-            if (!comentario) {
+            if (!puedeVer(comentario, req.user)) {
                 return res.status(404).json({
                     success: false,
                     message: 'Comentario no encontrado'
@@ -598,7 +603,7 @@ class CommentController {
             }
 
             const comentario = await Comment.findById(comentario_id);
-            if (!comentario) {
+            if (!puedeVer(comentario, req.user)) {
                 return res.status(404).json({
                     success: false,
                     message: 'Comentario no encontrado'
