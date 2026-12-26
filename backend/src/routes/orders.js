@@ -95,15 +95,7 @@ router.post('/checkout/process',
     body('cartItems')
       .isArray({ min: 1 })
       .withMessage('Carrito no puede estar vacío'),
-    // Validaciones condicionales para tarjeta
-    body('tarjeta.numero')
-      .if(body('metodo_pago').equals('tarjeta'))
-      .notEmpty()
-      .withMessage('Número de tarjeta requerido'),
-    body('tarjeta.cvv')
-      .if(body('metodo_pago').equals('tarjeta'))
-      .isLength({ min: 3, max: 4 })
-      .withMessage('CVV inválido'),
+    // Los datos de la tarjeta no se piden: el pago es simulado y no deben salir del navegador
     // Validaciones condicionales para PayPal
     body('paypal.transaction_id')
       .if(body('metodo_pago').equals('paypal'))

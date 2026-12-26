@@ -428,19 +428,6 @@ class CheckoutController {
       errors.push('Carrito vacío');
     }
     
-    // Validar datos específicos del método de pago
-    if (paymentData.metodo_pago === 'tarjeta') {
-      if (!paymentData.tarjeta?.numero?.replace(/\s/g, '')) {
-        errors.push('Número de tarjeta requerido');
-      }
-      if (!paymentData.tarjeta?.cvv) {
-        errors.push('CVV requerido');
-      }
-      if (!paymentData.tarjeta?.mes_expiracion || !paymentData.tarjeta?.anio_expiracion) {
-        errors.push('Fecha de expiración requerida');
-      }
-    }
-    
     if (paymentData.metodo_pago === 'paypal') {
       if (!paymentData.paypal?.transaction_id) {
         errors.push('ID de transacción de PayPal requerido');
