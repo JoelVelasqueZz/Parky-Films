@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const session = require('express-session');
 const passport = require('passport');
 
@@ -13,6 +14,8 @@ function createApp() {
   const app = express();
 
   // ==================== MIDDLEWARES ====================
+
+  app.use(helmet());
 
   const allowedOrigins = [
     'http://localhost:4200',
@@ -64,6 +67,11 @@ function createApp() {
   app.use((error, req, res, next) => {
     if (error.message === 'No permitido por CORS') {
       return res.status(403).json({ error: 'CORS: Origin no permitido' });
+    }
+
+    // Petición mal formada (por ejemplo, un JSON incompleto). No se registra: el error incluye el cuerpo recibido
+    if (error.status >= 400 && error.status < 500) {
+      return res.status(error.status).json({ success: false, error: 'La petición no es válida' });
     }
 
     console.error('Error global:', error);

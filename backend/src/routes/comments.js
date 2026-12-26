@@ -2,6 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const { body, param } = require('express-validator');
+const validation = require('../middleware/validation');
 const commentController = require('../controllers/comments/commentController');
 
 const { authenticateToken } = require('../middleware/auth');
@@ -28,7 +29,8 @@ const validateComment = [
     body('puntuacion')
         .optional()
         .isInt({ min: 1, max: 5 })
-        .withMessage('La puntuación debe ser entre 1 y 5')
+        .withMessage('La puntuación debe ser entre 1 y 5'),
+    validation
 ];
 
 const validateUpdate = [
@@ -55,19 +57,22 @@ const validateUpdate = [
                 throw new Error('La puntuación debe ser entre 1 y 5');
             }
             return true;
-        })
+        }),
+    validation
 ];
 
 const validateId = [
     param('id')
         .isInt({ min: 1 })
-        .withMessage('ID inválido')
+        .withMessage('ID inválido'),
+    validation
 ];
 
 const validateReaction = [
     body('tipo')
         .isIn(['like', 'dislike'])
-        .withMessage('Tipo de reacción inválido')
+        .withMessage('Tipo de reacción inválido'),
+    validation
 ];
 
 // 🆕 VALIDACIÓN PARA RESPUESTAS
@@ -75,19 +80,22 @@ const validateReply = [
     body('contenido')
         .trim()
         .isLength({ min: 5, max: 1000 })
-        .withMessage('La respuesta debe tener entre 5 y 1000 caracteres')
+        .withMessage('La respuesta debe tener entre 5 y 1000 caracteres'),
+    validation
 ];
 
 const validateCommentId = [
     param('comentario_id')
         .isInt({ min: 1 })
-        .withMessage('ID de comentario inválido')
+        .withMessage('ID de comentario inválido'),
+    validation
 ];
 
 const validateReplyId = [
     param('reply_id')
         .isInt({ min: 1 })
-        .withMessage('ID de respuesta inválido')
+        .withMessage('ID de respuesta inválido'),
+    validation
 ];
 
 // ==================== RUTAS ESPECÍFICAS PRIMERO ====================
@@ -187,7 +195,7 @@ router.put('/admin/:id/status',
     authenticateToken, 
     requireAdmin,
     validateId,
-    [body('estado').isIn(['activo', 'oculto', 'moderacion', 'rechazado']).withMessage('Estado inválido')],
+    [body('estado').isIn(['activo', 'oculto', 'moderacion', 'rechazado']).withMessage('Estado inválido'), validation],
     commentController.updateStatus
 );
 

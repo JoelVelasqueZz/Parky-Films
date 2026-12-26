@@ -30,7 +30,7 @@ const register = async (req, res) => {
 
     // Validar email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (typeof email !== 'string' || !emailRegex.test(email)) {
       return res.status(400).json({
         success: false,
         error: 'Formato de email inválido'
@@ -47,7 +47,7 @@ const register = async (req, res) => {
     }
 
     // Generar avatar automático
-    const nombreLimpio = nombre.trim();
+    const nombreLimpio = String(nombre).trim();
     const iniciales = nombreLimpio.split(' ')
       .map(palabra => palabra.charAt(0).toUpperCase())
       .join('')
@@ -114,18 +114,10 @@ const login = async (req, res) => {
       });
     }
 
-    // Buscar usuario por email
-    const user = await User.findByEmail(email.toLowerCase());
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        error: 'Credenciales incorrectas'
-      });
-    }
-
-    // Verificar contraseña
-    const isValidPassword = await User.verifyPassword(password, user.password_hash);
-    if (!isValidPassword) {
+    // Se verifica la contraseña aunque no haya cuenta: el tiempo de respuesta no revela si el correo existe
+    const user = await User.findByEmail(String(email).toLowerCase());
+    const isValidPassword = await User.verifyPassword(password, user?.password_hash);
+    if (!user || !isValidPassword) {
       return res.status(401).json({
         success: false,
         error: 'Credenciales incorrectas'

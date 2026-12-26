@@ -1,5 +1,4 @@
 const BarProduct = require('../../models/BarProduct');
-const { validationResult } = require('express-validator');
 const { asyncHandler } = require('../../middleware/errorHandler');
 
 class BarController {
@@ -44,16 +43,6 @@ class BarController {
 
   // Crear nuevo producto
   static createProduct = asyncHandler(async (req, res) => {
-    // Validar errores de express-validator
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Datos de entrada inválidos',
-        errors: errors.array()
-      });
-    }
-
     const productData = req.body;
     
     // Validaciones adicionales
@@ -88,16 +77,6 @@ class BarController {
     return res.status(400).json({
       success: false,
       message: 'ID de producto inválido'
-    });
-  }
-
-  // Validar errores de express-validator
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({
-      success: false,
-      message: 'Datos de entrada inválidos',
-      errors: errors.array()
     });
   }
 

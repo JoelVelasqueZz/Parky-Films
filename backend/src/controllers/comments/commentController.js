@@ -1,6 +1,5 @@
 // backend/src/controllers/comments/commentController.js - CON RESPUESTAS
 const Comment = require('../../models/Comment');
-const { validationResult } = require('express-validator');
 
 // Un comentario oculto o en moderación solo lo ven su autor y los administradores
 const puedeVer = (comentario, usuario) =>
@@ -24,15 +23,6 @@ class CommentController {
                 return res.status(401).json({
                     success: false,
                     message: 'Usuario no autenticado'
-                });
-            }
-
-            const errors = validationResult(req);
-            if (!errors.isEmpty()) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Datos inválidos',
-                    errors: errors.array()
                 });
             }
 
@@ -91,15 +81,6 @@ class CommentController {
                 return res.status(401).json({
                     success: false,
                     message: 'Usuario no autenticado'
-                });
-            }
-
-            const errors = validationResult(req);
-            if (!errors.isEmpty()) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Datos inválidos',
-                    errors: errors.array()
                 });
             }
 
@@ -468,15 +449,6 @@ class CommentController {
             return res.status(401).json({
                 success: false,
                 message: 'Usuario no autenticado'
-            });
-        }
-
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({
-                success: false,
-                message: 'Datos inválidos',
-                errors: errors.array()
             });
         }
 

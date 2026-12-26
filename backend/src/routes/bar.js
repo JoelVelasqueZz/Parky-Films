@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const BarController = require('../controllers/bar/barController');
 const { body } = require('express-validator');
+const validation = require('../middleware/validation');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
 
 // Validaciones para productos
@@ -160,6 +161,7 @@ router.post('/',
   authenticateToken, 
   requireAdmin, 
   productValidationPermissive,
+  validation,
   BarController.createProduct
 );
 
@@ -168,6 +170,7 @@ router.put('/:id',
   authenticateToken, 
   requireAdmin, 
   productValidationPermissive,
+  validation,
   BarController.updateProduct
 );
 

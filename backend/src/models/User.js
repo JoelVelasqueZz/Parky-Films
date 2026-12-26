@@ -1,6 +1,10 @@
 const { query } = require('../config/database');
 const bcrypt = require('bcryptjs');
 
+// Hash de una contraseña aleatoria que nadie conoce. Se compara contra él cuando no hay cuenta,
+// para que un login fallido tarde lo mismo exista o no el correo.
+const HASH_DE_RELLENO = '$2a$12$uqUjW6Ur2rCcK.vloCqg/eWmdpGlbNGOKjQS2tGpNb/bewDHW8yya';
+
 class User {
   // Crear un nuevo usuario (tradicional)
   static async create(userData) {
@@ -118,8 +122,9 @@ class User {
 
   // Verificar contraseña
   static async verifyPassword(plainPassword, hashedPassword) {
-    if (typeof plainPassword !== 'string' || !hashedPassword) return false;
-    return await bcrypt.compare(plainPassword, hashedPassword);
+    if (typeof plainPassword !== 'string') return false;
+    const coincide = await bcrypt.compare(plainPassword, hashedPassword || HASH_DE_RELLENO);
+    return coincide && Boolean(hashedPassword);
   }
 
   // Actualizar usuario
