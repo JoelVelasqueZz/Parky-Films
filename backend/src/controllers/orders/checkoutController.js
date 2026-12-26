@@ -140,7 +140,8 @@ class CheckoutController {
   async applyPoints(req, res) {
   try {
     const userId = req.user?.id;
-    const { puntosAUsar, total } = req.body;
+    const puntosAUsar = Number(req.body.puntosAUsar);
+    const total = Number(req.body.total);
     
     // 🔧 VALIDACIONES CORREGIDAS
     if (!puntosAUsar || puntosAUsar <= 0) {
@@ -262,6 +263,11 @@ class CheckoutController {
       });
 
     } catch (error) {
+      // La función o el producto ya no existe
+      if (error.code === '23503') {
+        return res.status(409).json({ success: false, message: 'Un item del carrito ya no está disponible' });
+      }
+
       console.error('❌ Error procesando pago:', error);
       res.status(500).json({
         success: false,

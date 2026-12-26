@@ -198,7 +198,6 @@ const clearAllFavorites = async (req, res) => {
     const deleteSql = `
       DELETE FROM favoritas 
       WHERE usuario_id = $1
-      RETURNING COUNT(*) as deleted_count
     `;
     
     const result = await query(deleteSql, [userId]);
@@ -417,7 +416,6 @@ const clearAllFavoritesById = async (req, res) => {
     const deleteSql = `
       DELETE FROM favoritas 
       WHERE usuario_id = $1
-      RETURNING COUNT(*) as deleted_count
     `;
     
     const result = await query(deleteSql, [userId]);

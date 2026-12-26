@@ -144,8 +144,9 @@ class ComingSoon {
       };
       
       Object.keys(estrenoData).forEach(field => {
-        if (fieldMapping[field] && estrenoData[field] !== undefined) {
-          const dbField = fieldMapping[field];
+        const dbField = fieldMapping[field];
+        // La fecha puede llegar con dos nombres: solo se asigna una vez
+        if (dbField && estrenoData[field] !== undefined && !updates.some(u => u.startsWith(`${dbField} =`))) {
           updates.push(`${dbField} = $${paramCount++}`);
           values.push(estrenoData[field]);
         }

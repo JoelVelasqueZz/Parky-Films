@@ -1,6 +1,8 @@
 const BarProduct = require('../../models/BarProduct');
 const { asyncHandler } = require('../../middleware/errorHandler');
 
+const productoNoEncontrado = (res) => res.status(404).json({ success: false, message: 'Producto no encontrado' });
+
 class BarController {
   // Obtener todos los productos (solo los no eliminados)
   static getAllProducts = asyncHandler(async (req, res) => {
@@ -91,19 +93,12 @@ class BarController {
   }
 
   // Validar que los arrays estén bien formateados
-  if (productData.tamanos && !Array.isArray(productData.tamanos)) {
-    productData.tamanos = [];
-  }
-
-  if (productData.extras && !Array.isArray(productData.extras)) {
-    productData.extras = [];
-  }
-
-  if (productData.combo_items && !Array.isArray(productData.combo_items)) {
-    productData.combo_items = [];
-  }
+  ['tamanos', 'extras', 'combo_items'].forEach((lista) => {
+    if (productData[lista] !== undefined && !Array.isArray(productData[lista])) productData[lista] = [];
+  });
 
   const updatedProduct = await BarProduct.update(parseInt(id), productData);
+  if (!updatedProduct) return productoNoEncontrado(res);
 
   res.status(200).json({
     success: true,
@@ -124,6 +119,7 @@ class BarController {
     }
 
     const updatedProduct = await BarProduct.toggleDisponibilidad(parseInt(id));
+    if (!updatedProduct) return productoNoEncontrado(res);
 
     const estado = updatedProduct.disponible ? 'disponible' : 'no disponible';
     
@@ -146,6 +142,7 @@ class BarController {
     }
 
     const deletedProduct = await BarProduct.delete(parseInt(id));
+    if (!deletedProduct) return productoNoEncontrado(res);
 
     res.status(200).json({
       success: true,

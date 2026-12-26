@@ -1,6 +1,7 @@
 // src/controllers/admin/systemController.js - NUEVO ARCHIVO
 const { query } = require('../../config/database');
 const { invalidarAjustes } = require('../../config/ajustes');
+const { esEntero, esDecimal } = require('../../middleware/validadores');
 
 class SystemController {
   // ==================== MÉTRICAS DEL DASHBOARD ====================
@@ -93,7 +94,7 @@ class SystemController {
     try {
       const { alertIds } = req.body;
       
-      if (!Array.isArray(alertIds) || alertIds.length === 0) {
+      if (!Array.isArray(alertIds) || alertIds.length === 0 || !alertIds.every((id) => esEntero(id))) {
         return res.status(400).json({
           success: false,
           message: 'Se requiere un array de IDs de alertas'
@@ -385,8 +386,8 @@ class SystemController {
 
       const tipo = actual.rows[0].tipo;
       let error = null;
-      if (tipo === 'number' && (valor === '' || isNaN(Number(valor)) || Number(valor) < 0)) {
-        error = 'El valor debe ser un número mayor o igual a 0';
+      if (tipo === 'number' && !esDecimal(valor, 0, 1000000)) {
+        error = 'El valor debe ser un número entre 0 y 1000000';
       } else if (tipo === 'boolean' && !['true', 'false'].includes(valor.toLowerCase())) {
         error = 'El valor debe ser true o false';
       } else if (tipo === 'json') {

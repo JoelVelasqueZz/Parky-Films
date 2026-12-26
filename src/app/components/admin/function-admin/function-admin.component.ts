@@ -67,7 +67,7 @@ export class FunctionAdminComponent implements OnInit {
       fecha: ['', [Validators.required]],
       hora: ['', [Validators.required]],
       sala: ['', [Validators.required]],
-      precio: ['', [Validators.required, Validators.min(0)]],
+      precio: ['', [Validators.required, Validators.min(0.5)]],
       formato: ['2D', [Validators.required]],
       asientosDisponibles: [50, [Validators.required, Validators.min(1), Validators.max(100)]]
     });
@@ -207,8 +207,7 @@ export class FunctionAdminComponent implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          console.error('❌ Error al actualizar función:', error);
-          this.toastService.showError('Error al actualizar la función');
+          this.toastService.showError(this.motivoDelRechazo(error, 'Error al actualizar la función'));
         }
       });
     } else {
@@ -227,11 +226,15 @@ export class FunctionAdminComponent implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          console.error('❌ Error al crear función:', error);
-          this.toastService.showError('Error al crear la función');
+          this.toastService.showError(this.motivoDelRechazo(error, 'Error al crear la función'));
         }
       });
     }
+  }
+
+  // El servidor explica por qué no acepta los datos: fecha pasada, sala ocupada...
+  private motivoDelRechazo(error: any, mensaje: string): string {
+    return error.error?.errors?.[0]?.message || error.error?.error || mensaje;
   }
 
   deleteFunction(funcion: FuncionCine): void {
@@ -308,7 +311,7 @@ export class FunctionAdminComponent implements OnInit {
     const field = this.functionForm.get(fieldName);
     if (field?.errors && (field.dirty || field.touched)) {
       if (field.errors['required']) return `${fieldName} es requerido`;
-      if (field.errors['min']) return `${fieldName} debe ser mayor a ${field.errors['min'].min}`;
+      if (field.errors['min']) return `${fieldName} debe ser al menos ${field.errors['min'].min}`;
       if (field.errors['max']) return `${fieldName} debe ser menor a ${field.errors['max'].max}`;
     }
     return '';

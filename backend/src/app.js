@@ -8,6 +8,7 @@ require('./config/passport');
 
 const { getSecret } = require('./config/secrets');
 const routes = require('./routes');
+const { validarConsulta } = require('./middleware/validadores');
 
 // Crea la app sin abrir un puerto ni conectarse: server.js la arranca y las pruebas la usan directamente
 function createApp() {
@@ -54,7 +55,7 @@ function createApp() {
 
   // ==================== RUTAS ====================
 
-  app.use('/api', routes);
+  app.use('/api', validarConsulta, routes);
 
   app.use('*', (req, res) => {
     res.status(404).json({

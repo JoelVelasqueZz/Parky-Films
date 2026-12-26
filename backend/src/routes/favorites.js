@@ -1,6 +1,7 @@
 // backend/src/routes/favorites.js
 const express = require('express');
 const router = express.Router();
+require('../middleware/validadores').validarParametros(router);
 const {
   getUserFavorites,
   addToFavorites,
@@ -16,6 +17,8 @@ const {
 } = require('../controllers/favorites/favoritesController');
 
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
+const { campo, esEntero } = require('../middleware/validadores');
+const validation = require('../middleware/validation');
 
 // Todas las rutas requieren autenticación
 router.use(authenticateToken);
@@ -51,7 +54,7 @@ router.delete('/:userId/:peliculaId', requireAdmin, removeFromFavoritesById);
 router.get('/', getUserFavorites);
 
 // POST /api/favorites - Agregar película a favoritas del usuario actual
-router.post('/', addToFavorites);
+router.post('/', campo('peliculaId', (v) => esEntero(v), 'ID de película inválido'), validation, addToFavorites);
 
 // DELETE /api/favorites/:peliculaId - Remover película de favoritas del usuario actual
 router.delete('/:peliculaId', removeFromFavorites);

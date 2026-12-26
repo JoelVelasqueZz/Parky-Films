@@ -64,6 +64,9 @@ class CommentController {
             });
 
         } catch (error) {
+            if (error.code === '23503') {
+                return res.status(404).json({ success: false, message: 'Película no encontrada' });
+            }
             console.error('Error al crear comentario:', error);
             res.status(500).json({
                 success: false,

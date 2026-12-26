@@ -1,11 +1,13 @@
 // backend/src/routes/rewards.js - VERSIÓN CORREGIDA
 const express = require('express');
 const router = express.Router();
+require('../middleware/validadores').validarParametros(router);
 const rewardsController = require('../controllers/rewards/rewardsController');
 const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/admin');
 const validation = require('../middleware/validation');
 const { body, param, query } = require('express-validator');
+const { campo, esEntero, esTexto, MAX_ENTERO } = require('../middleware/validadores');
 
 // ==================== RUTAS PÚBLICAS/GENERALES ====================
 
@@ -62,7 +64,7 @@ router.post('/redeem/:id',
 router.get('/check/:points',
   authenticateToken,
   [
-    param('points').isInt({ min: 1 }).withMessage('Puntos debe ser un número positivo')
+    param('points').isInt({ min: 1, max: MAX_ENTERO }).withMessage('Puntos debe ser un número positivo')
   ],
   validation,
   rewardsController.checkRedeemAvailability
@@ -119,20 +121,22 @@ router.post('/',
   authenticateToken,
   requireAdmin,
   [
+    campo('disponible', (v) => typeof v === 'boolean', 'Disponible debe ser verdadero o falso', { opcional: true }),
+    campo('terminos', (v) => Array.isArray(v) && v.length <= 50 && v.every((t) => esTexto(t, 500)), 'Los términos deben ser una lista de textos', { opcional: true }),
     body('nombre').isLength({ min: 3, max: 255 }).withMessage('Nombre debe tener entre 3 y 255 caracteres'),
     body('descripcion').isLength({ min: 10, max: 1000 }).withMessage('Descripción debe tener entre 10 y 1000 caracteres'),
     body('categoria').isIn(['peliculas', 'bar', 'especial', 'descuentos']).withMessage('Categoría inválida'),
-    body('puntos_requeridos').isInt({ min: 1 }).withMessage('Puntos requeridos debe ser un número positivo'),
+    campo('puntos_requeridos', (v) => esEntero(v), 'Puntos requeridos debe ser un número positivo'),
     body('tipo').isIn(['descuento', 'producto', 'paquete', 'experiencia', 'codigo', 'bonus']).withMessage('Tipo inválido'),
     
     // 🔧 CORRECCIÓN CRÍTICA: Stock es completamente opcional
-    body('stock').optional({ checkFalsy: true }).isInt({ min: 0 }).withMessage('Stock debe ser un número no negativo'),
+    body('stock').optional({ checkFalsy: true }).isInt({ min: 0, max: MAX_ENTERO }).withMessage('Stock debe ser un número no negativo'),
     
     // 🔧 CORRECCIÓN CRÍTICA: Valor es completamente opcional
-    body('valor').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Valor debe ser un número positivo o cero'),
+    body('valor').optional({ checkFalsy: true }).isFloat({ min: 0, max: 99999999 }).withMessage('Valor debe ser un número positivo o cero'),
     
-    body('limite_por_usuario').optional().isInt({ min: 1 }).withMessage('Límite por usuario debe ser positivo'),
-    body('validez_dias').optional().isInt({ min: 1 }).withMessage('Validez en días debe ser positiva'),
+    body('limite_por_usuario').optional().isInt({ min: 1, max: MAX_ENTERO }).withMessage('Límite por usuario debe ser positivo'),
+    body('validez_dias').optional().isInt({ min: 1, max: 3650 }).withMessage('Validez en días debe ser positiva'),
     
     // 🔧 CORRECCIÓN CRÍTICA: Imagen URL más flexible
     body('imagen_url').optional({ checkFalsy: true }).custom((value, { req }) => {
@@ -142,7 +146,7 @@ router.post('/',
       }
       
       // Permitir URLs que empiecen con http, https, o assets/
-      if (typeof value === 'string' && 
+      if (esTexto(value, 500) &&
           (value.startsWith('http://') || 
            value.startsWith('https://') || 
            value.startsWith('assets/') ||
@@ -161,7 +165,7 @@ router.post('/',
       }
       
       // Permitir URLs que empiecen con http, https, o assets/
-      if (typeof value === 'string' && 
+      if (esTexto(value, 500) &&
           (value.startsWith('http://') || 
            value.startsWith('https://') || 
            value.startsWith('assets/') ||
@@ -184,10 +188,14 @@ router.put('/:id',
   requireAdmin,
   [
     param('id').isInt().withMessage('ID debe ser un número entero'),
+    campo('disponible', (v) => typeof v === 'boolean', 'Disponible debe ser verdadero o falso', { opcional: true }),
+    campo('terminos', (v) => Array.isArray(v) && v.length <= 50 && v.every((t) => esTexto(t, 500)), 'Los términos deben ser una lista de textos', { opcional: true }),
+    campo('limite_por_usuario', (v) => esEntero(v), 'Límite por usuario debe ser positivo', { opcional: true }),
+    campo('validez_dias', (v) => esEntero(v, 1, 3650), 'Validez en días debe ser positiva', { opcional: true }),
     body('nombre').optional().isLength({ min: 3, max: 255 }).withMessage('Nombre debe tener entre 3 y 255 caracteres'),
     body('descripcion').optional().isLength({ min: 10, max: 1000 }).withMessage('Descripción debe tener entre 10 y 1000 caracteres'),
     body('categoria').optional().isIn(['peliculas', 'bar', 'especial', 'descuentos']).withMessage('Categoría inválida'),
-    body('puntos_requeridos').optional().isInt({ min: 1 }).withMessage('Puntos requeridos debe ser un número positivo'),
+    campo('puntos_requeridos', (v) => v === undefined || esEntero(v), 'Puntos requeridos debe ser un número positivo'),
     body('tipo').optional().isIn(['descuento', 'producto', 'paquete', 'experiencia', 'codigo', 'bonus']).withMessage('Tipo inválido'),
     
     // 🔧 CORRECCIÓN: Stock completamente opcional en actualización
@@ -197,11 +205,11 @@ router.put('/:id',
         return true;
       }
       // Si es un número positivo, está bien
-      if (typeof value === 'number' && value >= 0) {
+      if (typeof value === 'number' && value >= 0 && value <= 99999999) {
         return true;
       }
       // Si es string que se puede convertir a número >= 0
-      if (typeof value === 'string' && !isNaN(Number(value)) && Number(value) >= 0) {
+      if (typeof value === 'string' && !isNaN(Number(value)) && Number(value) >= 0 && Number(value) <= 99999999) {
         return true;
       }
       throw new Error('Stock debe ser un número no negativo');
@@ -214,11 +222,11 @@ router.put('/:id',
         return true;
       }
       // Si es un número no negativo, está bien
-      if (typeof value === 'number' && value >= 0) {
+      if (typeof value === 'number' && value >= 0 && value <= 99999999) {
         return true;
       }
       // Si es string que se puede convertir a número >= 0
-      if (typeof value === 'string' && !isNaN(Number(value)) && Number(value) >= 0) {
+      if (typeof value === 'string' && !isNaN(Number(value)) && Number(value) >= 0 && Number(value) <= 99999999) {
         return true;
       }
       throw new Error('Valor debe ser un número positivo o cero');
@@ -232,7 +240,7 @@ router.put('/:id',
       }
       
       // Permitir URLs válidas
-      if (typeof value === 'string' && 
+      if (esTexto(value, 500) &&
           (value.startsWith('http://') || 
            value.startsWith('https://') || 
            value.startsWith('assets/') ||
@@ -250,7 +258,7 @@ router.put('/:id',
       }
       
       // Permitir URLs válidas
-      if (typeof value === 'string' && 
+      if (esTexto(value, 500) &&
           (value.startsWith('http://') || 
            value.startsWith('https://') || 
            value.startsWith('assets/') ||

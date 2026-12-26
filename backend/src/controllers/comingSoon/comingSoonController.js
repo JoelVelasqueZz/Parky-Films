@@ -124,6 +124,11 @@ const updateComingSoon = async (req, res) => {
       });
     }
     
+    const campos = ['titulo', 'sinopsis', 'poster', 'fechaEstreno', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores'];
+    if (!campos.some(campo => estrenoData[campo] !== undefined)) {
+      return res.status(400).json({ success: false, error: 'No se proporcionaron campos para actualizar' });
+    }
+
     // Actualizar próximo estreno
     const estrenoActualizado = await ComingSoon.update(parseInt(id), estrenoData);
     

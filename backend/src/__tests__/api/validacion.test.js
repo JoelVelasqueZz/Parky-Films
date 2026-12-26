@@ -1,0 +1,144 @@
+/** Datos inválidos en los formularios: la API responde 400, 404 o 409, nunca 500 */
+const { crearEntorno } = require('./entorno');
+const { UUID } = require('./rutas');
+const { enParalelo } = require('./en-paralelo');
+
+const VALORES = [null, '', 'abc', -1, 0, 1.5, 99999999999, 1e300, true, [], [5], {}, { a: 1 }, 'x'.repeat(6000), '2026-02-31', '\0'];
+
+describe('Datos inválidos', () => {
+  let e;
+  let fecha;
+  beforeAll(async () => {
+    e = await crearEntorno();
+    await e.query(`INSERT INTO configuracion_sistema (clave, valor, tipo) VALUES ('precio_vip_multiplicador', '1.5', 'number') ON CONFLICT DO NOTHING`);
+    fecha = (await e.query(`SELECT (CURRENT_DATE + 10)::text AS f`)).rows[0].f;
+    ['error', 'warn', 'log'].forEach((m) => jest.spyOn(console, m).mockImplementation(() => {}));
+  });
+  afterAll(async () => { jest.restoreAllMocks(); await e.cerrar(); });
+
+  // Ruta, cuerpo válido y estado esperado
+  const cuerpos = () => {
+    const pelicula = { titulo: 'Otra', sinopsis: 'Texto', director: 'Alguien', genero: 'Drama', anio: 2026, fecha_estreno: '2026-05-03T05:00:00.000Z', rating: 7.5, poster: 'assets/x.png', estudio: '', duracion: '2h', trailer: '' };
+    const estreno = { titulo: 'Estreno', sinopsis: 'Texto', director: 'Alguien', genero: 'Drama', fecha_estreno: fecha, poster: 'assets/x.png', estudio: '', trailer: '', duracion: '2h', actores: ['Una'] };
+    const producto = { nombre: 'Combo', descripcion: 'Texto', precio: 5, categoria: 'Combos', imagen: null, descuento: null, disponible: true, es_combo: true, tamanos: [{ nombre: 'Grande', precio: 6 }], extras: [{ nombre: 'Queso', precio: '1.50' }], combo_items: [{ item_nombre: 'Canguil' }] };
+    const funcion = { peliculaId: e.ids.pelicula, fecha, hora: '18:30', sala: 'Sala VIP', precio: 7.5, formato: '3D', asientosDisponibles: 5 };
+    const recompensa = { nombre: 'Premio', descripcion: 'Una descripción', categoria: 'bar', puntos_requeridos: 10, tipo: 'producto', valor: 5, stock: 3, limite_por_usuario: 1, validez_dias: 30, imagen_url: 'assets/x.png', disponible: true, terminos: ['Uno'] };
+    const cartItems = [
+      { tipo: 'pelicula', cantidad: 1, precio: 5, pelicula: { id: e.ids.pelicula, titulo: 'P' }, funcion: { id: e.ids.funcion, precio: 5 }, asientos_seleccionados: ['A2'] },
+      { tipo: 'bar', cantidad: 2, precio: '4.00', producto_id: e.ids.producto, barProduct: { id: e.ids.producto, nombre: 'Nachos', categoria: 'Snacks', precio: 4 }, barOptions: { extras: [], notas: 'Sin sal' } }
+    ];
+    return [
+      ['post /movies', pelicula, 201], [`put /movies/${e.ids.pelicula}`, pelicula, 200],
+      ['post /coming-soon', estreno, 201],
+      ['post /bar', producto, 201], [`put /bar/${e.ids.producto}`, producto, 200],
+      ['post /functions', funcion, 201], [`put /functions/${e.ids.funcion}`, { ...funcion, sala: 'Sala 2', peliculaId: undefined, activo: true }, 200],
+      [`post /functions/${e.ids.funcion}/seats/release`, { seatIds: [e.ids.asiento] }, 200],
+      ['post /rewards', recompensa, 201], [`put /rewards/${e.ids.recompensa}`, recompensa, 200],
+      ['post /comments', { tipo: 'pelicula', pelicula_id: e.ids.pelicula, titulo: 'Título', contenido: 'Un contenido largo', puntuacion: 4 }, 201],
+      ['post /favorites', { peliculaId: e.ids.pelicula }, 201], ['post /history', { peliculaId: e.ids.pelicula, tipoAccion: 'vista' }, 201],
+      ['post /points/admin/add', { userId: e.usuarios.cliente.id, puntos: 500, concepto: 'Regalo', metadata: {} }, 200],
+      ['post /orders/checkout/initialize', { cartItems }, 200], ['post /orders/checkout/validate', { cartItems }, 200],
+      ['post /orders/checkout/process', { nombre_cliente: 'Cliente', email_cliente: 'c@cine.test', metodo_pago: 'paypal', paypal: { transaction_id: 'T1', payer_id: 'P', status: 'COMPLETED' }, cartItems }, 201],
+      ['put /admin/config/precio_vip_multiplicador', { valor: 1.5 }, 200]
+    ];
+  };
+
+  test('cada formulario acepta sus datos válidos', async () => {
+    const estados = [];
+    for (const [ruta, cuerpo] of cuerpos()) {
+      const [metodo, url] = ruta.split(' ');
+      const { status } = await e.pedir(metodo, url, 'admin', cuerpo);
+      estados.push(`${ruta} -> ${status}`);
+    }
+    expect(estados).toEqual(cuerpos().map(([ruta, , estado]) => `${ruta} -> ${estado}`));
+  });
+
+  test('ningún campo inválido produce un error 500', async () => {
+    const tareas = cuerpos().flatMap(([ruta, cuerpo]) => {
+      const [metodo, url] = ruta.split(' ');
+      const variantes = Object.keys(cuerpo).flatMap((clave) => [undefined, ...VALORES].map((valor) => [clave, valor, { ...cuerpo, [clave]: valor }]));
+      // También dentro de cada item del carrito
+      (cuerpo.cartItems || []).forEach((item, i) => Object.keys(item).forEach((clave) => VALORES.forEach((valor) => {
+        const cartItems = cuerpo.cartItems.map((otro, j) => (i === j ? { ...item, [clave]: valor } : otro));
+        variantes.push([`cartItems[${i}].${clave}`, valor, { ...cuerpo, cartItems }]);
+      })));
+      return variantes.map(([clave, valor, datos]) => async () => {
+        const { status } = await e.pedir(metodo, url, 'admin', datos);
+        return status < 500 ? null : `${ruta} ${clave}=${String(JSON.stringify(valor)).slice(0, 30)} -> ${status}`;
+      });
+    });
+    expect(await enParalelo(tareas)).toEqual([]);
+  }, 60000);
+
+  test('lo que no existe responde 404 o 409', async () => {
+    const { ids } = e;
+    const casos = [
+      ['post', '/points/admin/add', { userId: 999999, puntos: 5, concepto: 'Regalo' }, 404],
+      ['get', '/points/admin/user/999999', undefined, 404],
+      ['put', '/bar/999999', { nombre: 'N', descripcion: 'D', precio: 1, categoria: 'C' }, 404],
+      ['delete', '/bar/999999', undefined, 404],
+      ['patch', '/bar/999999/toggle-disponibilidad', undefined, 404],
+      ['put', `/coming-soon/999999`, {}, 400],
+      ['post', '/comments', { tipo: 'pelicula', pelicula_id: 999999, titulo: 'Título', contenido: 'Un contenido largo', puntuacion: 4 }, 404],
+      ['post', '/orders/checkout/process', {
+        nombre_cliente: 'Cliente', email_cliente: 'c@cine.test', metodo_pago: 'tarjeta',
+        cartItems: [{ tipo: 'pelicula', cantidad: 1, precio: 5, pelicula: { id: ids.pelicula }, funcion: { id: UUID, precio: 5 } }]
+      }, 409]
+    ];
+    for (const [metodo, url, cuerpo, estado] of casos) {
+      const { status } = await e.pedir(metodo, url, 'admin', cuerpo);
+      expect(`${metodo} ${url} -> ${status}`).toBe(`${metodo} ${url} -> ${estado}`);
+    }
+  });
+
+  test('vaciar favoritas borra solo las propias', async () => {
+    await e.query('DELETE FROM favoritas');
+    await e.query('INSERT INTO favoritas (usuario_id, pelicula_id) VALUES ($1, $3), ($2, $3)', [e.usuarios.cliente.id, e.usuarios.otro.id, e.ids.pelicula]);
+    const res = await e.pedir('delete', '/favorites/clear', 'cliente');
+    expect([res.status, res.body.data.deletedCount]).toEqual([200, 1]);
+    expect((await e.query('SELECT usuario_id FROM favoritas')).rows).toEqual([{ usuario_id: e.usuarios.otro.id }]);
+  });
+
+  test('el administrador filtra los comentarios', async () => {
+    await e.query('DELETE FROM comentarios');
+    await e.query(`INSERT INTO comentarios (usuario_id, tipo, titulo, contenido, estado) VALUES ($1, 'sugerencia', 'Uno', 'Texto', 'activo'), ($1, 'sugerencia', 'Dos', 'Texto', 'oculto')`, [e.usuarios.cliente.id]);
+    const res = await e.pedir('get', '/comments/admin/all?estado=oculto&page=1&limit=10', 'admin');
+    expect(res.status).toBe(200);
+    expect(res.body.data.comentarios.map((c) => c.titulo)).toEqual(['Dos']);
+  });
+
+  describe('funciones', () => {
+    const crear = async (sql) => (await e.query(
+      `INSERT INTO funciones_cine (pelicula_id, fecha, hora, sala, precio) VALUES ($1, ${sql}, 5) RETURNING id, fecha::text AS fecha, hora::text AS hora, sala`, [e.ids.pelicula])).rows[0];
+    const base = () => ({ peliculaId: e.ids.pelicula, fecha, hora: '10:00', sala: 'Sala 5', precio: 5 });
+
+    test.each([
+      ['fecha pasada', { fecha: '2020-01-01' }], ['fecha imposible', { fecha: '2027-02-31' }], ['hora imposible', { hora: '25:00' }],
+      ['precio cero', { precio: 0 }], ['precio negativo', { precio: -5 }], ['sala desconocida', { sala: 'Sala 99' }],
+      ['formato desconocido', { formato: '8D' }], ['sin asientos', { asientosDisponibles: 0 }], ['más de 100 asientos', { asientosDisponibles: 101 }]
+    ])('no se crea con %s', async (_, cambio) => {
+      expect((await e.pedir('post', '/functions', 'admin', { ...base(), ...cambio })).status).toBe(400);
+    });
+
+    test('no se crea hoy a una hora que ya pasó', async () => {
+      const { rows: [ayer] } = await e.query(`SELECT (LOCALTIMESTAMP - interval '1 minute')::date::text AS fecha, to_char(LOCALTIMESTAMP - interval '1 minute', 'HH24:MI') AS hora`);
+      expect((await e.pedir('post', '/functions', 'admin', { ...base(), ...ayer })).status).toBe(400);
+    });
+
+    test('una función pasada se corrige, pero no se mueve a otra fecha pasada', async () => {
+      const pasada = await crear(`'2024-01-10', '20:00', 'Sala 4'`);
+      const editar = (datos) => e.pedir('put', `/functions/${pasada.id}`, 'admin', { fecha: pasada.fecha, hora: '20:00', sala: 'Sala 4', precio: 6, ...datos });
+      expect((await editar({})).status).toBe(200);
+      expect((await editar({ fecha: '2024-01-11' })).status).toBe(400);
+      expect((await editar({ hora: '21:00' })).status).toBe(400);
+      expect((await editar({ fecha })).status).toBe(200);
+    });
+
+    test('mover solo la hora también detecta el choque de sala', async () => {
+      const una = await crear(`CURRENT_DATE + 5, '16:00', 'Sala 3'`);
+      await crear(`CURRENT_DATE + 5, '19:00', 'Sala 3'`);
+      expect((await e.pedir('put', `/functions/${una.id}`, 'admin', { hora: '19:00' })).status).toBe(409);
+      expect((await e.pedir('put', `/functions/${una.id}`, 'admin', { hora: '17:00' })).status).toBe(200);
+    });
+  });
+});
