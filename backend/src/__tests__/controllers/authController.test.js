@@ -65,12 +65,12 @@ describe('AuthController - Pruebas Unitarias', () => {
       });
     });
 
-    test('Debe rechazar contraseña menor a 6 caracteres', async () => {
+    test('Debe rechazar contraseña menor a 8 caracteres', async () => {
       mockReq.body = {
         nombre: 'Test User',
         email: 'test@example.com',
-        password: '12345',
-        confirmarPassword: '12345'
+        password: '1234567',
+        confirmarPassword: '1234567'
       };
 
       await authController.register(mockReq, mockRes);
@@ -78,7 +78,7 @@ describe('AuthController - Pruebas Unitarias', () => {
       expect(mockRes.status).toHaveBeenCalledWith(400);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'La contraseña debe tener al menos 6 caracteres'
+        error: 'La contraseña debe tener al menos 8 caracteres'
       });
     });
 
@@ -313,11 +313,11 @@ describe('AuthController - Pruebas Unitarias', () => {
       });
     });
 
-    test('Debe rechazar nueva contraseña < 6 caracteres', async () => {
+    test('Debe rechazar nueva contraseña < 8 caracteres', async () => {
       mockReq.body = {
         currentPassword: 'oldpass',
-        newPassword: '12345',
-        confirmNewPassword: '12345'
+        newPassword: '1234567',
+        confirmNewPassword: '1234567'
       };
 
       await authController.changePassword(mockReq, mockRes);
@@ -325,7 +325,7 @@ describe('AuthController - Pruebas Unitarias', () => {
       expect(mockRes.status).toHaveBeenCalledWith(400);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'La nueva contraseña debe tener al menos 6 caracteres'
+        error: 'La contraseña debe tener al menos 8 caracteres'
       });
     });
 

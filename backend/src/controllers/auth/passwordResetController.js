@@ -1,6 +1,6 @@
 // src/controllers/auth/passwordResetController.js
-const User = require('../../models/User');
 const PasswordReset = require('../../models/PasswordReset');
+const { errorDeContrasena } = require('../../utils/password');
 const nodemailer = require('nodemailer');
 
 const MENSAJE_GENERICO = 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.';
@@ -45,71 +45,52 @@ const armarCorreoRecuperacion = (nombre, resetUrl) => `
 </table>`;
 
 /**
+ * Crear el enlace y enviarlo. Corre después de responder: así ni la respuesta ni el tiempo que tarda
+ * revelan si el correo está registrado.
+ */
+const enviarEnlace = async (email, ipAddress, userAgent) => {
+    const datos = await PasswordReset.createToken(email, ipAddress, userAgent);
+    if (!datos) return;
+
+    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:4200'}/reset-password/${datos.token}`;
+
+    if (!correoConfigurado()) {
+        // El enlace permite entrar a la cuenta: solo se muestra en la terminal de quien desarrolla
+        console.warn(process.env.NODE_ENV === 'development'
+            ? `\nCorreo sin configurar. Enlace para restablecer la contraseña (vence en 1 hora):\n${resetUrl}\n`
+            : 'Correo sin configurar: no se envió el enlace de recuperación.');
+        return;
+    }
+
+    await createEmailTransporter().sendMail({
+        from: `"Parky Films" <${process.env.EMAIL_USER}>`,
+        to: datos.email,
+        subject: 'Restablece tu contraseña de Parky Films',
+        text: `Para elegir una nueva contraseña entra a: ${resetUrl}\nEl enlace vence en 1 hora. Si no lo pediste, ignora este correo.`,
+        html: armarCorreoRecuperacion(datos.nombre, resetUrl)
+    });
+};
+
+/**
  * Solicitar recuperación de contraseña
  */
-const requestPasswordReset = async (req, res) => {
-    try {
-        const { email } = req.body;
+const requestPasswordReset = (req, res) => {
+    const { email } = req.body;
 
-        if (!email) {
-            return res.status(400).json({ success: false, error: 'El email es obligatorio' });
-        }
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            return res.status(400).json({ success: false, error: 'Formato de email inválido' });
-        }
-
-        const ipAddress = req.ip || req.connection.remoteAddress;
-        const userAgent = req.get('User-Agent');
-
-        let tokenData;
-        try {
-            tokenData = await PasswordReset.createToken(email.toLowerCase(), ipAddress, userAgent);
-        } catch (error) {
-            if (error.message === 'Usuario no encontrado') {
-                // Misma respuesta que si existiera, para no revelar qué correos están registrados
-                return res.json({ success: true, message: MENSAJE_GENERICO });
-            }
-            throw error;
-        }
-
-        const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:4200'}/reset-password/${tokenData.token}`;
-
-        // Sin credenciales de correo no se intenta enviar nada
-        if (!correoConfigurado()) {
-            console.warn('✉️  Correo no configurado (EMAIL_USER / EMAIL_PASSWORD): el enlace de recuperación se muestra en la pantalla.');
-            const respuesta = { success: true, message: MENSAJE_GENERICO };
-            if (process.env.NODE_ENV !== 'production') {
-                respuesta.dev_reset_url = resetUrl;
-            }
-            return res.json(respuesta);
-        }
-
-        const usuario = await User.findByEmail(email.toLowerCase()).catch(() => null);
-
-        try {
-            await createEmailTransporter().sendMail({
-                from: `"Parky Films" <${process.env.EMAIL_USER}>`,
-                to: email,
-                subject: 'Restablece tu contraseña de Parky Films',
-                text: `Para elegir una nueva contraseña entra a: ${resetUrl}\nEl enlace vence en 1 hora. Si no lo pediste, ignora este correo.`,
-                html: armarCorreoRecuperacion(usuario && usuario.nombre, resetUrl)
-            });
-        } catch (errorEnvio) {
-            console.error('Error enviando el correo de recuperación:', errorEnvio.message);
-            return res.status(502).json({
-                success: false,
-                error: 'No pudimos enviar el correo. Inténtalo de nuevo en unos minutos.'
-            });
-        }
-
-        res.json({ success: true, message: MENSAJE_GENERICO });
-
-    } catch (error) {
-        console.error('Error en solicitud de recuperación:', error);
-        res.status(500).json({ success: false, error: 'Error interno del servidor' });
+    if (!email) {
+        return res.status(400).json({ success: false, error: 'El email es obligatorio' });
     }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (typeof email !== 'string' || !emailRegex.test(email)) {
+        return res.status(400).json({ success: false, error: 'Formato de email inválido' });
+    }
+
+    res.json({ success: true, message: MENSAJE_GENERICO });
+
+    // Solo el código del error: el mensaje del servidor de correo puede incluir la dirección
+    enviarEnlace(email.toLowerCase(), req.ip, req.get('User-Agent'))
+        .catch((error) => console.error('No se pudo enviar el correo de recuperación:', error.code || error.name));
 };
 
 /**
@@ -117,16 +98,7 @@ const requestPasswordReset = async (req, res) => {
  */
 const validateResetToken = async (req, res) => {
     try {
-        const { token } = req.params;
-
-        if (!token) {
-            return res.status(400).json({
-                success: false,
-                error: 'Token requerido'
-            });
-        }
-
-        const tokenData = await PasswordReset.validateToken(token);
+        const tokenData = await PasswordReset.validateToken(req.params.token);
 
         if (!tokenData) {
             return res.status(400).json({
@@ -138,10 +110,7 @@ const validateResetToken = async (req, res) => {
         res.json({
             success: true,
             message: 'Token válido',
-            data: {
-                email: tokenData.email,
-                nombre: tokenData.nombre
-            }
+            data: tokenData
         });
 
     } catch (error) {
@@ -160,8 +129,7 @@ const resetPassword = async (req, res) => {
     try {
         const { token, newPassword, confirmPassword } = req.body;
 
-        // Validaciones básicas
-        if (!token || !newPassword || !confirmPassword) {
+        if (!token || typeof token !== 'string' || !newPassword || !confirmPassword) {
             return res.status(400).json({
                 success: false,
                 error: 'Todos los campos son obligatorios'
@@ -175,31 +143,17 @@ const resetPassword = async (req, res) => {
             });
         }
 
-        if (newPassword.length < 6) {
-            return res.status(400).json({
-                success: false,
-                error: 'La contraseña debe tener al menos 6 caracteres'
-            });
+        const errorPassword = errorDeContrasena(newPassword);
+        if (errorPassword) {
+            return res.status(400).json({ success: false, error: errorPassword });
         }
 
-        // Validar token
-        const tokenData = await PasswordReset.validateToken(token);
-
-        if (!tokenData) {
+        if (!await PasswordReset.consumeToken(token, newPassword, req.ip)) {
             return res.status(400).json({
                 success: false,
                 error: 'Token inválido o expirado'
             });
         }
-
-        // Obtener IP para auditoría
-        const ipAddress = req.ip || req.connection.remoteAddress;
-
-        // Actualizar contraseña del usuario
-        await User.updatePassword(tokenData.usuario_id, newPassword);
-
-        // Marcar token como usado
-        await PasswordReset.markTokenAsUsed(token, ipAddress);
 
         res.json({
             success: true,

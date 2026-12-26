@@ -98,7 +98,7 @@ export class ResetPasswordComponent implements OnInit {
 
     const passwordStrength = this.getPasswordStrength(this.newPassword);
     if (!passwordStrength.valid) {
-      this.mensajeError = 'La contraseña es muy débil: combina al menos 3 tipos de caracteres.';
+      this.mensajeError = 'Usa entre 8 y 72 caracteres.';
       this.cargando = false;
       return;
     }

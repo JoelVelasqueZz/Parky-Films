@@ -28,8 +28,7 @@ export class PasswordResetService {
         if (response.success) {
           return {
             success: true,
-            message: response.message || 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.',
-            devResetUrl: response.dev_reset_url
+            message: response.message || 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.'
           };
         }
         throw new Error(response.error || 'Error al solicitar recuperación');
@@ -113,7 +112,7 @@ export class PasswordResetService {
   }
 
   /**
-   * Validar contraseña segura
+   * Fortaleza orientativa. Para ser válida basta con cumplir lo que pide el servidor: de 8 caracteres a 72 bytes
    */
   validatePasswordStrength(password: string): PasswordStrength {
     if (!password) return { strength: '', color: '', percentage: 0, valid: false };
@@ -122,19 +121,19 @@ export class PasswordResetService {
     const checks = [];
 
     // Verificar cada criterio
-    if (password.length >= 6) { score++; checks.push('Longitud'); }
+    if (password.length >= 8) { score++; checks.push('Longitud'); }
     if (/[A-Z]/.test(password)) { score++; checks.push('Mayúscula'); }
     if (/[a-z]/.test(password)) { score++; checks.push('Minúscula'); }
     if (/\d/.test(password)) { score++; checks.push('Número'); }
     if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) { score++; checks.push('Especial'); }
 
     const percentage = (score / 5) * 100;
-    const valid = score >= 3; // Mínimo 3 criterios para considerar válida
+    const valid = password.length >= 8 && new TextEncoder().encode(password).length <= 72;
 
-    if (score <= 2) return { strength: 'Débil', color: 'danger', percentage, valid: false };
-    if (score <= 3) return { strength: 'Regular', color: 'warning', percentage, valid: true };
-    if (score <= 4) return { strength: 'Buena', color: 'info', percentage, valid: true };
-    return { strength: 'Muy Segura', color: 'success', percentage, valid: true };
+    if (score <= 2) return { strength: 'Débil', color: 'danger', percentage, valid };
+    if (score <= 3) return { strength: 'Regular', color: 'warning', percentage, valid };
+    if (score <= 4) return { strength: 'Buena', color: 'info', percentage, valid };
+    return { strength: 'Muy Segura', color: 'success', percentage, valid };
   }
 }
 
@@ -143,8 +142,6 @@ export class PasswordResetService {
 export interface PasswordResetResponse {
   success: boolean;
   message: string;
-  /** Solo en desarrollo, cuando el servidor no tiene correo configurado */
-  devResetUrl?: string;
 }
 
 export interface TokenValidationResponse {

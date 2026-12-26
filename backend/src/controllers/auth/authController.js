@@ -1,6 +1,7 @@
 const User = require('../../models/User');
 const JWTUtils = require('../../utils/jwt');
 const Points = require('../../models/Points');
+const { errorDeContrasena } = require('../../utils/password');
 
 // Registro de usuario
 const register = async (req, res) => {
@@ -22,11 +23,9 @@ const register = async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        error: 'La contraseña debe tener al menos 6 caracteres'
-      });
+    const errorPassword = errorDeContrasena(password);
+    if (errorPassword) {
+      return res.status(400).json({ success: false, error: errorPassword });
     }
 
     // Validar email
@@ -265,11 +264,9 @@ const changePassword = async (req, res) => {
       });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({
-        success: false,
-        error: 'La nueva contraseña debe tener al menos 6 caracteres'
-      });
+    const errorPassword = errorDeContrasena(newPassword);
+    if (errorPassword) {
+      return res.status(400).json({ success: false, error: errorPassword });
     }
 
     // Obtener usuario actual

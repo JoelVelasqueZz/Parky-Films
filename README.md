@@ -102,7 +102,7 @@ npm run build               # compilación optimizada
 El proyecto envía correos en dos lugares y **ninguno viene configurado en el repositorio**. Así, quien lo descargue no usa las cuentas de nadie más.
 
 **Recuperación de contraseña** (backend, Nodemailer)
-- Sin configurar: al pedir "Olvidé mi contraseña" la pantalla muestra el enlace de recuperación directamente. Todo el flujo se puede probar sin correo.
+- Sin configurar: al pedir "Olvidé mi contraseña" el enlace aparece en la terminal del backend (`npm run backend`), nunca en la pantalla. Solo ocurre con `NODE_ENV=development`. Todo el flujo se puede probar sin correo.
 - Para enviar correos reales con Gmail: activa la verificación en dos pasos, crea una *contraseña de aplicación* y añade en `backend/.env.localdb`:
   ```
   EMAIL_SERVICE=gmail

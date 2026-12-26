@@ -92,12 +92,12 @@ class User {
     return result.rows;
   }
 
-  // Buscar usuario por email (para login tradicional)
+  // Buscar usuario por email (para entrar con contraseña). Una cuenta de Google no tiene hasta que crea una
   static async findByEmail(email) {
     const sql = `
       SELECT id, nombre, email, password_hash, role, avatar, is_active, fecha_registro
       FROM usuarios 
-      WHERE email = $1 AND is_active = true AND oauth_provider IS NULL
+      WHERE email = $1 AND is_active = true
     `;
 
     const result = await query(sql, [email]);
@@ -118,6 +118,7 @@ class User {
 
   // Verificar contraseña
   static async verifyPassword(plainPassword, hashedPassword) {
+    if (typeof plainPassword !== 'string' || !hashedPassword) return false;
     return await bcrypt.compare(plainPassword, hashedPassword);
   }
 

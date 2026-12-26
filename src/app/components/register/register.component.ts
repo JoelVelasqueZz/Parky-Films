@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { AuthService, RegistroUsuario } from '../../services/auth.service';
 import { Router } from '@angular/router';
-import { ToastService } from '../../services/toast.service'; // ← FALTABA ESTE IMPORT
+import { ToastService } from '../../services/toast.service';
+import { PasswordResetService } from '../../services/password-reset.service';
 
 @Component({
   selector: 'app-register',
@@ -26,28 +27,9 @@ export class RegisterComponent {
   constructor(
     private authService: AuthService,
     private router: Router,
-    private toastService: ToastService // ← FALTABA AGREGAR AQUÍ
+    private toastService: ToastService,
+    private passwordResetService: PasswordResetService
   ) {}
-
-  // VALIDACIÓN DE CONTRASEÑA SEGURA
-  validarPasswordSegura(password: string): { valid: boolean, message: string } {
-    if (password.length < 6) {
-      return { valid: false, message: 'La contraseña debe tener al menos 6 caracteres' };
-    }
-    if (!/[A-Z]/.test(password)) {
-      return { valid: false, message: 'La contraseña debe incluir al menos una mayúscula' };
-    }
-    if (!/[a-z]/.test(password)) {
-      return { valid: false, message: 'La contraseña debe incluir al menos una minúscula' };
-    }
-    if (!/\d/.test(password)) {
-      return { valid: false, message: 'La contraseña debe incluir al menos un número' };
-    }
-    if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
-      return { valid: false, message: 'La contraseña debe incluir al menos un carácter especial (!@#$%^&*)' };
-    }
-    return { valid: true, message: 'Contraseña segura' };
-  }
 
   // VALIDACIÓN DE EMAIL MEJORADA
   validarEmailAvanzado(email: string): { valid: boolean, message: string } {
@@ -107,9 +89,8 @@ export class RegisterComponent {
   }
 
   // Validar contraseña
-  const passwordValidation = this.validarPasswordSegura(this.registerData.password);
-  if (!passwordValidation.valid) {
-    this.toastService.showWarning(passwordValidation.message);
+  if (!this.passwordResetService.validatePasswordStrength(this.registerData.password).valid) {
+    this.toastService.showWarning('Usa una contraseña de entre 8 y 72 caracteres');
     this.cargando = false;
     return;
   }
@@ -153,27 +134,6 @@ export class RegisterComponent {
     }
   });
 }
-
-  // MÉTODO PARA MOSTRAR FORTALEZA DE CONTRASEÑA EN TIEMPO REAL
-  getPasswordStrength(password: string): { strength: string, color: string, percentage: number } {
-    if (!password) return { strength: '', color: '', percentage: 0 };
-    let score = 0;
-    let checks = [];
-
-    // Verificar cada criterio
-    if (password.length >= 6) { score++; checks.push('Longitud'); }
-    if (/[A-Z]/.test(password)) { score++; checks.push('Mayúscula'); }
-    if (/[a-z]/.test(password)) { score++; checks.push('Minúscula'); }
-    if (/\d/.test(password)) { score++; checks.push('Número'); }
-    if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) { score++; checks.push('Especial'); }
-
-    const percentage = (score / 5) * 100;
-
-    if (score <= 2) return { strength: 'Débil', color: 'danger', percentage };
-    if (score <= 3) return { strength: 'Regular', color: 'warning', percentage };
-    if (score <= 4) return { strength: 'Buena', color: 'info', percentage };
-    return { strength: 'Muy Segura', color: 'success', percentage };
-  }
 
   // MÉTODOS EXISTENTES
   goToLogin() {
