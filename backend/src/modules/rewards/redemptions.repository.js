@@ -1,6 +1,6 @@
-const db = require('../shared/db');
-const Reward = require('./Reward');
-const Points = require('./Points');
+const db = require('../../shared/db');
+const Reward = require('./rewards.repository');
+const Points = require('../points/points.service');
 
 class Redemption {
 

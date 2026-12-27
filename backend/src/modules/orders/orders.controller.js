@@ -1,6 +1,6 @@
 // orderController.js - CORRECCIÓN DE PRECIOS VIP EN BACKEND
 
-const Order = require('../../models/Order');
+const Order = require('./orders.repository');
 
 class OrderController {
   constructor() {

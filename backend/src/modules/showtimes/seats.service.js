@@ -1,6 +1,6 @@
 /** Plano de asientos de una función: se crea según la sala y la cantidad que se ofrece */
 const showtimes = require('./showtimes.repository');
-const { obtenerAjustes } = require('../../config/ajustes');
+const { obtenerAjustes } = require('../../shared/settings/settings.service');
 
 // Tamaño habitual de cada sala
 const SALAS = {

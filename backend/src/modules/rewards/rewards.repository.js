@@ -1,4 +1,4 @@
-const db = require('../shared/db');
+const db = require('../../shared/db');
 
 class Reward {
   // ==================== MÉTODOS DE CONSULTA ====================

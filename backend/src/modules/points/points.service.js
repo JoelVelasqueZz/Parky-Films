@@ -1,5 +1,5 @@
-const { query } = require('../shared/db');
-const { obtenerAjustes } = require('../config/ajustes');
+const { query } = require('../../shared/db');
+const { obtenerAjustes } = require('../../shared/settings/settings.service');
 
 class Points {
   constructor() {

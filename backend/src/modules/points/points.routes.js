@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
-require('../shared/middleware/validators').validarParametros(router);
-const pointsController = require('../controllers/points/pointsController');
-const { authenticateToken } = require('../middleware/auth');
+require('../../shared/middleware/validators').validarParametros(router);
+const pointsController = require('./points.controller');
+const { authenticateToken } = require('../../middleware/auth');
 const { param, query } = require('express-validator');
-const validation = require('../shared/middleware/validation');
-const { MAX_ENTERO } = require('../shared/middleware/validators');
+const validation = require('../../shared/middleware/validation');
+const { MAX_ENTERO } = require('../../shared/middleware/validators');
 
 // ==================== MIDDLEWARE GLOBAL ====================
 // Todas las rutas requieren autenticación
@@ -72,7 +72,7 @@ router.get('/value/:puntos',
   (req, res) => {
     try {
       const { puntos } = req.params;
-      const Points = require('../models/Points');
+      const Points = require('./points.service');
       const pointsModel = new Points();
       
       const valor = pointsModel.getPointsValue(parseInt(puntos));

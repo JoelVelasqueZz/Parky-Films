@@ -1,4 +1,4 @@
-const Points = require('../../models/Points');
+const Points = require('./points.service');
 
 class PointsController {
   constructor() {

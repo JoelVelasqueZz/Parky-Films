@@ -1,5 +1,5 @@
 // models/Order.js
-const { pool } = require('../shared/db');
+const { pool } = require('../../shared/db');
 
 class Order {
   constructor() {

@@ -1,7 +1,7 @@
 jest.mock('../../shared/db', () => ({ query: jest.fn(), pool: {} }));
 
 const { query } = require('../../shared/db');
-const checkout = require('../../controllers/orders/checkoutController');
+const checkout = require('../../modules/orders/checkout.service');
 
 const FUNCION = '11111111-1111-1111-1111-111111111111';
 const pelicula = (asientos, cantidad = asientos.length) => ({

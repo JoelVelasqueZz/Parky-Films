@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
-require('../shared/middleware/validators').validarParametros(router);
-const orderController = require('../controllers/orders/orderController');
-const checkoutController = require('../controllers/orders/checkoutController');
-const { authenticateToken } = require('../middleware/auth');
+require('../../shared/middleware/validators').validarParametros(router);
+const orderController = require('./orders.controller');
+const checkoutController = require('./checkout.service');
+const { authenticateToken } = require('../../middleware/auth');
 const { body, param, query } = require('express-validator');
-const validation = require('../shared/middleware/validation');
-const { campo, esEntero, esDecimal, esTexto, esUUID } = require('../shared/middleware/validators');
+const validation = require('../../shared/middleware/validation');
+const { campo, esEntero, esDecimal, esTexto, esUUID } = require('../../shared/middleware/validators');
 
 // Lo que necesita cada item para consultarse o venderse. El precio lo decidirá el servidor en la fase de compras
 const validarCarrito = [

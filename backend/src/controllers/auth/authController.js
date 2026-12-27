@@ -1,6 +1,6 @@
 const User = require('../../models/User');
 const Sesion = require('../../models/Sesion');
-const Points = require('../../models/Points');
+const Points = require('../../modules/points/points.service');
 const { errorDeContrasena } = require('../../utils/password');
 const { esCorreo, esTexto } = require('../../shared/middleware/validators');
 

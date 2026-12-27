@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
-require('../shared/middleware/validators').validarParametros(router);
-const rewardsController = require('../controllers/rewards/rewardsController');
-const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/auth');
-const validation = require('../shared/middleware/validation');
+require('../../shared/middleware/validators').validarParametros(router);
+const rewardsController = require('./rewards.controller');
+const { authenticateToken } = require('../../middleware/auth');
+const { requireAdmin } = require('../../middleware/auth');
+const validation = require('../../shared/middleware/validation');
 const { body, param, query } = require('express-validator');
-const { campo, esEntero, esTexto, MAX_ENTERO } = require('../shared/middleware/validators');
+const { campo, esEntero, esTexto, MAX_ENTERO } = require('../../shared/middleware/validators');
 
 // ==================== RUTAS PÚBLICAS/GENERALES ====================
 

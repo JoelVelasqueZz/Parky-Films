@@ -1,6 +1,6 @@
 // Ajustes numéricos del sistema (tabla configuracion_sistema), con valores por defecto.
 // El panel de administración los cambia y todo el backend los lee desde aquí.
-const { query } = require('../shared/db');
+const { query } = require('../db');
 
 const DEFECTOS = {
   puntos_por_dolar: 1,

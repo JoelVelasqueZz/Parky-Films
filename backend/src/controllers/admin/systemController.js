@@ -1,5 +1,5 @@
 const { query } = require('../../shared/db');
-const { invalidarAjustes } = require('../../config/ajustes');
+const { invalidarAjustes } = require('../../shared/settings/settings.service');
 const { esEntero, esDecimal } = require('../../shared/middleware/validators');
 
 class SystemController {

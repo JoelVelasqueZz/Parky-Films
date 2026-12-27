@@ -1,7 +1,7 @@
-const Order = require('../../models/Order');
-const Points = require('../../models/Points');
+const Order = require('./orders.repository');
+const Points = require('../points/points.service');
 const { query } = require('../../shared/db');
-const { calcularTotales } = require('../../config/ajustes');
+const { calcularTotales } = require('../../shared/settings/settings.service');
 
 class CheckoutController {
   constructor() {

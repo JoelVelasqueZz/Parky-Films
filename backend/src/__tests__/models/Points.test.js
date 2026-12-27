@@ -1,9 +1,9 @@
 jest.mock('../../shared/db', () => ({ query: jest.fn() }));
-jest.mock('../../config/ajustes', () => ({ obtenerAjustes: jest.fn() }));
+jest.mock('../../shared/settings/settings.service', () => ({ obtenerAjustes: jest.fn() }));
 
 const { query } = require('../../shared/db');
-const { obtenerAjustes } = require('../../config/ajustes');
-const Points = require('../../models/Points');
+const { obtenerAjustes } = require('../../shared/settings/settings.service');
+const Points = require('../../modules/points/points.service');
 
 // Base mínima en memoria: responde a las consultas que hace el modelo
 let saldo;

@@ -16,7 +16,7 @@ router.get('/health', (req, res) => {
 // Tarifas públicas (impuestos, cargo por servicio, multiplicador VIP, puntos por dólar): el cliente las usa para mostrar precios
 router.get('/config/tarifas', async (req, res) => {
   try {
-    const a = await require('../config/ajustes').obtenerAjustes();
+    const a = await require('../shared/settings/settings.service').obtenerAjustes();
     res.json({
       success: true,
       data: {
@@ -58,14 +58,14 @@ router.use('/bar', require('../modules/bar/bar.routes'));
 
 // ==================== RUTAS DE ÓRDENES Y PUNTOS ====================
 // Rutas de órdenes y checkout
-router.use('/orders', require('./orders'));
+router.use('/orders', require('../modules/orders/orders.routes'));
 
 // Rutas de puntos
-router.use('/points', require('./points'));
+router.use('/points', require('../modules/points/points.routes'));
 
 // ==================== RUTAS DE RECOMPENSAS ====================
 // Rutas de recompensas y canjes
-router.use('/rewards', require('./rewards'));
+router.use('/rewards', require('../modules/rewards/rewards.routes'));
 
 // ==================== RUTAS DE ADMINISTRACIÓN ====================
 // Rutas de administración

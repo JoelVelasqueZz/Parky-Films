@@ -1,6 +1,6 @@
-const Reward = require('../../models/Reward');
-const Redemption = require('../../models/Redemption');
-const Points = require('../../models/Points');
+const Reward = require('./rewards.repository');
+const Redemption = require('./redemptions.repository');
+const Points = require('../points/points.service');
 
 class RewardsController {
   constructor() {
