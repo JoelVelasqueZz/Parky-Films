@@ -1,24 +1,19 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule,ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { Router,ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { MovieApi,ProximoEstreno } from '../../movies/movie-api';
+import { MovieApi, ProximoEstreno } from '../../movies/movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
   selector: 'app-admin-coming-soon',
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    RouterModule
-  ],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule],
   templateUrl: './admin-coming-soon.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-coming-soon.css']
@@ -27,36 +22,36 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   // ==================== DATOS PRINCIPALES ====================
   estrenos: ProximoEstreno[] = [];
   estrenosFiltrados: ProximoEstreno[] = [];
-  
+
   // ==================== ESTADOS DE VISTA ====================
   vistaActual: 'lista' | 'agregar' | 'editar' = 'lista';
   cargando = true;
   procesando = false;
-  
+
   // ==================== FORMULARIO DE ESTRENO ====================
   estrenoForm: Partial<ProximoEstreno> = {};
   estrenoEditandoIndex = -1;
   erroresValidacion: string[] = [];
   actoresTexto: string = '';
-  
+
   // ==================== ESTADOS DE IMAGEN ====================
   imageLoaded = false;
   imageError = false;
-  
+
   // ==================== FILTROS Y BÚSQUEDA ====================
   filtroGenero = '';
   filtroAnio = '';
   terminoBusqueda = '';
-  
+
   // ==================== PAGINACIÓN ====================
   paginaActual = 1;
   estrenosPorPagina = 10;
   totalPaginas = 1;
-  
+
   // ==================== MODAL DE CONFIRMACIÓN ====================
   mostrarModalConfirmacion = false;
   estrenoParaEliminar = -1;
-  
+
   // ==================== ESTADÍSTICAS ====================
   estadisticas = {
     total: 0,
@@ -64,17 +59,33 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     proximoEstreno: '',
     anioMasReciente: 0
   };
-  
+
   // ==================== CONSTANTES ====================
   readonly generosDisponibles = [
-    'Acción', 'Aventura', 'Comedia', 'Drama', 'Terror', 'Romance', 
-    'Ciencia Ficción', 'Fantasía', 'Animación', 'Misterio'
+    'Acción',
+    'Aventura',
+    'Comedia',
+    'Drama',
+    'Terror',
+    'Romance',
+    'Ciencia Ficción',
+    'Fantasía',
+    'Animación',
+    'Misterio'
   ];
-  
+
   readonly estudiosDisponibles = [
-    'Disney', 'Marvel Studios', 'Warner Bros', 'Universal Pictures',
-    'Paramount Pictures', 'Sony Pictures', 'Lionsgate', 'Netflix',
-    'Amazon Studios', 'Apple TV+', 'Blumhouse'
+    'Disney',
+    'Marvel Studios',
+    'Warner Bros',
+    'Universal Pictures',
+    'Paramount Pictures',
+    'Sony Pictures',
+    'Lionsgate',
+    'Netflix',
+    'Amazon Studios',
+    'Apple TV+',
+    'Blumhouse'
   ];
 
   // ==================== SUBSCRIPCIONES ====================
@@ -98,9 +109,9 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     }
 
     this.cargarEstrenos();
-    
+
     this.subscriptions.add(
-      this.route.queryParams.subscribe(params => {
+      this.route.queryParams.subscribe((params) => {
         if (params['action'] === 'add') {
           this.mostrarFormularioAgregar();
         }
@@ -119,22 +130,22 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   cargarEstrenos(): void {
     this.cargando = true;
-    
+
     this.movieService.getProximosEstrenosHybrid().subscribe(
-      estrenos => {
+      (estrenos) => {
         this.estrenos = estrenos;
-        
+
         this.aplicarFiltros();
         this.calcularEstadisticas();
         this.cargando = false;
-        
+
         if (estrenos.length > 0) {
           this.toastService.showSuccess(`${estrenos.length} próximos estrenos cargados`);
         } else {
           this.toastService.showInfo('No hay próximos estrenos programados');
         }
       },
-      error => {
+      (error) => {
         this.cargando = false;
         this.toastService.showError('Error al cargar próximos estrenos');
         console.error('Error cargando estrenos:', error);
@@ -152,7 +163,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   guardarEstreno(): void {
     const validacion = this.movieService.validateProximoEstrenoData(this.estrenoForm);
-    
+
     if (!validacion.valid) {
       this.erroresValidacion = validacion.errors;
       this.toastService.showError('Por favor corrige los errores en el formulario');
@@ -161,11 +172,11 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
     this.procesando = true;
     this.erroresValidacion = [];
-    
+
     this.actualizarActores();
-    
+
     const esAgregar = this.vistaActual === 'agregar';
-    
+
     if (esAgregar) {
       this.crearEstreno();
     } else {
@@ -175,9 +186,9 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   private crearEstreno(): void {
     this.movieService.addProximoEstreno(this.estrenoForm as Omit<ProximoEstreno, 'id'>).subscribe(
-      success => {
+      (success) => {
         this.procesando = false;
-        
+
         if (success) {
           this.toastService.showSuccess('Próximo estreno agregado exitosamente');
           this.cargarEstrenos();
@@ -186,7 +197,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
           this.toastService.showError('Error al agregar el próximo estreno');
         }
       },
-      error => {
+      (error) => {
         this.procesando = false;
         this.toastService.showError('Error de conexión al agregar estreno');
         console.error('Error creando estreno:', error);
@@ -196,7 +207,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   private actualizarEstreno(): void {
     const estrenoSeleccionado = this.estrenos[this.estrenoEditandoIndex];
-    
+
     if (!estrenoSeleccionado) {
       this.toastService.showError('No se pudo identificar el estreno a actualizar');
       this.procesando = false;
@@ -204,17 +215,17 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     }
 
     const estrenoId = estrenoSeleccionado.id || estrenoSeleccionado.idx;
-    
+
     if (!estrenoId || estrenoId === 0) {
       this.toastService.showError('Error: ID de estreno inválido');
       this.procesando = false;
       return;
     }
-    
+
     this.movieService.updateProximoEstreno(estrenoId, this.estrenoForm).subscribe(
-      success => {
+      (success) => {
         this.procesando = false;
-        
+
         if (success) {
           this.toastService.showSuccess('Próximo estreno actualizado exitosamente');
           this.cargarEstrenos();
@@ -223,7 +234,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
           this.toastService.showError('Error al actualizar el próximo estreno');
         }
       },
-      error => {
+      (error) => {
         this.procesando = false;
         this.toastService.showError('Error de conexión al actualizar estreno');
         console.error('Error actualizando estreno:', error);
@@ -234,9 +245,9 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   eliminarEstreno(): void {
     if (this.estrenoParaEliminar >= 0) {
       this.procesando = true;
-      
+
       const estrenoSeleccionado = this.estrenos[this.estrenoParaEliminar];
-      
+
       if (!estrenoSeleccionado) {
         this.toastService.showError('No se pudo identificar el estreno a eliminar');
         this.procesando = false;
@@ -244,17 +255,17 @@ export class AdminComingSoon implements OnInit, OnDestroy {
       }
 
       const estrenoId = estrenoSeleccionado.id || estrenoSeleccionado.idx;
-      
+
       if (!estrenoId || estrenoId === 0) {
         this.toastService.showError('Error: ID de estreno inválido');
         this.procesando = false;
         return;
       }
-      
+
       this.movieService.deleteProximoEstreno(estrenoId).subscribe(
-        success => {
+        (success) => {
           this.procesando = false;
-          
+
           if (success) {
             this.toastService.showSuccess('Próximo estreno eliminado exitosamente');
             this.cargarEstrenos();
@@ -264,7 +275,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
             this.cerrarModalConfirmacion();
           }
         },
-        error => {
+        (error) => {
           this.procesando = false;
           this.toastService.showError('Error de conexión al eliminar estreno');
           this.cerrarModalConfirmacion();
@@ -290,18 +301,16 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   }
 
   mostrarFormularioEditar(estreno: ProximoEstreno): void {
-    const indiceReal = this.estrenos.findIndex(e => 
-      e.titulo === estreno.titulo && e.director === estreno.director
-    );
-    
+    const indiceReal = this.estrenos.findIndex((e) => e.titulo === estreno.titulo && e.director === estreno.director);
+
     if (indiceReal !== -1) {
-      this.estrenoForm = { 
+      this.estrenoForm = {
         ...estreno,
         fechaEstreno: this.formatDateForInput(estreno.fechaEstreno)
       };
-      
+
       this.actoresTexto = estreno.actores ? estreno.actores.join(', ') : '';
-      
+
       this.estrenoEditandoIndex = indiceReal;
       this.vistaActual = 'editar';
       this.erroresValidacion = [];
@@ -314,10 +323,8 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   }
 
   confirmarEliminarEstreno(estreno: ProximoEstreno): void {
-    const indiceReal = this.estrenos.findIndex(e => 
-      e.titulo === estreno.titulo && e.director === estreno.director
-    );
-    
+    const indiceReal = this.estrenos.findIndex((e) => e.titulo === estreno.titulo && e.director === estreno.director);
+
     if (indiceReal !== -1) {
       this.estrenoParaEliminar = indiceReal;
       this.mostrarModalConfirmacion = true;
@@ -333,7 +340,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   verEstreno(estreno: ProximoEstreno): void {
     const estrenoId = estreno.id || estreno.idx;
-    
+
     if (estrenoId) {
       this.router.navigate(['/coming-soon', estrenoId]);
     } else {
@@ -344,11 +351,11 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   // ==================== FILTROS Y BÚSQUEDA ====================
 
   aplicarFiltros(): void {
-    this.estrenosFiltrados = this.estrenos.filter(estreno => {
+    this.estrenosFiltrados = this.estrenos.filter((estreno) => {
       const cumpleBusqueda = this.cumpleFiltroTexto(estreno);
       const cumpleGenero = !this.filtroGenero || estreno.genero === this.filtroGenero;
       const cumpleAnio = !this.filtroAnio || this.getAnioFromFecha(estreno.fechaEstreno) === parseInt(this.filtroAnio);
-      
+
       return cumpleBusqueda && cumpleGenero && cumpleAnio;
     });
     this.calcularPaginacion();
@@ -356,10 +363,9 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   private cumpleFiltroTexto(estreno: ProximoEstreno): boolean {
     if (!this.terminoBusqueda.trim()) return true;
-    
+
     const termino = this.terminoBusqueda.toLowerCase();
-    return [estreno.titulo, estreno.director, estreno.sinopsis]
-      .some(campo => campo?.toLowerCase().includes(termino));
+    return [estreno.titulo, estreno.director, estreno.sinopsis].some((campo) => campo?.toLowerCase().includes(termino));
   }
 
   limpiarFiltros(): void {
@@ -369,7 +375,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
       filtroAnio: '',
       paginaActual: 1
     });
-    
+
     this.aplicarFiltros();
     this.toastService.showInfo('Filtros limpiados');
   }
@@ -405,17 +411,20 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   // ==================== ESTADÍSTICAS ====================
 
   calcularEstadisticas(): void {
-    const stats = this.estrenos.reduce((acc, estreno) => {
-      acc.total++;
-      const anio = this.getAnioFromFecha(estreno.fechaEstreno);
-      acc.anioMasReciente = Math.max(acc.anioMasReciente, anio);
-      acc.porGenero[estreno.genero] = (acc.porGenero[estreno.genero] || 0) + 1;
-      return acc;
-    }, {
-      total: 0,
-      anioMasReciente: 0,
-      porGenero: {} as { [key: string]: number }
-    });
+    const stats = this.estrenos.reduce(
+      (acc, estreno) => {
+        acc.total++;
+        const anio = this.getAnioFromFecha(estreno.fechaEstreno);
+        acc.anioMasReciente = Math.max(acc.anioMasReciente, anio);
+        acc.porGenero[estreno.genero] = (acc.porGenero[estreno.genero] || 0) + 1;
+        return acc;
+      },
+      {
+        total: 0,
+        anioMasReciente: 0,
+        porGenero: {} as { [key: string]: number }
+      }
+    );
 
     this.estadisticas = {
       total: stats.total,
@@ -427,29 +436,29 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   getStatsArray() {
     return [
-      { 
-        value: this.estadisticas.total, 
-        label: 'Total Estrenos', 
-        bgClass: 'bg-primary text-white', 
+      {
+        value: this.estadisticas.total,
+        label: 'Total Estrenos',
+        bgClass: 'bg-primary text-white',
         icon: 'fas fa-calendar-star'
       },
-      { 
-        value: this.getCantidadGeneros(), 
-        label: 'Géneros Diferentes', 
-        bgClass: 'bg-success text-white', 
-        icon: 'fas fa-tags' 
+      {
+        value: this.getCantidadGeneros(),
+        label: 'Géneros Diferentes',
+        bgClass: 'bg-success text-white',
+        icon: 'fas fa-tags'
       },
-      { 
-        value: this.getEstrenosProximoMes(), 
-        label: 'Próximo Mes', 
-        bgClass: 'bg-info text-white', 
-        icon: 'fas fa-clock' 
+      {
+        value: this.getEstrenosProximoMes(),
+        label: 'Próximo Mes',
+        bgClass: 'bg-info text-white',
+        icon: 'fas fa-clock'
       },
-      { 
-        value: this.estadisticas.anioMasReciente, 
-        label: 'Año Más Lejano', 
-        bgClass: 'bg-warning text-dark', 
-        icon: 'fas fa-calendar' 
+      {
+        value: this.estadisticas.anioMasReciente,
+        label: 'Año Más Lejano',
+        bgClass: 'bg-warning text-dark',
+        icon: 'fas fa-calendar'
       }
     ];
   }
@@ -478,7 +487,10 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   actualizarActores(): void {
     if (this.actoresTexto.trim()) {
-      this.estrenoForm.actores = this.actoresTexto.split(',').map(actor => actor.trim()).filter(actor => actor.length > 0);
+      this.estrenoForm.actores = this.actoresTexto
+        .split(',')
+        .map((actor) => actor.trim())
+        .filter((actor) => actor.length > 0);
     } else {
       this.estrenoForm.actores = [];
     }
@@ -499,23 +511,23 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   getActions(estreno: ProximoEstreno) {
     return [
-      { 
-        icon: 'fas fa-eye', 
-        class: 'btn-outline-info', 
-        title: 'Ver detalles', 
-        action: () => this.verEstreno(estreno) 
+      {
+        icon: 'fas fa-eye',
+        class: 'btn-outline-info',
+        title: 'Ver detalles',
+        action: () => this.verEstreno(estreno)
       },
-      { 
-        icon: 'fas fa-edit', 
-        class: 'btn-outline-primary', 
-        title: 'Editar estreno', 
-        action: () => this.mostrarFormularioEditar(estreno) 
+      {
+        icon: 'fas fa-edit',
+        class: 'btn-outline-primary',
+        title: 'Editar estreno',
+        action: () => this.mostrarFormularioEditar(estreno)
       },
-      { 
-        icon: 'fas fa-trash', 
-        class: 'btn-outline-danger', 
-        title: 'Eliminar estreno', 
-        action: () => this.confirmarEliminarEstreno(estreno) 
+      {
+        icon: 'fas fa-trash',
+        class: 'btn-outline-danger',
+        title: 'Eliminar estreno',
+        action: () => this.confirmarEliminarEstreno(estreno)
       }
     ];
   }
@@ -556,14 +568,18 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   getPosterExamples() {
     return [
       { url: 'assets/movies/werwulf.jpg', label: 'Assets', icon: 'fas fa-folder' },
-      { url: 'https://via.placeholder.com/300x450/28a745/ffffff?text=Próximo+Estreno', label: 'URL Externa', icon: 'fas fa-globe' }
+      {
+        url: 'https://via.placeholder.com/300x450/28a745/ffffff?text=Próximo+Estreno',
+        label: 'URL Externa',
+        icon: 'fas fa-globe'
+      }
     ];
   }
 
   // ==================== UTILIDADES DE FECHAS Y DATOS ====================
 
   getAniosDisponibles(): number[] {
-    const anios = [...new Set(this.estrenos.map(e => this.getAnioFromFecha(e.fechaEstreno)))];
+    const anios = [...new Set(this.estrenos.map((e) => this.getAnioFromFecha(e.fechaEstreno)))];
     return anios.sort((a, b) => a - b);
   }
 
@@ -587,8 +603,8 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   getEstrenosProximoMes(): number {
     const hoy = new Date();
     const proximoMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
-    
-    return this.estrenos.filter(e => {
+
+    return this.estrenos.filter((e) => {
       const fechaEstreno = new Date(e.fechaEstreno);
       return fechaEstreno >= hoy && fechaEstreno <= proximoMes;
     }).length;
@@ -597,34 +613,34 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   getProximoEstreno(): string {
     const hoy = new Date();
     const proximosEstrenos = this.estrenos
-      .filter(e => new Date(e.fechaEstreno) >= hoy)
+      .filter((e) => new Date(e.fechaEstreno) >= hoy)
       .sort((a, b) => new Date(a.fechaEstreno).getTime() - new Date(b.fechaEstreno).getTime());
-    
+
     return proximosEstrenos.length > 0 ? proximosEstrenos[0].titulo : 'Ninguno';
   }
 
   getGeneroColor(genero: string): string {
     const colores: Record<string, string> = {
-      'Acción': 'danger',
-      'Aventura': 'warning',
-      'Comedia': 'success',
-      'Drama': 'primary',
-      'Terror': 'dark',
-      'Romance': 'info',
+      Acción: 'danger',
+      Aventura: 'warning',
+      Comedia: 'success',
+      Drama: 'primary',
+      Terror: 'dark',
+      Romance: 'info',
       'Ciencia Ficción': 'secondary',
-      'Fantasía': 'purple',
-      'Animación': 'orange',
-      'Misterio': 'indigo'
+      Fantasía: 'purple',
+      Animación: 'orange',
+      Misterio: 'indigo'
     };
     return colores[genero] || 'primary';
   }
 
   getRangoElementos(): string {
     if (!this.estrenosFiltrados.length) return '0-0 de 0';
-    
+
     const inicio = (this.paginaActual - 1) * this.estrenosPorPagina + 1;
     const fin = Math.min(this.paginaActual * this.estrenosPorPagina, this.estrenosFiltrados.length);
-    
+
     return `${inicio}-${fin} de ${this.estrenosFiltrados.length}`;
   }
 
@@ -637,12 +653,15 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     setTimeout(() => {
       try {
         const doc = new jsPDF();
-        
-        this.setupPDFHeader(doc, 'EXPORTACIÓN DE PRÓXIMOS ESTRENOS', 
-          `Lista de próximos estrenos - ${this.estrenosFiltrados.length} estrenos`);
-        
+
+        this.setupPDFHeader(
+          doc,
+          'EXPORTACIÓN DE PRÓXIMOS ESTRENOS',
+          `Lista de próximos estrenos - ${this.estrenosFiltrados.length} estrenos`
+        );
+
         let currentY = 110;
-        
+
         if (this.hasActiveFilters()) {
           doc.setFillColor(240, 240, 240);
           doc.rect(20, currentY - 5, 170, 15, 'F');
@@ -650,43 +669,43 @@ export class AdminComingSoon implements OnInit, OnDestroy {
           doc.setTextColor(52, 73, 94);
           doc.text('FILTROS APLICADOS', 25, currentY + 5);
           currentY += 20;
-          
+
           const filtros = [];
           if (this.terminoBusqueda) filtros.push(`Búsqueda: "${this.terminoBusqueda}"`);
           if (this.filtroGenero) filtros.push(`Género: ${this.filtroGenero}`);
           if (this.filtroAnio) filtros.push(`Año: ${this.filtroAnio}`);
-          
+
           doc.setFontSize(10);
           doc.setTextColor(100, 100, 100);
-          filtros.forEach(filtro => {
+          filtros.forEach((filtro) => {
             doc.text(`• ${filtro}`, 25, currentY);
             currentY += 8;
           });
           currentY += 10;
         }
-        
+
         const estrenosData = this.estrenosFiltrados.map((estreno, index) => [
           (index + 1).toString(),
           estreno.titulo.length > 25 ? estreno.titulo.substring(0, 25) + '...' : estreno.titulo,
           estreno.director.length > 20 ? estreno.director.substring(0, 20) + '...' : estreno.director,
-          estreno.genero, 
+          estreno.genero,
           this.formatearFecha(estreno.fechaEstreno),
           estreno.estudio || 'N/A',
           estreno.duracion || 'N/A'
         ]);
-        
+
         autoTable(doc, {
           head: [['#', 'Título', 'Director', 'Género', 'Fecha Estreno', 'Estudio', 'Duración']],
           body: estrenosData,
           startY: currentY,
           theme: 'striped',
-          headStyles: { 
+          headStyles: {
             fillColor: [40, 167, 69],
             textColor: [255, 255, 255],
             fontSize: 10,
             fontStyle: 'bold'
           },
-          styles: { 
+          styles: {
             fontSize: 8,
             cellPadding: { top: 3, right: 4, bottom: 3, left: 4 }
           },
@@ -701,13 +720,12 @@ export class AdminComingSoon implements OnInit, OnDestroy {
           },
           alternateRowStyles: { fillColor: [248, 249, 250] }
         });
-        
+
         this.setupPDFFooter(doc, 'Próximos Estrenos');
         doc.save(`proximos-estrenos-export-${new Date().toISOString().split('T')[0]}.pdf`);
-        
+
         this.procesando = false;
         this.toastService.showSuccess('Exportación de próximos estrenos completada en PDF');
-        
       } catch (error) {
         console.error('Error generando exportación:', error);
         this.procesando = false;
@@ -719,30 +737,30 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   private setupPDFHeader(doc: jsPDF, titulo: string, subtitulo?: string): void {
     doc.setFillColor(40, 167, 69);
     doc.rect(0, 0, 210, 45, 'F');
-    
+
     doc.setFontSize(24);
     doc.setTextColor(255, 255, 255);
     doc.text('ParkyFilms', 20, 25);
-    
+
     doc.setFontSize(12);
     doc.text('Próximos Estrenos', 20, 35);
-    
+
     doc.setFontSize(18);
     doc.setTextColor(0, 0, 0);
     doc.text(titulo, 20, 60);
-    
+
     if (subtitulo) {
       doc.setFontSize(12);
       doc.setTextColor(100, 100, 100);
       doc.text(subtitulo, 20, 72);
     }
-    
+
     doc.setFontSize(10);
     doc.setTextColor(150, 150, 150);
     const fechaGeneracion = new Date().toLocaleString('es-ES');
     doc.text(`Generado el: ${fechaGeneracion}`, 20, 85);
     doc.text(`Por: ${this.authService.getCurrentUser()?.nombre || 'Admin'}`, 20, 95);
-    
+
     doc.setDrawColor(200, 200, 200);
     doc.setLineWidth(0.5);
     doc.line(20, 100, 190, 100);
@@ -750,25 +768,25 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   private setupPDFFooter(doc: jsPDF, seccion: string): void {
     const pageCount = (doc as any).internal.getNumberOfPages();
-    
+
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i);
-      
+
       doc.setDrawColor(40, 167, 69);
       doc.setLineWidth(1);
       doc.line(20, 275, 190, 275);
-      
+
       doc.setFontSize(8);
       doc.setTextColor(100, 100, 100);
       doc.text(`ParkyFilms - ${seccion}`, 20, 282);
       doc.text('Documento Confidencial - Solo uso interno', 20, 287);
-      
+
       doc.setTextColor(40, 167, 69);
       doc.text(`Página ${i} de ${pageCount}`, 150, 282);
-      
-      const timestamp = new Date().toLocaleTimeString('es-ES', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
+
+      const timestamp = new Date().toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit'
       });
       doc.text(`Hora: ${timestamp}`, 150, 287);
     }

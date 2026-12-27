@@ -32,9 +32,9 @@ export class TicketEmail {
       }
 
       // Separar items por tipo
-      const peliculaItems = cartItems.filter(item => item.tipo === 'pelicula');
-      const barItems = cartItems.filter(item => item.tipo === 'bar');
-      
+      const peliculaItems = cartItems.filter((item) => item.tipo === 'pelicula');
+      const barItems = cartItems.filter((item) => item.tipo === 'bar');
+
       // Preparar datos para el template
       const templateParams = {
         to_email: orderData.email,
@@ -43,21 +43,22 @@ export class TicketEmail {
         total_amount: orderData.total,
         purchase_date: new Date().toLocaleDateString('es-ES'),
         payment_method: orderData.metodoPago,
-        
+
         // Información detallada de las películas
-        movies_details: peliculaItems.length > 0 ? this.formatMoviesForEmail(peliculaItems) : 'No se compraron entradas',
-        
+        movies_details:
+          peliculaItems.length > 0 ? this.formatMoviesForEmail(peliculaItems) : 'No se compraron entradas',
+
         // Información detallada de productos del bar
         bar_details: barItems.length > 0 ? this.formatBarItemsForEmail(barItems) : 'No se compraron productos del bar',
-        
+
         // Desglose de precios
         subtotal: orderData.subtotal,
         service_fee: orderData.serviceFee,
         taxes: orderData.taxes,
-        
+
         // Info adicional
         phone: orderData.telefono || 'No proporcionado',
-        
+
         // Resumen de compra
         has_movies: peliculaItems.length > 0,
         has_bar_items: barItems.length > 0,
@@ -65,14 +66,9 @@ export class TicketEmail {
         total_bar_items: barItems.reduce((sum, item) => sum + item.cantidad, 0)
       };
 
-      await emailjs.send(
-        this.SERVICE_ID,
-        this.TEMPLATE_ID,
-        templateParams
-      );
+      await emailjs.send(this.SERVICE_ID, this.TEMPLATE_ID, templateParams);
 
       return true;
-
     } catch (error) {
       console.error('Error enviando email:', error);
       return false;
@@ -82,8 +78,9 @@ export class TicketEmail {
   //  FORMATEAR INFORMACIÓN DE PELÍCULAS PARA EMAIL
   private formatMoviesForEmail(cartItems: CartItem[]): string {
     return cartItems
-      .filter(item => item.tipo === 'pelicula' && item.pelicula && item.funcion)
-      .map((item, index) => `
+      .filter((item) => item.tipo === 'pelicula' && item.pelicula && item.funcion)
+      .map(
+        (item, index) => `
 🎬 ENTRADA ${index + 1}:
    • Película: ${item.pelicula!.titulo}
    • Género: ${item.pelicula!.genero}
@@ -94,13 +91,15 @@ export class TicketEmail {
    • Asientos: ${item.cantidad}
    • Precio: $${item.subtotal.toFixed(2)}
    ${item.precio > item.funcion!.precio ? '👑 ASIENTOS VIP' : '🪑 ASIENTOS ESTÁNDAR'}
-`).join('\n');
+`
+      )
+      .join('\n');
   }
 
   //   FORMATEAR INFORMACIÓN DE PRODUCTOS DEL BAR PARA EMAIL
   private formatBarItemsForEmail(cartItems: CartItem[]): string {
     return cartItems
-      .filter(item => item.tipo === 'bar' && item.barProduct)
+      .filter((item) => item.tipo === 'bar' && item.barProduct)
       .map((item, index) => {
         let details = `
 🍿 PRODUCTO ${index + 1}:
@@ -115,12 +114,12 @@ export class TicketEmail {
           if (item.barOptions.tamano) {
             details += `\n   • Tamaño: ${item.barOptions.tamano.nombre}`;
           }
-          
+
           if (item.barOptions.extras && item.barOptions.extras.length > 0) {
-            const extras = item.barOptions.extras.map(extra => extra.nombre).join(', ');
+            const extras = item.barOptions.extras.map((extra) => extra.nombre).join(', ');
             details += `\n   • Extras: ${extras}`;
           }
-          
+
           if (item.barOptions.notas && item.barOptions.notas.trim()) {
             details += `\n   • Notas: ${item.barOptions.notas}`;
           }
@@ -131,7 +130,8 @@ export class TicketEmail {
         }
 
         return details;
-      }).join('\n');
+      })
+      .join('\n');
   }
 
   //  VALIDAR CONFIGURACIÓN

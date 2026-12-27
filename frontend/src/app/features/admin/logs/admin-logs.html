@@ -1,5 +1,4 @@
 <div class="admin-logs">
-
   <!-- Header -->
   <div class="row mb-4">
     <div class="col-12">
@@ -8,14 +7,11 @@
           <p class="text-muted mb-0">Monitoreo y seguimiento de actividades del sistema</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-outline-secondary"
-            (click)="refreshDatos()"
-            [disabled]="cargando">
+          <button class="btn btn-outline-secondary" (click)="refreshDatos()" [disabled]="cargando">
             <i class="fas fa-sync-alt me-1" [class.fa-spin]="cargando"></i>
             Actualizar
           </button>
-          <button class="btn btn-outline-primary"
-            (click)="exportarLogs()">
+          <button class="btn btn-outline-primary" (click)="exportarLogs()">
             <i class="fas fa-download me-1"></i>
             Exportar
           </button>
@@ -104,27 +100,23 @@
       <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
           <nav class="nav nav-tabs nav-fill">
-            <button class="nav-link"
+            <button
+              class="nav-link"
               [class.active]="seccionActiva === 'actividad'"
-              (click)="cambiarSeccion('actividad')">
+              (click)="cambiarSeccion('actividad')"
+            >
               <i class="fas fa-stream me-2"></i>
               Actividad Reciente
             </button>
-            <button class="nav-link"
-              [class.active]="seccionActiva === 'ordenes'"
-              (click)="cambiarSeccion('ordenes')">
+            <button class="nav-link" [class.active]="seccionActiva === 'ordenes'" (click)="cambiarSeccion('ordenes')">
               <i class="fas fa-shopping-cart me-2"></i>
               Logs de Órdenes
             </button>
-            <button class="nav-link"
-              [class.active]="seccionActiva === 'usuarios'"
-              (click)="cambiarSeccion('usuarios')">
+            <button class="nav-link" [class.active]="seccionActiva === 'usuarios'" (click)="cambiarSeccion('usuarios')">
               <i class="fas fa-users me-2"></i>
               Logs de Usuarios
             </button>
-            <button class="nav-link"
-              [class.active]="seccionActiva === 'errores'"
-              (click)="cambiarSeccion('errores')">
+            <button class="nav-link" [class.active]="seccionActiva === 'errores'" (click)="cambiarSeccion('errores')">
               <i class="fas fa-exclamation-triangle me-2"></i>
               Logs de Errores
             </button>
@@ -325,9 +317,16 @@
                     <div class="list-group-item">
                       <div class="d-flex align-items-start">
                         <div class="me-3 mt-1">
-                          <i class="fas fa-exclamation-circle"
-                     [class]="error.nivel === 'error' ? 'text-danger' : 
-                              error.nivel === 'warning' ? 'text-warning' : 'text-info'"></i>
+                          <i
+                            class="fas fa-exclamation-circle"
+                            [class]="
+                              error.nivel === 'error'
+                                ? 'text-danger'
+                                : error.nivel === 'warning'
+                                  ? 'text-warning'
+                                  : 'text-info'
+                            "
+                          ></i>
                         </div>
                         <div class="flex-grow-1">
                           <div class="d-flex justify-content-between align-items-start">
@@ -339,9 +338,16 @@
                               </small>
                             </div>
                             <div class="text-end">
-                              <span class="badge"
-                            [class]="error.nivel === 'error' ? 'bg-danger' : 
-                                     error.nivel === 'warning' ? 'bg-warning text-dark' : 'bg-info'">
+                              <span
+                                class="badge"
+                                [class]="
+                                  error.nivel === 'error'
+                                    ? 'bg-danger'
+                                    : error.nivel === 'warning'
+                                      ? 'bg-warning text-dark'
+                                      : 'bg-info'
+                                "
+                              >
                                 {{ error.nivel.toUpperCase() }}
                               </span>
                             </div>
@@ -375,7 +381,8 @@
           Información sobre los Logs
         </h6>
         <p class="mb-2">
-          <strong>Actividad Reciente:</strong> Muestra las últimas acciones del sistema basadas en la vista de base de datos.
+          <strong>Actividad Reciente:</strong> Muestra las últimas acciones del sistema basadas en la vista de base de
+          datos.
         </p>
         <p class="mb-2">
           <strong>Logs de Órdenes:</strong> Registra todas las transacciones y cambios de estado de las órdenes.
@@ -386,5 +393,4 @@
       </div>
     </div>
   </div>
-
 </div>

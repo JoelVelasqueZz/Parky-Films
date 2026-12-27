@@ -68,7 +68,7 @@ describe('Sesión en el navegador', () => {
 
   it('una contraseña actual equivocada no cierra la sesión', () => {
     let motivo = '';
-    auth.changePassword('mala', 'nueva-clave', 'nueva-clave').subscribe({ error: (e) => motivo = e.message });
+    auth.changePassword('mala', 'nueva-clave', 'nueva-clave').subscribe({ error: (e) => (motivo = e.message) });
     const peticion = servidor.expectOne(`${API}/auth/change-password`);
     expect(peticion.request.method).toBe('PUT');
     peticion.flush({ error: 'Contraseña actual incorrecta' }, terminada);

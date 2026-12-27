@@ -1,15 +1,15 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthSession,Usuario } from '../../../core/auth/auth-session';
-import { UserApi,HistorialItem,HistoryOptions } from '../user-api';
+import { AuthSession, Usuario } from '../../../core/auth/auth-session';
+import { UserApi, HistorialItem, HistoryOptions } from '../user-api';
 import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
-    selector: 'app-activity-history',
-    templateUrl: './activity-history.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./activity-history.css'],
-    imports: [RouterLink]
+  selector: 'app-activity-history',
+  templateUrl: './activity-history.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./activity-history.css'],
+  imports: [RouterLink]
 })
 export class ActivityHistory implements OnInit {
   currentUser: Usuario | null = null;
@@ -17,7 +17,7 @@ export class ActivityHistory implements OnInit {
   loading: boolean = true;
   filtroTipo: string = 'todas';
   filtroFecha: string = 'todas';
-  
+
   // Para paginación
   itemsPorPagina: number = 10;
   paginaActual: number = 1;
@@ -39,47 +39,46 @@ export class ActivityHistory implements OnInit {
    *   Cargar historial desde API
    */
   loadHistorial(): void {
-  if (!this.currentUser) {
-    this.loading = false;
-    return;
-  }
-
-  this.loading = true;
-  
-  // Construir opciones de filtro
-  const options: HistoryOptions = {
-    limit: this.itemsPorPagina,
-    offset: (this.paginaActual - 1) * this.itemsPorPagina,
-    tipoAccion: this.filtroTipo === 'todas' ? undefined : this.filtroTipo as 'vista' | 'comprada'
-  };
-
-  // Agregar filtros de fecha
-  if (this.filtroFecha !== 'todas') {
-    const { fechaDesde, fechaHasta } = this.getFechaRange(this.filtroFecha);
-    options.fechaDesde = fechaDesde;
-    options.fechaHasta = fechaHasta;
-  }
-
-  this.userService.getUserHistory(options).subscribe({
-    next: (historial) => {
-      if (this.paginaActual === 1) {
-        this.historial = historial;
-      } else {
-        this.historial = [...this.historial, ...historial];
-      }
-      
-      this.hasMore = historial.length === this.itemsPorPagina;
+    if (!this.currentUser) {
       this.loading = false;
-      
-    },
-    error: (error) => {
-      console.error('Error al cargar historial:', error);
-      this.historial = [];
-      this.loading = false;
-      this.toastService.showError('Error al cargar historial');
+      return;
     }
-  });
-}
+
+    this.loading = true;
+
+    // Construir opciones de filtro
+    const options: HistoryOptions = {
+      limit: this.itemsPorPagina,
+      offset: (this.paginaActual - 1) * this.itemsPorPagina,
+      tipoAccion: this.filtroTipo === 'todas' ? undefined : (this.filtroTipo as 'vista' | 'comprada')
+    };
+
+    // Agregar filtros de fecha
+    if (this.filtroFecha !== 'todas') {
+      const { fechaDesde, fechaHasta } = this.getFechaRange(this.filtroFecha);
+      options.fechaDesde = fechaDesde;
+      options.fechaHasta = fechaHasta;
+    }
+
+    this.userService.getUserHistory(options).subscribe({
+      next: (historial) => {
+        if (this.paginaActual === 1) {
+          this.historial = historial;
+        } else {
+          this.historial = [...this.historial, ...historial];
+        }
+
+        this.hasMore = historial.length === this.itemsPorPagina;
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error al cargar historial:', error);
+        this.historial = [];
+        this.loading = false;
+        this.toastService.showError('Error al cargar historial');
+      }
+    });
+  }
   /**
    *   Obtener rango de fechas según filtro
    */
@@ -128,52 +127,54 @@ export class ActivityHistory implements OnInit {
   verPelicula(peliculaId: number): void {
     //   Agregar al historial automáticamente
     if (this.currentUser) {
-      const pelicula = this.historial.find(h => h.peliculaId === peliculaId);
+      const pelicula = this.historial.find((h) => h.peliculaId === peliculaId);
       if (pelicula) {
-        this.userService.addToHistory(this.currentUser.id, {
-          peliculaId: pelicula.peliculaId,
-          titulo: pelicula.titulo,
-          poster: pelicula.poster,
-          genero: pelicula.genero,
-          anio: pelicula.anio,
-          fechaVista: new Date().toISOString(),
-          tipoAccion: 'vista'
-        }).subscribe({
-          error: (error) => {
-            console.error('Error al agregar al historial:', error);
-          }
-        });
+        this.userService
+          .addToHistory(this.currentUser.id, {
+            peliculaId: pelicula.peliculaId,
+            titulo: pelicula.titulo,
+            poster: pelicula.poster,
+            genero: pelicula.genero,
+            anio: pelicula.anio,
+            fechaVista: new Date().toISOString(),
+            tipoAccion: 'vista'
+          })
+          .subscribe({
+            error: (error) => {
+              console.error('Error al agregar al historial:', error);
+            }
+          });
       }
     }
-    
+
     this.router.navigate(['/movie', peliculaId]);
   }
 
   /**
    *   Limpiar historial usando API
    */
- clearHistory(): void {
-  if (!this.currentUser) return;
-  
-  if (confirm('¿Estás seguro de que quieres eliminar todo tu historial?')) {
-    this.userService.clearHistory(this.currentUser.id).subscribe({
-      next: (success) => {
-        if (success) {
-          this.historial = [];
-          this.paginaActual = 1;
-          this.hasMore = false;
-          this.toastService.showSuccess('Historial eliminado correctamente');
-        } else {
+  clearHistory(): void {
+    if (!this.currentUser) return;
+
+    if (confirm('¿Estás seguro de que quieres eliminar todo tu historial?')) {
+      this.userService.clearHistory(this.currentUser.id).subscribe({
+        next: (success) => {
+          if (success) {
+            this.historial = [];
+            this.paginaActual = 1;
+            this.hasMore = false;
+            this.toastService.showSuccess('Historial eliminado correctamente');
+          } else {
+            this.toastService.showError('Error al eliminar el historial');
+          }
+        },
+        error: (error) => {
+          console.error('Error al limpiar historial:', error);
           this.toastService.showError('Error al eliminar el historial');
         }
-      },
-      error: (error) => {
-        console.error('Error al limpiar historial:', error);
-        this.toastService.showError('Error al eliminar el historial');
-      }
-    });
+      });
+    }
   }
-}
 
   /**
    *   Cambiar página (ahora recarga desde API)
@@ -210,7 +211,7 @@ export class ActivityHistory implements OnInit {
     const diffMinutes = Math.floor(diffMs / (1000 * 60));
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    
+
     if (diffMinutes < 60) {
       return diffMinutes <= 1 ? 'Hace un momento' : `Hace ${diffMinutes} minutos`;
     } else if (diffHours < 24) {
@@ -224,9 +225,12 @@ export class ActivityHistory implements OnInit {
 
   getTipoText(tipo: string): string {
     switch (tipo) {
-      case 'vista': return 'Vista';
-      case 'comprada': return 'Comprada';
-      default: return tipo;
+      case 'vista':
+        return 'Vista';
+      case 'comprada':
+        return 'Comprada';
+      default:
+        return tipo;
     }
   }
 }

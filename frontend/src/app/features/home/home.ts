@@ -1,8 +1,8 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
-import { Subscription,forkJoin,of } from 'rxjs';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Pelicula,ProximoEstreno,MovieApi } from '../movies/movie-api';
-import { ShowtimeApi,FuncionCine } from '../booking/showtime-api';
+import { Pelicula, ProximoEstreno, MovieApi } from '../movies/movie-api';
+import { ShowtimeApi, FuncionCine } from '../booking/showtime-api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { PosterTint } from '../../shared/poster-tint';
 import { RouterLink } from '@angular/router';
@@ -11,11 +11,11 @@ import { RevealOnView } from '../../shared/motion';
 import { SlicePipe, DecimalPipe } from '@angular/common';
 
 @Component({
-    selector: 'app-home',
-    templateUrl: './home.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './home.css',
-    imports: [PosterTint, RouterLink, PosterTransition, ImageFallback, RevealOnView, SlicePipe, DecimalPipe]
+  selector: 'app-home',
+  templateUrl: './home.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './home.css',
+  imports: [PosterTint, RouterLink, PosterTransition, ImageFallback, RevealOnView, SlicePipe, DecimalPipe]
 })
 export class Home implements OnInit, OnDestroy {
   peliculas: Pelicula[] = [];
@@ -44,7 +44,7 @@ export class Home implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subs.forEach(s => s.unsubscribe());
+    this.subs.forEach((s) => s.unsubscribe());
   }
 
   cargar(): void {
@@ -62,52 +62,55 @@ export class Home implements OnInit, OnDestroy {
       }
       this.peliculas = peliculas;
       this.funciones = funciones
-        .filter(f => f.activo !== false && this.inicio(f) > Date.now())
+        .filter((f) => f.activo !== false && this.inicio(f) > Date.now())
         .sort((a, b) => this.inicio(a) - this.inicio(b));
       this.proximos = proximos.slice(0, 6);
 
       // Abren el telón las que más funciones tienen: son las que el cine está empujando
-      const cuantas = (p: Pelicula) => this.funciones.filter(f => f.peliculaId === p.id).length;
-      this.destacadas = [...peliculas]
-        .sort((a, b) => cuantas(b) - cuantas(a) || b.rating - a.rating)
-        .slice(0, 5);
+      const cuantas = (p: Pelicula) => this.funciones.filter((f) => f.peliculaId === p.id).length;
+      this.destacadas = [...peliculas].sort((a, b) => cuantas(b) - cuantas(a) || b.rating - a.rating).slice(0, 5);
       this.elegir(this.destacadas[0] ?? null);
 
-      this.dias = [...new Set(this.funciones.map(f => this.dia(f)))].slice(0, 7);
+      this.dias = [...new Set(this.funciones.map((f) => this.dia(f)))].slice(0, 7);
       // De noche a hoy le quedan una o dos películas: se abre en el primer día con programa de verdad
-      const variedad = (dia: string) => new Set(this.funciones.filter(f => this.dia(f) === dia).map(f => f.peliculaId)).size;
-      this.elegirDia(this.dias.find(d => variedad(d) >= 5) ?? this.dias[0] ?? '');
+      const variedad = (dia: string) =>
+        new Set(this.funciones.filter((f) => this.dia(f) === dia).map((f) => f.peliculaId)).size;
+      this.elegirDia(this.dias.find((d) => variedad(d) >= 5) ?? this.dias[0] ?? '');
       this.cargando = false;
     });
     this.subs.push(s);
 
     if (this.authService.isAuthenticated) {
-      this.subs.push(this.movieService.getRecommendations().pipe(catchError(() => of([] as Pelicula[])))
-        .subscribe(r => (this.recomendadas = r.slice(0, 6))));
+      this.subs.push(
+        this.movieService
+          .getRecommendations()
+          .pipe(catchError(() => of([] as Pelicula[])))
+          .subscribe((r) => (this.recomendadas = r.slice(0, 6)))
+      );
     }
   }
 
   /** Abre una franja del telón. */
   elegir(p: Pelicula | null): void {
     this.destacada = p;
-    const propias = p ? this.funciones.filter(f => f.peliculaId === p.id) : [];
+    const propias = p ? this.funciones.filter((f) => f.peliculaId === p.id) : [];
     const primera = propias[0] && this.dia(propias[0]);
-    this.funcionesDestacada = propias.filter(f => this.dia(f) === primera).slice(0, 4);
+    this.funcionesDestacada = propias.filter((f) => this.dia(f) === primera).slice(0, 4);
   }
 
   /** Programa de un día: cada película con sus horas. Sin funciones cargadas, muestra la cartelera sola. */
   elegirDia(dia: string): void {
     this.diaElegido = dia;
     if (!dia) {
-      this.programa = this.peliculas.slice(0, 10).map(pelicula => ({ pelicula, horas: [] }));
+      this.programa = this.peliculas.slice(0, 10).map((pelicula) => ({ pelicula, horas: [] }));
       return;
     }
     this.programa = this.peliculas
-      .map(pelicula => ({
+      .map((pelicula) => ({
         pelicula,
-        horas: this.funciones.filter(f => f.peliculaId === pelicula.id && this.dia(f) === dia)
+        horas: this.funciones.filter((f) => f.peliculaId === pelicula.id && this.dia(f) === dia)
       }))
-      .filter(x => x.horas.length)
+      .filter((x) => x.horas.length)
       .sort((a, b) => b.horas.length - a.horas.length || b.pelicula.rating - a.pelicula.rating)
       .slice(0, 10);
   }

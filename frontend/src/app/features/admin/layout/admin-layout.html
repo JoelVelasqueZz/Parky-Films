@@ -1,22 +1,48 @@
 <div class="admin">
-
   <aside class="lateral" aria-label="Administración">
     <p class="lateral-titulo">Administración</p>
 
     <nav class="lateral-grupo" aria-label="Contenido">
-      <a [routerLink]="['/admin/dashboard']" routerLinkActive="activo" (click)="setCurrentSection('Resumen')">Resumen</a>
-      <a [routerLink]="['/admin/movies']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Películas')">Películas <span>{{ getTotalMovies() }}</span></a>
-      <a [routerLink]="['/admin/coming-soon']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Próximos Estrenos')">Próximos estrenos <span>{{ getTotalComingSoon() }}</span></a>
-      <a [routerLink]="['/admin/functions']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Funciones')">Funciones <span>{{ getTotalFunctions() }}</span></a>
-      <a [routerLink]="['/admin/bar']" routerLinkActive="activo" (click)="setCurrentSection('Gestión del Bar')">Bar <span>{{ getTotalBarProducts() }}</span></a>
-      <a [routerLink]="['/admin/rewards']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Recompensas')">Recompensas <span>{{ getTotalRewards() }}</span></a>
-      <a [routerLink]="['/admin/users']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Usuarios')">Usuarios <span>{{ getTotalUsers() }}</span></a>
+      <a [routerLink]="['/admin/dashboard']" routerLinkActive="activo" (click)="setCurrentSection('Resumen')"
+        >Resumen</a
+      >
+      <a [routerLink]="['/admin/movies']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Películas')"
+        >Películas <span>{{ getTotalMovies() }}</span></a
+      >
+      <a
+        [routerLink]="['/admin/coming-soon']"
+        routerLinkActive="activo"
+        (click)="setCurrentSection('Gestión de Próximos Estrenos')"
+        >Próximos estrenos <span>{{ getTotalComingSoon() }}</span></a
+      >
+      <a
+        [routerLink]="['/admin/functions']"
+        routerLinkActive="activo"
+        (click)="setCurrentSection('Gestión de Funciones')"
+        >Funciones <span>{{ getTotalFunctions() }}</span></a
+      >
+      <a [routerLink]="['/admin/bar']" routerLinkActive="activo" (click)="setCurrentSection('Gestión del Bar')"
+        >Bar <span>{{ getTotalBarProducts() }}</span></a
+      >
+      <a
+        [routerLink]="['/admin/rewards']"
+        routerLinkActive="activo"
+        (click)="setCurrentSection('Gestión de Recompensas')"
+        >Recompensas <span>{{ getTotalRewards() }}</span></a
+      >
+      <a [routerLink]="['/admin/users']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Usuarios')"
+        >Usuarios <span>{{ getTotalUsers() }}</span></a
+      >
     </nav>
 
     <nav class="lateral-grupo" aria-label="Sistema">
       <p class="lateral-sub">Sistema</p>
-      <a [routerLink]="['/admin/config']" routerLinkActive="activo" (click)="setCurrentSection('Configuración')">Configuración</a>
-      <a [routerLink]="['/admin/logs']" routerLinkActive="activo" (click)="setCurrentSection('Logs del Sistema')">Registros</a>
+      <a [routerLink]="['/admin/config']" routerLinkActive="activo" (click)="setCurrentSection('Configuración')"
+        >Configuración</a
+      >
+      <a [routerLink]="['/admin/logs']" routerLinkActive="activo" (click)="setCurrentSection('Logs del Sistema')"
+        >Registros</a
+      >
     </nav>
 
     <div class="lateral-grupo">
@@ -39,7 +65,9 @@
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="refreshData()" [disabled]="refreshing">
           {{ refreshing ? 'Actualizando…' : 'Actualizar' }}
         </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="viewSystemStatus()">Estado del sistema</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="viewSystemStatus()">
+          Estado del sistema
+        </button>
         <button type="button" class="btn btn-outline-secondary btn-sm" [routerLink]="['/home']">Ver sitio</button>
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="logout()">Salir</button>
       </div>

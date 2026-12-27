@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable,of,throwError } from 'rxjs';
-import { catchError,map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { CartItem } from './cart-store';
 import { environment } from '../../../environments/environment';
 
@@ -11,10 +11,7 @@ import { environment } from '../../../environments/environment';
 export class OrderApi {
   private readonly API_URL = `${environment.apiUrl}/orders`;
 
-  constructor(
-    private http: HttpClient
-  ) {
-  }
+  constructor(private http: HttpClient) {}
 
   // ==================== MÉTODOS DE CHECKOUT ====================
 
@@ -23,9 +20,9 @@ export class OrderApi {
    */
   initializeCheckout(cartItems: CartItem[]): Observable<CheckoutResponse> {
     const payload = { cartItems: this.formatCartItemsForAPI(cartItems) };
-    
+
     return this.http.post<ApiResponse<CheckoutData>>(`${this.API_URL}/checkout/initialize`, payload).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return {
             success: true,
@@ -39,7 +36,7 @@ export class OrderApi {
           message: response.message || 'Error al inicializar checkout'
         };
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al inicializar checkout:', error);
         return of({
           success: false,
@@ -55,15 +52,15 @@ export class OrderApi {
    */
   validateAvailability(cartItems: CartItem[]): Observable<AvailabilityResponse> {
     const payload = { cartItems: this.formatCartItemsForAPI(cartItems) };
-    
+
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/validate`, payload).pipe(
-      map(response => ({
+      map((response) => ({
         success: response.success,
         available: response.data?.available || false,
         items: response.data?.items || [],
         errors: response.data?.errors || []
       })),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al validar disponibilidad:', error);
         return of({
           success: false,
@@ -80,9 +77,9 @@ export class OrderApi {
    */
   applyPointsToCheckout(puntosAUsar: number, total: number): Observable<PointsApplicationResponse> {
     const payload = { puntosAUsar, total };
-    
+
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/apply-points`, payload).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return {
             success: true,
@@ -100,7 +97,7 @@ export class OrderApi {
           message: response.message || 'Error al aplicar puntos'
         };
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al aplicar puntos:', error);
         return of({
           success: false,
@@ -117,9 +114,8 @@ export class OrderApi {
    * Procesar pago final
    */
   processPayment(paymentData: PaymentData): Observable<PaymentResponse> {
-    
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/process`, paymentData).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return {
             success: true,
@@ -141,7 +137,7 @@ export class OrderApi {
           message: response.message || 'Error al procesar pago'
         };
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al procesar pago:', error);
         return of({
           success: false,
@@ -163,10 +159,10 @@ export class OrderApi {
    */
   getUserOrders(page: number = 1, limit: number = 20): Observable<Order[]> {
     const params = { page: page.toString(), limit: limit.toString() };
-    
+
     return this.http.get<ApiResponse<Order[]>>(`${this.API_URL}`, { params }).pipe(
-      map(response => response.success ? response.data : []),
-      catchError(error => {
+      map((response) => (response.success ? response.data : [])),
+      catchError((error) => {
         console.error('Error al obtener órdenes:', error);
         return throwError(() => error);
       })
@@ -177,10 +173,9 @@ export class OrderApi {
    * Obtener orden específica por ID
    */
   getOrderById(orderId: string): Observable<OrderDetails | null> {
-    
     return this.http.get<ApiResponse<OrderDetails>>(`${this.API_URL}/${orderId}`).pipe(
-      map(response => response.success ? response.data : null),
-      catchError(error => {
+      map((response) => (response.success ? response.data : null)),
+      catchError((error) => {
         console.error('Error al obtener orden:', error);
         return of(null);
       })
@@ -191,10 +186,9 @@ export class OrderApi {
    * Obtener estadísticas de órdenes del usuario
    */
   getOrderStats(): Observable<OrderStats> {
-    
     return this.http.get<ApiResponse<OrderStats>>(`${this.API_URL}/stats`).pipe(
-      map(response => response.success ? response.data : this.getDefaultOrderStats()),
-      catchError(error => {
+      map((response) => (response.success ? response.data : this.getDefaultOrderStats())),
+      catchError((error) => {
         console.error('Error al obtener estadísticas de órdenes:', error);
         return of(this.getDefaultOrderStats());
       })
@@ -205,10 +199,9 @@ export class OrderApi {
    * Cancelar orden
    */
   cancelOrder(orderId: string): Observable<boolean> {
-    
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/${orderId}/cancel`, {}).pipe(
-      map(response => response.success),
-      catchError(error => {
+      map((response) => response.success),
+      catchError((error) => {
         console.error('Error al cancelar orden:', error);
         return of(false);
       })
@@ -220,12 +213,12 @@ export class OrderApi {
    */
   getStatusText(estado: string): string {
     const texts: { [key: string]: string } = {
-      'completada': 'Completada',
-      'pendiente': 'Pendiente',
-      'cancelada': 'Cancelada',
-      'reembolsada': 'Reembolsada'
+      completada: 'Completada',
+      pendiente: 'Pendiente',
+      cancelada: 'Cancelada',
+      reembolsada: 'Reembolsada'
     };
-    
+
     return texts[estado] || estado;
   }
 
@@ -240,12 +233,12 @@ export class OrderApi {
    * Calcular total de items en una orden
    */
   getTotalItems(order: Order): number {
-  //   Sumar las cantidades reales, no contar registros
-  const totalEntradas = order.total_entradas || 0;
-  const totalProductosBar = order.total_productos_bar || 0;
+    //   Sumar las cantidades reales, no contar registros
+    const totalEntradas = order.total_entradas || 0;
+    const totalProductosBar = order.total_productos_bar || 0;
 
-  return totalEntradas + totalProductosBar;
-}
+    return totalEntradas + totalProductosBar;
+  }
 
   /**
    * Formatear fecha para mostrar
@@ -276,7 +269,7 @@ export class OrderApi {
    * Formatear items del carrito para la API
    */
   private formatCartItemsForAPI(cartItems: CartItem[]): any[] {
-    return cartItems.map(item => {
+    return cartItems.map((item) => {
       const formattedItem: any = {
         tipo: item.tipo,
         cantidad: item.cantidad,
@@ -309,7 +302,7 @@ export class OrderApi {
           categoria: item.barProduct.categoria,
           precio: item.barProduct.precio
         };
-        
+
         if (item.barOptions) {
           formattedItem.barOptions = {
             tamano: item.barOptions.tamano,
@@ -396,7 +389,7 @@ export interface PaymentData {
   telefono_cliente?: string;
   metodo_pago: 'tarjeta' | 'paypal';
   cartItems: any[];
-  
+
   // Para PayPal
   paypal?: {
     transaction_id: string;
@@ -428,14 +421,14 @@ export interface Order {
   id: string;
   total: number;
   subtotal: number;
-  impuestos?: number;  //   campo opcional para impuestos
+  impuestos?: number; //   campo opcional para impuestos
   estado: 'pendiente' | 'completada' | 'cancelada' | 'reembolsada';
   metodo_pago: string;
   fecha_creacion: string;
   total_entradas: number;
   total_productos_bar: number;
 }
- 
+
 export interface OrderDetails extends Order {
   impuestos: number;
   cargo_servicio: number;

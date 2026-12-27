@@ -1,9 +1,11 @@
 <section class="pagina">
-
   <div class="pagina-titulo">
-    <h1>Carrito @if (!cargando && cartItems.length > 0) {
-      <span class="cuenta-total">{{ getTotalItems() }}</span>
-    }</h1>
+    <h1>
+      Carrito
+      @if (!cargando && cartItems.length > 0) {
+        <span class="cuenta-total">{{ getTotalItems() }}</span>
+      }
+    </h1>
   </div>
 
   @if (cargando) {
@@ -31,13 +33,20 @@
             <li class="linea">
               <!-- Entrada -->
               @if (item.tipo === 'pelicula' && item.pelicula) {
-                <img class="poster linea-poster" [src]="item.pelicula.poster" [alt]="'Póster de ' + item.pelicula.titulo">
+                <img
+                  class="poster linea-poster"
+                  [src]="item.pelicula.poster"
+                  [alt]="'Póster de ' + item.pelicula.titulo"
+                />
                 <div class="linea-info">
                   <h2 class="linea-nombre">{{ item.pelicula.titulo }}</h2>
-                  <p class="linea-datos">{{ formatearFecha(item.funcion?.fecha || '') }}, {{ (item.funcion?.hora || '') | slice:0:5 }}</p>
+                  <p class="linea-datos">
+                    {{ formatearFecha(item.funcion?.fecha || '') }}, {{ item.funcion?.hora || '' | slice: 0 : 5 }}
+                  </p>
                   <p class="linea-datos">{{ item.funcion?.sala }}, {{ item.funcion?.formato }}</p>
                   <p class="linea-datos linea-tipo">
-                    {{ item.cantidad }} entrada{{ item.cantidad !== 1 ? 's' : '' }} de {{ item.precio | currency:'USD' }}
+                    {{ item.cantidad }} entrada{{ item.cantidad !== 1 ? 's' : '' }} de
+                    {{ item.precio | currency: 'USD' }}
                     @if (item.precio > (item.funcion?.precio || 0)) {
                       <span class="vip-tag">incluye VIP</span>
                     }
@@ -47,7 +56,7 @@
               }
               <!-- Producto del bar -->
               @if (item.tipo === 'bar' && item.barProduct) {
-                <img class="linea-foto" appImagen [src]="item.barProduct.imagen" [alt]="item.barProduct.nombre">
+                <img class="linea-foto" appImagen [src]="item.barProduct.imagen" [alt]="item.barProduct.nombre" />
                 <div class="linea-info">
                   <h2 class="linea-nombre">{{ getItemDisplayName(item) }}</h2>
                   <p class="linea-datos">{{ item.barProduct.categoria }}</p>
@@ -57,11 +66,25 @@
                   @if (item.barOptions?.notas) {
                     <p class="linea-datos">Nota: {{ item.barOptions?.notas }}</p>
                   }
-                  <p class="linea-datos linea-tipo">{{ item.precio | currency:'USD' }} c/u</p>
+                  <p class="linea-datos linea-tipo">{{ item.precio | currency: 'USD' }} c/u</p>
                   <div class="stepper" role="group" [attr.aria-label]="'Cantidad de ' + getItemDisplayName(item)">
-                    <button type="button" (click)="cambiarCantidad(item.id, item.cantidad - 1)" [disabled]="item.cantidad <= 1" aria-label="Quitar una unidad"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                    <button
+                      type="button"
+                      (click)="cambiarCantidad(item.id, item.cantidad - 1)"
+                      [disabled]="item.cantidad <= 1"
+                      aria-label="Quitar una unidad"
+                    >
+                      <i class="fas fa-minus" aria-hidden="true"></i>
+                    </button>
                     <output>{{ item.cantidad }}</output>
-                    <button type="button" (click)="cambiarCantidad(item.id, item.cantidad + 1)" [disabled]="item.cantidad >= 10" aria-label="Agregar una unidad"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                    <button
+                      type="button"
+                      (click)="cambiarCantidad(item.id, item.cantidad + 1)"
+                      [disabled]="item.cantidad >= 10"
+                      aria-label="Agregar una unidad"
+                    >
+                      <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
                   </div>
                 </div>
               }
@@ -73,8 +96,10 @@
                 </div>
               }
               <div class="linea-lado">
-                <b class="linea-subtotal">{{ item.subtotal | currency:'USD' }}</b>
-                <button type="button" class="quitar" (click)="eliminarItem(item.id)" aria-label="Quitar del carrito">Quitar</button>
+                <b class="linea-subtotal">{{ item.subtotal | currency: 'USD' }}</b>
+                <button type="button" class="quitar" (click)="eliminarItem(item.id)" aria-label="Quitar del carrito">
+                  Quitar
+                </button>
               </div>
             </li>
           }
@@ -90,14 +115,31 @@
         <h2 class="h3">Resumen</h2>
         <dl class="desglose">
           @if (tienePeliculas() && tieneProductosBar()) {
-            <div><dt>Entradas ({{ getTotalPeliculas() }})</dt><dd>{{ getSubtotalPeliculas() | currency:'USD' }}</dd></div>
-            <div><dt>Bar ({{ getTotalProductosBar() }})</dt><dd>{{ getSubtotalBar() | currency:'USD' }}</dd></div>
+            <div>
+              <dt>Entradas ({{ getTotalPeliculas() }})</dt>
+              <dd>{{ getSubtotalPeliculas() | currency: 'USD' }}</dd>
+            </div>
+            <div>
+              <dt>Bar ({{ getTotalProductosBar() }})</dt>
+              <dd>{{ getSubtotalBar() | currency: 'USD' }}</dd>
+            </div>
           }
-          <div><dt>Subtotal</dt><dd>{{ getTotal() | currency:'USD' }}</dd></div>
-          <div><dt>Cargo por servicio</dt><dd>{{ getServiceFee() | currency:'USD' }}</dd></div>
-          <div class="impuestos"><dt>Impuestos incluidos</dt><dd>{{ getTaxes() | currency:'USD' }}</dd></div>
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ getTotal() | currency: 'USD' }}</dd>
+          </div>
+          <div>
+            <dt>Cargo por servicio</dt>
+            <dd>{{ getServiceFee() | currency: 'USD' }}</dd>
+          </div>
+          <div class="impuestos">
+            <dt>Impuestos incluidos</dt>
+            <dd>{{ getTaxes() | currency: 'USD' }}</dd>
+          </div>
         </dl>
-        <p class="total"><span>Total</span><b>{{ getFinalTotal() | currency:'USD' }}</b></p>
+        <p class="total">
+          <span>Total</span><b>{{ getFinalTotal() | currency: 'USD' }}</b>
+        </p>
         <button class="btn btn-primary btn-lg w-100" (click)="procederAlPago()" [disabled]="procesandoPago">
           {{ procesandoPago ? 'Procesando…' : 'Ir a pagar' }}
         </button>

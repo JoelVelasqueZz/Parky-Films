@@ -1,5 +1,5 @@
-import { Component,Input,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { CommentApi,Comment,CommentStats,CreateCommentData,CommentReply,CreateReplyData } from '../comment-api';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { CommentApi, Comment, CommentStats, CreateCommentData, CommentReply, CreateReplyData } from '../comment-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { RevealOnView } from '../../../shared/motion';
@@ -7,11 +7,11 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 @Component({
-    selector: 'app-comments',
-    templateUrl: './comments.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./comments.css'],
-    imports: [RevealOnView, ReactiveFormsModule, FormsModule, RouterLink]
+  selector: 'app-comments',
+  templateUrl: './comments.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./comments.css'],
+  imports: [RevealOnView, ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Comments implements OnInit {
   @Input() peliculaId?: number;
@@ -23,7 +23,7 @@ export class Comments implements OnInit {
   estadisticas?: CommentStats;
   loading = false;
   submitting = false;
-  
+
   // Formulario de nuevo comentario
   showForm = false;
   nuevoComentario: CreateCommentData = {
@@ -55,7 +55,9 @@ export class Comments implements OnInit {
 
   // Usuario actual
   // Se lee al vuelo: al recargar la página la sesión se restaura después de crear este componente
-  get currentUser(): any { return this.authService.getCurrentUser(); }
+  get currentUser(): any {
+    return this.authService.getCurrentUser();
+  }
 
   constructor(
     private commentService: CommentApi,
@@ -66,38 +68,36 @@ export class Comments implements OnInit {
   ngOnInit() {
     this.nuevoComentario.tipo = this.tipo;
     this.nuevoComentario.pelicula_id = this.peliculaId;
-    
+
     this.loadComments();
   }
 
   // ==================== CARGAR DATOS ====================
 
   loadComments(): void {
-  if (this.tipo === 'sugerencia' || this.tipo === 'sistema') {
-    this.loadSystemFeedbackWithReactions();
-    return;
-  }
-  
-  if (!this.peliculaId) return;
-  
-  this.loading = true;
-  this.commentService.getByMovieWithReactions(this.peliculaId!, this.currentPage, this.limit)
-    .subscribe({
+    if (this.tipo === 'sugerencia' || this.tipo === 'sistema') {
+      this.loadSystemFeedbackWithReactions();
+      return;
+    }
+
+    if (!this.peliculaId) return;
+
+    this.loading = true;
+    this.commentService.getByMovieWithReactions(this.peliculaId!, this.currentPage, this.limit).subscribe({
       next: (response: any) => {
         if (response.success && response.data) {
           this.comentarios = response.data.comentarios || [];
           this.estadisticas = response.data.estadisticas;
           this.totalPages = response.data.pagination?.totalPages || 1;
-          
+
           //  PROCESAR COMENTARIOS PARA ASEGURAR TIPOS CORRECTOS
-          this.comentarios = this.comentarios.map(comment => ({
+          this.comentarios = this.comentarios.map((comment) => ({
             ...comment,
             total_likes: parseInt(comment.total_likes as any) || 0,
             total_dislikes: parseInt(comment.total_dislikes as any) || 0,
             total_replies: parseInt(comment.total_replies as any) || 0,
             user_reaction: comment.user_reaction || null
           }));
-
         }
         this.loading = false;
       },
@@ -106,63 +106,60 @@ export class Comments implements OnInit {
         this.loading = false;
       }
     });
-}
+  }
   loadSystemFeedbackWithReactions(): void {
     this.loading = true;
-    this.commentService.getSystemFeedbackWithReactions(this.currentPage, this.limit)
-      .subscribe({
-        next: (response: any) => {
-          if (response.success && response.data) {
-            this.comentarios = response.data.sugerencias || [];
-            this.totalPages = response.data.pagination?.totalPages || 1;
-            
-          }
-          this.loading = false;
-        },
-        error: (error: any) => {
-          console.error('Error cargando feedback:', error);
-          this.loading = false;
+    this.commentService.getSystemFeedbackWithReactions(this.currentPage, this.limit).subscribe({
+      next: (response: any) => {
+        if (response.success && response.data) {
+          this.comentarios = response.data.sugerencias || [];
+          this.totalPages = response.data.pagination?.totalPages || 1;
         }
-      });
+        this.loading = false;
+      },
+      error: (error: any) => {
+        console.error('Error cargando feedback:', error);
+        this.loading = false;
+      }
+    });
   }
 
   // ==================== MÉTODOS DE REACCIONES ====================
 
   toggleReaction(commentId: number, tipo: 'like' | 'dislike'): void {
-  if (!this.isAuthenticated()) {
-    this.toastService.showWarning('Debes iniciar sesión para reaccionar');
-    return;
-  }
+    if (!this.isAuthenticated()) {
+      this.toastService.showWarning('Debes iniciar sesión para reaccionar');
+      return;
+    }
 
-  //  PREVENIR MÚLTIPLES CLICS
-  if (this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking) {
-    return;
-  }
+    //  PREVENIR MÚLTIPLES CLICS
+    if (this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking) {
+      return;
+    }
 
-  const comment = this.comentarios.find(c => c.id === commentId);
-  if (!comment) return;
+    const comment = this.comentarios.find((c) => c.id === commentId);
+    if (!comment) return;
 
-  //  INICIALIZAR ESTADO DE REACCIÓN
-  if (!this.reactionStates[commentId]) {
-    this.reactionStates[commentId] = { isLiking: false, isDisliking: false };
-  }
+    //  INICIALIZAR ESTADO DE REACCIÓN
+    if (!this.reactionStates[commentId]) {
+      this.reactionStates[commentId] = { isLiking: false, isDisliking: false };
+    }
 
-  //  MARCAR COMO EN PROGRESO
-  if (tipo === 'like') {
-    this.reactionStates[commentId].isLiking = true;
-  } else {
-    this.reactionStates[commentId].isDisliking = true;
-  }
+    //  MARCAR COMO EN PROGRESO
+    if (tipo === 'like') {
+      this.reactionStates[commentId].isLiking = true;
+    } else {
+      this.reactionStates[commentId].isDisliking = true;
+    }
 
-  //  ENVIAR AL SERVIDOR (SIN ACTUALIZACIÓN OPTIMISTA)
-  this.commentService.addReaction(commentId, tipo)
-    .subscribe({
+    //  ENVIAR AL SERVIDOR (SIN ACTUALIZACIÓN OPTIMISTA)
+    this.commentService.addReaction(commentId, tipo).subscribe({
       next: (response) => {
         if (response.success && response.data) {
           //  ACTUALIZAR CON DATOS REALES DEL SERVIDOR
           comment.total_likes = parseInt(response.data.stats.totalLikes) || 0;
           comment.total_dislikes = parseInt(response.data.stats.totalDislikes) || 0;
-          
+
           //  DETERMINAR REACCIÓN
           if (response.data.action === 'removed') {
             comment.user_reaction = null;
@@ -183,26 +180,26 @@ export class Comments implements OnInit {
         this.resetReactionState(commentId, tipo);
       }
     });
-}
+  }
 
   //  MÉTODO PARA RESETEAR ESTADO DE REACCIÓN
   private resetReactionState(commentId: number, tipo: 'like' | 'dislike'): void {
-  if (this.reactionStates[commentId]) {
-    if (tipo === 'like') {
-      this.reactionStates[commentId].isLiking = false;
-    } else {
-      this.reactionStates[commentId].isDisliking = false;
+    if (this.reactionStates[commentId]) {
+      if (tipo === 'like') {
+        this.reactionStates[commentId].isLiking = false;
+      } else {
+        this.reactionStates[commentId].isDisliking = false;
+      }
     }
   }
-}
   isReactionActive(comment: Comment, tipo: 'like' | 'dislike'): boolean {
-  return comment.user_reaction === tipo && !this.isReactionProcessing(comment.id);
-}
+    return comment.user_reaction === tipo && !this.isReactionProcessing(comment.id);
+  }
 
   //  MÉTODO PARA VERIFICAR SI UNA REACCIÓN ESTÁ EN PROGRESO
   isReactionProcessing(commentId: number): boolean {
-  return this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking || false;
-}
+    return this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking || false;
+  }
 
   // ==================== MÉTODOS DE RESPUESTAS ====================
 
@@ -214,7 +211,7 @@ export class Comments implements OnInit {
       // Si no están visibles, cargarlas
       this.loadReplies(commentId);
     }
-    
+
     this.repliesVisible[commentId] = !this.repliesVisible[commentId];
   }
 
@@ -228,21 +225,20 @@ export class Comments implements OnInit {
     }
 
     this.loadingReplies[commentId] = true;
-    
-    this.commentService.getReplies(commentId, 1, 10)
-      .subscribe({
-        next: (response) => {
-          if (response.success && response.data) {
-            this.repliesData[commentId] = response.data.respuestas || [];
-          }
-          this.loadingReplies[commentId] = false;
-        },
-        error: (error) => {
-          console.error('Error cargando respuestas:', error);
-          this.toastService.showError('Error al cargar respuestas');
-          this.loadingReplies[commentId] = false;
+
+    this.commentService.getReplies(commentId, 1, 10).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.repliesData[commentId] = response.data.respuestas || [];
         }
-      });
+        this.loadingReplies[commentId] = false;
+      },
+      error: (error) => {
+        console.error('Error cargando respuestas:', error);
+        this.toastService.showError('Error al cargar respuestas');
+        this.loadingReplies[commentId] = false;
+      }
+    });
   }
 
   /**
@@ -255,7 +251,7 @@ export class Comments implements OnInit {
     }
 
     this.showReplyForm[commentId] = !this.showReplyForm[commentId];
-    
+
     if (this.showReplyForm[commentId]) {
       // Inicializar formulario
       this.replyForm[commentId] = {
@@ -289,37 +285,36 @@ export class Comments implements OnInit {
 
     this.submittingReply[commentId] = true;
 
-    this.commentService.createReply(commentId, replyData)
-      .subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.toastService.showSuccess('Respuesta enviada exitosamente');
-            
-            // Actualizar contador de respuestas
-            const comment = this.comentarios.find(c => c.id === commentId);
-            if (comment) {
-              comment.total_replies = (comment.total_replies || 0) + 1;
-            }
+    this.commentService.createReply(commentId, replyData).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.toastService.showSuccess('Respuesta enviada exitosamente');
 
-            // Recargar respuestas
-            delete this.repliesData[commentId];
-            this.loadReplies(commentId);
-            this.repliesVisible[commentId] = true;
-
-            // Ocultar formulario
-            this.showReplyForm[commentId] = false;
-            delete this.replyForm[commentId];
-          } else {
-            this.toastService.showError(response.message || 'Error al enviar respuesta');
+          // Actualizar contador de respuestas
+          const comment = this.comentarios.find((c) => c.id === commentId);
+          if (comment) {
+            comment.total_replies = (comment.total_replies || 0) + 1;
           }
-          this.submittingReply[commentId] = false;
-        },
-        error: (error) => {
-          console.error('Error creando respuesta:', error);
-          this.toastService.showError('Error al enviar respuesta');
-          this.submittingReply[commentId] = false;
+
+          // Recargar respuestas
+          delete this.repliesData[commentId];
+          this.loadReplies(commentId);
+          this.repliesVisible[commentId] = true;
+
+          // Ocultar formulario
+          this.showReplyForm[commentId] = false;
+          delete this.replyForm[commentId];
+        } else {
+          this.toastService.showError(response.message || 'Error al enviar respuesta');
         }
-      });
+        this.submittingReply[commentId] = false;
+      },
+      error: (error) => {
+        console.error('Error creando respuesta:', error);
+        this.toastService.showError('Error al enviar respuesta');
+        this.submittingReply[commentId] = false;
+      }
+    });
   }
 
   /**
@@ -330,30 +325,29 @@ export class Comments implements OnInit {
       return;
     }
 
-    this.commentService.deleteReply(replyId)
-      .subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.toastService.showSuccess('Respuesta eliminada exitosamente');
-            
-            // Actualizar contador de respuestas
-            const comment = this.comentarios.find(c => c.id === commentId);
-            if (comment && comment.total_replies) {
-              comment.total_replies = comment.total_replies - 1;
-            }
+    this.commentService.deleteReply(replyId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.toastService.showSuccess('Respuesta eliminada exitosamente');
 
-            // Recargar respuestas
-            delete this.repliesData[commentId];
-            this.loadReplies(commentId);
-          } else {
-            this.toastService.showError(response.message || 'Error al eliminar respuesta');
+          // Actualizar contador de respuestas
+          const comment = this.comentarios.find((c) => c.id === commentId);
+          if (comment && comment.total_replies) {
+            comment.total_replies = comment.total_replies - 1;
           }
-        },
-        error: (error) => {
-          console.error('Error eliminando respuesta:', error);
-          this.toastService.showError('Error al eliminar respuesta');
+
+          // Recargar respuestas
+          delete this.repliesData[commentId];
+          this.loadReplies(commentId);
+        } else {
+          this.toastService.showError(response.message || 'Error al eliminar respuesta');
         }
-      });
+      },
+      error: (error) => {
+        console.error('Error eliminando respuesta:', error);
+        this.toastService.showError('Error al eliminar respuesta');
+      }
+    });
   }
 
   /**
@@ -377,29 +371,28 @@ export class Comments implements OnInit {
 
     this.submitting = true;
 
-    this.commentService.create(this.nuevoComentario)
-      .subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.toastService.showSuccess('Comentario creado exitosamente');
-            this.resetForm();
-            this.showForm = false;
-            this.loadComments();
-          } else {
-            this.toastService.showError(response.message || 'Error al crear comentario');
-          }
-          this.submitting = false;
-        },
-        error: (error) => {
-          console.error('Error creating comment:', error);
-          if (error.error?.message) {
-            this.toastService.showError(error.error.message);
-          } else {
-            this.toastService.showError('Error al crear comentario');
-          }
-          this.submitting = false;
+    this.commentService.create(this.nuevoComentario).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.toastService.showSuccess('Comentario creado exitosamente');
+          this.resetForm();
+          this.showForm = false;
+          this.loadComments();
+        } else {
+          this.toastService.showError(response.message || 'Error al crear comentario');
         }
-      });
+        this.submitting = false;
+      },
+      error: (error) => {
+        console.error('Error creating comment:', error);
+        if (error.error?.message) {
+          this.toastService.showError(error.error.message);
+        } else {
+          this.toastService.showError('Error al crear comentario');
+        }
+        this.submitting = false;
+      }
+    });
   }
 
   validateForm(): boolean {
@@ -423,7 +416,10 @@ export class Comments implements OnInit {
       return false;
     }
 
-    if (this.tipo === 'pelicula' && (!this.nuevoComentario.puntuacion || this.nuevoComentario.puntuacion < 1 || this.nuevoComentario.puntuacion > 5)) {
+    if (
+      this.tipo === 'pelicula' &&
+      (!this.nuevoComentario.puntuacion || this.nuevoComentario.puntuacion < 1 || this.nuevoComentario.puntuacion > 5)
+    ) {
       this.toastService.showWarning('Debes seleccionar una puntuación entre 1 y 5 estrellas');
       return false;
     }
@@ -476,24 +472,23 @@ export class Comments implements OnInit {
 
     this.submitting = true;
 
-    this.commentService.update(this.editingComment.id, this.editForm)
-      .subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.toastService.showSuccess('Comentario actualizado exitosamente');
-            this.cancelEdit();
-            this.loadComments();
-          } else {
-            this.toastService.showError(response.message || 'Error al actualizar comentario');
-          }
-          this.submitting = false;
-        },
-        error: (error) => {
-          console.error('Error updating comment:', error);
-          this.toastService.showError('Error al actualizar comentario');
-          this.submitting = false;
+    this.commentService.update(this.editingComment.id, this.editForm).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.toastService.showSuccess('Comentario actualizado exitosamente');
+          this.cancelEdit();
+          this.loadComments();
+        } else {
+          this.toastService.showError(response.message || 'Error al actualizar comentario');
         }
-      });
+        this.submitting = false;
+      },
+      error: (error) => {
+        console.error('Error updating comment:', error);
+        this.toastService.showError('Error al actualizar comentario');
+        this.submitting = false;
+      }
+    });
   }
 
   deleteComment(comment: Comment) {
@@ -506,21 +501,20 @@ export class Comments implements OnInit {
       return;
     }
 
-    this.commentService.delete(comment.id)
-      .subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.toastService.showSuccess('Comentario eliminado exitosamente');
-            this.loadComments();
-          } else {
-            this.toastService.showError(response.message || 'Error al eliminar comentario');
-          }
-        },
-        error: (error) => {
-          console.error('Error deleting comment:', error);
-          this.toastService.showError('Error al eliminar comentario');
+    this.commentService.delete(comment.id).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.toastService.showSuccess('Comentario eliminado exitosamente');
+          this.loadComments();
+        } else {
+          this.toastService.showError(response.message || 'Error al eliminar comentario');
         }
-      });
+      },
+      error: (error) => {
+        console.error('Error deleting comment:', error);
+        this.toastService.showError('Error al eliminar comentario');
+      }
+    });
   }
 
   changePage(page: number) {

@@ -1,9 +1,11 @@
 <section class="pagina">
-
   <div class="pagina-titulo">
-    <h1>Próximos estrenos @if (estrenos.length) {
-      <span class="cuenta-total">{{ estrenos.length }}</span>
-    }</h1>
+    <h1>
+      Próximos estrenos
+      @if (estrenos.length) {
+        <span class="cuenta-total">{{ estrenos.length }}</span>
+      }
+    </h1>
     @if (authService.isAdmin()) {
       <button class="btn btn-outline-secondary" (click)="irAAdminComingSoon()">Administrar estrenos</button>
     }
@@ -12,11 +14,16 @@
   <!-- El más cercano -->
   @if (proximo; as e) {
     <article class="proximo sala" [appTono]="e.poster">
-      <a class="proximo-poster" appViajaPoster (click)="verDetalles(e)" tabindex="-1" aria-hidden="true"><img class="poster" [src]="e.poster" alt=""></a>
+      <a class="proximo-poster" appViajaPoster (click)="verDetalles(e)" tabindex="-1" aria-hidden="true"
+        ><img class="poster" [src]="e.poster" alt=""
+      /></a>
       <div class="proximo-cuerpo">
         <p class="cuenta-atras">{{ cuentaAtras(e.fechaEstreno) }}</p>
         <h2>{{ e.titulo }}</h2>
-        <p class="proximo-meta"><span>{{ formatearFecha(e.fechaEstreno) }}</span><span>{{ e.genero }}</span><span>{{ e.duracion }}</span></p>
+        <p class="proximo-meta">
+          <span>{{ formatearFecha(e.fechaEstreno) }}</span><span>{{ e.genero }}</span
+          ><span>{{ e.duracion }}</span>
+        </p>
         <p class="proximo-sinopsis">{{ e.sinopsis }}</p>
         <button type="button" class="btn btn-primary btn-lg" (click)="verDetalles(e)">Ver tráiler</button>
       </div>
@@ -26,17 +33,31 @@
   <!-- Calendario por mes -->
   @for (mes of mesesOrdenados; track mes) {
     <section class="mes" [attr.aria-label]="mes">
-      <h2 class="mes-titulo">{{ partesMes(mes).nombre }} <span>{{ partesMes(mes).anio }}</span></h2>
+      <h2 class="mes-titulo">
+        {{ partesMes(mes).nombre }} <span>{{ partesMes(mes).anio }}</span>
+      </h2>
       <div class="estrenos">
         @for (estreno of estrenosPorMes[mes]; track estreno) {
           <article class="estreno">
-            <a class="peli-marco" appViajaPoster (click)="verDetalles(estreno)" (keydown.enter)="verDetalles(estreno)" tabindex="0" role="link"
-              [attr.aria-label]="estreno.titulo + ', se estrena el ' + formatearFecha(estreno.fechaEstreno)">
-              <img class="poster" [src]="estreno.poster" alt="" loading="lazy">
-              <span class="hoja-dia" aria-hidden="true"><small>{{ diaSemana(estreno.fechaEstreno) }}</small>{{ diaDelMes(estreno.fechaEstreno) }}</span>
+            <a
+              class="peli-marco"
+              appViajaPoster
+              (click)="verDetalles(estreno)"
+              (keydown.enter)="verDetalles(estreno)"
+              tabindex="0"
+              role="link"
+              [attr.aria-label]="estreno.titulo + ', se estrena el ' + formatearFecha(estreno.fechaEstreno)"
+            >
+              <img class="poster" [src]="estreno.poster" alt="" loading="lazy" />
+              <span class="hoja-dia" aria-hidden="true"
+                ><small>{{ diaSemana(estreno.fechaEstreno) }}</small
+                >{{ diaDelMes(estreno.fechaEstreno) }}</span
+              >
             </a>
             <h3 class="peli-titulo">{{ estreno.titulo }}</h3>
-            <p class="peli-datos"><span>{{ estreno.genero }}, {{ estreno.duracion }}</span></p>
+            <p class="peli-datos">
+              <span>{{ estreno.genero }}, {{ estreno.duracion }}</span>
+            </p>
           </article>
         }
       </div>

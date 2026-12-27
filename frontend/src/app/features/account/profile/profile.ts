@@ -1,8 +1,8 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthSession,Usuario } from '../../../core/auth/auth-session';
-import { UserApi,UpdateProfileData,UserStats } from '../user-api';
-import { PointsApi,PointsStats } from '../../rewards/points-api';
+import { AuthSession, Usuario } from '../../../core/auth/auth-session';
+import { UserApi, UpdateProfileData, UserStats } from '../user-api';
+import { PointsApi, PointsStats } from '../../rewards/points-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CommentApi } from '../../comments/comment-api';
 import { Pricing } from '../../booking/pricing';
@@ -10,11 +10,11 @@ import { PasswordResetApi } from '../../auth/password-reset-api';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
-    selector: 'app-profile',
-    templateUrl: './profile.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./profile.css'],
-    imports: [ReactiveFormsModule, FormsModule, RouterLink]
+  selector: 'app-profile',
+  templateUrl: './profile.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./profile.css'],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Profile implements OnInit {
   currentUser: Usuario | null = null;
@@ -28,32 +28,33 @@ export class Profile implements OnInit {
   userCommentsLimit = 5;
 
   realFavoritesCount: number = 0;
-  
+
   // Datos del formulario de edición
   profileForm: UpdateProfileData = {
     nombre: '',
     email: '',
     avatar: ''
   };
-  
+
   // Control de estados
   loading: boolean = false;
   cambioPassword = { actual: '', nueva: '', confirmar: '' };
   errorPassword = '';
   guardandoPassword = false;
   showAvatarOptions: boolean = false;
-  
+
   //   PROPIEDADES PARA PUNTOS
   userPoints: number = 0;
-  
+
   // Opciones de avatares predefinidos
   private static readonly COLORES_AVATAR = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
 
   // Avatares predefinidos con las iniciales del usuario
   get avatarOptions(): string[] {
     const nombre = encodeURIComponent(this.currentUser?.nombre || 'Usuario');
-    return Profile.COLORES_AVATAR.map(c =>
-      `https://ui-avatars.com/api/?name=${nombre}&background=${c}&color=fff&size=128`);
+    return Profile.COLORES_AVATAR.map(
+      (c) => `https://ui-avatars.com/api/?name=${nombre}&background=${c}&color=fff&size=128`
+    );
   }
 
   constructor(
@@ -74,7 +75,7 @@ export class Profile implements OnInit {
   //  MÉTODO CON CORRECCIONES
   private loadUserData(): void {
     this.currentUser = this.authService.getCurrentUser();
-    
+
     if (this.currentUser) {
       //   Usar Observable correctamente
       this.userService.getUserStats(this.currentUser.id).subscribe({
@@ -126,12 +127,11 @@ export class Profile implements OnInit {
     }
   }
   loadUserComments(): void {
-  if (!this.currentUser) return;
-  
-  this.loadingUserComments = true;
-  
-  this.commentService.getMyCommentsWithReactions(this.userCommentsCurrentPage, this.userCommentsLimit)
-    .subscribe({
+    if (!this.currentUser) return;
+
+    this.loadingUserComments = true;
+
+    this.commentService.getMyCommentsWithReactions(this.userCommentsCurrentPage, this.userCommentsLimit).subscribe({
       next: (response: any) => {
         if (response.success && response.data) {
           this.userComments = response.data.comentarios || [];
@@ -146,57 +146,56 @@ export class Profile implements OnInit {
         this.toastService.showError('Error al cargar comentarios');
       }
     });
-}
-
-toggleUserCommentReaction(commentId: number, tipo: 'like' | 'dislike'): void {
-  if (!this.isLoggedIn()) {
-    this.toastService.showWarning('Debes iniciar sesión para reaccionar');
-    return;
   }
 
-  const comment = this.userComments.find(c => c.id === commentId);
-  if (!comment) return;
-
-  // Optimistic update
-  const wasUserReaction = comment.user_reaction === tipo;
-  const previousReaction = comment.user_reaction;
-  
-  if (wasUserReaction) {
-    comment.user_reaction = null;
-    if (tipo === 'like') {
-      comment.total_likes = (comment.total_likes || 0) - 1;
-    } else {
-      comment.total_dislikes = (comment.total_dislikes || 0) - 1;
+  toggleUserCommentReaction(commentId: number, tipo: 'like' | 'dislike'): void {
+    if (!this.isLoggedIn()) {
+      this.toastService.showWarning('Debes iniciar sesión para reaccionar');
+      return;
     }
-  } else {
-    comment.user_reaction = tipo;
-    
-    if (previousReaction) {
-      if (previousReaction === 'like') {
+
+    const comment = this.userComments.find((c) => c.id === commentId);
+    if (!comment) return;
+
+    // Optimistic update
+    const wasUserReaction = comment.user_reaction === tipo;
+    const previousReaction = comment.user_reaction;
+
+    if (wasUserReaction) {
+      comment.user_reaction = null;
+      if (tipo === 'like') {
         comment.total_likes = (comment.total_likes || 0) - 1;
       } else {
         comment.total_dislikes = (comment.total_dislikes || 0) - 1;
       }
-    }
-    
-    if (tipo === 'like') {
-      comment.total_likes = (comment.total_likes || 0) + 1;
     } else {
-      comment.total_dislikes = (comment.total_dislikes || 0) + 1;
-    }
-  }
+      comment.user_reaction = tipo;
 
-  // Llamar al servicio
-  this.commentService.addReaction(commentId, tipo)
-    .subscribe({
+      if (previousReaction) {
+        if (previousReaction === 'like') {
+          comment.total_likes = (comment.total_likes || 0) - 1;
+        } else {
+          comment.total_dislikes = (comment.total_dislikes || 0) - 1;
+        }
+      }
+
+      if (tipo === 'like') {
+        comment.total_likes = (comment.total_likes || 0) + 1;
+      } else {
+        comment.total_dislikes = (comment.total_dislikes || 0) + 1;
+      }
+    }
+
+    // Llamar al servicio
+    this.commentService.addReaction(commentId, tipo).subscribe({
       next: (response) => {
         if (response.success) {
           comment.total_likes = response.data.stats.totalLikes;
           comment.total_dislikes = response.data.stats.totalDislikes;
-          
+
           this.toastService.showSuccess(
-            response.data.action === 'removed' 
-              ? 'Reacción eliminada' 
+            response.data.action === 'removed'
+              ? 'Reacción eliminada'
               : `¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`
           );
         }
@@ -209,44 +208,44 @@ toggleUserCommentReaction(commentId: number, tipo: 'like' | 'dislike'): void {
         } else if (previousReaction === 'dislike') {
           comment.total_dislikes = (comment.total_dislikes || 0) + 1;
         }
-        
+
         console.error('Error al reaccionar:', error);
         this.toastService.showError('Error al procesar reacción');
       }
     });
-}
-getReactionButtonClass(comment: any, tipo: 'like' | 'dislike'): string {
-  const isActive = comment.user_reaction === tipo;
-  
-  if (tipo === 'like') {
-    return isActive ? 'btn-success' : 'btn-outline-success';
-  } else {
-    return isActive ? 'btn-danger' : 'btn-outline-danger';
   }
-}
-refreshUserComments(): void {
-  this.userCommentsCurrentPage = 1;
-  this.loadUserComments();
-}
-changeUserCommentsPage(page: number): void {
-  if (page >= 1 && page <= this.userCommentsTotalPages) {
-    this.userCommentsCurrentPage = page;
+  getReactionButtonClass(comment: any, tipo: 'like' | 'dislike'): string {
+    const isActive = comment.user_reaction === tipo;
+
+    if (tipo === 'like') {
+      return isActive ? 'btn-success' : 'btn-outline-success';
+    } else {
+      return isActive ? 'btn-danger' : 'btn-outline-danger';
+    }
+  }
+  refreshUserComments(): void {
+    this.userCommentsCurrentPage = 1;
     this.loadUserComments();
   }
-}
-trackByCommentId(index: number, comment: any): number {
-  return comment.id;
-}
+  changeUserCommentsPage(page: number): void {
+    if (page >= 1 && page <= this.userCommentsTotalPages) {
+      this.userCommentsCurrentPage = page;
+      this.loadUserComments();
+    }
+  }
+  trackByCommentId(index: number, comment: any): number {
+    return comment.id;
+  }
 
-getCommentStatusText(estado: string): string {
-  const statusMap: { [key: string]: string } = {
-    'activo': 'Publicado',
-    'moderacion': 'En Moderación',
-    'rechazado': 'Rechazado',
-    'oculto': 'Oculto'
-  };
-  return statusMap[estado] || estado;
-}
+  getCommentStatusText(estado: string): string {
+    const statusMap: { [key: string]: string } = {
+      activo: 'Publicado',
+      moderacion: 'En Moderación',
+      rechazado: 'Rechazado',
+      oculto: 'Oculto'
+    };
+    return statusMap[estado] || estado;
+  }
 
   //  MÉTODO SIMPLE PARA OBTENER EL CONTEO CORRECTO DE FAVORITAS
   getFavoritesCount(): number {
@@ -280,16 +279,16 @@ getCommentStatusText(estado: string): string {
 
   saveProfile(): void {
     if (!this.currentUser) return;
-    
+
     this.loading = true;
-    
+
     // Validaciones básicas
     if (!this.profileForm.nombre?.trim()) {
       this.toastService.showWarning('El nombre es requerido');
       this.loading = false;
       return;
     }
-    
+
     if (!this.profileForm.email?.trim()) {
       this.toastService.showWarning('El email es requerido');
       this.loading = false;
@@ -303,19 +302,21 @@ getCommentStatusText(estado: string): string {
     }
 
     const { passwordActual, ...datos } = this.profileForm;
-    this.userService.updateUser(this.currentUser.id, this.cambiaCorreo ? { ...datos, passwordActual } : datos).subscribe({
-      next: ({ nombre, email, avatar }) => {
-        this.authService.actualizarUsuario({ nombre, email, avatar });
-        this.toastService.showSuccess('Perfil actualizado correctamente');
-        this.editMode = false;
-        this.loadUserData();
-        this.loading = false;
-      },
-      error: (error: Error) => {
-        this.toastService.showError(error.message);
-        this.loading = false;
-      }
-    });
+    this.userService
+      .updateUser(this.currentUser.id, this.cambiaCorreo ? { ...datos, passwordActual } : datos)
+      .subscribe({
+        next: ({ nombre, email, avatar }) => {
+          this.authService.actualizarUsuario({ nombre, email, avatar });
+          this.toastService.showSuccess('Perfil actualizado correctamente');
+          this.editMode = false;
+          this.loadUserData();
+          this.loading = false;
+        },
+        error: (error: Error) => {
+          this.toastService.showError(error.message);
+          this.loading = false;
+        }
+      });
   }
 
   /** Cambiar el correo pide la contraseña actual: con él se puede recuperar la cuenta */
@@ -363,12 +364,12 @@ getCommentStatusText(estado: string): string {
 
   getAccountAge(): string {
     if (!this.currentUser || !this.currentUser.fechaRegistro) return '0 días';
-    
+
     const registroDate = new Date(this.currentUser.fechaRegistro as string);
     const today = new Date();
     const diffTime = Math.abs(today.getTime() - registroDate.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays < 30) {
       return `${diffDays} días`;
     } else if (diffDays < 365) {
@@ -407,27 +408,30 @@ getCommentStatusText(estado: string): string {
     if (!valor) return '';
     const d = new Date(valor);
     if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('es-EC', conHora
-      ? { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }
-      : { day: 'numeric', month: 'long', year: 'numeric' });
+    return d.toLocaleDateString(
+      'es-EC',
+      conHora
+        ? { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+        : { day: 'numeric', month: 'long', year: 'numeric' }
+    );
   }
 
   formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
+    return new Date(dateString).toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
   /**
    * Obtener puntos necesarios para la próxima recompensa
    */
   getNextRewardPoints(): number {
     // Esto podría integrarse con RewardApi en el futuro
     const commonRewards = [200, 300, 450, 650, 850];
-    const nextReward = commonRewards.find(points => points > this.userPoints);
+    const nextReward = commonRewards.find((points) => points > this.userPoints);
     return nextReward || 1000;
   }
 
@@ -458,11 +462,12 @@ getCommentStatusText(estado: string): string {
    */
   showEarnPointsInfo(): void {
     const config = this.getPointsConfig();
-    const message = `💰 ¿Cómo ganar puntos?\n\n` +
-                   `🎬 Por cada dólar que gastes: ${config.puntosPorDolar} punto\n` +
-                   `🎁 Puntos de bienvenida: ${config.puntosBienvenida} puntos\n\n` +
-                   `¡Compra entradas y productos del bar para acumular puntos!`;
-    
+    const message =
+      `💰 ¿Cómo ganar puntos?\n\n` +
+      `🎬 Por cada dólar que gastes: ${config.puntosPorDolar} punto\n` +
+      `🎁 Puntos de bienvenida: ${config.puntosBienvenida} puntos\n\n` +
+      `¡Compra entradas y productos del bar para acumular puntos!`;
+
     alert(message);
   }
 }

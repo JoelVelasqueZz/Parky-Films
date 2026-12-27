@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject,Observable,throwError } from 'rxjs';
-import { map,catchError } from 'rxjs/operators';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { AuthSession } from '../../core/auth/auth-session';
 import { Toaster } from '../../shared/toast/toaster';
 import { environment } from '../../../environments/environment';
@@ -73,15 +73,14 @@ export interface ProductoCreateRequest {
 })
 export class BarApi {
   private readonly API_URL = `${environment.apiUrl}/bar`;
-  
+
   // Cache local
   private productosSubject = new BehaviorSubject<ProductoBar[]>([]);
-  
+
   private categoriasSubject = new BehaviorSubject<string[]>([]);
-  
+
   private productosCache: ProductoBar[] = [];
   private categoriasCache: string[] = [];
-
 
   constructor(
     private http: HttpClient,
@@ -104,7 +103,7 @@ export class BarApi {
 
   getProductosObservable(): Observable<ProductoBar[]> {
     return this.http.get<APIResponse<ProductoBar[]>>(this.API_URL).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success && response.data) {
           this.productosCache = this.adaptarProductosDesdeAPI(response.data);
           this.productosSubject.next(this.productosCache);
@@ -113,25 +112,25 @@ export class BarApi {
           throw new Error(response?.message || 'Error al obtener productos');
         }
       }),
-      catchError(error => {
+      catchError((error) => {
         if (error.status === 404) {
           this.productosCache = [];
           this.productosSubject.next(this.productosCache);
           return [];
         }
-        
+
         return this.handleError('Error al cargar productos')(error);
       })
     );
   }
 
   getProducto(id: number): ProductoBar | null {
-    return this.productosCache.find(p => p.id === id) || null;
+    return this.productosCache.find((p) => p.id === id) || null;
   }
 
   getProductoDesdeAPI(id: number): Observable<ProductoBar> {
     return this.http.get<APIResponse<ProductoBar>>(`${this.API_URL}/${id}`).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success && response.data) {
           return this.adaptarProductoDesdeAPI(response.data);
         }
@@ -143,9 +142,9 @@ export class BarApi {
 
   getCategoriasObservable(): Observable<CategoriaCount[]> {
     return this.http.get<APIResponse<CategoriaCount[]>>(`${this.API_URL}/categories`).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success && response.data) {
-          this.categoriasCache = ['Todas', ...response.data.map(cat => cat.categoria)];
+          this.categoriasCache = ['Todas', ...response.data.map((cat) => cat.categoria)];
           this.categoriasSubject.next(this.categoriasCache);
           return response.data;
         }
@@ -172,27 +171,27 @@ export class BarApi {
       disponible: producto.disponible !== false,
       es_combo: Boolean(producto.es_combo)
     };
-    
+
     if (producto.imagen) productoParaEnviar.imagen = producto.imagen;
     if (producto.descuento !== undefined) productoParaEnviar.descuento = producto.descuento;
-    
+
     productoParaEnviar.tamanos = producto.tamanos || [];
     productoParaEnviar.extras = producto.extras || [];
     productoParaEnviar.combo_items = producto.combo_items || [];
 
     return this.http.post<APIResponse<ProductoBar>>(this.API_URL, productoParaEnviar).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success && response.data) {
           const nuevoProducto = this.adaptarProductoDesdeAPI(response.data);
           this.productosCache.push(nuevoProducto);
           this.productosSubject.next(this.productosCache);
-          
+
           this.toastService.showSuccess(`Producto "${nuevoProducto.nombre}" creado exitosamente`);
           return true;
         }
         throw new Error(response?.message || 'Error al crear producto');
       }),
-      catchError(error => {
+      catchError((error) => {
         return this.handleError('Error al crear producto')(error);
       })
     );
@@ -204,23 +203,26 @@ export class BarApi {
       return false;
     }
 
-    this.http.patch<APIResponse<ProductoBar>>(`${this.API_URL}/${id}/toggle-disponibilidad`, {}).pipe(
-      map(response => {
-        if (response && response.success && response.data) {
-          const index = this.productosCache.findIndex(p => p.id === id);
-          if (index !== -1) {
-            this.productosCache[index] = this.adaptarProductoDesdeAPI(response.data);
-            this.productosSubject.next(this.productosCache);
+    this.http
+      .patch<APIResponse<ProductoBar>>(`${this.API_URL}/${id}/toggle-disponibilidad`, {})
+      .pipe(
+        map((response) => {
+          if (response && response.success && response.data) {
+            const index = this.productosCache.findIndex((p) => p.id === id);
+            if (index !== -1) {
+              this.productosCache[index] = this.adaptarProductoDesdeAPI(response.data);
+              this.productosSubject.next(this.productosCache);
+            }
+
+            const estado = response.data.disponible ? 'disponible' : 'no disponible';
+            this.toastService.showSuccess(`Producto marcado como ${estado}`);
+            return true;
           }
-          
-          const estado = response.data.disponible ? 'disponible' : 'no disponible';
-          this.toastService.showSuccess(`Producto marcado como ${estado}`);
-          return true;
-        }
-        throw new Error(response?.message || 'Error al cambiar disponibilidad');
-      }),
-      catchError(this.handleError('Error al cambiar disponibilidad'))
-    ).subscribe();
+          throw new Error(response?.message || 'Error al cambiar disponibilidad');
+        }),
+        catchError(this.handleError('Error al cambiar disponibilidad'))
+      )
+      .subscribe();
 
     return true;
   }
@@ -231,19 +233,22 @@ export class BarApi {
       return false;
     }
 
-    this.http.delete<APIResponse<any>>(`${this.API_URL}/${id}`).pipe(
-      map(response => {
-        if (response && response.success) {
-          this.productosCache = this.productosCache.filter(p => p.id !== id);
-          this.productosSubject.next(this.productosCache);
-          
-          this.toastService.showSuccess('Producto eliminado exitosamente');
-          return true;
-        }
-        throw new Error(response?.message || 'Error al eliminar producto');
-      }),
-      catchError(this.handleError('Error al eliminar producto'))
-    ).subscribe();
+    this.http
+      .delete<APIResponse<any>>(`${this.API_URL}/${id}`)
+      .pipe(
+        map((response) => {
+          if (response && response.success) {
+            this.productosCache = this.productosCache.filter((p) => p.id !== id);
+            this.productosSubject.next(this.productosCache);
+
+            this.toastService.showSuccess('Producto eliminado exitosamente');
+            return true;
+          }
+          throw new Error(response?.message || 'Error al eliminar producto');
+        }),
+        catchError(this.handleError('Error al eliminar producto'))
+      )
+      .subscribe();
 
     return true;
   }
@@ -292,9 +297,7 @@ export class BarApi {
     if (categoria === 'Todas') {
       return this.productosCache.length;
     }
-    return this.productosCache.filter(p => 
-      p.categoria.toLowerCase() === categoria.toLowerCase()
-    ).length;
+    return this.productosCache.filter((p) => p.categoria.toLowerCase() === categoria.toLowerCase()).length;
   }
 
   // ==================== MÉTODOS PRIVADOS ====================
@@ -317,8 +320,8 @@ export class BarApi {
     if (!productos || !Array.isArray(productos)) {
       return [];
     }
-    
-    return productos.map(p => this.adaptarProductoDesdeAPI(p));
+
+    return productos.map((p) => this.adaptarProductoDesdeAPI(p));
   }
 
   private adaptarProductoDesdeAPI(producto: any): ProductoBar {
@@ -347,10 +350,12 @@ export class BarApi {
 
   /** PostgreSQL devuelve los NUMERIC como texto; las pantallas esperan números. */
   private conPrecioNumerico(items: any[]): any[] {
-    return items.map(item => ({ ...item, precio: Number(item.precio) || 0 }));
+    return items.map((item) => ({ ...item, precio: Number(item.precio) || 0 }));
   }
 
-  private limpiarDuplicadosCorrectamente<T extends { id?: number; nombre?: string; item_nombre?: string }>(items: T[]): T[] {
+  private limpiarDuplicadosCorrectamente<T extends { id?: number; nombre?: string; item_nombre?: string }>(
+    items: T[]
+  ): T[] {
     if (!Array.isArray(items) || items.length === 0) {
       return [];
     }
@@ -359,10 +364,8 @@ export class BarApi {
     const result: T[] = [];
 
     for (const item of items) {
-      const key = item.id ? 
-        `id-${item.id}` : 
-        `name-${item.nombre || item.item_nombre || JSON.stringify(item)}`;
-      
+      const key = item.id ? `id-${item.id}` : `name-${item.nombre || item.item_nombre || JSON.stringify(item)}`;
+
       if (!seen.has(key)) {
         seen.add(key);
         result.push(item);
@@ -380,7 +383,7 @@ export class BarApi {
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
+
       this.toastService.showError(errorMessage);
       return throwError(() => error);
     };
@@ -395,7 +398,7 @@ export class BarApi {
     const url = `${this.API_URL}/${id}`;
 
     const productoParaEnviar: any = {};
-    
+
     // Campos básicos
     if (producto.nombre !== undefined) productoParaEnviar.nombre = producto.nombre;
     if (producto.descripcion !== undefined) productoParaEnviar.descripcion = producto.descripcion;
@@ -405,29 +408,29 @@ export class BarApi {
     if (producto.disponible !== undefined) productoParaEnviar.disponible = producto.disponible;
     if (producto.es_combo !== undefined) productoParaEnviar.es_combo = producto.es_combo;
     if (producto.descuento !== undefined) productoParaEnviar.descuento = producto.descuento;
-    
+
     // Arrays
     if (producto.tamanos !== undefined) {
       productoParaEnviar.tamanos = producto.tamanos;
     }
-    
+
     if (producto.extras !== undefined) {
       productoParaEnviar.extras = producto.extras;
     }
-    
+
     if (producto.combo_items !== undefined) {
       productoParaEnviar.combo_items = producto.combo_items;
     }
 
     return this.http.put<APIResponse<ProductoBar>>(url, productoParaEnviar).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success && response.data) {
-          const index = this.productosCache.findIndex(p => p.id === id);
+          const index = this.productosCache.findIndex((p) => p.id === id);
           if (index !== -1) {
             this.productosCache[index] = this.adaptarProductoDesdeAPI(response.data);
             this.productosSubject.next(this.productosCache);
           }
-          
+
           this.toastService.showSuccess(`Producto "${response.data.nombre}" actualizado exitosamente`);
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
@@ -435,12 +438,12 @@ export class BarApi {
           this.toastService.showSuccess('Producto actualizado exitosamente');
           return true;
         }
-        
+
         throw new Error(response?.message || 'Error al actualizar producto');
       }),
-      catchError(error => {
+      catchError((error) => {
         return this.handleError('Error al actualizar producto')(error);
       })
     );
   }
-} 
+}

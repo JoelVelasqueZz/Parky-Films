@@ -1,6 +1,6 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute,Router } from '@angular/router';
-import { ProductoBar,TamañoProducto,ExtraProducto,BarApi,ProductoCreateRequest } from '../bar-api';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ProductoBar, TamañoProducto, ExtraProducto, BarApi, ProductoCreateRequest } from '../bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore } from '../../booking/cart-store';
@@ -11,23 +11,22 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FlyToCart } from '../../../shared/motion';
 
 @Component({
-    selector: 'app-bar-detail',
-    templateUrl: './bar-detail.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './bar-detail.css',
-    imports: [PosterTint, ImageFallback, ReactiveFormsModule, FormsModule, FlyToCart]
+  selector: 'app-bar-detail',
+  templateUrl: './bar-detail.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './bar-detail.css',
+  imports: [PosterTint, ImageFallback, ReactiveFormsModule, FormsModule, FlyToCart]
 })
 export class BarDetail implements OnInit, OnDestroy {
-
   producto: ProductoBar | null = null;
   productoId: number = -1;
   productoEditando: ProductoBar | null = null;
-  
+
   // Estados booleanos
   guardandoEdicion = false;
   cargando = false;
   agregandoAlCarrito = false;
-  
+
   // Mensajes
   errorEdicion = '';
   exitoEdicion = '';
@@ -48,7 +47,7 @@ export class BarDetail implements OnInit, OnDestroy {
     private toastService: Toaster,
     private cartService: CartStore
   ) {
-    this.activatedRoute.params.subscribe(params => {
+    this.activatedRoute.params.subscribe((params) => {
       this.productoId = +params['id'];
       this.cargarProducto();
     });
@@ -65,7 +64,7 @@ export class BarDetail implements OnInit, OnDestroy {
 
     // Intentar cargar desde cache primero
     this.producto = this.barService.getProducto(this.productoId);
-    
+
     if (this.producto) {
       this.inicializarSelecciones();
       this.cargando = false;
@@ -104,12 +103,12 @@ export class BarDetail implements OnInit, OnDestroy {
   }
 
   toggleExtra(extra: ExtraProducto): void {
-    const index = this.extrasSeleccionados.findIndex(e => e.nombre === extra.nombre);
+    const index = this.extrasSeleccionados.findIndex((e) => e.nombre === extra.nombre);
     index >= 0 ? this.extrasSeleccionados.splice(index, 1) : this.extrasSeleccionados.push(extra);
   }
 
   estaExtraSeleccionado(extra: ExtraProducto): boolean {
-    return this.extrasSeleccionados.some(e => e.nombre === extra.nombre);
+    return this.extrasSeleccionados.some((e) => e.nombre === extra.nombre);
   }
 
   cambiarCantidad(incremento: number): void {
@@ -122,10 +121,10 @@ export class BarDetail implements OnInit, OnDestroy {
   getPrecioBase(): number {
     if (!this.producto) return 0;
     if (this.tamanoSeleccionado) return this.tamanoSeleccionado.precio;
-    
+
     // Usar es_combo en lugar de esCombo
-    return this.producto.es_combo && this.producto.descuento 
-      ? this.producto.precio - this.producto.descuento 
+    return this.producto.es_combo && this.producto.descuento
+      ? this.producto.precio - this.producto.descuento
       : this.producto.precio;
   }
 
@@ -171,12 +170,12 @@ export class BarDetail implements OnInit, OnDestroy {
     }
 
     this.agregandoAlCarrito = true;
-    
+
     //  USAR Observable CORRECTAMENTE
     this.cartService.addToCart(this.crearProductoCarrito()).subscribe({
       next: (agregado) => {
         this.agregandoAlCarrito = false;
-        
+
         if (agregado) {
           callback();
         } else {
@@ -193,10 +192,11 @@ export class BarDetail implements OnInit, OnDestroy {
 
   agregarAlCarrito(): void {
     this.procesarCarrito(() => {
-      const mensaje = this.cantidad === 1 
-        ? `"${this.producto!.nombre}" agregado al carrito`
-        : `${this.cantidad}x "${this.producto!.nombre}" agregados al carrito`;
-      
+      const mensaje =
+        this.cantidad === 1
+          ? `"${this.producto!.nombre}" agregado al carrito`
+          : `${this.cantidad}x "${this.producto!.nombre}" agregados al carrito`;
+
       this.toastService.showSuccess(mensaje);
       this.mostrarOpcionesPostAgregar();
     });
@@ -257,27 +257,30 @@ export class BarDetail implements OnInit, OnDestroy {
       disponible: this.productoEditando.disponible,
       es_combo: this.productoEditando.es_combo,
       descuento: this.productoEditando.descuento,
-      tamanos: this.productoEditando.tamanos?.map(t => ({ 
-        nombre: t.nombre, 
-        precio: t.precio 
-      })) || [],
-      extras: this.productoEditando.extras?.map(e => ({ 
-        nombre: e.nombre, 
-        precio: e.precio 
-      })) || [],
-      combo_items: this.productoEditando.combo_items?.map(c => ({ 
-        item_nombre: c.item_nombre 
-      })) || []
+      tamanos:
+        this.productoEditando.tamanos?.map((t) => ({
+          nombre: t.nombre,
+          precio: t.precio
+        })) || [],
+      extras:
+        this.productoEditando.extras?.map((e) => ({
+          nombre: e.nombre,
+          precio: e.precio
+        })) || [],
+      combo_items:
+        this.productoEditando.combo_items?.map((c) => ({
+          item_nombre: c.item_nombre
+        })) || []
     };
 
     setTimeout(() => {
       const exito = this.barService.updateProducto(this.productoId, productoParaActualizar);
-      
+
       if (exito) {
         this.exitoEdicion = `Producto "${this.productoEditando!.nombre}" actualizado exitosamente`;
         this.toastService.showSuccess('Producto actualizado exitosamente');
         this.recargarProducto();
-        
+
         setTimeout(() => {
           this.cerrarModalEdicion();
           this.resetearEdicion();
@@ -286,7 +289,7 @@ export class BarDetail implements OnInit, OnDestroy {
         this.errorEdicion = 'Error al actualizar el producto. Por favor intenta de nuevo.';
         this.toastService.showError('Error al actualizar el producto');
       }
-      
+
       this.guardandoEdicion = false;
     }, 1500);
   }
@@ -337,15 +340,15 @@ export class BarDetail implements OnInit, OnDestroy {
 
   getResumenSelecciones(): string {
     const partes: string[] = [];
-    
+
     if (this.tamanoSeleccionado) {
       partes.push(`Tamaño: ${this.tamanoSeleccionado.nombre}`);
     }
-    
+
     if (this.extrasSeleccionados.length) {
-      partes.push(`Extras: ${this.extrasSeleccionados.map(e => e.nombre).join(', ')}`);
+      partes.push(`Extras: ${this.extrasSeleccionados.map((e) => e.nombre).join(', ')}`);
     }
-    
+
     if (this.notasEspeciales.trim()) {
       partes.push(`Notas: ${this.notasEspeciales.trim()}`);
     }

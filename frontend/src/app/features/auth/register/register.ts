@@ -1,22 +1,22 @@
-import { Component,ChangeDetectionStrategy } from '@angular/core';
-import { AuthSession,RegistroUsuario } from '../../../core/auth/auth-session';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AuthSession, RegistroUsuario } from '../../../core/auth/auth-session';
 import { Router, RouterLink } from '@angular/router';
 import { Toaster } from '../../../shared/toast/toaster';
 import { PasswordResetApi } from '../password-reset-api';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
-    selector: 'app-register',
-    templateUrl: './register.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./register.css'],
-    imports: [ReactiveFormsModule, FormsModule, RouterLink]
+  selector: 'app-register',
+  templateUrl: './register.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./register.css'],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Register {
   registerData: RegistroUsuario = {
-    nombre: '', 
-    email: '', 
-    password: '', 
+    nombre: '',
+    email: '',
+    password: '',
     confirmarPassword: ''
   };
   mensajeError = '';
@@ -34,7 +34,7 @@ export class Register {
   ) {}
 
   // VALIDACIÓN DE EMAIL
-  validarEmailAvanzado(email: string): { valid: boolean, message: string } {
+  validarEmailAvanzado(email: string): { valid: boolean; message: string } {
     if (!email.trim()) {
       return { valid: false, message: 'El email es requerido' };
     }
@@ -46,7 +46,7 @@ export class Register {
   }
 
   // VALIDACIÓN DE NOMBRE
-  validarNombre(nombre: string): { valid: boolean, message: string } {
+  validarNombre(nombre: string): { valid: boolean; message: string } {
     if (!nombre.trim()) {
       return { valid: false, message: 'El nombre es requerido' };
     }
@@ -63,72 +63,72 @@ export class Register {
   }
 
   onRegister() {
-  this.cargando = true;
-  this.mensajeError = '';
+    this.cargando = true;
+    this.mensajeError = '';
 
-  // Validar nombre
-  const nombreValidation = this.validarNombre(this.registerData.nombre);
-  if (!nombreValidation.valid) {
-    this.toastService.showWarning(nombreValidation.message);
-    this.cargando = false;
-    return;
-  }
-
-  // Validar email
-  const emailValidation = this.validarEmailAvanzado(this.registerData.email);
-  if (!emailValidation.valid) {
-    this.toastService.showWarning(emailValidation.message);
-    this.cargando = false;
-    return;
-  }
-
-  // Validar contraseña
-  if (!this.passwordResetService.validatePasswordStrength(this.registerData.password).valid) {
-    this.toastService.showWarning('Usa una contraseña de entre 8 y 72 caracteres');
-    this.cargando = false;
-    return;
-  }
-
-  // Validar que las contraseñas coincidan
-  if (this.passwordsNoCoinciden()) {
-    this.toastService.showWarning('Las contraseñas no coinciden');
-    this.cargando = false;
-    return;
-  }
-
-  // Validar términos
-  if (!this.aceptarTerminos) {
-    this.toastService.showWarning('Debes aceptar los términos y condiciones');
-    this.cargando = false;
-    return;
-  }
-
-  //  PROCESAR REGISTRO - MÉTODO PARA USAR OBSERVABLE
-  this.authService.register(this.registerData).subscribe({
-    next: (response) => {
-      if (response.success) {
-        this.toastService.showSuccess(response.message || '¡Cuenta creada exitosamente! 🎉');
-        this.mensajeExito = response.message || '¡Cuenta creada exitosamente!';
-        
-        // La sesión ya queda abierta: sigue donde estaba
-        const destino = localStorage.getItem('redirectUrl') || '/home';
-        localStorage.removeItem('redirectUrl');
-        this.router.navigateByUrl(destino);
-      } else {
-        this.toastService.showError(response.message || 'Error al crear la cuenta');
-        this.mensajeError = response.message || 'Error al crear la cuenta';
-      }
-      
+    // Validar nombre
+    const nombreValidation = this.validarNombre(this.registerData.nombre);
+    if (!nombreValidation.valid) {
+      this.toastService.showWarning(nombreValidation.message);
       this.cargando = false;
-    },
-    error: (error) => {
-      console.error('Error en registro:', error);
-      this.toastService.showError('Error de conexión. Intenta de nuevo.');
-      this.mensajeError = 'Error de conexión. Intenta de nuevo.';
-      this.cargando = false;
+      return;
     }
-  });
-}
+
+    // Validar email
+    const emailValidation = this.validarEmailAvanzado(this.registerData.email);
+    if (!emailValidation.valid) {
+      this.toastService.showWarning(emailValidation.message);
+      this.cargando = false;
+      return;
+    }
+
+    // Validar contraseña
+    if (!this.passwordResetService.validatePasswordStrength(this.registerData.password).valid) {
+      this.toastService.showWarning('Usa una contraseña de entre 8 y 72 caracteres');
+      this.cargando = false;
+      return;
+    }
+
+    // Validar que las contraseñas coincidan
+    if (this.passwordsNoCoinciden()) {
+      this.toastService.showWarning('Las contraseñas no coinciden');
+      this.cargando = false;
+      return;
+    }
+
+    // Validar términos
+    if (!this.aceptarTerminos) {
+      this.toastService.showWarning('Debes aceptar los términos y condiciones');
+      this.cargando = false;
+      return;
+    }
+
+    //  PROCESAR REGISTRO - MÉTODO PARA USAR OBSERVABLE
+    this.authService.register(this.registerData).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.toastService.showSuccess(response.message || '¡Cuenta creada exitosamente! 🎉');
+          this.mensajeExito = response.message || '¡Cuenta creada exitosamente!';
+
+          // La sesión ya queda abierta: sigue donde estaba
+          const destino = localStorage.getItem('redirectUrl') || '/home';
+          localStorage.removeItem('redirectUrl');
+          this.router.navigateByUrl(destino);
+        } else {
+          this.toastService.showError(response.message || 'Error al crear la cuenta');
+          this.mensajeError = response.message || 'Error al crear la cuenta';
+        }
+
+        this.cargando = false;
+      },
+      error: (error) => {
+        console.error('Error en registro:', error);
+        this.toastService.showError('Error de conexión. Intenta de nuevo.');
+        this.mensajeError = 'Error de conexión. Intenta de nuevo.';
+        this.cargando = false;
+      }
+    });
+  }
 
   passwordsNoCoinciden(): boolean {
     return this.registerData.password !== this.registerData.confirmarPassword;

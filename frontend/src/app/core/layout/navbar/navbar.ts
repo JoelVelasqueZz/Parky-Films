@@ -1,7 +1,7 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Pelicula,MovieApi } from '../../../features/movies/movie-api';
+import { Pelicula, MovieApi } from '../../../features/movies/movie-api';
 import { AuthSession } from '../../auth/auth-session';
 import { CartStore } from '../../../features/booking/cart-store';
 import { PointsApi } from '../../../features/rewards/points-api';
@@ -10,11 +10,11 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Hop } from '../../../shared/motion';
 
 @Component({
-    selector: 'app-navbar',
-    templateUrl: './navbar.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './navbar.css',
-    imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, FormsModule, Hop]
+  selector: 'app-navbar',
+  templateUrl: './navbar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './navbar.css',
+  imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, FormsModule, Hop]
 })
 export class Navbar implements OnInit, OnDestroy {
   sugerencias: Pelicula[] = [];
@@ -49,7 +49,7 @@ export class Navbar implements OnInit, OnDestroy {
   private loadUserPoints(): void {
     if (this.authService.isLoggedIn()) {
       this.loadingPoints = true;
-      
+
       // Suscribirse a cambios en puntos
       this.pointsSubscription = this.pointsService.userPoints$.subscribe({
         next: (points) => {
@@ -90,7 +90,7 @@ export class Navbar implements OnInit, OnDestroy {
 
   onBuscarInput(event: any) {
     this.terminoBusqueda = event.target.value;
-    
+
     if (this.terminoBusqueda.trim().length === 0) {
       this.sugerencias = [];
       this.mostrarSugerencias = false;
@@ -128,17 +128,20 @@ export class Navbar implements OnInit, OnDestroy {
     if (!termino || termino.trim().length === 0) {
       return;
     }
-    
+
     this.cerrarSugerencias();
     const terminoLimpio = termino.trim();
-    
-    this.router.navigate(['/buscar', terminoLimpio]).then(success => {
-      if (success) {
-        this.terminoBusqueda = '';
-      }
-    }).catch(error => {
-      console.error('Error en navegación:', error);
-    });
+
+    this.router
+      .navigate(['/buscar', terminoLimpio])
+      .then((success) => {
+        if (success) {
+          this.terminoBusqueda = '';
+        }
+      })
+      .catch((error) => {
+        console.error('Error en navegación:', error);
+      });
   }
 
   // ==================== MÉTODO DE LOGOUT ====================
@@ -148,7 +151,7 @@ export class Navbar implements OnInit, OnDestroy {
     this.userPoints = 0;
     this.pointsSubscription.unsubscribe();
     this.pointsSubscription = new Subscription();
-    
+
     this.authService.logout();
     this.router.navigate(['/home']);
   }
@@ -162,16 +165,16 @@ export class Navbar implements OnInit, OnDestroy {
     if (this.loadingPoints) {
       return '...';
     }
-    
+
     if (this.userPoints === 0) {
       return '0';
     }
-    
+
     // Formatear números grandes
     if (this.userPoints >= 1000) {
       return (this.userPoints / 1000).toFixed(1) + 'k';
     }
-    
+
     return this.userPoints.toString();
   }
 
@@ -211,11 +214,11 @@ export class Navbar implements OnInit, OnDestroy {
     if (this.loadingPoints) {
       return 'Cargando puntos...';
     }
-    
+
     if (this.userPoints === 0) {
       return 'No tienes puntos. ¡Compra entradas para ganar puntos!';
     }
-    
+
     return `Tienes ${this.userPoints} puntos (equivalente a ${this.getPointsValueText()})`;
   }
 
@@ -227,9 +230,9 @@ export class Navbar implements OnInit, OnDestroy {
   isRewardsActive(): boolean {
     return this.router.url === '/rewards';
   }
-goToPointsHistory(): void {
-  this.router.navigate(['/points-history']);
-}
+  goToPointsHistory(): void {
+    this.router.navigate(['/points-history']);
+  }
   /**
    * Manejar clic en el badge de puntos
    */

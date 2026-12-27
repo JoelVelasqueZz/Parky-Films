@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable,of,throwError } from 'rxjs';
-import { map,catchError,tap } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { map, catchError, tap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
-import { MovieApi,Pelicula } from '../movies/movie-api';
+import { MovieApi, Pelicula } from '../movies/movie-api';
 import { environment } from '../../../environments/environment';
 
 // Interfaces (mantener todas las existentes)
@@ -137,7 +137,7 @@ const SIN_DATOS_BAR: BarStats = {
 })
 export class AdminApi {
   private readonly API_URL = environment.apiUrl;
-  
+
   // Cache para estadísticas
   private statsCache: AdminStats | null = null;
   private barStatsCache: BarStats | null = null;
@@ -146,12 +146,10 @@ export class AdminApi {
   private updatingBarStats: boolean = false;
   public barStatsError: boolean = false;
 
-
   constructor(
     private http: HttpClient,
     private movieService: MovieApi
-  ) {
-  }
+  ) {}
 
   // ==================== MÉTODOS DE LOG CONTROLADOS ====================
 
@@ -163,15 +161,15 @@ export class AdminApi {
   }
 
   // ==================== ESTADÍSTICAS DEL PANEL ====================
-  
+
   getAdminStats(): Observable<AdminStats> {
     // Verificar cache
-    if (this.statsCache && (Date.now() - this.lastStatsUpdate) < this.CACHE_DURATION) {
+    if (this.statsCache && Date.now() - this.lastStatsUpdate < this.CACHE_DURATION) {
       return of(this.statsCache);
     }
-    
+
     return this.http.get<any>(`${this.API_URL}/admin/stats`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success && response.source === 'database') {
           this.statsCache = response.data;
           this.lastStatsUpdate = Date.now();
@@ -179,7 +177,7 @@ export class AdminApi {
         }
         throw new Error('Respuesta inválida del servidor');
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener estadísticas:', error);
         return throwError(() => error);
       })
@@ -190,7 +188,7 @@ export class AdminApi {
 
   getBarStats(): BarStats {
     //   Verificar cache SIN log repetitivo
-    if (this.barStatsCache && (Date.now() - this.lastStatsUpdate) < this.CACHE_DURATION) {
+    if (this.barStatsCache && Date.now() - this.lastStatsUpdate < this.CACHE_DURATION) {
       return this.barStatsCache;
     }
 
@@ -203,9 +201,9 @@ export class AdminApi {
     if (this.updatingBarStats) {
       return;
     }
-    
+
     this.updatingBarStats = true;
-    
+
     this.getBarStatsObservable().subscribe({
       next: () => {
         this.barStatsError = false;
@@ -222,9 +220,8 @@ export class AdminApi {
   }
 
   getBarStatsObservable(): Observable<BarStats> {
-    
     return this.http.get<any>(`${this.API_URL}/admin/bar-stats`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success && response.source === 'database') {
           this.barStatsCache = response.data;
           this.lastStatsUpdate = Date.now();
@@ -232,7 +229,7 @@ export class AdminApi {
         }
         throw new Error('Respuesta inválida del servidor');
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener estadísticas del bar:', error);
         return throwError(() => error);
       })
@@ -240,7 +237,7 @@ export class AdminApi {
   }
 
   // ==================== MÉTODOS AUXILIARES ====================
-  
+
   invalidateCache(): void {
     this.statsCache = null;
     this.barStatsCache = null;
@@ -248,14 +245,14 @@ export class AdminApi {
   }
 
   // ==================== RESTO DE MÉTODOS ORIGINALES ====================
-  
+
   getAllPeliculas(): Observable<Pelicula[]> {
     return this.movieService.getPeliculas();
   }
 
   createPelicula(peliculaData: Omit<Pelicula, 'idx' | 'id'>): Observable<boolean> {
     return this.movieService.addPelicula(peliculaData).pipe(
-      tap(success => {
+      tap((success) => {
         if (success) {
           this.invalidateCache();
         }
@@ -265,7 +262,7 @@ export class AdminApi {
 
   updatePelicula(peliculaId: number, peliculaData: Partial<Pelicula>): Observable<boolean> {
     return this.movieService.updatePelicula(peliculaId, peliculaData).pipe(
-      tap(success => {
+      tap((success) => {
         if (success) {
           this.invalidateCache();
         }
@@ -275,7 +272,7 @@ export class AdminApi {
 
   deletePelicula(peliculaId: number): Observable<boolean> {
     return this.movieService.deletePelicula(peliculaId).pipe(
-      tap(success => {
+      tap((success) => {
         if (success) {
           this.invalidateCache();
         }
@@ -293,7 +290,7 @@ export class AdminApi {
 
   getDataStatus(): Observable<any> {
     return this.getAdminStats().pipe(
-      map(stats => ({
+      map((stats) => ({
         totalPeliculas: stats.totalPeliculas,
         totalUsuarios: stats.totalUsuarios,
         totalVentas: stats.totalVentas,

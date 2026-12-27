@@ -1,30 +1,30 @@
 import { Pricing } from '../pricing';
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { CartStore,CartItem } from '../cart-store';
-import { OrderApi,CheckoutData,PaymentData } from '../order-api';
+import { CartStore, CartItem } from '../cart-store';
+import { OrderApi, CheckoutData, PaymentData } from '../order-api';
 import { PointsApi } from '../../rewards/points-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { TicketEmail } from '../ticket-email';
-import { PaypalSimulator,PayPalResult } from '../paypal-simulator';
+import { PaypalSimulator, PayPalResult } from '../paypal-simulator';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { environment } from '../../../../environments/environment';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-    selector: 'app-checkout',
-    templateUrl: './checkout.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./checkout.css'],
-    imports: [RouterLink, ReactiveFormsModule, FormsModule, SlicePipe, CurrencyPipe]
+  selector: 'app-checkout',
+  templateUrl: './checkout.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./checkout.css'],
+  imports: [RouterLink, ReactiveFormsModule, FormsModule, SlicePipe, CurrencyPipe]
 })
 export class Checkout implements OnInit {
   cartItems: CartItem[] = [];
   procesandoPago: boolean = false;
   inicializandoCheckout: boolean = true;
-  
+
   datosCheckout = {
     nombre: '',
     email: '',
@@ -44,7 +44,7 @@ export class Checkout implements OnInit {
 
   // Datos del checkout desde la API
   checkoutData: CheckoutData | null = null;
-  
+
   // Cálculos
   subtotal: number = 0;
   serviceFee: number = 0;
@@ -76,12 +76,12 @@ export class Checkout implements OnInit {
   ngOnInit(): void {
     this.inicializarCheckout();
   }
-  
+
   // ==================== INICIALIZACIÓN ====================
 
   inicializarCheckout(): void {
     this.cartItems = this.cartService.getCartItems();
-    
+
     if (this.cartItems.length === 0) {
       this.router.navigate(['/cart']);
       return;
@@ -89,7 +89,7 @@ export class Checkout implements OnInit {
 
     this.loadUserData();
     this.inicializandoCheckout = true;
-    
+
     this.orderService.initializeCheckout(this.cartItems).subscribe({
       next: (response) => {
         if (response.success && response.data) {
@@ -117,24 +117,23 @@ export class Checkout implements OnInit {
     this.total = data.totals.total;
     this.userPoints = data.points.available;
     this.pointsToEarn = data.points.toEarn;
-
   }
 
   private fallbackToLocalCalculation(): void {
-  this.subtotal = this.cartService.getTotal();
-  const t = this.tarifasService.calcular(this.subtotal);
-  this.serviceFee = t.serviceFee;
-  this.taxes = t.taxes;
-  this.total = t.total;
-  // Puntos por dólar según la configuración del sistema
-  this.pointsToEarn = Math.floor(this.total * this.tarifasService.tarifas.puntos_por_dolar);
-}
+    this.subtotal = this.cartService.getTotal();
+    const t = this.tarifasService.calcular(this.subtotal);
+    this.serviceFee = t.serviceFee;
+    this.taxes = t.taxes;
+    this.total = t.total;
+    // Puntos por dólar según la configuración del sistema
+    this.pointsToEarn = Math.floor(this.total * this.tarifasService.tarifas.puntos_por_dolar);
+  }
 
   private loadUserData(): void {
     const currentUser = this.authService.getCurrentUser();
     if (currentUser) {
       this.userId = currentUser.id;
-      
+
       this.pointsService.getUserPoints().subscribe({
         next: (response) => {
           this.userPoints = response.puntosActuales;
@@ -150,92 +149,92 @@ export class Checkout implements OnInit {
   // ==================== GESTIÓN DE PUNTOS ====================
 
   aplicarPuntos(): void {
-  //  VALIDACIÓN
-  const maxAllowed = this.getMaxPointsToUse();
-  
-  if (this.puntosAUsar <= 0) {
-    this.toastService.showWarning('Ingresa una cantidad válida de puntos');
-    return;
-  }
-  
-  if (this.puntosAUsar > this.userPoints) {
-    this.toastService.showWarning('No tienes suficientes puntos disponibles');
-    return;
-  }
-  
-  //   VALIDACIÓN: Límite máximo por compra
-  if (this.puntosAUsar > maxAllowed) {
-    this.toastService.showWarning(`Máximo ${maxAllowed} puntos para esta compra`);
-    return;
-  }
+    //  VALIDACIÓN
+    const maxAllowed = this.getMaxPointsToUse();
 
-  this.aplicandoPuntos = true;
-
-  this.orderService.applyPointsToCheckout(this.puntosAUsar, this.total).subscribe({
-    next: (response) => {
-      if (response.success) {
-        this.descuentoPuntos = response.descuento;
-        this.total = response.nuevoTotal;
-        this.usandoPuntos = true;
-        
-        this.toastService.showSuccess(
-          `¡${this.puntosAUsar} puntos aplicados! Descuento: $${this.descuentoPuntos.toFixed(2)}`
-        );
-      } else {
-        this.toastService.showError(response.message);
-      }
-      this.aplicandoPuntos = false;
-    },
-    error: (error) => {
-      console.error('Error aplicando puntos:', error);
-      this.toastService.showError('Error al aplicar puntos');
-      this.aplicandoPuntos = false;
+    if (this.puntosAUsar <= 0) {
+      this.toastService.showWarning('Ingresa una cantidad válida de puntos');
+      return;
     }
-  });
-}
+
+    if (this.puntosAUsar > this.userPoints) {
+      this.toastService.showWarning('No tienes suficientes puntos disponibles');
+      return;
+    }
+
+    //   VALIDACIÓN: Límite máximo por compra
+    if (this.puntosAUsar > maxAllowed) {
+      this.toastService.showWarning(`Máximo ${maxAllowed} puntos para esta compra`);
+      return;
+    }
+
+    this.aplicandoPuntos = true;
+
+    this.orderService.applyPointsToCheckout(this.puntosAUsar, this.total).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.descuentoPuntos = response.descuento;
+          this.total = response.nuevoTotal;
+          this.usandoPuntos = true;
+
+          this.toastService.showSuccess(
+            `¡${this.puntosAUsar} puntos aplicados! Descuento: $${this.descuentoPuntos.toFixed(2)}`
+          );
+        } else {
+          this.toastService.showError(response.message);
+        }
+        this.aplicandoPuntos = false;
+      },
+      error: (error) => {
+        console.error('Error aplicando puntos:', error);
+        this.toastService.showError('Error al aplicar puntos');
+        this.aplicandoPuntos = false;
+      }
+    });
+  }
 
   quitarPuntos(): void {
     this.usandoPuntos = false;
     this.puntosAUsar = 0;
     this.descuentoPuntos = 0;
-    
+
     if (this.checkoutData) {
       this.total = this.checkoutData.totals.total;
     } else {
       this.total = this.subtotal + this.serviceFee + this.taxes;
     }
-    
+
     this.toastService.showInfo('Puntos removidos del checkout');
   }
 
   getMaxPointsToUse(): number {
-  // Máximo: el menor entre puntos disponibles y el equivalente al total de la compra
-  // Ejemplo: Si total = $13.65, máximo = 1365 puntos (porque 1365 puntos = $13.65)
-  const maxByTotal = Math.floor(this.total * 100); // $1 = 100 puntos
-  return Math.min(this.userPoints, maxByTotal);
-}
+    // Máximo: el menor entre puntos disponibles y el equivalente al total de la compra
+    // Ejemplo: Si total = $13.65, máximo = 1365 puntos (porque 1365 puntos = $13.65)
+    const maxByTotal = Math.floor(this.total * 100); // $1 = 100 puntos
+    return Math.min(this.userPoints, maxByTotal);
+  }
 
   getUserPointsValue(): number {
-  return this.userPoints / 100; //   100 puntos = $1
-}
-calculatePointsDiscount(puntos: number): number {
-  return puntos / 100; //   100 puntos = $1.00
-}
-onPuntosAUsarChange(): void {
-  const maxAllowed = this.getMaxPointsToUse();
-  
-  if (this.puntosAUsar > maxAllowed) {
-    this.puntosAUsar = maxAllowed;
-    this.toastService.showWarning(`Máximo ${maxAllowed} puntos para esta compra`);
+    return this.userPoints / 100; //   100 puntos = $1
   }
-  
-  if (this.puntosAUsar < 0) {
-    this.puntosAUsar = 0;
+  calculatePointsDiscount(puntos: number): number {
+    return puntos / 100; //   100 puntos = $1.00
   }
-}
-getPointsValueText(): string {
-  return `Equivalente a $${this.getUserPointsValue().toFixed(2)}`;
-}
+  onPuntosAUsarChange(): void {
+    const maxAllowed = this.getMaxPointsToUse();
+
+    if (this.puntosAUsar > maxAllowed) {
+      this.puntosAUsar = maxAllowed;
+      this.toastService.showWarning(`Máximo ${maxAllowed} puntos para esta compra`);
+    }
+
+    if (this.puntosAUsar < 0) {
+      this.puntosAUsar = 0;
+    }
+  }
+  getPointsValueText(): string {
+    return `Equivalente a $${this.getUserPointsValue().toFixed(2)}`;
+  }
   showPointsUsageInfo(): void {
     const modalElement = document.getElementById('pointsUsageModal');
     if (modalElement) {
@@ -251,7 +250,7 @@ getPointsValueText(): string {
     const formatted = numero.replace(/(.{4})/g, '$1 ').trim();
     this.datosCheckout.numeroTarjeta = formatted;
     this.validacionTarjeta = this.validarNumeroTarjeta(numero);
-    
+
     if (this.datosCheckout.cvv) {
       this.onCVVChange();
     }
@@ -259,7 +258,7 @@ getPointsValueText(): string {
 
   onFechaExpiracionChange(): void {
     this.validacionFecha = this.validarFechaExpiracion(
-      this.datosCheckout.mesExpiracion, 
+      this.datosCheckout.mesExpiracion,
       this.datosCheckout.anioExpiracion
     );
   }
@@ -295,18 +294,14 @@ getPointsValueText(): string {
   }
 
   isFormValid(): boolean {
-    const basicInfo = !!this.datosCheckout.nombre.trim() && 
-                     !!this.datosCheckout.email.trim() && 
-                     this.datosCheckout.aceptaTerminos;
+    const basicInfo =
+      !!this.datosCheckout.nombre.trim() && !!this.datosCheckout.email.trim() && this.datosCheckout.aceptaTerminos;
 
     if (this.datosCheckout.metodoPago === 'paypal') {
       return basicInfo;
     }
 
-    return basicInfo && 
-           this.validacionTarjeta.valid && 
-           this.validacionFecha.valid && 
-           this.validacionCVV.valid;
+    return basicInfo && this.validacionTarjeta.valid && this.validacionFecha.valid && this.validacionCVV.valid;
   }
 
   // ==================== PROCESAMIENTO DE PAGO ====================
@@ -345,7 +340,7 @@ getPointsValueText(): string {
 
   procesarTarjeta(): void {
     this.toastService.showInfo('Procesando pago con tarjeta...');
-    
+
     setTimeout(() => {
       this.finalizarPago();
     }, 2000);
@@ -358,9 +353,9 @@ getPointsValueText(): string {
       this.toastService.showError('PayPal no está disponible. ' + this.paypalService.getPopupInstructions());
       return;
     }
-    
+
     this.toastService.showInfo('Abriendo PayPal...');
-    
+
     const paypalOrderData = {
       orderId: this.generateTempOrderId(),
       total: this.total.toFixed(2),
@@ -368,12 +363,13 @@ getPointsValueText(): string {
       items: this.cartItems,
       timestamp: new Date().toISOString()
     };
-    
+
     // Llamar directamente al servicio de PayPal
-    this.paypalService.simulatePayPalRedirect(paypalOrderData)
+    this.paypalService
+      .simulatePayPalRedirect(paypalOrderData)
       .then((result: PayPalResult) => {
         this.toastService.showSuccess('Pago con PayPal exitoso!');
-        
+
         // Finalizar pago con los datos de PayPal
         this.finalizarPago({
           transactionId: result.transactionId,
@@ -384,7 +380,7 @@ getPointsValueText(): string {
       })
       .catch((error) => {
         this.procesandoPago = false;
-        
+
         if (error.error?.includes('popup')) {
           this.toastService.showError(error.error + ' Verifica la configuración de tu navegador.');
         } else {
@@ -396,7 +392,7 @@ getPointsValueText(): string {
   //  MÉTODO finalizarPago con formateo de asientos
   finalizarPago(paypalData?: any): void {
     //   Procesar cartItems antes de enviar
-    const processedCartItems = this.cartItems.map(item => {
+    const processedCartItems = this.cartItems.map((item) => {
       if (item.tipo === 'pelicula') {
         return {
           ...item,
@@ -443,47 +439,40 @@ getPointsValueText(): string {
   }
 
   pagoExitoso(paymentResponse: any, paypalData?: any): void {
-  this.procesandoPago = false;
-  this.cartService.clearCart();
+    this.procesandoPago = false;
+    this.cartService.clearCart();
 
-  const currentUser = this.authService.getCurrentUser();
-  if (currentUser) {
-    //   Usar environment.apiUrl
-    this.cartItems
-      .filter(item => item.tipo === 'pelicula' && item.pelicula)
-      .forEach((item) => {
-        this.http.post(`${environment.apiUrl}/history`, {
-          peliculaId: item.pelicula!.id,
-          tipoAccion: 'comprada'
-        }).subscribe({
-          error: (error) => {
-            console.error(`Error guardando historial para ${item.pelicula!.titulo}:`, error);
-          }
-          });
+    const currentUser = this.authService.getCurrentUser();
+    if (currentUser) {
+      //   Usar environment.apiUrl
+      this.cartItems
+        .filter((item) => item.tipo === 'pelicula' && item.pelicula)
+        .forEach((item) => {
+          this.http
+            .post(`${environment.apiUrl}/history`, {
+              peliculaId: item.pelicula!.id,
+              tipoAccion: 'comprada'
+            })
+            .subscribe({
+              error: (error) => {
+                console.error(`Error guardando historial para ${item.pelicula!.titulo}:`, error);
+              }
+            });
         });
     }
 
     const metodoPago = paypalData ? 'PayPal' : 'Tarjeta de Crédito';
-    this.toastService.showSuccess(
-      `¡Pago exitoso con ${metodoPago}! Orden: ${paymentResponse.orderId}`,
-      6000
-    );
+    this.toastService.showSuccess(`¡Pago exitoso con ${metodoPago}! Orden: ${paymentResponse.orderId}`, 6000);
 
     if (paymentResponse.puntos && paymentResponse.puntos.ganados > 0) {
       setTimeout(() => {
-        this.toastService.showInfo(
-          `¡Has ganado ${paymentResponse.puntos.ganados} puntos!`,
-          5000
-        );
+        this.toastService.showInfo(`¡Has ganado ${paymentResponse.puntos.ganados} puntos!`, 5000);
       }, 2000);
     }
 
     if (paypalData?.transactionId) {
       setTimeout(() => {
-        this.toastService.showInfo(
-          `PayPal ID: ${paypalData.transactionId}`,
-          4000
-        );
+        this.toastService.showInfo(`PayPal ID: ${paypalData.transactionId}`, 4000);
       }, 4000);
     }
 
@@ -519,7 +508,8 @@ getPointsValueText(): string {
       })
     };
 
-    this.emailService.sendTicketEmail(orderData, this.cartItems)
+    this.emailService
+      .sendTicketEmail(orderData, this.cartItems)
       .then((success) => {
         if (success) {
           this.toastService.showSuccess(`Confirmación enviada a ${this.datosCheckout.email}`);
@@ -531,57 +521,56 @@ getPointsValueText(): string {
       })
       .catch((error) => {
         console.error('Error enviando email:', error);
-        this.toastService.showWarning(
-          `Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`
-        );
+        this.toastService.showWarning(`Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`);
       });
   }
 
   // ==================== MÉTODO: FORMATEAR ASIENTOS ====================
-  
+
   private formatSeatsForAPI(asientos: any): string[] {
     if (!asientos) {
       return [];
     }
-    
+
     if (Array.isArray(asientos)) {
       const validSeats = asientos
-        .filter(asiento => {
+        .filter((asiento) => {
           const isValid = typeof asiento === 'string' && /^[A-Z]\d+$/.test(asiento);
           if (!isValid) {
             console.warn(`Asiento inválido ignorado: ${asiento}`);
           }
           return isValid;
         })
-        .map(asiento => asiento.toString());
-      
+        .map((asiento) => asiento.toString());
+
       return validSeats;
     }
-    
+
     if (typeof asientos === 'string') {
       // Si es string separado por comas: "A1,A2,A3"
-      const seats = asientos.split(',')
-        .map(s => s.trim())
-        .filter(asiento => {
+      const seats = asientos
+        .split(',')
+        .map((s) => s.trim())
+        .filter((asiento) => {
           const isValid = /^[A-Z]\d+$/.test(asiento);
           if (!isValid) {
             console.warn(`Asiento inválido ignorado: ${asiento}`);
           }
           return isValid;
         });
-      
+
       return seats;
     }
-    
+
     console.warn('Formato de asientos no reconocido:', typeof asientos);
     return [];
   }
 
   // ==================== VALIDACIONES DE TARJETA ====================
-  
-  validarNumeroTarjeta(numero: string): { valid: boolean, tipo: string, message: string } {
+
+  validarNumeroTarjeta(numero: string): { valid: boolean; tipo: string; message: string } {
     const cleanNumber = numero.replace(/[\s-]/g, '');
-    
+
     if (!cleanNumber) {
       return { valid: false, tipo: '', message: 'Ingresa el número de tarjeta' };
     }
@@ -605,31 +594,31 @@ getPointsValueText(): string {
     }
 
     if (cleanNumber.length !== expectedLength) {
-      return { 
-        valid: false, 
-        tipo, 
-        message: `${tipo} debe tener ${expectedLength} dígitos` 
+      return {
+        valid: false,
+        tipo,
+        message: `${tipo} debe tener ${expectedLength} dígitos`
       };
     }
 
     // Algoritmo de Luhn
     let sum = 0;
     let isEven = false;
-    
+
     for (let i = cleanNumber.length - 1; i >= 0; i--) {
       let digit = parseInt(cleanNumber[i]);
-      
+
       if (isEven) {
         digit *= 2;
         if (digit > 9) digit -= 9;
       }
-      
+
       sum += digit;
       isEven = !isEven;
     }
 
     const isValid = sum % 10 === 0;
-    
+
     return {
       valid: isValid,
       tipo: tipo,
@@ -637,7 +626,7 @@ getPointsValueText(): string {
     };
   }
 
-  validarFechaExpiracion(mes: string, anio: string): { valid: boolean, message: string } {
+  validarFechaExpiracion(mes: string, anio: string): { valid: boolean; message: string } {
     if (!mes || !anio) {
       return { valid: false, message: 'Selecciona mes y año' };
     }
@@ -663,7 +652,7 @@ getPointsValueText(): string {
     return { valid: true, message: 'Fecha de expiración válida' };
   }
 
-  validarCVV(cvv: string, tipoTarjeta: string): { valid: boolean, message: string } {
+  validarCVV(cvv: string, tipoTarjeta: string): { valid: boolean; message: string } {
     if (!cvv) {
       return { valid: false, message: 'Ingresa el código CVV' };
     }
@@ -673,11 +662,11 @@ getPointsValueText(): string {
     }
 
     const expectedLength = tipoTarjeta === 'American Express' ? 4 : 3;
-    
+
     if (cvv.length !== expectedLength) {
-      return { 
-        valid: false, 
-        message: `CVV debe tener ${expectedLength} dígitos` 
+      return {
+        valid: false,
+        message: `CVV debe tener ${expectedLength} dígitos`
       };
     }
 
@@ -689,7 +678,6 @@ getPointsValueText(): string {
   private generateTempOrderId(): string {
     return 'TMP-' + Date.now().toString();
   }
-
 
   /**
    * Obtener nombre para mostrar del item
@@ -716,7 +704,7 @@ getPointsValueText(): string {
       }
       if (cartItem.barOptions.extras && cartItem.barOptions.extras.length > 0) {
         if (description) description += ' | ';
-        description += `Extras: ${cartItem.barOptions.extras.map(e => e.nombre).join(', ')}`;
+        description += `Extras: ${cartItem.barOptions.extras.map((e) => e.nombre).join(', ')}`;
       }
       return description;
     }

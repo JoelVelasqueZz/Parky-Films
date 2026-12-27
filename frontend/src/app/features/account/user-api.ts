@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable,of,throwError } from 'rxjs';
-import { map,catchError } from 'rxjs/operators';
-import { Usuario,motivoDelRechazo } from '../../core/auth/auth-session';
+import { Observable, of, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { Usuario, motivoDelRechazo } from '../../core/auth/auth-session';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -12,8 +12,7 @@ export class UserApi {
   //  API Configuration
   private readonly API_URL = environment.apiUrl;
 
-  constructor(private http: HttpClient) {
-  }
+  constructor(private http: HttpClient) {}
 
   // ==================== MÉTODOS DE API ====================
 
@@ -21,12 +20,11 @@ export class UserApi {
    * Obtener todos los usuarios (solo admin)
    */
   getAllUsers(): Observable<Usuario[]> {
-    
     return this.http.get<any>(`${this.API_URL}/users`).pipe(
-      map(response => {
+      map((response) => {
         return (response.data || []).map((user: any) => this.convertApiToLocal(user));
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener usuarios:', error);
         return of([]);
       })
@@ -48,8 +46,8 @@ export class UserApi {
 
   private guardar(peticion: Observable<any>): Observable<Usuario> {
     return peticion.pipe(
-      map(response => this.convertApiToLocal(response.data)),
-      catchError(error => {
+      map((response) => this.convertApiToLocal(response.data)),
+      catchError((error) => {
         console.error('Error al guardar el usuario:', error);
         return throwError(() => new Error(motivoDelRechazo(error, 'No se pudieron guardar los cambios')));
       })
@@ -62,142 +60,136 @@ export class UserApi {
    * Obtener favoritas del usuario desde la API
    */
   getUserFavorites(): Observable<PeliculaFavorita[]> {
-  
-  // Solo para usuario actual - la API toma el userId del token
-  return this.http.get<any>(`${this.API_URL}/favorites`).pipe(
-    map(response => {
-      return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
-    }),
-    catchError(error => {
-      console.error(`Error al obtener favoritas del usuario actual:`, error);
-      return of([]);
-    })
-  );
-}
-getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
-  
-  return this.http.get<any>(`${this.API_URL}/favorites/${userId}`).pipe(
-    map(response => {
-      return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
-    }),
-    catchError(error => {
-      console.error(`[ADMIN] Error al obtener favoritas para usuario ${userId}:`, error);
-      return of([]);
-    })
-  );
-}
+    // Solo para usuario actual - la API toma el userId del token
+    return this.http.get<any>(`${this.API_URL}/favorites`).pipe(
+      map((response) => {
+        return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
+      }),
+      catchError((error) => {
+        console.error(`Error al obtener favoritas del usuario actual:`, error);
+        return of([]);
+      })
+    );
+  }
+  getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
+    return this.http.get<any>(`${this.API_URL}/favorites/${userId}`).pipe(
+      map((response) => {
+        return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
+      }),
+      catchError((error) => {
+        console.error(`[ADMIN] Error al obtener favoritas para usuario ${userId}:`, error);
+        return of([]);
+      })
+    );
+  }
 
   /**
    * Agregar a favoritas usando API
    */
   addToFavorites(userId: number, pelicula: PeliculaFavorita): Observable<boolean> {
-  const body = { 
-    peliculaId: pelicula.peliculaId
-    // No enviar userId porque la API lo toma del token
-  };
+    const body = {
+      peliculaId: pelicula.peliculaId
+      // No enviar userId porque la API lo toma del token
+    };
 
-  return this.http.post<any>(`${this.API_URL}/favorites`, body).pipe(
-    map(response => {
-      if (response.success) {
-        return true;
-      }
-      return false;
-    }),
-    catchError(error => {
-      console.error(`Error al agregar a favoritas:`, error);
-      // Fallback a localStorage si falla la API
-      return of(this.addToFavoritesLocal(userId, pelicula));
-    })
-  );
-}
+    return this.http.post<any>(`${this.API_URL}/favorites`, body).pipe(
+      map((response) => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError((error) => {
+        console.error(`Error al agregar a favoritas:`, error);
+        // Fallback a localStorage si falla la API
+        return of(this.addToFavoritesLocal(userId, pelicula));
+      })
+    );
+  }
 
   /**
    * Remover de favoritas usando API
    */
   removeFromFavorites(userId: number, peliculaId: number): Observable<boolean> {
-
-  return this.http.delete<any>(`${this.API_URL}/favorites/${peliculaId}`).pipe(
-    map(response => {
-      if (response.success) {
-        return true;
-      }
-      return false;
-    }),
-    catchError(error => {
-      console.error(`Error al remover de favoritas:`, error);
-      // Fallback a localStorage si falla la API
-      return of(this.removeFromFavoritesLocal(userId, peliculaId));
-    })
-  );
-}
+    return this.http.delete<any>(`${this.API_URL}/favorites/${peliculaId}`).pipe(
+      map((response) => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError((error) => {
+        console.error(`Error al remover de favoritas:`, error);
+        // Fallback a localStorage si falla la API
+        return of(this.removeFromFavoritesLocal(userId, peliculaId));
+      })
+    );
+  }
 
   /**
    * Verificar si está en favoritas
    */
- isInFavorites(userId: number, peliculaId: number): Observable<boolean> {
-
-  return this.http.get<any>(`${this.API_URL}/favorites/check/${peliculaId}`).pipe(
-    map(response => {
-      if (response.success) {
-        return response.data.isFavorite;
-      }
-      return false;
-    }),
-    catchError(error => {
-      console.error(`Error al verificar favorita:`, error);
-      // Fallback a localStorage
-      return of(this.isInFavoritesLocal(userId, peliculaId));
-    })
-  );
-}
+  isInFavorites(userId: number, peliculaId: number): Observable<boolean> {
+    return this.http.get<any>(`${this.API_URL}/favorites/check/${peliculaId}`).pipe(
+      map((response) => {
+        if (response.success) {
+          return response.data.isFavorite;
+        }
+        return false;
+      }),
+      catchError((error) => {
+        console.error(`Error al verificar favorita:`, error);
+        // Fallback a localStorage
+        return of(this.isInFavoritesLocal(userId, peliculaId));
+      })
+    );
+  }
 
   /**
    * Limpiar todas las favoritas
    */
   clearAllFavorites(): Observable<boolean> {
-
-  return this.http.delete<any>(`${this.API_URL}/favorites/clear`).pipe(
-    map(response => {
-      if (response.success) {
-        return true;
-      }
-      return false;
-    }),
-    catchError(error => {
-      console.error(`Error al limpiar favoritas:`, error);
-      return of(false);
-    })
-  );
-}
+    return this.http.delete<any>(`${this.API_URL}/favorites/clear`).pipe(
+      map((response) => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError((error) => {
+        console.error(`Error al limpiar favoritas:`, error);
+        return of(false);
+      })
+    );
+  }
 
   // ==================== MÉTODOS DE HISTORIAL PARA API) ====================
 
   /**
    *   Obtener historial del usuario desde la API
    */
-getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
-  
-  // Construir parámetros de query
-  let params = new URLSearchParams();
-  if (options?.limit) params.append('limit', options.limit.toString());
-  if (options?.offset) params.append('offset', options.offset.toString());
-  if (options?.tipoAccion && options.tipoAccion !== 'todas') params.append('tipoAccion', options.tipoAccion);
-  if (options?.fechaDesde) params.append('fechaDesde', options.fechaDesde);
-  if (options?.fechaHasta) params.append('fechaHasta', options.fechaHasta);
-  
-  const queryString = params.toString();
-  const url = `${this.API_URL}/history${queryString ? '?' + queryString : ''}`;
-  
-  return this.http.get<any>(url).pipe(
-    map(response => {
-      return (response.data || []).map((item: any) => this.convertApiHistoryToLocal(item));
-    }),
-    catchError(error => {
-      console.error(`Error al obtener historial del usuario actual:`, error);
-      return of([]);
-    })
-  );
-}
+  getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
+    // Construir parámetros de query
+    let params = new URLSearchParams();
+    if (options?.limit) params.append('limit', options.limit.toString());
+    if (options?.offset) params.append('offset', options.offset.toString());
+    if (options?.tipoAccion && options.tipoAccion !== 'todas') params.append('tipoAccion', options.tipoAccion);
+    if (options?.fechaDesde) params.append('fechaDesde', options.fechaDesde);
+    if (options?.fechaHasta) params.append('fechaHasta', options.fechaHasta);
+
+    const queryString = params.toString();
+    const url = `${this.API_URL}/history${queryString ? '?' + queryString : ''}`;
+
+    return this.http.get<any>(url).pipe(
+      map((response) => {
+        return (response.data || []).map((item: any) => this.convertApiHistoryToLocal(item));
+      }),
+      catchError((error) => {
+        console.error(`Error al obtener historial del usuario actual:`, error);
+        return of([]);
+      })
+    );
+  }
 
   /**
    *   Agregar al historial usando API
@@ -209,22 +201,22 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
     };
 
     return this.http.post<any>(`${this.API_URL}/history`, body).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return true;
         }
         return false;
       }),
-      catchError(error => {
-  //   MANEJO
-      if (error.status === 409) {
-        return of(true); //  Silencioso
-      }
-      
-      // Para otros errores, mantener tu fallback
-      console.error(`Error al agregar al historial para usuario ${userId}:`, error);
-      return of(this.addToHistoryLocal(userId, historialItem));
-    })
+      catchError((error) => {
+        //   MANEJO
+        if (error.status === 409) {
+          return of(true); //  Silencioso
+        }
+
+        // Para otros errores, mantener tu fallback
+        console.error(`Error al agregar al historial para usuario ${userId}:`, error);
+        return of(this.addToHistoryLocal(userId, historialItem));
+      })
     );
   }
 
@@ -232,15 +224,14 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
    *   Limpiar historial usando API
    */
   clearHistory(userId: number): Observable<boolean> {
-
     return this.http.delete<any>(`${this.API_URL}/history/clear`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return true;
         }
         return false;
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error(`Error al limpiar historial para usuario ${userId}:`, error);
         return of(false);
       })
@@ -251,15 +242,14 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
    *   Obtener estadísticas de historial desde API
    */
   getUserHistoryStats(userId: number): Observable<HistoryStats | null> {
-
     return this.http.get<any>(`${this.API_URL}/history/stats`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return response.data;
         }
         return null;
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error(`Error al obtener estadísticas de historial para usuario ${userId}:`, error);
         return of(null);
       })
@@ -270,20 +260,19 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
    *   Obtener historial de usuario específico (solo admin)
    */
   getUserHistoryById(userId: number, options?: HistoryOptions): Observable<HistorialItem[]> {
-    
     // Construir parámetros de query
     let params = new URLSearchParams();
     if (options?.limit) params.append('limit', options.limit.toString());
     if (options?.offset) params.append('offset', options.offset.toString());
-    
+
     const queryString = params.toString();
     const url = `${this.API_URL}/history/${userId}${queryString ? '?' + queryString : ''}`;
-    
+
     return this.http.get<any>(url).pipe(
-      map(response => {
+      map((response) => {
         return (response.data || []).map((item: any) => this.convertApiHistoryToLocal(item));
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error(`[ADMIN] Error al obtener historial para usuario ${userId}:`, error);
         return of([]);
       })
@@ -296,7 +285,7 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   getUserStats(userId: number): Observable<UserStats> {
     // Intentar obtener desde API primero
     return this.getUserHistoryStats(userId).pipe(
-      map(apiStats => {
+      map((apiStats) => {
         if (apiStats) {
           // Convertir estadísticas de API a formato local
           return {
@@ -310,7 +299,7 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
           return this.getUserStatsLocal(userId);
         }
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener estadísticas, usando datos locales:', error);
         return of(this.getUserStatsLocal(userId));
       })
@@ -325,7 +314,7 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   private getUserFavoritesLocal(userId: number): PeliculaFavorita[] {
     const favoritesKey = `favorites_${userId}`;
     const favorites = localStorage.getItem(favoritesKey);
-    
+
     if (favorites) {
       try {
         return JSON.parse(favorites);
@@ -343,8 +332,8 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   private addToFavoritesLocal(userId: number, pelicula: PeliculaFavorita): boolean {
     try {
       const favorites = this.getUserFavoritesLocal(userId);
-      
-      const yaExiste = favorites.some(fav => fav.peliculaId === pelicula.peliculaId);
+
+      const yaExiste = favorites.some((fav) => fav.peliculaId === pelicula.peliculaId);
       if (yaExiste) {
         return false;
       }
@@ -356,7 +345,7 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
 
       const favoritesKey = `favorites_${userId}`;
       localStorage.setItem(favoritesKey, JSON.stringify(favorites));
-      
+
       return true;
     } catch (error) {
       console.error('Error al agregar a favoritas locales:', error);
@@ -370,11 +359,11 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   private removeFromFavoritesLocal(userId: number, peliculaId: number): boolean {
     try {
       const favorites = this.getUserFavoritesLocal(userId);
-      const nuevasFavoritas = favorites.filter(fav => fav.peliculaId !== peliculaId);
-      
+      const nuevasFavoritas = favorites.filter((fav) => fav.peliculaId !== peliculaId);
+
       const favoritesKey = `favorites_${userId}`;
       localStorage.setItem(favoritesKey, JSON.stringify(nuevasFavoritas));
-      
+
       return true;
     } catch (error) {
       console.error('Error al remover de favoritas locales:', error);
@@ -387,7 +376,7 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
    */
   private isInFavoritesLocal(userId: number, peliculaId: number): boolean {
     const favorites = this.getUserFavoritesLocal(userId);
-    return favorites.some(fav => fav.peliculaId === peliculaId);
+    return favorites.some((fav) => fav.peliculaId === peliculaId);
   }
 
   /**
@@ -396,11 +385,11 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   private getUserHistoryLocal(userId: number): HistorialItem[] {
     const historyKey = `history_${userId}`;
     const history = localStorage.getItem(historyKey);
-    
+
     if (history) {
       try {
-        return JSON.parse(history).sort((a: HistorialItem, b: HistorialItem) => 
-          new Date(b.fechaVista).getTime() - new Date(a.fechaVista).getTime()
+        return JSON.parse(history).sort(
+          (a: HistorialItem, b: HistorialItem) => new Date(b.fechaVista).getTime() - new Date(a.fechaVista).getTime()
         );
       } catch (error) {
         console.error('Error al obtener historial local:', error);
@@ -416,10 +405,11 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   private addToHistoryLocal(userId: number, historialItem: HistorialItem): boolean {
     try {
       const history = this.getUserHistoryLocal(userId);
-      
-      const yaExiste = history.some(item => 
-        item.peliculaId === historialItem.peliculaId &&
-        this.isSameDay(new Date(item.fechaVista), new Date(historialItem.fechaVista))
+
+      const yaExiste = history.some(
+        (item) =>
+          item.peliculaId === historialItem.peliculaId &&
+          this.isSameDay(new Date(item.fechaVista), new Date(historialItem.fechaVista))
       );
 
       if (!yaExiste) {
@@ -431,10 +421,10 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
         const historialLimitado = history.slice(0, 50);
         const historyKey = `history_${userId}`;
         localStorage.setItem(historyKey, JSON.stringify(historialLimitado));
-        
+
         return true;
       }
-      
+
       return false;
     } catch (error) {
       console.error('Error al agregar al historial local:', error);
@@ -448,18 +438,16 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   private getUserStatsLocal(userId: number): UserStats {
     const favorites = this.getUserFavoritesLocal(userId);
     const history = this.getUserHistoryLocal(userId);
-    
+
     // Contar géneros favoritos
     const generos: { [key: string]: number } = {};
-    [...favorites, ...history].forEach(item => {
+    [...favorites, ...history].forEach((item) => {
       if (item.genero) {
         generos[item.genero] = (generos[item.genero] || 0) + 1;
       }
     });
 
-    const generoFavorito = Object.keys(generos).reduce((a, b) => 
-      generos[a] > generos[b] ? a : b, 'Ninguno'
-    );
+    const generoFavorito = Object.keys(generos).reduce((a, b) => (generos[a] > generos[b] ? a : b), 'Ninguno');
 
     return {
       totalFavoritas: favorites.length,
@@ -520,9 +508,11 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
    * Verificar si dos fechas son del mismo día
    */
   private isSameDay(date1: Date, date2: Date): boolean {
-    return date1.getFullYear() === date2.getFullYear() &&
-           date1.getMonth() === date2.getMonth() &&
-           date1.getDate() === date2.getDate();
+    return (
+      date1.getFullYear() === date2.getFullYear() &&
+      date1.getMonth() === date2.getMonth() &&
+      date1.getDate() === date2.getDate()
+    );
   }
 }
 

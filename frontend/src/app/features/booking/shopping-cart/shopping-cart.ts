@@ -1,18 +1,18 @@
 import { Pricing } from '../pricing';
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CartStore,CartItem } from '../cart-store';
+import { CartStore, CartItem } from '../cart-store';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ImageFallback } from '../../../shared/poster';
 import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-    selector: 'app-shopping-cart',
-    templateUrl: './shopping-cart.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./shopping-cart.css'],
-    imports: [RouterLink, ImageFallback, SlicePipe, CurrencyPipe]
+  selector: 'app-shopping-cart',
+  templateUrl: './shopping-cart.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./shopping-cart.css'],
+  imports: [RouterLink, ImageFallback, SlicePipe, CurrencyPipe]
 })
 export class ShoppingCart implements OnInit, OnDestroy {
   cartItems: CartItem[] = [];
@@ -38,9 +38,9 @@ export class ShoppingCart implements OnInit, OnDestroy {
 
   cargarCarrito(): void {
     this.cargando = true;
-    
+
     // Suscribirse a los cambios del carrito
-    this.cartSubscription = this.cartService.cart$.subscribe(items => {
+    this.cartSubscription = this.cartService.cart$.subscribe((items) => {
       this.cartItems = items;
       this.cargando = false;
     });
@@ -78,7 +78,7 @@ export class ShoppingCart implements OnInit, OnDestroy {
   confirmarLimpiarCarrito(): void {
     this.cartService.clearCart();
     this.toastService.showSuccess('Carrito vaciado completamente');
-    
+
     // Cerrar modal
     const modalElement = document.getElementById('limpiarCarritoModal');
     if (modalElement) {
@@ -134,50 +134,42 @@ export class ShoppingCart implements OnInit, OnDestroy {
    *   Verificar si hay películas en el carrito
    */
   tienePeliculas(): boolean {
-    return this.cartItems.some(item => item.tipo === 'pelicula');
+    return this.cartItems.some((item) => item.tipo === 'pelicula');
   }
 
   /**
    *   Verificar si hay productos del bar en el carrito
    */
   tieneProductosBar(): boolean {
-    return this.cartItems.some(item => item.tipo === 'bar');
+    return this.cartItems.some((item) => item.tipo === 'bar');
   }
 
   /**
    *   Obtener total de películas
    */
   getTotalPeliculas(): number {
-    return this.cartItems
-      .filter(item => item.tipo === 'pelicula')
-      .reduce((total, item) => total + item.cantidad, 0);
+    return this.cartItems.filter((item) => item.tipo === 'pelicula').reduce((total, item) => total + item.cantidad, 0);
   }
 
   /**
    *   Obtener total de productos del bar
    */
   getTotalProductosBar(): number {
-    return this.cartItems
-      .filter(item => item.tipo === 'bar')
-      .reduce((total, item) => total + item.cantidad, 0);
+    return this.cartItems.filter((item) => item.tipo === 'bar').reduce((total, item) => total + item.cantidad, 0);
   }
 
   /**
    *   Obtener subtotal de películas
    */
   getSubtotalPeliculas(): number {
-    return this.cartItems
-      .filter(item => item.tipo === 'pelicula')
-      .reduce((total, item) => total + item.subtotal, 0);
+    return this.cartItems.filter((item) => item.tipo === 'pelicula').reduce((total, item) => total + item.subtotal, 0);
   }
 
   /**
    *   Obtener subtotal de productos del bar
    */
   getSubtotalBar(): number {
-    return this.cartItems
-      .filter(item => item.tipo === 'bar')
-      .reduce((total, item) => total + item.subtotal, 0);
+    return this.cartItems.filter((item) => item.tipo === 'bar').reduce((total, item) => total + item.subtotal, 0);
   }
 
   // ==================== MÉTODOS AUXILIARES PARA EL TEMPLATE ====================
@@ -202,16 +194,16 @@ export class ShoppingCart implements OnInit, OnDestroy {
       return `${item.funcion.fecha} - ${item.funcion.hora} - ${item.funcion.sala}`;
     } else if (item.tipo === 'bar' && item.barOptions) {
       let description = '';
-      
+
       if (item.barOptions.tamano) {
         description += `Tamaño: ${item.barOptions.tamano.nombre}`;
       }
-      
+
       if (item.barOptions.extras && item.barOptions.extras.length > 0) {
         if (description) description += ' | ';
-        description += `Extras: ${item.barOptions.extras.map(e => e.nombre).join(', ')}`;
+        description += `Extras: ${item.barOptions.extras.map((e) => e.nombre).join(', ')}`;
       }
-      
+
       return description;
     }
     return '';
@@ -221,7 +213,7 @@ export class ShoppingCart implements OnInit, OnDestroy {
 
   formatearFecha(fecha: string): string {
     if (!fecha) return '';
-    
+
     const fechaObj = new Date(fecha + 'T00:00:00');
     return fechaObj.toLocaleDateString('es-ES', {
       weekday: 'short',

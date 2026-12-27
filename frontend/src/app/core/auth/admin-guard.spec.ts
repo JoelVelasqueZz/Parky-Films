@@ -1,8 +1,8 @@
 import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot,Router,RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 
-import { Observable,firstValueFrom,of } from 'rxjs';
+import { Observable, firstValueFrom, of } from 'rxjs';
 
 import { AuthSession } from './auth-session';
 import { Toaster } from '../../shared/toast/toaster';
@@ -12,7 +12,9 @@ describe('adminGuard', () => {
   let auth: Record<keyof Pick<AuthSession, 'restoreSessionIfNeeded' | 'isLoggedIn' | 'isAdmin' | 'verifyToken'>, Mock>;
   let router: Record<keyof Pick<Router, 'navigate'>, Mock>;
   const enter = () =>
-    TestBed.runInInjectionContext(() => adminGuard({} as ActivatedRouteSnapshot, { url: '/admin' } as RouterStateSnapshot));
+    TestBed.runInInjectionContext(() =>
+      adminGuard({} as ActivatedRouteSnapshot, { url: '/admin' } as RouterStateSnapshot)
+    );
 
   beforeEach(() => {
     localStorage.removeItem('redirectUrl');

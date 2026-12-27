@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
-import { ComponentFixture,TestBed } from '@angular/core/testing';
-import { HttpTestingController,TestRequest } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 
 import { appTestingModule } from '../../../../testing/test-providers';
@@ -15,12 +15,14 @@ describe('OAuthCallback', () => {
   let fixture: ComponentFixture<OAuthCallback>;
   let peticion: TestRequest;
   let navegar: Mock;
-  const texto = () => { fixture.detectChanges(); return fixture.nativeElement.textContent; };
+  const texto = () => {
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  };
 
   beforeEach(async () => {
     localStorage.clear();
-    await TestBed.configureTestingModule(appTestingModule)
-    .compileComponents();
+    await TestBed.configureTestingModule(appTestingModule).compileComponents();
 
     navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(OAuthCallback);

@@ -1,21 +1,21 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
-import { Pelicula,MovieApi } from '../movie-api';
+import { Pelicula, MovieApi } from '../movie-api';
 import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { DecimalPipe } from '@angular/common';
 
 @Component({
-    selector: 'app-search',
-    templateUrl: './search.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './search.css',
-    imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
+  selector: 'app-search',
+  templateUrl: './search.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './search.css',
+  imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
 export class Search implements OnInit {
   peliculas: Pelicula[] = [];
   termino: string = '';
-  
+
   // Propiedades para estado
   buscando = false;
   usingApi = true;
@@ -28,7 +28,7 @@ export class Search implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.activatedRoute.params.subscribe(params => {
+    this.activatedRoute.params.subscribe((params) => {
       this.termino = params['termino'];
       this.buscarPeliculas();
       this.scrollToTop();
@@ -39,52 +39,52 @@ export class Search implements OnInit {
    * Buscar películas usando MovieApi (que ya maneja la API)
    */
   buscarPeliculas(): void {
-  if (!this.termino.trim()) {
-    this.peliculas = [];
-    return;
+    if (!this.termino.trim()) {
+      this.peliculas = [];
+      return;
+    }
+
+    this.buscando = true;
+    this.errorBusqueda = false;
+
+    // Usar el método actualizado de MovieApi que ya maneja la API
+    this.movieService.buscarPeliculas(this.termino).subscribe({
+      next: (peliculas) => {
+        this.peliculas = peliculas;
+        this.buscando = false;
+        this.usingApi = true;
+        this.errorBusqueda = false;
+
+        // Log para debugging
+      },
+      error: (error) => {
+        console.error('Error en búsqueda desde BD:', error);
+
+        // Manejar diferentes tipos de errores
+        if (error.status === 0) {
+          console.error('Error de conexión - servidor no disponible');
+        } else if (error.status >= 500) {
+          console.error('Error del servidor');
+        } else {
+          console.error('Error de búsqueda:', error.message);
+        }
+
+        this.peliculas = [];
+        this.buscando = false;
+        this.usingApi = false;
+        this.errorBusqueda = true;
+      }
+    });
   }
 
-  this.buscando = true;
-  this.errorBusqueda = false;
-
-  // Usar el método actualizado de MovieApi que ya maneja la API
-  this.movieService.buscarPeliculas(this.termino).subscribe({
-    next: (peliculas) => {
-      this.peliculas = peliculas;
-      this.buscando = false;
-      this.usingApi = true;
-      this.errorBusqueda = false;
-      
-      // Log para debugging
-    },
-    error: (error) => {
-      console.error('Error en búsqueda desde BD:', error);
-      
-      // Manejar diferentes tipos de errores
-      if (error.status === 0) {
-        console.error('Error de conexión - servidor no disponible');
-      } else if (error.status >= 500) {
-        console.error('Error del servidor');
-      } else {
-        console.error('Error de búsqueda:', error.message);
-      }
-      
-      this.peliculas = [];
-      this.buscando = false;
-      this.usingApi = false;
-      this.errorBusqueda = true;
-    }
-  });
-}
-  
   /**
    * Ver película usando el ID correcto
    */
   verPelicula(pelicula: Pelicula) {
-  // Usar el ID de la base de datos si existe, sino usar idx
-  const movieId = pelicula.id || pelicula.idx;
-  this.router.navigate(['/movie', movieId]);
-}
+    // Usar el ID de la base de datos si existe, sino usar idx
+    const movieId = pelicula.id || pelicula.idx;
+    this.router.navigate(['/movie', movieId]);
+  }
 
   /**
    * Volver a buscar - enfocar input de búsqueda

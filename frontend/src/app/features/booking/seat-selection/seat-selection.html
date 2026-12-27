@@ -1,6 +1,5 @@
 <div class="sala-pagina sala" [appTono]="$safeNavigationMigration(pelicula?.poster)">
   <div class="sala-in">
-
     <nav class="ruta" aria-label="Ruta">
       <a [routerLink]="['/movie', peliculaId]">{{ pelicula?.titulo }}</a>
       <span aria-hidden="true">/</span>
@@ -23,14 +22,17 @@
       <header class="cab">
         <h1>{{ pelicula.titulo }}</h1>
         <p class="cab-datos">
-          <b>{{ funcion.hora | slice:0:5 }}</b> {{ formatearFecha(funcion.fecha) }}, {{ funcion.sala }}, {{ funcion.formato }}
+          <b>{{ funcion.hora | slice: 0 : 5 }}</b> {{ formatearFecha(funcion.fecha) }}, {{ funcion.sala }},
+          {{ funcion.formato }}
         </p>
         <p class="cab-cupo" aria-live="polite">
           Elegiste <b>{{ selectedSeats.length }}</b> de <b>{{ cantidad }}</b> asiento{{ cantidad !== 1 ? 's' : '' }}
         </p>
       </header>
       <!-- La película ya está proyectada -->
-      <div class="pantalla" aria-hidden="true"><div class="pantalla-lona"><img [src]="pelicula.poster" alt=""></div></div>
+      <div class="pantalla" aria-hidden="true">
+        <div class="pantalla-lona"><img [src]="pelicula.poster" alt="" /></div>
+      </div>
       <div class="mapa-scroll">
         <div class="mapa" role="group" aria-label="Mapa de asientos">
           @for (row of getUniqueRows(); track row; let f = $index) {
@@ -38,7 +40,9 @@
               <span class="fila-letra" aria-hidden="true">{{ row }}</span>
               <div class="butacas">
                 @for (seat of getSeatsByRow(row); track trackSeat(j, seat); let j = $index; let n = $count) {
-                  <button type="button" class="butaca"
+                  <button
+                    type="button"
+                    class="butaca"
                     [style.--x]="j - (n - 1) / 2"
                     [class.libre]="isSeatAvailable(seat)"
                     [class.elegida]="seat.isSelected"
@@ -47,9 +51,14 @@
                     [class.vip]="seat.es_vip"
                     [disabled]="seat.esta_ocupado || seat.isDisabled"
                     [attr.aria-pressed]="seat.isSelected"
-                    [attr.aria-label]="'Asiento ' + row + seat.numero + (seat.es_vip ? ' VIP' : '') + ', ' + getSeatTooltip(seat)"
+                    [attr.aria-label]="
+                      'Asiento ' + row + seat.numero + (seat.es_vip ? ' VIP' : '') + ', ' + getSeatTooltip(seat)
+                    "
                     [title]="getSeatTooltip(seat)"
-                  (click)="toggleSeat(seat)">{{ seat.numero }}</button>
+                    (click)="toggleSeat(seat)"
+                  >
+                    {{ seat.numero }}
+                  </button>
                 }
               </div>
               <span class="fila-letra" aria-hidden="true">{{ row }}</span>
@@ -70,9 +79,12 @@
             <p class="r-titulo">Tus asientos</p>
             <p class="r-lista">
               @for (seat of selectedSeats; track seat) {
-                <span class="r-asiento">{{ seat.seat_id }}@if (seat.es_vip) {
-                  <small> VIP</small>
-                }</span>
+                <span class="r-asiento"
+                  >{{ seat.seat_id }}
+                  @if (seat.es_vip) {
+                    <small> VIP</small>
+                  }
+                </span>
               }
             </p>
             @if (selectedSeats.length < cantidad) {
@@ -83,10 +95,10 @@
             @if (hasVipSeats()) {
               <p class="r-desglose">
                 @if (getNormalSeats().length > 0) {
-                  <span>{{ getNormalSeats().length }} × {{ funcion.precio || 0 | currency:'USD' }} normales</span>
+                  <span>{{ getNormalSeats().length }} × {{ funcion.precio || 0 | currency: 'USD' }} normales</span>
                 }
                 @if (getVipSeats().length > 0) {
-                  <span>{{ getVipSeats().length }} × {{ getVipPrice() | currency:'USD' }} VIP</span>
+                  <span>{{ getVipSeats().length }} × {{ getVipPrice() | currency: 'USD' }} VIP</span>
                 }
               </p>
             }
@@ -96,11 +108,27 @@
           }
         </div>
         <div class="resumen-der">
-          <p class="r-total"><span>Total</span><b>{{ getTotalPrice() | currency:'USD' }}</b></p>
+          <p class="r-total">
+            <span>Total</span><b>{{ getTotalPrice() | currency: 'USD' }}</b>
+          </p>
           <div class="r-botones">
             <button type="button" class="btn btn-outline-light cancelar" (click)="cancelar()">Cancelar</button>
-            <button type="button" class="btn btn-outline-light" (click)="limpiarSeleccion()" [disabled]="selectedSeats.length === 0">Limpiar</button>
-            <button type="button" class="btn btn-primary btn-lg" (click)="confirmarSeleccion()" [disabled]="selectedSeats.length !== cantidad">Agregar al carrito</button>
+            <button
+              type="button"
+              class="btn btn-outline-light"
+              (click)="limpiarSeleccion()"
+              [disabled]="selectedSeats.length === 0"
+            >
+              Limpiar
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary btn-lg"
+              (click)="confirmarSeleccion()"
+              [disabled]="selectedSeats.length !== cantidad"
+            >
+              Agregar al carrito
+            </button>
           </div>
         </div>
       </section>

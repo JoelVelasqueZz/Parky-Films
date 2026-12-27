@@ -1,11 +1,10 @@
 <div class="admin-bar">
-
   <!-- ==================== LOADING OVERLAY ==================== -->
   @if (cargando) {
     <div class="loading-overlay">
       <div class="d-flex align-items-center justify-content-center h-100">
         <div class="text-center">
-          <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
+          <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem"></div>
           <p class="text-muted">Cargando productos del bar...</p>
         </div>
       </div>
@@ -124,11 +123,13 @@
               <div class="col-lg-4 col-md-6">
                 <label class="form-label small fw-semibold">Buscar productos</label>
                 <div class="input-group">
-                  <input type="text"
+                  <input
+                    type="text"
                     class="form-control"
                     placeholder="Nombre, descripción..."
                     [(ngModel)]="terminoBusqueda"
-                    (input)="aplicarFiltros()">
+                    (input)="aplicarFiltros()"
+                  />
                   <button class="btn btn-outline-secondary" type="button">
                     <i class="fas fa-search"></i>
                   </button>
@@ -137,9 +138,7 @@
               <!-- Filtro por Categoría -->
               <div class="col-lg-2 col-md-6">
                 <label class="form-label small fw-semibold">Categoría</label>
-                <select class="form-select"
-                  [(ngModel)]="filtroCategoria"
-                  (change)="aplicarFiltros()">
+                <select class="form-select" [(ngModel)]="filtroCategoria" (change)="aplicarFiltros()">
                   <option value="">Todas las categorías</option>
                   @for (categoria of categoriasDisponibles; track categoria) {
                     <option [value]="categoria">
@@ -151,9 +150,7 @@
               <!-- Filtro por Disponibilidad -->
               <div class="col-lg-2 col-md-6">
                 <label class="form-label small fw-semibold">Estado</label>
-                <select class="form-select"
-                  [(ngModel)]="filtroDisponibilidad"
-                  (change)="aplicarFiltros()">
+                <select class="form-select" [(ngModel)]="filtroDisponibilidad" (change)="aplicarFiltros()">
                   <option value="">Todos los estados</option>
                   <option value="true">Disponibles</option>
                   <option value="false">No disponibles</option>
@@ -162,9 +159,7 @@
               <!-- Items por Página -->
               <div class="col-lg-2 col-md-6">
                 <label class="form-label small fw-semibold">Mostrar</label>
-                <select class="form-select"
-                  [(ngModel)]="productosPorPagina"
-                  (change)="calcularPaginacion()">
+                <select class="form-select" [(ngModel)]="productosPorPagina" (change)="calcularPaginacion()">
                   <option value="5">5 por página</option>
                   <option value="10">10 por página</option>
                   <option value="20">20 por página</option>
@@ -224,8 +219,7 @@
                   <!-- Filas de Productos -->
                   <tbody>
                     @for (producto of getProductosPaginaActual(); track trackProductoFn($index, producto)) {
-                      <tr
-                        class="align-middle">
+                      <tr class="align-middle">
                         <!-- Columna ID -->
                         <td>
                           <span class="badge bg-secondary">{{ producto.id }}</span>
@@ -233,15 +227,19 @@
                         <!-- Columna Producto con Imagen -->
                         <td>
                           <div class="d-flex align-items-center">
-                            <img [src]="producto.imagen"
+                            <img
+                              [src]="producto.imagen"
                               class="rounded me-3"
-                              width="50" height="50"
+                              width="50"
+                              height="50"
                               [alt]="producto.nombre"
-                              style="object-fit: cover;">
+                              style="object-fit: cover"
+                            />
                             <div>
                               <h6 class="mb-1 fw-bold">{{ producto.nombre }}</h6>
                               <small class="text-muted">
-                                {{ producto.descripcion | slice:0:50 }}{{ producto.descripcion.length > 50 ? '...' : '' }}
+                                {{ producto.descripcion | slice: 0 : 50
+                                }}{{ producto.descripcion.length > 50 ? '...' : '' }}
                               </small>
                             </div>
                           </div>
@@ -269,10 +267,12 @@
                         <!-- Columna Estado -->
                         <td>
                           <div class="form-check form-switch">
-                            <input class="form-check-input"
+                            <input
+                              class="form-check-input"
                               type="checkbox"
                               [checked]="producto.disponible"
-                              (change)="toggleDisponibilidad(producto)">
+                              (change)="toggleDisponibilidad(producto)"
+                            />
                             <label class="form-check-label">
                               <span class="badge" [ngClass]="producto.disponible ? 'bg-success' : 'bg-danger'">
                                 {{ producto.disponible ? 'Activo' : 'Inactivo' }}
@@ -284,33 +284,31 @@
                         <td>
                           <div class="d-flex flex-column gap-1">
                             @if (producto.es_combo) {
-                              <span class="badge bg-info">
-                                <i class="fas fa-gift me-1"></i>Combo
-                              </span>
+                              <span class="badge bg-info"> <i class="fas fa-gift me-1"></i>Combo </span>
                             }
                             @if (producto.tamanos?.length) {
-                              <span class="badge bg-secondary">
-                                <i class="fas fa-arrows-alt me-1"></i>Tamaños
-                              </span>
+                              <span class="badge bg-secondary"> <i class="fas fa-arrows-alt me-1"></i>Tamaños </span>
                             }
                             @if (producto.extras?.length) {
-                              <span class="badge bg-warning">
-                                <i class="fas fa-plus me-1"></i>Extras
-                              </span>
+                              <span class="badge bg-warning"> <i class="fas fa-plus me-1"></i>Extras </span>
                             }
                           </div>
                         </td>
                         <!-- Columna Acciones -->
                         <td>
                           <div class="btn-group btn-group-sm" role="group">
-                            <button class="btn btn-outline-primary"
+                            <button
+                              class="btn btn-outline-primary"
                               (click)="mostrarFormularioEditar(producto)"
-                              title="Editar producto">
+                              title="Editar producto"
+                            >
                               <i class="fas fa-edit"></i>
                             </button>
-                            <button class="btn btn-outline-danger"
+                            <button
+                              class="btn btn-outline-danger"
                               (click)="confirmarEliminarProducto(producto)"
-                              title="Eliminar producto">
+                              title="Eliminar producto"
+                            >
                               <i class="fas fa-trash"></i>
                             </button>
                           </div>
@@ -327,15 +325,35 @@
                 <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
                 <h5 class="text-muted">No se encontraron productos</h5>
                 <p class="text-muted">
-                  {{ (terminoBusqueda || filtroCategoria || filtroDisponibilidad)
-                  ? 'Intenta cambiar los filtros de búsqueda.'
-                  : 'No hay productos registrados en el bar.' }}
+                  {{
+                    terminoBusqueda || filtroCategoria || filtroDisponibilidad
+                      ? 'Intenta cambiar los filtros de búsqueda.'
+                      : 'No hay productos registrados en el bar.'
+                  }}
                 </p>
-                <button class="btn"
-                  [ngClass]="(terminoBusqueda || filtroCategoria || filtroDisponibilidad) ? 'btn-outline-primary' : 'btn-success'"
-                  (click)="(terminoBusqueda || filtroCategoria || filtroDisponibilidad) ? limpiarFiltros() : mostrarFormularioAgregar()">
-                  <i [class]="(terminoBusqueda || filtroCategoria || filtroDisponibilidad) ? 'fas fa-times me-2' : 'fas fa-plus me-2'"></i>
-                  {{ (terminoBusqueda || filtroCategoria || filtroDisponibilidad) ? 'Limpiar Filtros' : 'Agregar Primer Producto' }}
+                <button
+                  class="btn"
+                  [ngClass]="
+                    terminoBusqueda || filtroCategoria || filtroDisponibilidad ? 'btn-outline-primary' : 'btn-success'
+                  "
+                  (click)="
+                    terminoBusqueda || filtroCategoria || filtroDisponibilidad
+                      ? limpiarFiltros()
+                      : mostrarFormularioAgregar()
+                  "
+                >
+                  <i
+                    [class]="
+                      terminoBusqueda || filtroCategoria || filtroDisponibilidad
+                        ? 'fas fa-times me-2'
+                        : 'fas fa-plus me-2'
+                    "
+                  ></i>
+                  {{
+                    terminoBusqueda || filtroCategoria || filtroDisponibilidad
+                      ? 'Limpiar Filtros'
+                      : 'Agregar Primer Producto'
+                  }}
                 </button>
               </div>
             }
@@ -364,8 +382,7 @@
                   }
                   <!-- Números de Página -->
                   @for (pagina of getPaginasArray(); track pagina) {
-                    <li class="page-item"
-                      [class.active]="pagina === paginaActual">
+                    <li class="page-item" [class.active]="pagina === paginaActual">
                       <button class="page-link" (click)="cambiarPagina(pagina)">{{ pagina }}</button>
                     </li>
                   }
@@ -444,12 +461,14 @@
                     <i class="fas fa-tag me-1 text-success"></i>
                     Nombre del Producto *
                   </label>
-                  <input type="text"
+                  <input
+                    type="text"
                     class="form-control"
                     [(ngModel)]="productoForm.nombre"
                     name="nombre"
                     placeholder="Ej: Coca-Cola Grande"
-                    required>
+                    required
+                  />
                 </div>
                 <!-- Campo Categoría -->
                 <div class="col-md-6">
@@ -457,10 +476,7 @@
                     <i class="fas fa-list me-1 text-success"></i>
                     Categoría *
                   </label>
-                  <select class="form-select"
-                    [(ngModel)]="productoForm.categoria"
-                    name="categoria"
-                    required>
+                  <select class="form-select" [(ngModel)]="productoForm.categoria" name="categoria" required>
                     <option value="">Seleccionar categoría</option>
                     @for (categoria of categoriasDisponibles; track categoria) {
                       <option [value]="categoria">
@@ -475,12 +491,14 @@
                     <i class="fas fa-align-left me-1 text-success"></i>
                     Descripción *
                   </label>
-                  <textarea class="form-control"
+                  <textarea
+                    class="form-control"
                     rows="3"
                     [(ngModel)]="productoForm.descripcion"
                     name="descripcion"
                     placeholder="Describe el producto del bar..."
-                  required></textarea>
+                    required
+                  ></textarea>
                 </div>
                 <!-- Campo Precio -->
                 <div class="col-md-6">
@@ -490,14 +508,16 @@
                   </label>
                   <div class="input-group">
                     <span class="input-group-text">$</span>
-                    <input type="number"
+                    <input
+                      type="number"
                       class="form-control"
                       [(ngModel)]="productoForm.precio"
                       name="precio"
                       min="0.01"
                       step="0.01"
                       placeholder="0.00"
-                      required>
+                      required
+                    />
                   </div>
                 </div>
                 <!-- Campo Imagen con Vista Previa -->
@@ -509,12 +529,14 @@
                   <div class="row">
                     <!-- Input del URL -->
                     <div class="col-md-8">
-                      <input type="text"
+                      <input
+                        type="text"
                         class="form-control"
                         [(ngModel)]="productoForm.imagen"
                         name="imagen"
                         placeholder="https://ejemplo.com/imagen.jpg o assets/bar/producto.png"
-                        required>
+                        required
+                      />
                       <small class="form-text text-muted">
                         Puedes usar URLs de internet o rutas locales como assets/bar/producto.png
                       </small>
@@ -523,19 +545,18 @@
                     <div class="col-md-4">
                       <div class="image-preview-container text-center">
                         @if (productoForm.imagen?.trim()) {
-                          <div
-                            class="border rounded p-2 bg-light">
-                            <img [src]="productoForm.imagen"
+                          <div class="border rounded p-2 bg-light">
+                            <img
+                              [src]="productoForm.imagen"
                               class="img-fluid rounded"
-                              style="max-height: 120px; max-width: 100%; object-fit: cover;"
+                              style="max-height: 120px; max-width: 100%; object-fit: cover"
                               [alt]="productoForm.nombre || 'Vista previa'"
                               (error)="onImageError($event)"
-                              (load)="onImageLoad($event)">
+                              (load)="onImageLoad($event)"
+                            />
                             <div class="mt-1">
                               @if (imageLoaded) {
-                                <small class="text-success">
-                                  <i class="fas fa-check-circle"></i> Imagen válida
-                                </small>
+                                <small class="text-success"> <i class="fas fa-check-circle"></i> Imagen válida </small>
                               }
                               @if (imageError) {
                                 <small class="text-danger">
@@ -547,326 +568,333 @@
                         } @else {
                           <div class="border rounded p-3 bg-light text-muted">
                             <i class="fas fa-utensils fa-2x"></i>
-                            <br>
-                              <small>Vista previa del producto</small>
-                            </div>
-                          }
-                        </div>
-                      </div>
-                    </div>
-                    <!-- Ejemplos de URLs -->
-                    <div class="mt-2">
-                      <small class="text-muted"><strong>Ejemplos para productos del bar:</strong></small>
-                      <div class="d-flex flex-wrap gap-2 mt-1">
-                        <button type="button"
-                          class="btn btn-outline-secondary btn-sm"
-                          (click)="setExampleImage('assets/bar/coca-cola-grande.png')">
-                          <i class="fas fa-folder me-1"></i>Bebida Local
-                        </button>
-                        <button type="button"
-                          class="btn btn-outline-secondary btn-sm"
-                          (click)="setExampleImage('assets/bar/palomitas-clasicas.png')">
-                          <i class="fas fa-folder me-1"></i>Snack Local
-                        </button>
-                        <button type="button"
-                          class="btn btn-outline-secondary btn-sm"
-                          (click)="setExampleImage('https://via.placeholder.com/300x300/ffc107/000000?text=Producto+Bar')">
-                          <i class="fas fa-globe me-1"></i>URL Externa
-                        </button>
-                        <button type="button"
-                          class="btn btn-outline-secondary btn-sm"
-                          (click)="setExampleImage('https://images.unsplash.com/photo-1585936650265-c85cf2d04c95?w=300&h=300&fit=crop')">
-                          <i class="fas fa-cocktail me-1"></i>Ejemplo Bebida
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Estados del Producto -->
-                <div class="row g-3 mb-4">
-                  <div class="col-12">
-                    <h6 class="text-success border-bottom pb-2">
-                      <i class="fas fa-toggle-on me-2"></i>Estado del Producto
-                    </h6>
-                  </div>
-                  <!-- Switch Disponible -->
-                  <div class="col-md-6">
-                    <div class="form-check form-switch">
-                      <input class="form-check-input"
-                        type="checkbox"
-                        [(ngModel)]="productoForm.disponible"
-                        name="disponible"
-                        id="disponibleCheck">
-                      <label class="form-check-label fw-semibold" for="disponibleCheck">
-                        <i class="fas fa-check-circle me-1 text-success"></i>
-                        Producto disponible para venta
-                      </label>
-                    </div>
-                  </div>
-                  <!-- Switch Es Combo -->
-                  <div class="col-md-6">
-                    <div class="form-check form-switch">
-                      <input class="form-check-input"
-                        type="checkbox"
-                        [(ngModel)]="productoForm.es_combo"
-                        name="esCombo"
-                        id="esComboCheck">
-                      <label class="form-check-label fw-semibold" for="esComboCheck">
-                        <i class="fas fa-gift me-1 text-danger"></i>
-                        Es un combo especial
-                      </label>
-                    </div>
-                  </div>
-                </div>
-                <!-- Configuración de Combo -->
-                @if (productoForm.es_combo) {
-                  <div class="row g-3 mb-4">
-                    <div class="col-12">
-                      <h6 class="text-danger border-bottom pb-2">
-                        <i class="fas fa-gift me-2"></i>Configuración del Combo
-                      </h6>
-                    </div>
-                    <!-- Descuento del Combo -->
-                    <div class="col-md-6">
-                      <label class="form-label fw-semibold">
-                        <i class="fas fa-percentage me-1 text-danger"></i>
-                        Descuento del Combo
-                      </label>
-                      <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        <input type="number"
-                          class="form-control"
-                          [(ngModel)]="productoForm.descuento"
-                          name="descuento"
-                          min="0"
-                          step="0.01"
-                          placeholder="0.00">
-                      </div>
-                      <small class="form-text text-muted">
-                        Cantidad de dinero que se descuenta del precio total
-                      </small>
-                    </div>
-                    <!-- Items del Combo -->
-                    <div class="col-12">
-                      <label class="form-label fw-semibold">
-                        <i class="fas fa-list me-1 text-danger"></i>
-                        Items Incluidos en el Combo
-                      </label>
-                      <div class="combo-items">
-                        @for (item of productoForm.combo_items; track item; let i = $index) {
-                          <div class="row g-2 mb-2">
-                            <div class="col-10">
-                              <input type="text"
-                                class="form-control"
-                                [(ngModel)]="productoForm.combo_items![i].item_nombre"
-                                [name]="'combo_item_' + i"
-                                placeholder="Ej: Palomitas medianas">
-                            </div>
-                            <div class="col-2">
-                              <button type="button"
-                                class="btn btn-outline-danger w-100"
-                                (click)="removerItemCombo(i)">
-                                <i class="fas fa-trash"></i>
-                              </button>
-                            </div>
+                            <br />
+                            <small>Vista previa del producto</small>
                           </div>
                         }
-                        <button type="button"
-                          class="btn btn-outline-success btn-sm"
-                          (click)="agregarItemCombo()">
-                          <i class="fas fa-plus me-1"></i>Agregar Item al Combo
-                        </button>
                       </div>
                     </div>
                   </div>
-                }
-                <!-- Tamaños Disponibles -->
+                  <!-- Ejemplos de URLs -->
+                  <div class="mt-2">
+                    <small class="text-muted"><strong>Ejemplos para productos del bar:</strong></small>
+                    <div class="d-flex flex-wrap gap-2 mt-1">
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        (click)="setExampleImage('assets/bar/coca-cola-grande.png')"
+                      >
+                        <i class="fas fa-folder me-1"></i>Bebida Local
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        (click)="setExampleImage('assets/bar/palomitas-clasicas.png')"
+                      >
+                        <i class="fas fa-folder me-1"></i>Snack Local
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        (click)="setExampleImage('https://via.placeholder.com/300x300/ffc107/000000?text=Producto+Bar')"
+                      >
+                        <i class="fas fa-globe me-1"></i>URL Externa
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        (click)="
+                          setExampleImage(
+                            'https://images.unsplash.com/photo-1585936650265-c85cf2d04c95?w=300&h=300&fit=crop'
+                          )
+                        "
+                      >
+                        <i class="fas fa-cocktail me-1"></i>Ejemplo Bebida
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Estados del Producto -->
+              <div class="row g-3 mb-4">
+                <div class="col-12">
+                  <h6 class="text-success border-bottom pb-2">
+                    <i class="fas fa-toggle-on me-2"></i>Estado del Producto
+                  </h6>
+                </div>
+                <!-- Switch Disponible -->
+                <div class="col-md-6">
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      [(ngModel)]="productoForm.disponible"
+                      name="disponible"
+                      id="disponibleCheck"
+                    />
+                    <label class="form-check-label fw-semibold" for="disponibleCheck">
+                      <i class="fas fa-check-circle me-1 text-success"></i>
+                      Producto disponible para venta
+                    </label>
+                  </div>
+                </div>
+                <!-- Switch Es Combo -->
+                <div class="col-md-6">
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      [(ngModel)]="productoForm.es_combo"
+                      name="esCombo"
+                      id="esComboCheck"
+                    />
+                    <label class="form-check-label fw-semibold" for="esComboCheck">
+                      <i class="fas fa-gift me-1 text-danger"></i>
+                      Es un combo especial
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <!-- Configuración de Combo -->
+              @if (productoForm.es_combo) {
                 <div class="row g-3 mb-4">
                   <div class="col-12">
-                    <h6 class="text-primary border-bottom pb-2">
-                      <i class="fas fa-arrows-alt me-2"></i>Tamaños Disponibles (Opcional)
+                    <h6 class="text-danger border-bottom pb-2">
+                      <i class="fas fa-gift me-2"></i>Configuración del Combo
                     </h6>
                   </div>
+                  <!-- Descuento del Combo -->
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">
+                      <i class="fas fa-percentage me-1 text-danger"></i>
+                      Descuento del Combo
+                    </label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input
+                        type="number"
+                        class="form-control"
+                        [(ngModel)]="productoForm.descuento"
+                        name="descuento"
+                        min="0"
+                        step="0.01"
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <small class="form-text text-muted"> Cantidad de dinero que se descuenta del precio total </small>
+                  </div>
+                  <!-- Items del Combo -->
                   <div class="col-12">
-                    <div class="tamanos-container">
-                      @for (tamano of productoForm.tamanos; track tamano; let i = $index) {
+                    <label class="form-label fw-semibold">
+                      <i class="fas fa-list me-1 text-danger"></i>
+                      Items Incluidos en el Combo
+                    </label>
+                    <div class="combo-items">
+                      @for (item of productoForm.combo_items; track item; let i = $index) {
                         <div class="row g-2 mb-2">
-                          <!-- Nombre del Tamaño -->
-                          <div class="col-md-6">
-                            <input type="text"
+                          <div class="col-10">
+                            <input
+                              type="text"
                               class="form-control"
-                              [(ngModel)]="productoForm.tamanos![i].nombre"
-                              [name]="'tamano_nombre_' + i"
-                              placeholder="Ej: Grande (32oz)">
+                              [(ngModel)]="productoForm.combo_items![i].item_nombre"
+                              [name]="'combo_item_' + i"
+                              placeholder="Ej: Palomitas medianas"
+                            />
                           </div>
-                          <!-- Precio del Tamaño -->
-                          <div class="col-md-4">
-                            <div class="input-group">
-                              <span class="input-group-text">$</span>
-                              <input type="number"
-                                class="form-control"
-                                [(ngModel)]="productoForm.tamanos![i].precio"
-                                [name]="'tamano_precio_' + i"
-                                min="0"
-                                step="0.01"
-                                placeholder="0.00">
-                            </div>
-                          </div>
-                          <!-- Botón Eliminar Tamaño -->
-                          <div class="col-md-2">
-                            <button type="button"
-                              class="btn btn-outline-danger w-100"
-                              (click)="removerTamano(i)">
+                          <div class="col-2">
+                            <button type="button" class="btn btn-outline-danger w-100" (click)="removerItemCombo(i)">
                               <i class="fas fa-trash"></i>
                             </button>
                           </div>
                         </div>
                       }
-                      <!-- Botón Agregar Tamaño -->
-                      <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        (click)="agregarTamano()">
-                        <i class="fas fa-plus me-1"></i>Agregar Tamaño
+                      <button type="button" class="btn btn-outline-success btn-sm" (click)="agregarItemCombo()">
+                        <i class="fas fa-plus me-1"></i>Agregar Item al Combo
                       </button>
                     </div>
                   </div>
                 </div>
-                <!-- Extras Disponibles -->
-                <div class="row g-3 mb-4">
-                  <div class="col-12">
-                    <h6 class="text-warning border-bottom pb-2">
-                      <i class="fas fa-plus me-2"></i>Extras Disponibles (Opcional)
-                    </h6>
-                  </div>
-                  <div class="col-12">
-                    <div class="extras-container">
-                      @for (extra of productoForm.extras; track extra; let i = $index) {
-                        <div class="row g-2 mb-2">
-                          <!-- Nombre del Extra -->
-                          <div class="col-md-6">
-                            <input type="text"
+              }
+              <!-- Tamaños Disponibles -->
+              <div class="row g-3 mb-4">
+                <div class="col-12">
+                  <h6 class="text-primary border-bottom pb-2">
+                    <i class="fas fa-arrows-alt me-2"></i>Tamaños Disponibles (Opcional)
+                  </h6>
+                </div>
+                <div class="col-12">
+                  <div class="tamanos-container">
+                    @for (tamano of productoForm.tamanos; track tamano; let i = $index) {
+                      <div class="row g-2 mb-2">
+                        <!-- Nombre del Tamaño -->
+                        <div class="col-md-6">
+                          <input
+                            type="text"
+                            class="form-control"
+                            [(ngModel)]="productoForm.tamanos![i].nombre"
+                            [name]="'tamano_nombre_' + i"
+                            placeholder="Ej: Grande (32oz)"
+                          />
+                        </div>
+                        <!-- Precio del Tamaño -->
+                        <div class="col-md-4">
+                          <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input
+                              type="number"
                               class="form-control"
-                              [(ngModel)]="productoForm.extras![i].nombre"
-                              [name]="'extra_nombre_' + i"
-                              placeholder="Ej: Queso extra">
-                          </div>
-                          <!-- Precio del Extra -->
-                          <div class="col-md-4">
-                            <div class="input-group">
-                              <span class="input-group-text">$</span>
-                              <input type="number"
-                                class="form-control"
-                                [(ngModel)]="productoForm.extras![i].precio"
-                                [name]="'extra_precio_' + i"
-                                min="0"
-                                step="0.01"
-                                placeholder="0.00">
-                            </div>
-                          </div>
-                          <!-- Botón Eliminar Extra -->
-                          <div class="col-md-2">
-                            <button type="button"
-                              class="btn btn-outline-danger w-100"
-                              (click)="removerExtra(i)">
-                              <i class="fas fa-trash"></i>
-                            </button>
+                              [(ngModel)]="productoForm.tamanos![i].precio"
+                              [name]="'tamano_precio_' + i"
+                              min="0"
+                              step="0.01"
+                              placeholder="0.00"
+                            />
                           </div>
                         </div>
+                        <!-- Botón Eliminar Tamaño -->
+                        <div class="col-md-2">
+                          <button type="button" class="btn btn-outline-danger w-100" (click)="removerTamano(i)">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    }
+                    <!-- Botón Agregar Tamaño -->
+                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="agregarTamano()">
+                      <i class="fas fa-plus me-1"></i>Agregar Tamaño
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Extras Disponibles -->
+              <div class="row g-3 mb-4">
+                <div class="col-12">
+                  <h6 class="text-warning border-bottom pb-2">
+                    <i class="fas fa-plus me-2"></i>Extras Disponibles (Opcional)
+                  </h6>
+                </div>
+                <div class="col-12">
+                  <div class="extras-container">
+                    @for (extra of productoForm.extras; track extra; let i = $index) {
+                      <div class="row g-2 mb-2">
+                        <!-- Nombre del Extra -->
+                        <div class="col-md-6">
+                          <input
+                            type="text"
+                            class="form-control"
+                            [(ngModel)]="productoForm.extras![i].nombre"
+                            [name]="'extra_nombre_' + i"
+                            placeholder="Ej: Queso extra"
+                          />
+                        </div>
+                        <!-- Precio del Extra -->
+                        <div class="col-md-4">
+                          <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input
+                              type="number"
+                              class="form-control"
+                              [(ngModel)]="productoForm.extras![i].precio"
+                              [name]="'extra_precio_' + i"
+                              min="0"
+                              step="0.01"
+                              placeholder="0.00"
+                            />
+                          </div>
+                        </div>
+                        <!-- Botón Eliminar Extra -->
+                        <div class="col-md-2">
+                          <button type="button" class="btn btn-outline-danger w-100" (click)="removerExtra(i)">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    }
+                    <!-- Botón Agregar Extra -->
+                    <button type="button" class="btn btn-outline-warning btn-sm" (click)="agregarExtra()">
+                      <i class="fas fa-plus me-1"></i>Agregar Extra
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Botones de Acción del Formulario -->
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="d-flex justify-content-end gap-2">
+                    <!-- Botón Cancelar -->
+                    <button type="button" class="btn btn-outline-secondary" (click)="cambiarVista('lista')">
+                      <i class="fas fa-times me-1"></i>Cancelar
+                    </button>
+                    <!-- Botón Guardar -->
+                    <button
+                      type="submit"
+                      class="btn btn-success"
+                      [disabled]="procesando || !productoFormRef.form.valid"
+                    >
+                      @if (procesando) {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
                       }
-                      <!-- Botón Agregar Extra -->
-                      <button type="button"
-                        class="btn btn-outline-warning btn-sm"
-                        (click)="agregarExtra()">
-                        <i class="fas fa-plus me-1"></i>Agregar Extra
-                      </button>
-                    </div>
+                      @if (!procesando) {
+                        <i class="fas fa-save me-1"></i>
+                      }
+                      {{ vistaActual === 'agregar' ? 'Crear Producto' : 'Actualizar Producto' }}
+                    </button>
                   </div>
                 </div>
-                <!-- Botones de Acción del Formulario -->
-                <div class="row mt-4">
-                  <div class="col-12">
-                    <div class="d-flex justify-content-end gap-2">
-                      <!-- Botón Cancelar -->
-                      <button type="button"
-                        class="btn btn-outline-secondary"
-                        (click)="cambiarVista('lista')">
-                        <i class="fas fa-times me-1"></i>Cancelar
-                      </button>
-                      <!-- Botón Guardar -->
-                      <button type="submit"
-                        class="btn btn-success"
-                        [disabled]="procesando || !productoFormRef.form.valid">
-                        @if (procesando) {
-                          <span class="spinner-border spinner-border-sm me-2"></span>
-                        }
-                        @if (!procesando) {
-                          <i class="fas fa-save me-1"></i>
-                        }
-                        {{ vistaActual === 'agregar' ? 'Crear Producto' : 'Actualizar Producto' }}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-    }
-
-  </div>
-
-  <!-- ==================== MODAL DE CONFIRMACIÓN ==================== -->
-  @if (mostrarModalConfirmacion) {
-    <div class="modal fade"
-      [class.show]="mostrarModalConfirmacion"
-      [style.display]="mostrarModalConfirmacion ? 'block' : 'none'"
-      >
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <!-- Header del Modal -->
-          <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title">
-              <i class="fas fa-exclamation-triangle me-2"></i>
-              Confirmar Eliminación
-            </h5>
-          </div>
-          <!-- Cuerpo del Modal -->
-          <div class="modal-body">
-            <p class="mb-3">
-              <strong>¿Estás seguro de que deseas eliminar este producto?</strong>
-            </p>
-            <p class="text-muted mb-0">
-              Esta acción no se puede deshacer. El producto será eliminado del sistema.
-            </p>
-          </div>
-          <!-- Footer del Modal -->
-          <div class="modal-footer">
-            <button type="button"
-              class="btn btn-outline-secondary"
-              (click)="cerrarModalConfirmacion()">
-              <i class="fas fa-times me-1"></i>
-              Cancelar
-            </button>
-            <button type="button"
-              class="btn btn-danger"
-              (click)="eliminarProducto()"
-              [disabled]="procesando">
-              @if (procesando) {
-                <span class="spinner-border spinner-border-sm me-2"></span>
-              }
-              @if (!procesando) {
-                <i class="fas fa-trash me-1"></i>
-              }
-              Eliminar
-            </button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
   }
+</div>
 
-  <!-- Backdrop del Modal -->
-  @if (mostrarModalConfirmacion) {
-    <div class="modal-backdrop fade show"></div>
-  }
+<!-- ==================== MODAL DE CONFIRMACIÓN ==================== -->
+@if (mostrarModalConfirmacion) {
+  <div
+    class="modal fade"
+    [class.show]="mostrarModalConfirmacion"
+    [style.display]="mostrarModalConfirmacion ? 'block' : 'none'"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <!-- Header del Modal -->
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Confirmar Eliminación
+          </h5>
+        </div>
+        <!-- Cuerpo del Modal -->
+        <div class="modal-body">
+          <p class="mb-3">
+            <strong>¿Estás seguro de que deseas eliminar este producto?</strong>
+          </p>
+          <p class="text-muted mb-0">Esta acción no se puede deshacer. El producto será eliminado del sistema.</p>
+        </div>
+        <!-- Footer del Modal -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalConfirmacion()">
+            <i class="fas fa-times me-1"></i>
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-danger" (click)="eliminarProducto()" [disabled]="procesando">
+            @if (procesando) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            @if (!procesando) {
+              <i class="fas fa-trash me-1"></i>
+            }
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Backdrop del Modal -->
+@if (mostrarModalConfirmacion) {
+  <div class="modal-backdrop fade show"></div>
+}

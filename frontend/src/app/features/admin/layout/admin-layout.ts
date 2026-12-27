@@ -1,4 +1,4 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, NavigationEnd, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { MovieApi } from '../../movies/movie-api';
@@ -6,23 +6,23 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { BarApi } from '../../bar/bar-api';
 import { UserApi } from '../../account/user-api';
 import { RewardApi } from '../../rewards/reward-api';
-import { Observable,Subscription } from 'rxjs';
-import { filter,map } from 'rxjs/operators';
+import { Observable, Subscription } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
 import { ShowtimeApi } from '../../booking/showtime-api';
 
 @Component({
-    selector: 'app-admin-layout',
-    templateUrl: './admin-layout.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./admin-layout.css'],
-    imports: [RouterLinkActive, RouterLink, RouterOutlet]
+  selector: 'app-admin-layout',
+  templateUrl: './admin-layout.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-layout.css'],
+  imports: [RouterLinkActive, RouterLink, RouterOutlet]
 })
 export class AdminLayout implements OnInit, OnDestroy {
   currentSection: string = 'Dashboard';
   loading: boolean = false;
   refreshing: boolean = false;
   lastUpdate: string = '';
-  
+
   //  PROPIEDADES PARA CACHE DE DATOS REALES
   private totalMovies: number = 0;
   private totalUsers: number = 0;
@@ -30,7 +30,7 @@ export class AdminLayout implements OnInit, OnDestroy {
   private totalComingSoon: number = 0;
   private totalFunctions: number = 0;
   private totalRewards: number = 0;
-  
+
   private routerSubscription: Subscription = new Subscription();
 
   constructor(
@@ -53,38 +53,39 @@ export class AdminLayout implements OnInit, OnDestroy {
 
     this.loadInitialData();
 
-    this.routerSubscription = this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: NavigationEnd) => {
-      this.updateCurrentSection(event.urlAfterRedirects);
-    });
+    this.routerSubscription = this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        this.updateCurrentSection(event.urlAfterRedirects);
+      });
 
     this.updateCurrentSection(this.router.url);
 
     this.updateLastUpdate();
-    
+
     setInterval(() => {
       this.updateLastUpdate();
     }, 60000);
-
   }
 
   // Totales del menú lateral
   private loadInitialData(): void {
-    this.contar('películas', this.movieService.getPeliculas(), n => this.totalMovies = n);
-    this.contar('próximos estrenos', this.movieService.getProximosEstrenosHybrid(), n => this.totalComingSoon = n);
-    this.contar('productos del bar', this.barService.getProductosObservable(), n => this.totalBarProducts = n);
-    this.contar('usuarios', this.userService.getAllUsers(), n => this.totalUsers = n);
-    this.contar('recompensas', this.rewardsService.getAllRewards(), n => this.totalRewards = n);
-    this.contar('funciones', this.functionService.getAllFunctions().pipe(
-      map(funciones => funciones.filter(f => f.activo !== false))
-    ), n => this.totalFunctions = n);
+    this.contar('películas', this.movieService.getPeliculas(), (n) => (this.totalMovies = n));
+    this.contar('próximos estrenos', this.movieService.getProximosEstrenosHybrid(), (n) => (this.totalComingSoon = n));
+    this.contar('productos del bar', this.barService.getProductosObservable(), (n) => (this.totalBarProducts = n));
+    this.contar('usuarios', this.userService.getAllUsers(), (n) => (this.totalUsers = n));
+    this.contar('recompensas', this.rewardsService.getAllRewards(), (n) => (this.totalRewards = n));
+    this.contar(
+      'funciones',
+      this.functionService.getAllFunctions().pipe(map((funciones) => funciones.filter((f) => f.activo !== false))),
+      (n) => (this.totalFunctions = n)
+    );
   }
 
   private contar(nombre: string, datos: Observable<unknown[]>, guardar: (total: number) => void): void {
     datos.subscribe({
-      next: lista => guardar(lista.length),
-      error: error => {
+      next: (lista) => guardar(lista.length),
+      error: (error) => {
         console.error(`Error al cargar ${nombre}:`, error);
         guardar(0);
       }
@@ -126,20 +127,20 @@ export class AdminLayout implements OnInit, OnDestroy {
   // ==================== MÉTODO REFRESH ====================
 
   refreshData(): void {
-  this.refreshing = true;
-  
-  // Recargar todos los datos reales
-  this.loadInitialData();
-  
-  setTimeout(() => {
-    this.refreshing = false;
-    this.updateLastUpdate();
-    this.toastService.showSuccess('Datos actualizados correctamente');
+    this.refreshing = true;
 
-    // Recargar datos de la sección actual
-    this.reloadCurrentSectionData();
-  }, 1500);
-}
+    // Recargar todos los datos reales
+    this.loadInitialData();
+
+    setTimeout(() => {
+      this.refreshing = false;
+      this.updateLastUpdate();
+      this.toastService.showSuccess('Datos actualizados correctamente');
+
+      // Recargar datos de la sección actual
+      this.reloadCurrentSectionData();
+    }, 1500);
+  }
 
   private updateCurrentSection(url: string): void {
     if (url.includes('/admin/dashboard')) {
@@ -172,18 +173,18 @@ export class AdminLayout implements OnInit, OnDestroy {
   // ==================== MÉTODOS DE ACCIONES RÁPIDAS ====================
 
   quickAddComingSoon(): void {
-    this.router.navigate(['/admin/coming-soon'], { 
-      queryParams: { action: 'add' } 
+    this.router.navigate(['/admin/coming-soon'], {
+      queryParams: { action: 'add' }
     });
-    
+
     this.toastService.showInfo('Redirigiendo a agregar próximo estreno...');
   }
 
   quickAddFuncion(): void {
-    this.router.navigate(['/admin/functions'], { 
-      queryParams: { action: 'add' } 
+    this.router.navigate(['/admin/functions'], {
+      queryParams: { action: 'add' }
     });
-    
+
     this.toastService.showInfo('⏰ Redirigiendo a agregar función...');
   }
 
@@ -194,18 +195,18 @@ export class AdminLayout implements OnInit, OnDestroy {
   }
 
   quickAddMovie(): void {
-    this.router.navigate(['/admin/movies'], { 
-      queryParams: { action: 'add' } 
+    this.router.navigate(['/admin/movies'], {
+      queryParams: { action: 'add' }
     });
-    
+
     this.toastService.showInfo('Redirigiendo a agregar película...');
   }
 
   quickAddBarProduct(): void {
-    this.router.navigate(['/admin/bar'], { 
-      queryParams: { action: 'add' } 
+    this.router.navigate(['/admin/bar'], {
+      queryParams: { action: 'add' }
     });
-    
+
     this.toastService.showInfo('Redirigiendo a agregar producto del bar...');
   }
 
@@ -223,16 +224,17 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   viewSystemStatus(): void {
     const status = this.getSystemStatus();
-    
-    const mensaje = `🖥️ Estado del Sistema:\n\n` +
-                   `• Películas: ${status.peliculas} registradas\n` +
-                   `• Próximos Estrenos: ${status.proximosEstrenos} programados\n` +
-                   `• Funciones: ${status.funciones} programadas\n` +
-                   `• Usuarios: ${status.usuarios} activos\n` +
-                   `• Productos del Bar: ${status.productosBar} registrados\n` +
-                   `• Recompensas: ${status.recompensas} disponibles\n` +
-                   `• Última actualización: ${this.lastUpdate}`;
-    
+
+    const mensaje =
+      `🖥️ Estado del Sistema:\n\n` +
+      `• Películas: ${status.peliculas} registradas\n` +
+      `• Próximos Estrenos: ${status.proximosEstrenos} programados\n` +
+      `• Funciones: ${status.funciones} programadas\n` +
+      `• Usuarios: ${status.usuarios} activos\n` +
+      `• Productos del Bar: ${status.productosBar} registrados\n` +
+      `• Recompensas: ${status.recompensas} disponibles\n` +
+      `• Última actualización: ${this.lastUpdate}`;
+
     alert(mensaje);
   }
 
@@ -261,19 +263,20 @@ export class AdminLayout implements OnInit, OnDestroy {
   }
 
   private reloadCurrentSectionData(): void {
-    window.dispatchEvent(new CustomEvent('adminDataRefresh', {
-      detail: { section: this.currentSection }
-    }));
+    window.dispatchEvent(
+      new CustomEvent('adminDataRefresh', {
+        detail: { section: this.currentSection }
+      })
+    );
   }
 
   logout(): void {
     const confirmar = confirm('¿Estás seguro de que quieres cerrar sesión?');
-    
+
     if (confirmar) {
       this.authService.logout();
       this.toastService.showInfo('Sesión cerrada. ¡Hasta pronto!');
       this.router.navigate(['/home']);
     }
   }
-
 }

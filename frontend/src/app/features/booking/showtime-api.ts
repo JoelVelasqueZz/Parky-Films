@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable,of,throwError } from 'rxjs';
-import { map,catchError } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -21,12 +21,12 @@ export class ShowtimeApi {
     if (!environment.apiUrl) {
       throw new Error('API URL no configurada en environment');
     }
-    
+
     let baseUrl = environment.apiUrl.trim();
     if (baseUrl.endsWith('/')) {
       baseUrl = baseUrl.slice(0, -1);
     }
-    
+
     return baseUrl; // No agregamos /functions aquí porque se agrega en cada método
   }
 
@@ -39,10 +39,10 @@ export class ShowtimeApi {
     const url = `${this.API_URL}/functions`;
 
     return this.http.get<any>(url).pipe(
-      map(response => {
+      map((response) => {
         //  MANEJO INTELIGENTE DE RESPUESTA
         let functions: any[] = [];
-        
+
         if (Array.isArray(response)) {
           functions = response;
         } else if (response && response.data && Array.isArray(response.data)) {
@@ -51,18 +51,18 @@ export class ShowtimeApi {
           console.warn('Formato de respuesta inesperado:', response);
           functions = [];
         }
-        
+
         return functions.map((func: any) => this.convertApiToLocal(func));
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener funciones:', error);
         console.error('URL que falló:', url);
-        
+
         //  LOG DE DIAGNÓSTICO
         if (error.status === 0) {
           console.error('CONEXIÓN RECHAZADA - Verificar backend y CORS');
         }
-        
+
         return of([]);
       })
     );
@@ -75,10 +75,10 @@ export class ShowtimeApi {
     const url = `${this.API_URL}/functions/movie/${peliculaId}`;
 
     return this.http.get<any>(url).pipe(
-      map(response => {
+      map((response) => {
         //  MANEJO INTELIGENTE DE RESPUESTA
         let functions: any[] = [];
-        
+
         if (Array.isArray(response)) {
           functions = response;
         } else if (response && response.data && Array.isArray(response.data)) {
@@ -86,10 +86,10 @@ export class ShowtimeApi {
         } else {
           functions = [];
         }
-        
+
         return functions.map((func: any) => this.convertApiToLocal(func));
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener funciones por película:', error);
         console.error('URL que falló:', url);
         return of([]);
@@ -104,7 +104,7 @@ export class ShowtimeApi {
     const url = `${this.API_URL}/functions/${funcionId}`;
 
     return this.http.get<any>(url).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success && response.data) {
           return this.convertApiToLocal(response.data);
         } else if (response && !response.success) {
@@ -114,10 +114,10 @@ export class ShowtimeApi {
           // Si la respuesta es directamente los datos
           return this.convertApiToLocal(response);
         }
-        
+
         return null;
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener función:', error);
         console.error('URL que falló:', url);
         return of(null);
@@ -132,7 +132,7 @@ export class ShowtimeApi {
    */
   createFunction(funcionData: CreateFunctionData): Observable<boolean> {
     const url = `${this.API_URL}/functions`;
-    
+
     const body = {
       peliculaId: funcionData.peliculaId,
       fecha: funcionData.fecha,
@@ -144,18 +144,18 @@ export class ShowtimeApi {
     };
 
     return this.http.post<any>(url, body).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success) {
           return true;
         } else if (response && response.id) {
           // Si la respuesta no tiene 'success' pero sí 'id', probablemente fue exitosa
           return true;
         }
-        
+
         console.warn('Respuesta inesperada al crear función:', response);
         return false;
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al crear función:', error);
         return throwError(() => error);
       })
@@ -169,17 +169,17 @@ export class ShowtimeApi {
     const url = `${this.API_URL}/functions/${funcionId}`;
 
     return this.http.put<any>(url, funcionData).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success) {
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
           // Si no hay campo 'success', asumir que fue exitosa
           return true;
         }
-        
+
         return false;
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al actualizar función:', error);
         return throwError(() => error);
       })
@@ -193,17 +193,17 @@ export class ShowtimeApi {
     const url = `${this.API_URL}/functions/${funcionId}`;
 
     return this.http.delete<any>(url).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success) {
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
           // Si no hay campo 'success', asumir que fue exitosa
           return true;
         }
-        
+
         return false;
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al eliminar función:', error);
         console.error('URL que falló:', url);
         return of(false);
@@ -220,7 +220,7 @@ export class ShowtimeApi {
     const url = `${this.API_URL}/functions/${funcionId}/seats`;
 
     return this.http.get<any>(url).pipe(
-      map(response => {
+      map((response) => {
         if (response && response.success) {
           return response;
         } else if (Array.isArray(response)) {
@@ -230,10 +230,10 @@ export class ShowtimeApi {
           // Si hay datos pero sin estructura success
           return { success: true, data: response.data || response };
         }
-        
+
         return { success: false, data: [] };
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener asientos:', error);
         console.error('URL que falló:', url);
         return of({ success: false, data: [] });
@@ -256,17 +256,19 @@ export class ShowtimeApi {
       formato: apiFunc.formato,
       activo: apiFunc.activo,
       fechaCreacion: apiFunc.fecha_creacion,
-      
+
       // Información de la película (si está disponible)
-      pelicula: apiFunc.pelicula_titulo ? {
-        titulo: apiFunc.pelicula_titulo,
-        poster: apiFunc.pelicula_poster,
-        genero: apiFunc.pelicula_genero,
-        rating: parseFloat(apiFunc.pelicula_rating?.toString() || '0'),
-        duracion: apiFunc.pelicula_duracion,
-        director: apiFunc.pelicula_director,
-        sinopsis: apiFunc.pelicula_sinopsis
-      } : undefined
+      pelicula: apiFunc.pelicula_titulo
+        ? {
+            titulo: apiFunc.pelicula_titulo,
+            poster: apiFunc.pelicula_poster,
+            genero: apiFunc.pelicula_genero,
+            rating: parseFloat(apiFunc.pelicula_rating?.toString() || '0'),
+            duracion: apiFunc.pelicula_duracion,
+            director: apiFunc.pelicula_director,
+            sinopsis: apiFunc.pelicula_sinopsis
+          }
+        : undefined
     };
   }
 
@@ -321,12 +323,12 @@ export class ShowtimeApi {
 export interface FuncionCine {
   id: string;
   peliculaId: number;
-  fecha: string;        // YYYY-MM-DD
-  hora: string;         // HH:mm
+  fecha: string; // YYYY-MM-DD
+  hora: string; // HH:mm
   sala: string;
   precio: number;
   asientosDisponibles: number;
-  formato: string;      // '2D', '3D', 'IMAX', '4DX'
+  formato: string; // '2D', '3D', 'IMAX', '4DX'
   activo: boolean;
   fechaCreacion: string;
   pelicula?: {
@@ -342,10 +344,10 @@ export interface FuncionCine {
 
 export interface CreateFunctionData {
   peliculaId: number;
-  fecha: string;        // YYYY-MM-DD
-  hora: string;         // HH:mm
+  fecha: string; // YYYY-MM-DD
+  hora: string; // HH:mm
   sala: string;
   precio: number;
-  formato?: string;     // Opcional, default '2D'
+  formato?: string; // Opcional, default '2D'
   asientosDisponibles?: number; // Opcional, default 50
 }

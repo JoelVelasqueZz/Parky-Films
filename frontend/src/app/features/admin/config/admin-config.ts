@@ -1,4 +1,4 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Router } from '@angular/router';
@@ -30,47 +30,136 @@ export interface AjusteMeta {
 }
 
 export const GRUPOS = [
-  { id: 'precios', titulo: 'Precios e impuestos', texto: 'Se aplican a todo lo que se cobra: carrito, pago, asientos y funciones nuevas.', icono: 'fa-ticket' },
-  { id: 'puntos', titulo: 'Puntos y recompensas', texto: 'Cuánto ganan los clientes y cuándo se les otorga.', icono: 'fa-star' },
-  { id: 'alertas', titulo: 'Alertas del Resumen', texto: 'Desde qué montos el sistema te avisa en el Resumen del panel.', icono: 'fa-bell' }
+  {
+    id: 'precios',
+    titulo: 'Precios e impuestos',
+    texto: 'Se aplican a todo lo que se cobra: carrito, pago, asientos y funciones nuevas.',
+    icono: 'fa-ticket'
+  },
+  {
+    id: 'puntos',
+    titulo: 'Puntos y recompensas',
+    texto: 'Cuánto ganan los clientes y cuándo se les otorga.',
+    icono: 'fa-star'
+  },
+  {
+    id: 'alertas',
+    titulo: 'Alertas del Resumen',
+    texto: 'Desde qué montos el sistema te avisa en el Resumen del panel.',
+    icono: 'fa-bell'
+  }
 ];
 
 export const META: { [clave: string]: AjusteMeta } = {
-  precio_entrada_base: { grupo: 'precios', etiqueta: 'Precio base de una entrada', unidad: 'US$', min: 0, paso: 0.5, defecto: '8.50', critica: true,
-    ayuda: 'Precio que aparece sugerido al crear una función nueva. Cada función guarda su propio precio y puedes cambiarlo.' },
-  precio_vip_multiplicador: { grupo: 'precios', etiqueta: 'Recargo de asientos VIP', unidad: '× precio', min: 1, max: 5, paso: 0.1, defecto: '1.5', critica: true,
-    ayuda: 'Un asiento VIP cuesta el precio de la función por este número. Al guardar se actualizan los VIP libres de funciones futuras; los ya vendidos no cambian.' },
-  cargo_servicio_porcentaje: { grupo: 'precios', etiqueta: 'Cargo por servicio', unidad: '%', min: 0, max: 50, paso: 0.5, defecto: '5', critica: true,
-    ayuda: 'Se suma al subtotal de cada compra. Lo ve el cliente en el carrito y en el pago.' },
-  impuesto_porcentaje: { grupo: 'precios', etiqueta: 'Impuestos', unidad: '%', min: 0, max: 50, paso: 0.5, defecto: '8', critica: true,
-    ayuda: 'Se calcula sobre el subtotal más el cargo por servicio.' },
-  puntos_por_dolar: { grupo: 'puntos', etiqueta: 'Puntos por cada dólar gastado', unidad: 'pts', min: 0, max: 1000, paso: 1, defecto: '1',
-    ayuda: 'Se otorgan al completar una compra. Para canjear, 100 puntos equivalen a US$1.' },
-  puntos_bienvenida: { grupo: 'puntos', etiqueta: 'Puntos al crear la cuenta', unidad: 'pts', min: 0, max: 100000, paso: 1, defecto: '50',
-    ayuda: 'Se dan una sola vez, cuando el cliente se registra.' },
-  alerta_orden_monto: { grupo: 'alertas', etiqueta: 'Orden de alto valor', unidad: 'US$', min: 1, paso: 5, defecto: '100',
-    ayuda: 'Una sola orden igual o mayor a este monto crea una alerta.' },
-  alerta_cliente_monto: { grupo: 'alertas', etiqueta: 'Compras acumuladas de un cliente', unidad: 'US$', min: 1, paso: 5, defecto: '100',
-    ayuda: 'Cuando un cliente suma este monto en compras completadas, aparece una alerta (una sola vez al cruzarlo).' },
-  alerta_cliente_dias: { grupo: 'alertas', etiqueta: 'Periodo para sumar sus compras', unidad: 'días', min: 1, max: 365, paso: 1, defecto: '30',
-    ayuda: 'Cuántos días hacia atrás se suman las compras de cada cliente.' }
+  precio_entrada_base: {
+    grupo: 'precios',
+    etiqueta: 'Precio base de una entrada',
+    unidad: 'US$',
+    min: 0,
+    paso: 0.5,
+    defecto: '8.50',
+    critica: true,
+    ayuda:
+      'Precio que aparece sugerido al crear una función nueva. Cada función guarda su propio precio y puedes cambiarlo.'
+  },
+  precio_vip_multiplicador: {
+    grupo: 'precios',
+    etiqueta: 'Recargo de asientos VIP',
+    unidad: '× precio',
+    min: 1,
+    max: 5,
+    paso: 0.1,
+    defecto: '1.5',
+    critica: true,
+    ayuda:
+      'Un asiento VIP cuesta el precio de la función por este número. Al guardar se actualizan los VIP libres de funciones futuras; los ya vendidos no cambian.'
+  },
+  cargo_servicio_porcentaje: {
+    grupo: 'precios',
+    etiqueta: 'Cargo por servicio',
+    unidad: '%',
+    min: 0,
+    max: 50,
+    paso: 0.5,
+    defecto: '5',
+    critica: true,
+    ayuda: 'Se suma al subtotal de cada compra. Lo ve el cliente en el carrito y en el pago.'
+  },
+  impuesto_porcentaje: {
+    grupo: 'precios',
+    etiqueta: 'Impuestos',
+    unidad: '%',
+    min: 0,
+    max: 50,
+    paso: 0.5,
+    defecto: '8',
+    critica: true,
+    ayuda: 'Se calcula sobre el subtotal más el cargo por servicio.'
+  },
+  puntos_por_dolar: {
+    grupo: 'puntos',
+    etiqueta: 'Puntos por cada dólar gastado',
+    unidad: 'pts',
+    min: 0,
+    max: 1000,
+    paso: 1,
+    defecto: '1',
+    ayuda: 'Se otorgan al completar una compra. Para canjear, 100 puntos equivalen a US$1.'
+  },
+  puntos_bienvenida: {
+    grupo: 'puntos',
+    etiqueta: 'Puntos al crear la cuenta',
+    unidad: 'pts',
+    min: 0,
+    max: 100000,
+    paso: 1,
+    defecto: '50',
+    ayuda: 'Se dan una sola vez, cuando el cliente se registra.'
+  },
+  alerta_orden_monto: {
+    grupo: 'alertas',
+    etiqueta: 'Orden de alto valor',
+    unidad: 'US$',
+    min: 1,
+    paso: 5,
+    defecto: '100',
+    ayuda: 'Una sola orden igual o mayor a este monto crea una alerta.'
+  },
+  alerta_cliente_monto: {
+    grupo: 'alertas',
+    etiqueta: 'Compras acumuladas de un cliente',
+    unidad: 'US$',
+    min: 1,
+    paso: 5,
+    defecto: '100',
+    ayuda: 'Cuando un cliente suma este monto en compras completadas, aparece una alerta (una sola vez al cruzarlo).'
+  },
+  alerta_cliente_dias: {
+    grupo: 'alertas',
+    etiqueta: 'Periodo para sumar sus compras',
+    unidad: 'días',
+    min: 1,
+    max: 365,
+    paso: 1,
+    defecto: '30',
+    ayuda: 'Cuántos días hacia atrás se suman las compras de cada cliente.'
+  }
 };
 
 @Component({
-    selector: 'app-admin-config',
-    templateUrl: './admin-config.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./admin-config.css'],
-    imports: [ReactiveFormsModule, FormsModule, CurrencyPipe]
+  selector: 'app-admin-config',
+  templateUrl: './admin-config.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-config.css'],
+  imports: [ReactiveFormsModule, FormsModule, CurrencyPipe]
 })
 export class AdminConfig implements OnInit {
-
   // Datos de configuración
   configuraciones: ConfiguracionSistema[] = [];
-  
+
   // Estados
   cargando = true;
-  
+
   // Valores que el administrador está editando (aún sin guardar), por clave
   borrador: { [clave: string]: string } = {};
   guardando: { [clave: string]: boolean } = {};
@@ -79,7 +168,7 @@ export class AdminConfig implements OnInit {
   simSubtotal = 20;
 
   readonly grupos = GRUPOS;
-  
+
   // Estadísticas
   estadisticas = {
     total: 0,
@@ -139,7 +228,7 @@ export class AdminConfig implements OnInit {
   }
 
   filasDeGrupo(grupo: string): ConfiguracionSistema[] {
-    return this.configuraciones.filter(c => META[c.clave]?.grupo === grupo);
+    return this.configuraciones.filter((c) => META[c.clave]?.grupo === grupo);
   }
 
   valorEditado(c: ConfiguracionSistema): string {
@@ -151,7 +240,7 @@ export class AdminConfig implements OnInit {
   }
 
   get cantidadModificadas(): number {
-    return this.configuraciones.filter(c => this.modificada(c)).length;
+    return this.configuraciones.filter((c) => this.modificada(c)).length;
   }
 
   cambiar(c: ConfiguracionSistema, valor: string): void {
@@ -177,7 +266,7 @@ export class AdminConfig implements OnInit {
   }
 
   hayErrores(): boolean {
-    return this.configuraciones.some(c => this.modificada(c) && !!this.errorDe(c));
+    return this.configuraciones.some((c) => this.modificada(c) && !!this.errorDe(c));
   }
 
   guardar(c: ConfiguracionSistema): void {
@@ -186,13 +275,15 @@ export class AdminConfig implements OnInit {
     this.guardando[c.clave] = true;
     this.http.put<any>(`${environment.apiUrl}/admin/config/${c.clave}`, { valor }).subscribe({
       next: (resp) => {
-        const i = this.configuraciones.findIndex(x => x.clave === c.clave);
+        const i = this.configuraciones.findIndex((x) => x.clave === c.clave);
         if (i !== -1) this.configuraciones[i] = this.aConfig(resp.data);
         delete this.borrador[c.clave];
         this.guardando[c.clave] = false;
         this.calcularEstadisticas();
         const etiqueta = META[c.clave]?.etiqueta || c.clave;
-        const extra = resp.asientosActualizados ? ` Se actualizaron ${resp.asientosActualizados} asientos VIP libres.` : '';
+        const extra = resp.asientosActualizados
+          ? ` Se actualizaron ${resp.asientosActualizados} asientos VIP libres.`
+          : '';
         this.toastService.showSuccess(`${etiqueta} guardado.${extra}`);
       },
       error: (err) => {
@@ -203,7 +294,7 @@ export class AdminConfig implements OnInit {
   }
 
   guardarTodo(): void {
-    this.configuraciones.filter(c => this.modificada(c) && !this.errorDe(c)).forEach(c => this.guardar(c));
+    this.configuraciones.filter((c) => this.modificada(c) && !this.errorDe(c)).forEach((c) => this.guardar(c));
   }
 
   descartarTodo(): void {
@@ -219,7 +310,9 @@ export class AdminConfig implements OnInit {
         return { valido: true };
       }
       case 'boolean':
-        return ['true', 'false'].includes(valor.toLowerCase()) ? { valido: true } : { valido: false, error: 'Debe ser true o false' };
+        return ['true', 'false'].includes(valor.toLowerCase())
+          ? { valido: true }
+          : { valido: false, error: 'Debe ser true o false' };
       case 'string':
         return valor.trim() ? { valido: true } : { valido: false, error: 'No puede estar vacío' };
       default:
@@ -241,18 +334,21 @@ export class AdminConfig implements OnInit {
   // ==================== SIMULADOR ====================
 
   private num(clave: string, defecto: number): number {
-    const c = this.configuraciones.find(x => x.clave === clave);
+    const c = this.configuraciones.find((x) => x.clave === clave);
     const n = c ? Number(this.valorEditado(c)) : NaN;
     return isFinite(n) && n >= 0 ? n : defecto;
   }
 
   get simulacion() {
     const subtotal = Math.max(Number(this.simSubtotal) || 0, 0);
-    const cargo = subtotal * this.num('cargo_servicio_porcentaje', 5) / 100;
-    const impuestos = (subtotal + cargo) * this.num('impuesto_porcentaje', 8) / 100;
+    const cargo = (subtotal * this.num('cargo_servicio_porcentaje', 5)) / 100;
+    const impuestos = ((subtotal + cargo) * this.num('impuesto_porcentaje', 8)) / 100;
     const total = subtotal + cargo + impuestos;
     return {
-      subtotal, cargo, impuestos, total,
+      subtotal,
+      cargo,
+      impuestos,
+      total,
       puntos: Math.floor(total * this.num('puntos_por_dolar', 1)),
       entradaVip: this.num('precio_entrada_base', 8.5) * this.num('precio_vip_multiplicador', 1.5),
       entrada: this.num('precio_entrada_base', 8.5)
@@ -268,245 +364,242 @@ export class AdminConfig implements OnInit {
   // ==================== EXPORTAR ====================
 
   exportarConfiguraciones(): void {
-  try {
-    // Crear nuevo documento PDF
-    const doc = new jsPDF();
-    const fechaReporte = new Date().toLocaleDateString('es-ES');
-    const horaReporte = new Date().toLocaleTimeString('es-ES');
-    
-    let yPosition = 20;
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 20;
+    try {
+      // Crear nuevo documento PDF
+      const doc = new jsPDF();
+      const fechaReporte = new Date().toLocaleDateString('es-ES');
+      const horaReporte = new Date().toLocaleTimeString('es-ES');
 
-    // =========================== HEADER ===========================
-    // Título principal
-    doc.setFontSize(20);
-    doc.setFont('helvetica', 'bold');
-    doc.text('CONFIGURACION DEL SISTEMA', pageWidth / 2, yPosition, { align: 'center' });
-    
-    yPosition += 10;
-    doc.setFontSize(16);
-    doc.text('ParkyFilms - Sistema de Gestion de Cine', pageWidth / 2, yPosition, { align: 'center' });
-    
-    yPosition += 15;
-    doc.setFontSize(12);
-    doc.setFont('helvetica', 'normal');
-    doc.text(`Fecha: ${fechaReporte} | Hora: ${horaReporte}`, pageWidth / 2, yPosition, { align: 'center' });
-    
-    // Línea separadora
-    yPosition += 10;
-    doc.line(margin, yPosition, pageWidth - margin, yPosition);
-    yPosition += 15;
+      let yPosition = 20;
+      const pageWidth = doc.internal.pageSize.width;
+      const margin = 20;
 
-    // =========================== ESTADÍSTICAS ===========================
-    doc.setFontSize(14);
-    doc.setFont('helvetica', 'bold');
-    doc.text('ESTADISTICAS DE CONFIGURACION', margin, yPosition);
-    yPosition += 15;
+      // =========================== HEADER ===========================
+      // Título principal
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text('CONFIGURACION DEL SISTEMA', pageWidth / 2, yPosition, { align: 'center' });
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(11);
+      yPosition += 10;
+      doc.setFontSize(16);
+      doc.text('ParkyFilms - Sistema de Gestion de Cine', pageWidth / 2, yPosition, { align: 'center' });
 
-    // Estadísticas en dos columnas
-    const col1 = margin;
-    const col2 = pageWidth / 2;
+      yPosition += 15;
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Fecha: ${fechaReporte} | Hora: ${horaReporte}`, pageWidth / 2, yPosition, { align: 'center' });
 
-    doc.text(`Total Configuraciones: ${this.estadisticas.total}`, col1, yPosition);
-    doc.text(`Ultima Actualizacion: ${this.estadisticas.ultimaActualizacion}`, col2, yPosition);
-    yPosition += 12;
+      // Línea separadora
+      yPosition += 10;
+      doc.line(margin, yPosition, pageWidth - margin, yPosition);
+      yPosition += 15;
 
-    // Estadísticas por tipo
-    const tipos = this.getTiposDisponibles();
-    tipos.forEach((tipo, index) => {
-      const cantidad = this.estadisticas.porTipo[tipo] || 0;
-      if (index % 2 === 0) {
-        doc.text(`${tipo.toUpperCase()}: ${cantidad}`, col1, yPosition);
-      } else {
-        doc.text(`${tipo.toUpperCase()}: ${cantidad}`, col2, yPosition);
-        yPosition += 10;
-      }
-    });
-    
-    yPosition += 15;
+      // =========================== ESTADÍSTICAS ===========================
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('ESTADISTICAS DE CONFIGURACION', margin, yPosition);
+      yPosition += 15;
 
-    // =========================== CONFIGURACIONES ===========================
-    doc.setFontSize(14);
-    doc.setFont('helvetica', 'bold');
-    doc.text(`CONFIGURACIONES DETALLADAS (${this.configuracionesFiltradas.length})`, margin, yPosition);
-    yPosition += 15;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
+      // Estadísticas en dos columnas
+      const col1 = margin;
+      const col2 = pageWidth / 2;
 
-    // Encabezados de tabla
-    doc.setFont('helvetica', 'bold');
-    doc.text('Clave', margin, yPosition);
-    doc.text('Tipo', margin + 50, yPosition);
-    doc.text('Valor', margin + 75, yPosition);
-    doc.text('Descripcion', margin + 110, yPosition);
-    yPosition += 8;
+      doc.text(`Total Configuraciones: ${this.estadisticas.total}`, col1, yPosition);
+      doc.text(`Ultima Actualizacion: ${this.estadisticas.ultimaActualizacion}`, col2, yPosition);
+      yPosition += 12;
 
-    // Línea bajo encabezados
-    doc.line(margin, yPosition - 3, pageWidth - margin, yPosition - 3);
-    doc.setFont('helvetica', 'normal');
+      // Estadísticas por tipo
+      const tipos = this.getTiposDisponibles();
+      tipos.forEach((tipo, index) => {
+        const cantidad = this.estadisticas.porTipo[tipo] || 0;
+        if (index % 2 === 0) {
+          doc.text(`${tipo.toUpperCase()}: ${cantidad}`, col1, yPosition);
+        } else {
+          doc.text(`${tipo.toUpperCase()}: ${cantidad}`, col2, yPosition);
+          yPosition += 10;
+        }
+      });
 
-    // Mostrar todas las configuraciones
-    this.configuracionesFiltradas.forEach((config) => {
+      yPosition += 15;
+
+      // =========================== CONFIGURACIONES ===========================
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`CONFIGURACIONES DETALLADAS (${this.configuracionesFiltradas.length})`, margin, yPosition);
+      yPosition += 15;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+
+      // Encabezados de tabla
+      doc.setFont('helvetica', 'bold');
+      doc.text('Clave', margin, yPosition);
+      doc.text('Tipo', margin + 50, yPosition);
+      doc.text('Valor', margin + 75, yPosition);
+      doc.text('Descripcion', margin + 110, yPosition);
+      yPosition += 8;
+
+      // Línea bajo encabezados
+      doc.line(margin, yPosition - 3, pageWidth - margin, yPosition - 3);
+      doc.setFont('helvetica', 'normal');
+
+      // Mostrar todas las configuraciones
+      this.configuracionesFiltradas.forEach((config) => {
+        // Verificar si necesitamos nueva página
+        if (yPosition > 250) {
+          doc.addPage();
+          yPosition = 20;
+
+          // Repetir encabezados en nueva página
+          doc.setFont('helvetica', 'bold');
+          doc.text('Clave', margin, yPosition);
+          doc.text('Tipo', margin + 50, yPosition);
+          doc.text('Valor', margin + 75, yPosition);
+          doc.text('Descripcion', margin + 110, yPosition);
+          yPosition += 8;
+          doc.line(margin, yPosition - 3, pageWidth - margin, yPosition - 3);
+          doc.setFont('helvetica', 'normal');
+        }
+
+        // Formatear datos para el PDF
+        const claveCorta = config.clave.length > 20 ? config.clave.substring(0, 17) + '...' : config.clave;
+
+        const valorFormateado = this.formatearValorParaPDF(config.valor, config.tipo);
+        const valorCorto = valorFormateado.length > 15 ? valorFormateado.substring(0, 12) + '...' : valorFormateado;
+
+        const descripcionCorta =
+          config.descripcion.length > 35 ? config.descripcion.substring(0, 32) + '...' : config.descripcion;
+
+        // Mostrar datos
+        doc.text(claveCorta, margin, yPosition);
+        doc.text(config.tipo, margin + 50, yPosition);
+        doc.text(valorCorto, margin + 75, yPosition);
+        doc.text(descripcionCorta, margin + 110, yPosition);
+
+        // Marcar configuraciones críticas
+        if (this.isConfiguracionCritica(config.clave)) {
+          doc.setFontSize(8);
+          doc.text('(CRITICA)', margin + 180, yPosition);
+          doc.setFontSize(10);
+        }
+
+        yPosition += 8;
+      });
+
+      // =========================== CONFIGURACIONES CRÍTICAS ===========================
+      yPosition += 15;
+
       // Verificar si necesitamos nueva página
-      if (yPosition > 250) {
+      if (yPosition > 200) {
         doc.addPage();
         yPosition = 20;
-        
-        // Repetir encabezados en nueva página
-        doc.setFont('helvetica', 'bold');
-        doc.text('Clave', margin, yPosition);
-        doc.text('Tipo', margin + 50, yPosition);
-        doc.text('Valor', margin + 75, yPosition);
-        doc.text('Descripcion', margin + 110, yPosition);
-        yPosition += 8;
-        doc.line(margin, yPosition - 3, pageWidth - margin, yPosition - 3);
-        doc.setFont('helvetica', 'normal');
       }
 
-      // Formatear datos para el PDF
-      const claveCorta = config.clave.length > 20 
-        ? config.clave.substring(0, 17) + '...' 
-        : config.clave;
-      
-      const valorFormateado = this.formatearValorParaPDF(config.valor, config.tipo);
-      const valorCorto = valorFormateado.length > 15 
-        ? valorFormateado.substring(0, 12) + '...' 
-        : valorFormateado;
-      
-      const descripcionCorta = config.descripcion.length > 35 
-        ? config.descripcion.substring(0, 32) + '...' 
-        : config.descripcion;
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('CONFIGURACIONES CRITICAS', margin, yPosition);
+      yPosition += 15;
 
-      // Mostrar datos
-      doc.text(claveCorta, margin, yPosition);
-      doc.text(config.tipo, margin + 50, yPosition);
-      doc.text(valorCorto, margin + 75, yPosition);
-      doc.text(descripcionCorta, margin + 110, yPosition);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
 
-      // Marcar configuraciones críticas
-      if (this.isConfiguracionCritica(config.clave)) {
-        doc.setFontSize(8);
-        doc.text('(CRITICA)', margin + 180, yPosition);
-        doc.setFontSize(10);
+      const configsCriticas = this.configuracionesFiltradas.filter((config) =>
+        this.isConfiguracionCritica(config.clave)
+      );
+
+      if (configsCriticas.length > 0) {
+        configsCriticas.forEach((config) => {
+          if (yPosition > 250) {
+            doc.addPage();
+            yPosition = 20;
+          }
+
+          doc.setFont('helvetica', 'bold');
+          doc.text(`• ${config.clave}:`, margin, yPosition);
+          doc.setFont('helvetica', 'normal');
+          doc.text(`${this.formatearValorParaPDF(config.valor, config.tipo)}`, margin + 60, yPosition);
+          yPosition += 8;
+
+          doc.text(`  ${config.descripcion}`, margin + 5, yPosition);
+          yPosition += 12;
+        });
+      } else {
+        doc.text('No hay configuraciones criticas en el filtro actual.', margin, yPosition);
       }
 
-      yPosition += 8;
-    });
+      // =========================== INFORMACIÓN ADICIONAL ===========================
+      yPosition += 15;
 
-    // =========================== CONFIGURACIONES CRÍTICAS ===========================
-    yPosition += 15;
-    
-    // Verificar si necesitamos nueva página
-    if (yPosition > 200) {
-      doc.addPage();
-      yPosition = 20;
-    }
+      if (yPosition > 220) {
+        doc.addPage();
+        yPosition = 20;
+      }
 
-    doc.setFontSize(14);
-    doc.setFont('helvetica', 'bold');
-    doc.text('CONFIGURACIONES CRITICAS', margin, yPosition);
-    yPosition += 15;
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text('INFORMACION ADICIONAL', margin, yPosition);
+      yPosition += 15;
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
 
-    const configsCriticas = this.configuracionesFiltradas.filter(config => 
-      this.isConfiguracionCritica(config.clave)
-    );
+      const infoTexto = [
+        '• Las configuraciones criticas afectan directamente el funcionamiento del sistema.',
+        '• Los cambios en precios e impuestos se reflejan inmediatamente en nuevas compras.',
+        '• El estado del sistema controla si el sitio web esta disponible para usuarios.',
+        '• Se recomienda hacer respaldos antes de modificar configuraciones criticas.'
+      ];
 
-    if (configsCriticas.length > 0) {
-      configsCriticas.forEach((config) => {
+      infoTexto.forEach((texto) => {
         if (yPosition > 250) {
           doc.addPage();
           yPosition = 20;
         }
-
-        doc.setFont('helvetica', 'bold');
-        doc.text(`• ${config.clave}:`, margin, yPosition);
-        doc.setFont('helvetica', 'normal');
-        doc.text(`${this.formatearValorParaPDF(config.valor, config.tipo)}`, margin + 60, yPosition);
+        doc.text(texto, margin, yPosition);
         yPosition += 8;
-        
-        doc.text(`  ${config.descripcion}`, margin + 5, yPosition);
-        yPosition += 12;
       });
-    } else {
-      doc.text('No hay configuraciones criticas en el filtro actual.', margin, yPosition);
+
+      // =========================== GUARDAR PDF ===========================
+      const fileName = `configuracion-sistema-parkyfilms-${new Date().toISOString().split('T')[0]}.pdf`;
+      doc.save(fileName);
+
+      this.toastService.showSuccess('Configuracion exportada a PDF exitosamente');
+    } catch (error) {
+      console.error('Error al generar PDF de configuracion:', error);
+      this.toastService.showError('Error al generar el reporte PDF');
     }
+  }
 
-    // =========================== INFORMACIÓN ADICIONAL ===========================
-    yPosition += 15;
-    
-    if (yPosition > 220) {
-      doc.addPage();
-      yPosition = 20;
+  // Función auxiliar para formatear valores en el PDF
+  private formatearValorParaPDF(valor: string, tipo: string): string {
+    switch (tipo) {
+      case 'number':
+        const num = parseFloat(valor);
+        return isNaN(num) ? valor : num.toString();
+      case 'boolean':
+        return valor.toLowerCase() === 'true' ? 'ACTIVO' : 'INACTIVO';
+      default:
+        return valor;
     }
-
-    doc.setFontSize(12);
-    doc.setFont('helvetica', 'bold');
-    doc.text('INFORMACION ADICIONAL', margin, yPosition);
-    yPosition += 15;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-
-    const infoTexto = [
-      '• Las configuraciones criticas afectan directamente el funcionamiento del sistema.',
-      '• Los cambios en precios e impuestos se reflejan inmediatamente en nuevas compras.',
-      '• El estado del sistema controla si el sitio web esta disponible para usuarios.',
-      '• Se recomienda hacer respaldos antes de modificar configuraciones criticas.'
-    ];
-
-    infoTexto.forEach((texto) => {
-      if (yPosition > 250) {
-        doc.addPage();
-        yPosition = 20;
-      }
-      doc.text(texto, margin, yPosition);
-      yPosition += 8;
-    });
-
-    // =========================== GUARDAR PDF ===========================
-    const fileName = `configuracion-sistema-parkyfilms-${new Date().toISOString().split('T')[0]}.pdf`;
-    doc.save(fileName);
-    
-    this.toastService.showSuccess('Configuracion exportada a PDF exitosamente');
-
-  } catch (error) {
-    console.error('Error al generar PDF de configuracion:', error);
-    this.toastService.showError('Error al generar el reporte PDF');
   }
-}
-
-// Función auxiliar para formatear valores en el PDF
-private formatearValorParaPDF(valor: string, tipo: string): string {
-  switch (tipo) {
-    case 'number':
-      const num = parseFloat(valor);
-      return isNaN(num) ? valor : num.toString();
-    case 'boolean':
-      return valor.toLowerCase() === 'true' ? 'ACTIVO' : 'INACTIVO';
-    default:
-      return valor;
-  }
-}
 
   // ==================== ESTADÍSTICAS ====================
 
   private calcularEstadisticas(): void {
-    const stats = this.configuraciones.reduce((acc, config) => {
-      acc.total++;
-      acc.porTipo[config.tipo] = (acc.porTipo[config.tipo] || 0) + 1;
-      return acc;
-    }, {
-      total: 0,
-      porTipo: {} as { [key: string]: number }
-    });
+    const stats = this.configuraciones.reduce(
+      (acc, config) => {
+        acc.total++;
+        acc.porTipo[config.tipo] = (acc.porTipo[config.tipo] || 0) + 1;
+        return acc;
+      },
+      {
+        total: 0,
+        porTipo: {} as { [key: string]: number }
+      }
+    );
 
     this.estadisticas = {
       ...stats,
@@ -515,9 +608,9 @@ private formatearValorParaPDF(valor: string, tipo: string): string {
   }
 
   private getUltimaActualizacion(): string {
-    const fechas = this.configuraciones.map(c => new Date(c.fechaActualizacion || ''));
-    const ultimaFecha = new Date(Math.max(...fechas.map(f => f.getTime())));
-    
+    const fechas = this.configuraciones.map((c) => new Date(c.fechaActualizacion || ''));
+    const ultimaFecha = new Date(Math.max(...fechas.map((f) => f.getTime())));
+
     return ultimaFecha.toLocaleString('es-ES');
   }
 
@@ -530,7 +623,7 @@ private formatearValorParaPDF(valor: string, tipo: string): string {
   isConfiguracionCritica(clave: string): boolean {
     return !!META[clave]?.critica;
   }
-trackConfig(index: number, config: ConfiguracionSistema): any {
+  trackConfig(index: number, config: ConfiguracionSistema): any {
     return config.clave;
   }
   refreshConfiguraciones(): void {

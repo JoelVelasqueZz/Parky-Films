@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable,BehaviorSubject,of } from 'rxjs';
-import { catchError,map } from 'rxjs/operators';
+import { Observable, BehaviorSubject, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { AuthSession } from '../../core/auth/auth-session';
 import { environment } from '../../../environments/environment';
 
@@ -29,7 +29,7 @@ export class PointsApi {
     }
 
     // Suscribirse a cambios de autenticación
-    this.authService.authStatus$.subscribe(isLoggedIn => {
+    this.authService.authStatus$.subscribe((isLoggedIn) => {
       if (isLoggedIn) {
         this.loadUserPoints();
       } else {
@@ -47,9 +47,9 @@ export class PointsApi {
     if (!this.authService.isLoggedIn()) {
       return of({ puntosActuales: 0, totalGanados: 0, totalUsados: 0 });
     }
-    
+
     return this.http.get<ApiResponse<UserPointsData>>(`${this.API_URL}`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success && response.data) {
           this.userPointsSubject.next(response.data.puntos_actuales || 0);
           return {
@@ -60,20 +60,20 @@ export class PointsApi {
         }
         return { puntosActuales: 0, totalGanados: 0, totalUsados: 0 };
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al obtener puntos del usuario:', error);
-        
+
         // Sin conexión, usar fallback legacy. Si la sesión terminó, ya no hay usuario
         const currentUser = this.authService.getCurrentUser();
         if (currentUser) {
           const puntosLegacy = this.getCurrentPoints();
-          return of({ 
-            puntosActuales: puntosLegacy, 
-            totalGanados: puntosLegacy, 
-            totalUsados: 0 
+          return of({
+            puntosActuales: puntosLegacy,
+            totalGanados: puntosLegacy,
+            totalUsados: 0
           });
         }
-        
+
         return of({ puntosActuales: 0, totalGanados: 0, totalUsados: 0 });
       })
     );
@@ -87,16 +87,18 @@ export class PointsApi {
       return of([]);
     }
     const params = { page: page.toString(), limit: limit.toString() };
-    
-    return this.http.get<ApiResponse<PointsTransaction[]>>(`${this.API_URL}/history`, { 
-      params 
-    }).pipe(
-      map(response => response.success ? response.data : []),
-      catchError(error => {
-        console.error('Error al obtener historial de puntos:', error);
-        return of([]);
+
+    return this.http
+      .get<ApiResponse<PointsTransaction[]>>(`${this.API_URL}/history`, {
+        params
       })
-    );
+      .pipe(
+        map((response) => (response.success ? response.data : [])),
+        catchError((error) => {
+          console.error('Error al obtener historial de puntos:', error);
+          return of([]);
+        })
+      );
   }
 
   // ==================== PUNTOS DE BIENVENIDA ====================
@@ -108,16 +110,16 @@ export class PointsApi {
     if (!this.authService.isLoggedIn()) {
       return of(false);
     }
-    
+
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/welcome`, {}).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           this.loadUserPoints(); // Recargar puntos después de otorgar bienvenida
           return true;
         }
         return false;
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error al otorgar puntos de bienvenida:', error);
         return of(false);
       })

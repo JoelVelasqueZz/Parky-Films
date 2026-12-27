@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient,HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRouteSnapshot,Router } from '@angular/router';
-import { Observable,BehaviorSubject,of,throwError } from 'rxjs';
-import { map,catchError,tap } from 'rxjs/operators';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
+import { map, catchError, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Toaster } from '../../shared/toast/toaster';
 
@@ -57,11 +57,11 @@ export class AuthSession {
 
   private entrar(ruta: string, cuerpo: object, porDefecto: string): Observable<AuthResponse> {
     return this.http.post<any>(`${this.API_URL}/auth/${ruta}`, cuerpo).pipe(
-      map(response => {
+      map((response) => {
         this.guardarSesion(response.data.token, response.data.user);
         return { success: true, message: response.message, user: this.currentUser! };
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error de acceso:', error);
         return of({ success: false, message: motivoDelRechazo(error, porDefecto) });
       })
@@ -71,7 +71,7 @@ export class AuthSession {
   /** El servidor solo ofrece Google si tiene sus credenciales */
   googleDisponible(): Observable<boolean> {
     return this.http.get<any>(`${this.API_URL}/auth/providers`).pipe(
-      map(response => response.data.google === true),
+      map((response) => response.data.google === true),
       catchError(() => of(false))
     );
   }
@@ -83,11 +83,15 @@ export class AuthSession {
   /** Al volver de Google, pide la sesión con la cookie que dejó el servidor. Sirve una sola vez */
   completarGoogle(): Observable<{ contrasenaAnulada: boolean }> {
     return this.http.post<any>(`${this.API_URL}/auth/oauth/complete`, {}, { withCredentials: true }).pipe(
-      map(response => {
+      map((response) => {
         this.guardarSesion(response.data.token, response.data.user);
         return { contrasenaAnulada: response.data.contrasenaAnulada === true };
       }),
-      catchError(error => throwError(() => new Error(motivoDelRechazo(error, 'No se pudo completar el acceso con Google. Inténtalo de nuevo.'))))
+      catchError((error) =>
+        throwError(
+          () => new Error(motivoDelRechazo(error, 'No se pudo completar el acceso con Google. Inténtalo de nuevo.'))
+        )
+      )
     );
   }
 
@@ -105,8 +109,8 @@ export class AuthSession {
   changePassword(currentPassword: string, newPassword: string, confirmNewPassword: string): Observable<string> {
     const cuerpo = { currentPassword, newPassword, confirmNewPassword };
     return this.http.put<any>(`${this.API_URL}/auth/change-password`, cuerpo).pipe(
-      map(response => response.message),
-      catchError(error => throwError(() => new Error(motivoDelRechazo(error, 'No se pudo cambiar la contraseña'))))
+      map((response) => response.message),
+      catchError((error) => throwError(() => new Error(motivoDelRechazo(error, 'No se pudo cambiar la contraseña'))))
     );
   }
 
@@ -118,7 +122,7 @@ export class AuthSession {
     const token = this.authToken;
 
     return this.http.get<any>(`${this.API_URL}/auth/verify`).pipe(
-      tap(response => {
+      tap((response) => {
         // Mientras respondía pudo salir o entrar con otra cuenta
         if (token === this.authToken) this.guardarSesion(token, response.data.user);
       }),
@@ -257,7 +261,9 @@ export class AuthSession {
     this.currentUser = null;
     this.authToken = null;
     this.isAuthenticated = false;
-    ['auth_token', 'current_user', 'is_authenticated', 'redirectUrl'].forEach((clave) => localStorage.removeItem(clave));
+    ['auth_token', 'current_user', 'is_authenticated', 'redirectUrl'].forEach((clave) =>
+      localStorage.removeItem(clave)
+    );
     this.updateAuthState();
   }
 }

@@ -1,21 +1,21 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
-import { Router,ActivatedRoute } from '@angular/router';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { ProductoBar,BarApi,ProductoCreateRequest } from '../../bar/bar-api';
+import { ProductoBar, BarApi, ProductoCreateRequest } from '../../bar/bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass, SlicePipe } from '@angular/common';
 
 @Component({
-    selector: 'app-admin-bar',
-    templateUrl: './admin-bar.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './admin-bar.css',
-    imports: [ReactiveFormsModule, FormsModule, NgClass, SlicePipe]
+  selector: 'app-admin-bar',
+  templateUrl: './admin-bar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './admin-bar.css',
+  imports: [ReactiveFormsModule, FormsModule, NgClass, SlicePipe]
 })
 export class AdminBar implements OnInit, OnDestroy {
   // ==================== PROPIEDADES DE IMAGEN ====================
@@ -25,34 +25,34 @@ export class AdminBar implements OnInit, OnDestroy {
   // ==================== DATOS PRINCIPALES ====================
   productos: ProductoBar[] = [];
   productosFiltrados: ProductoBar[] = [];
-  
+
   // ==================== ESTADOS DE VISTA ====================
   vistaActual: 'lista' | 'agregar' | 'editar' = 'lista';
   cargando = true;
   procesando = false;
-  
+
   // ==================== FORMULARIO DE PRODUCTO ====================
   productoForm: Partial<ProductoCreateRequest> = {};
   productoEditandoId = -1;
   erroresValidacion: string[] = [];
-  
+
   // ==================== FILTROS Y BÚSQUEDA ====================
   filtroCategoria = '';
   filtroDisponibilidad = '';
   terminoBusqueda = '';
-  
+
   // ==================== PAGINACIÓN ====================
   paginaActual = 1;
   productosPorPagina = 10;
   totalPaginas = 1;
-  
+
   // ==================== MODAL DE CONFIRMACIÓN ====================
   mostrarModalConfirmacion = false;
   productoParaEliminar = -1;
-  
+
   // ==================== SUBSCRIPCIONES ====================
   private subscriptions = new Subscription();
-  
+
   // ==================== ESTADÍSTICAS ====================
   estadisticas = {
     total: 0,
@@ -61,11 +61,9 @@ export class AdminBar implements OnInit, OnDestroy {
     combos: 0,
     porCategoria: {} as { [key: string]: number }
   };
-  
+
   // ==================== CONSTANTES ====================
-  readonly categoriasDisponibles = [
-    'bebidas', 'snacks', 'dulces', 'combos', 'helados', 'comida', 'otros'
-  ];
+  readonly categoriasDisponibles = ['bebidas', 'snacks', 'dulces', 'combos', 'helados', 'comida', 'otros'];
 
   constructor(
     private barService: BarApi,
@@ -76,7 +74,7 @@ export class AdminBar implements OnInit, OnDestroy {
   ) {}
 
   // ==================== LIFECYCLE HOOKS ====================
-  
+
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {
       this.toastService.showError('No tienes permisos para gestionar productos del bar');
@@ -113,7 +111,7 @@ export class AdminBar implements OnInit, OnDestroy {
   // ==================== INICIALIZACIÓN ====================
 
   private suscribirQueryParams(): void {
-    const sub = this.route.queryParams.subscribe(params => {
+    const sub = this.route.queryParams.subscribe((params) => {
       if (params['action'] === 'add') {
         setTimeout(() => {
           this.mostrarFormularioAgregar();
@@ -126,7 +124,7 @@ export class AdminBar implements OnInit, OnDestroy {
 
   private cargarProductos(): void {
     this.cargando = true;
-    
+
     const sub = this.barService.getProductosObservable().subscribe({
       next: (productos) => {
         this.productos = productos;
@@ -138,14 +136,14 @@ export class AdminBar implements OnInit, OnDestroy {
         console.error('Error al cargar productos:', error);
         this.toastService.showError('Error al cargar los productos del bar');
         this.cargando = false;
-        
+
         // Fallback a datos locales si falla la API
         this.productos = this.barService.getProductos();
         this.aplicarFiltros();
         this.calcularEstadisticas();
       }
     });
-    
+
     this.subscriptions.add(sub);
   }
 
@@ -153,7 +151,7 @@ export class AdminBar implements OnInit, OnDestroy {
 
   cambiarVista(vista: 'lista' | 'agregar' | 'editar'): void {
     this.vistaActual = vista;
-    
+
     if (vista === 'lista') {
       this.resetearFormulario();
       this.router.navigate(['/admin/bar']);
@@ -172,7 +170,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.vistaActual = 'editar';
     this.erroresValidacion = [];
     this.resetearEstadosImagen();
-    
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -186,9 +184,9 @@ export class AdminBar implements OnInit, OnDestroy {
       disponible: producto.disponible,
       es_combo: producto.es_combo,
       descuento: producto.descuento,
-      tamanos: producto.tamanos?.map(t => ({ nombre: t.nombre, precio: t.precio })) || [],
-      extras: producto.extras?.map(e => ({ nombre: e.nombre, precio: e.precio })) || [],
-      combo_items: producto.combo_items?.map(c => ({ item_nombre: c.item_nombre })) || []
+      tamanos: producto.tamanos?.map((t) => ({ nombre: t.nombre, precio: t.precio })) || [],
+      extras: producto.extras?.map((e) => ({ nombre: e.nombre, precio: e.precio })) || [],
+      combo_items: producto.combo_items?.map((c) => ({ item_nombre: c.item_nombre })) || []
     };
   }
 
@@ -208,13 +206,12 @@ export class AdminBar implements OnInit, OnDestroy {
 
     try {
       const esAgregar = this.vistaActual === 'agregar';
-      
+
       if (esAgregar) {
         await this.crearProducto(productoParaEnviar);
       } else {
         await this.actualizarProducto(productoParaEnviar);
       }
-        
     } catch (error) {
       console.error('Error inesperado:', error);
       this.toastService.showError('Error inesperado al guardar el producto');
@@ -224,11 +221,11 @@ export class AdminBar implements OnInit, OnDestroy {
 
   private validarFormulario(): { esValido: boolean; errores: string[] } {
     const validacion = this.barService.validateProductoData(this.productoForm as ProductoBar);
-    
+
     if (!validacion.valid) {
       return { esValido: false, errores: validacion.errors };
     }
-    
+
     return { esValido: true, errores: [] };
   }
 
@@ -286,11 +283,11 @@ export class AdminBar implements OnInit, OnDestroy {
   private manejarErrorActualizacion(error: any): void {
     console.error('Error completo al actualizar producto:', error);
     let mensajeError = this.obtenerMensajeError(error, 'Error al actualizar el producto');
-    
+
     if (error.status === 404) {
       mensajeError = 'El producto que intentas actualizar no existe';
     }
-    
+
     this.procesarErrorOperacion(mensajeError);
   }
 
@@ -304,7 +301,7 @@ export class AdminBar implements OnInit, OnDestroy {
     } else if (error.status === 0) {
       return 'No se puede conectar con el servidor';
     }
-    
+
     return mensajePorDefecto;
   }
 
@@ -319,7 +316,7 @@ export class AdminBar implements OnInit, OnDestroy {
     } else if (error.error && error.error.message) {
       return error.error.message;
     }
-    
+
     return 'Datos del formulario inválidos';
   }
 
@@ -337,23 +334,22 @@ export class AdminBar implements OnInit, OnDestroy {
 
   async eliminarProducto(): Promise<void> {
     if (this.productoParaEliminar <= 0) return;
-    
+
     this.procesando = true;
-    
+
     try {
       await this.delay(1000);
-      
+
       const nombreProducto = this.obtenerNombreProducto();
       const resultado = this.barService.deleteProducto(this.productoParaEliminar);
-      
+
       if (resultado) {
         this.actualizarDatosDespuesEliminacion(nombreProducto);
       } else {
         this.toastService.showError('Error al eliminar el producto');
       }
-      
+
       this.procesando = false;
-      
     } catch (error) {
       console.error('Error al procesar eliminación:', error);
       this.toastService.showError('Error inesperado al eliminar el producto');
@@ -364,16 +360,16 @@ export class AdminBar implements OnInit, OnDestroy {
   }
 
   private obtenerNombreProducto(): string {
-    return this.productos.find(p => p.id === this.productoParaEliminar)?.nombre || 'Producto';
+    return this.productos.find((p) => p.id === this.productoParaEliminar)?.nombre || 'Producto';
   }
 
   private actualizarDatosDespuesEliminacion(nombreProducto: string): void {
-    this.productos = this.productos.filter(p => p.id !== this.productoParaEliminar);
+    this.productos = this.productos.filter((p) => p.id !== this.productoParaEliminar);
     this.aplicarFiltros();
     this.calcularEstadisticas();
-    
+
     this.toastService.showSuccess(`"${nombreProducto}" eliminado exitosamente`);
-    
+
     setTimeout(() => {
       this.cargarProductos();
     }, 500);
@@ -386,7 +382,7 @@ export class AdminBar implements OnInit, OnDestroy {
 
   toggleDisponibilidad(producto: ProductoBar): void {
     const exito = this.barService.toggleDisponibilidad(producto.id);
-    
+
     if (exito) {
       setTimeout(() => this.cargarProductos(), 500);
     }
@@ -395,10 +391,12 @@ export class AdminBar implements OnInit, OnDestroy {
   // ==================== FILTROS Y BÚSQUEDA ====================
 
   aplicarFiltros(): void {
-    this.productosFiltrados = this.productos.filter(producto => {
-      return this.cumpleFiltroTexto(producto) && 
-             this.cumpleFiltroCategoria(producto) && 
-             this.cumpleFiltroDisponibilidad(producto);
+    this.productosFiltrados = this.productos.filter((producto) => {
+      return (
+        this.cumpleFiltroTexto(producto) &&
+        this.cumpleFiltroCategoria(producto) &&
+        this.cumpleFiltroDisponibilidad(producto)
+      );
     });
 
     this.calcularPaginacion();
@@ -406,20 +404,19 @@ export class AdminBar implements OnInit, OnDestroy {
 
   private cumpleFiltroTexto(producto: ProductoBar): boolean {
     if (!this.terminoBusqueda.trim()) return true;
-    
+
     const termino = this.terminoBusqueda.toLowerCase();
-    return [producto.nombre, producto.descripcion, producto.categoria]
-      .some(campo => campo.toLowerCase().includes(termino));
+    return [producto.nombre, producto.descripcion, producto.categoria].some((campo) =>
+      campo.toLowerCase().includes(termino)
+    );
   }
 
   private cumpleFiltroCategoria(producto: ProductoBar): boolean {
-    return !this.filtroCategoria || 
-           producto.categoria.toLowerCase() === this.filtroCategoria.toLowerCase();
+    return !this.filtroCategoria || producto.categoria.toLowerCase() === this.filtroCategoria.toLowerCase();
   }
 
   private cumpleFiltroDisponibilidad(producto: ProductoBar): boolean {
-    return this.filtroDisponibilidad === '' || 
-           producto.disponible === (this.filtroDisponibilidad === 'true');
+    return this.filtroDisponibilidad === '' || producto.disponible === (this.filtroDisponibilidad === 'true');
   }
 
   limpiarFiltros(): void {
@@ -427,7 +424,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.filtroCategoria = '';
     this.filtroDisponibilidad = '';
     this.paginaActual = 1;
-    
+
     this.aplicarFiltros();
     this.toastService.showInfo('Filtros limpiados');
   }
@@ -453,29 +450,32 @@ export class AdminBar implements OnInit, OnDestroy {
   getPaginasArray(): number[] {
     const inicio = Math.max(1, this.paginaActual - 2);
     const fin = Math.min(this.totalPaginas, this.paginaActual + 2);
-    
+
     return Array.from({ length: fin - inicio + 1 }, (_, i) => inicio + i);
   }
 
   // ==================== ESTADÍSTICAS ====================
 
   private calcularEstadisticas(): void {
-    const stats = this.productos.reduce((acc, producto) => {
-      acc.total++;
-      if (producto.disponible) acc.disponibles++;
-      else acc.noDisponibles++;
-      if (producto.es_combo) acc.combos++;
-      
-      acc.porCategoria[producto.categoria] = (acc.porCategoria[producto.categoria] || 0) + 1;
-      
-      return acc;
-    }, {
-      total: 0,
-      disponibles: 0,
-      noDisponibles: 0,
-      combos: 0,
-      porCategoria: {} as { [key: string]: number }
-    });
+    const stats = this.productos.reduce(
+      (acc, producto) => {
+        acc.total++;
+        if (producto.disponible) acc.disponibles++;
+        else acc.noDisponibles++;
+        if (producto.es_combo) acc.combos++;
+
+        acc.porCategoria[producto.categoria] = (acc.porCategoria[producto.categoria] || 0) + 1;
+
+        return acc;
+      },
+      {
+        total: 0,
+        disponibles: 0,
+        noDisponibles: 0,
+        combos: 0,
+        porCategoria: {} as { [key: string]: number }
+      }
+    );
 
     this.estadisticas = stats;
   }
@@ -525,78 +525,76 @@ export class AdminBar implements OnInit, OnDestroy {
     if (form.es_combo && form.descuento !== undefined && Number(form.descuento) >= 0) {
       resultado.descuento = Number(form.descuento);
     }
-    
+
     resultado.tamanos = this.limpiarTamanos(form.tamanos || []);
     resultado.extras = this.limpiarExtras(form.extras || []);
     resultado.combo_items = this.limpiarComboItems(form.combo_items || []);
 
     return resultado;
   }
-  
+
   private limpiarTamanos(tamanos: any[]): any[] {
     if (!Array.isArray(tamanos)) {
       console.warn('tamanos no es un array:', tamanos);
       return [];
     }
-    
+
     const result = tamanos
-      .filter(t => {
-        const isValid = t && t.nombre && t.nombre.trim() && 
-                        t.precio !== undefined && t.precio >= 0;
+      .filter((t) => {
+        const isValid = t && t.nombre && t.nombre.trim() && t.precio !== undefined && t.precio >= 0;
         if (!isValid) {
           console.warn('Tamaño inválido filtrado:', t);
         }
         return isValid;
       })
-      .map(t => ({
+      .map((t) => ({
         nombre: String(t.nombre).trim(),
         precio: Number(t.precio)
       }));
-    
+
     return result;
   }
-  
+
   private limpiarExtras(extras: any[]): any[] {
     if (!Array.isArray(extras)) {
       console.warn('extras no es un array:', extras);
       return [];
     }
-    
+
     const result = extras
-      .filter(e => {
-        const isValid = e && e.nombre && e.nombre.trim() && 
-                        e.precio !== undefined && e.precio >= 0;
+      .filter((e) => {
+        const isValid = e && e.nombre && e.nombre.trim() && e.precio !== undefined && e.precio >= 0;
         if (!isValid) {
           console.warn('Extra inválido filtrado:', e);
         }
         return isValid;
       })
-      .map(e => ({
+      .map((e) => ({
         nombre: String(e.nombre).trim(),
         precio: Number(e.precio)
       }));
-    
+
     return result;
   }
-  
+
   private limpiarComboItems(comboItems: any[]): any[] {
     if (!Array.isArray(comboItems)) {
       console.warn('combo_items no es un array:', comboItems);
       return [];
     }
-    
+
     const result = comboItems
-      .filter(c => {
+      .filter((c) => {
         const isValid = c && c.item_nombre && c.item_nombre.trim();
         if (!isValid) {
           console.warn('Combo item inválido filtrado:', c);
         }
         return isValid;
       })
-      .map(c => ({
+      .map((c) => ({
         item_nombre: String(c.item_nombre).trim()
       }));
-    
+
     return result;
   }
 
@@ -639,23 +637,23 @@ export class AdminBar implements OnInit, OnDestroy {
 
   getRangoElementos(): string {
     if (!this.productosFiltrados.length) return '0-0 de 0';
-    
+
     const inicio = (this.paginaActual - 1) * this.productosPorPagina + 1;
     const fin = Math.min(this.paginaActual * this.productosPorPagina, this.productosFiltrados.length);
-    
+
     return `${inicio}-${fin} de ${this.productosFiltrados.length}`;
   }
 
   getCategoriaClass(categoria: string): string {
     const clases: Record<string, string> = {
-      'bebidas': 'bg-primary',
-      'snacks': 'bg-warning',
-      'dulces': 'bg-info',
-      'combos': 'bg-danger',
-      'helados': 'bg-success',
-      'comida': 'bg-secondary'
+      bebidas: 'bg-primary',
+      snacks: 'bg-warning',
+      dulces: 'bg-info',
+      combos: 'bg-danger',
+      helados: 'bg-success',
+      comida: 'bg-secondary'
     };
-    
+
     return clases[categoria.toLowerCase()] || 'bg-secondary';
   }
 
@@ -676,19 +674,21 @@ export class AdminBar implements OnInit, OnDestroy {
     setTimeout(() => {
       try {
         const doc = new jsPDF();
-        
-        this.setupPDFHeader(doc, 'EXPORTACIÓN DE PRODUCTOS DEL BAR', 
-          `Lista de productos del bar - ${this.productosFiltrados.length} productos`);
-        
+
+        this.setupPDFHeader(
+          doc,
+          'EXPORTACIÓN DE PRODUCTOS DEL BAR',
+          `Lista de productos del bar - ${this.productosFiltrados.length} productos`
+        );
+
         let currentY = this.agregarFiltrosAlPDF(doc, 110);
         this.agregarTablaProductos(doc, currentY);
-        
+
         this.setupPDFFooter(doc, 'Productos del Bar');
         doc.save(`productos-bar-export-${this.getFechaHoy()}.pdf`);
-        
+
         this.procesando = false;
         this.toastService.showSuccess('Exportación de productos del bar completada en PDF');
-        
       } catch (error) {
         console.error('Error generando exportación:', error);
         this.procesando = false;
@@ -705,18 +705,18 @@ export class AdminBar implements OnInit, OnDestroy {
       doc.setTextColor(52, 73, 94);
       doc.text('FILTROS APLICADOS', 25, currentY + 5);
       currentY += 20;
-      
+
       const filtros = this.construirArrayFiltros();
-      
+
       doc.setFontSize(10);
       doc.setTextColor(100, 100, 100);
-      filtros.forEach(filtro => {
+      filtros.forEach((filtro) => {
         doc.text(`• ${filtro}`, 25, currentY);
         currentY += 8;
       });
       currentY += 10;
     }
-    
+
     return currentY;
   }
 
@@ -740,19 +740,19 @@ export class AdminBar implements OnInit, OnDestroy {
       producto.disponible ? 'Disponible' : 'No disponible',
       producto.descuento ? `$${producto.descuento.toFixed(2)}` : 'N/A'
     ]);
-    
+
     autoTable(doc, {
       head: [['#', 'Nombre', 'Categoría', 'Precio', 'Es Combo', 'Estado', 'Descuento']],
       body: productosData,
       startY: currentY,
       theme: 'striped',
-      headStyles: { 
+      headStyles: {
         fillColor: [255, 193, 7],
         textColor: [0, 0, 0],
         fontSize: 10,
         fontStyle: 'bold'
       },
-      styles: { 
+      styles: {
         fontSize: 8,
         cellPadding: { top: 3, right: 4, bottom: 3, left: 4 }
       },
@@ -773,63 +773,63 @@ export class AdminBar implements OnInit, OnDestroy {
     // Header amarillo
     doc.setFillColor(255, 193, 7);
     doc.rect(0, 0, 210, 45, 'F');
-    
+
     // Logo y título principal
     doc.setFontSize(24);
     doc.setTextColor(0, 0, 0);
     doc.text('ParkyFilms', 20, 25);
-    
+
     doc.setFontSize(12);
     doc.text('Gestión del Bar', 20, 35);
-    
+
     // Título del reporte
     doc.setFontSize(18);
     doc.setTextColor(0, 0, 0);
     doc.text(titulo, 20, 60);
-    
+
     if (subtitulo) {
       doc.setFontSize(12);
       doc.setTextColor(100, 100, 100);
       doc.text(subtitulo, 20, 72);
     }
-    
+
     // Información de generación
     doc.setFontSize(10);
     doc.setTextColor(150, 150, 150);
     const fechaGeneracion = new Date().toLocaleString('es-ES');
     doc.text(`Generado el: ${fechaGeneracion}`, 20, 85);
     doc.text(`Por: ${this.authService.getCurrentUser()?.nombre || 'Admin'}`, 20, 95);
-    
+
     // Línea separadora
     doc.setDrawColor(200, 200, 200);
     doc.setLineWidth(0.5);
     doc.line(20, 100, 190, 100);
   }
-  
+
   private setupPDFFooter(doc: jsPDF, seccion: string): void {
     const pageCount = (doc as any).internal.getNumberOfPages();
-    
+
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i);
-      
+
       // Línea superior del footer
       doc.setDrawColor(255, 193, 7);
       doc.setLineWidth(1);
       doc.line(20, 275, 190, 275);
-      
+
       // Información del footer
       doc.setFontSize(8);
       doc.setTextColor(100, 100, 100);
       doc.text(`ParkyFilms - ${seccion}`, 20, 282);
       doc.text('Documento Confidencial - Solo uso interno', 20, 287);
-      
+
       // Número de página
       doc.setTextColor(255, 193, 7);
       doc.text(`Página ${i} de ${pageCount}`, 150, 282);
-      
-      const timestamp = new Date().toLocaleTimeString('es-ES', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
+
+      const timestamp = new Date().toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit'
       });
       doc.text(`Hora: ${timestamp}`, 150, 287);
     }
@@ -838,7 +838,7 @@ export class AdminBar implements OnInit, OnDestroy {
   // ==================== MÉTODOS AUXILIARES ====================
 
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   private getFechaHoy(): string {

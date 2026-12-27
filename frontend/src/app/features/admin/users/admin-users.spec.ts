@@ -1,4 +1,4 @@
-import { ComponentFixture,TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
@@ -17,8 +17,7 @@ describe('AdminUsers', () => {
   let servidor: HttpTestingController;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule(appTestingModule)
-    .compileComponents();
+    await TestBed.configureTestingModule(appTestingModule).compileComponents();
 
     vi.spyOn(TestBed.inject(AuthSession), 'isAdmin').mockReturnValue(true);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -53,10 +52,13 @@ describe('AdminUsers', () => {
     component.editUser(component.allUsers[0]);
     component.editForm.email = 'luis@cine.test';
     component.saveUser();
-    servidor.expectOne(`${API}/users/2`).flush(
-      { success: false, error: 'Ese correo no está disponible' }, { status: 409, statusText: 'Conflict' });
+    servidor
+      .expectOne(`${API}/users/2`)
+      .flush({ success: false, error: 'Ese correo no está disponible' }, { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#userEditModal [role="alert"]').textContent).toContain('Ese correo no está disponible');
+    expect(fixture.nativeElement.querySelector('#userEditModal [role="alert"]').textContent).toContain(
+      'Ese correo no está disponible'
+    );
     expect(component.allUsers[0].email).toBe('ana@cine.test');
   });
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient,HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -88,7 +88,6 @@ export class CommentApi {
    *  CREAR COMENTARIO CON TOKEN
    */
   create(commentData: CreateCommentData): Observable<ApiResponse<Comment>> {
-
     return this.http.post<ApiResponse<Comment>>(`${this.apiUrl}`, commentData);
   }
 
@@ -112,23 +111,23 @@ export class CommentApi {
    *  CREAR RESPUESTA A COMENTARIO
    */
   createReply(commentId: number, replyData: CreateReplyData): Observable<ApiResponse<CommentReply>> {
-
-    return this.http.post<ApiResponse<CommentReply>>(
-      `${this.apiUrl}/${commentId}/replies`, 
-      replyData
-    );
+    return this.http.post<ApiResponse<CommentReply>>(`${this.apiUrl}/${commentId}/replies`, replyData);
   }
 
   /**
    *  OBTENER RESPUESTAS DE UN COMENTARIO
    */
-  getReplies(commentId: number, page: number = 1, limit: number = 10): Observable<ApiResponse<{
-    respuestas: CommentReply[];
-    pagination: any;
-  }>> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
+  getReplies(
+    commentId: number,
+    page: number = 1,
+    limit: number = 10
+  ): Observable<
+    ApiResponse<{
+      respuestas: CommentReply[];
+      pagination: any;
+    }>
+  > {
+    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
     // Público, no necesita token
     return this.http.get<ApiResponse<any>>(`${this.apiUrl}/${commentId}/replies`, { params });
@@ -171,9 +170,9 @@ export class CommentApi {
 
   getTypeText(tipo: string): string {
     const typeMap = {
-      'pelicula': 'Reseña de película',
-      'sistema': 'Comentario del sistema',
-      'sugerencia': 'Sugerencia'
+      pelicula: 'Reseña de película',
+      sistema: 'Comentario del sistema',
+      sugerencia: 'Sugerencia'
     };
     return typeMap[tipo as keyof typeof typeMap] || tipo;
   }
@@ -182,7 +181,7 @@ export class CommentApi {
   isAuthenticated(): boolean {
     const token = localStorage.getItem('auth_token');
     const isAuth = localStorage.getItem('is_authenticated') === 'true';
-    
+
     return !!(token && isAuth);
   }
 
@@ -191,34 +190,26 @@ export class CommentApi {
   }
 
   getByMovieWithReactions(peliculaId: number, page: number = 1, limit: number = 20): Observable<ApiResponse<any>> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
+    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/movie/${peliculaId}/with-reactions`, { 
-      params 
+    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/movie/${peliculaId}/with-reactions`, {
+      params
     });
   }
 
   getMyCommentsWithReactions(page: number = 1, limit: number = 20): Observable<ApiResponse<any>> {
-    
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
+    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/user/my-comments-with-reactions`, { 
-      params 
+    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/user/my-comments-with-reactions`, {
+      params
     });
   }
 
   getSystemFeedbackWithReactions(page: number = 1, limit: number = 10): Observable<any> {
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
+    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
-    return this.http.get<any>(`${this.apiUrl}/suggestions-with-reactions`, { 
-      params 
+    return this.http.get<any>(`${this.apiUrl}/suggestions-with-reactions`, {
+      params
     });
   }
-
 }

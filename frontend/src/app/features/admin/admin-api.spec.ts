@@ -19,10 +19,10 @@ describe('AdminApi', () => {
   it('avisa del error si la API falla, en lugar de inventar estadísticas', () => {
     const recibido = vi.fn();
     let estado: number | undefined;
-    service.getAdminStats().subscribe({ next: recibido, error: e => estado = e.status });
+    service.getAdminStats().subscribe({ next: recibido, error: (e) => (estado = e.status) });
 
     TestBed.inject(HttpTestingController)
-      .expectOne(r => r.url.endsWith('/admin/stats'))
+      .expectOne((r) => r.url.endsWith('/admin/stats'))
       .flush(null, { status: 500, statusText: 'Error' });
 
     expect(recibido).not.toHaveBeenCalled();
@@ -32,10 +32,10 @@ describe('AdminApi', () => {
   it('marca el error del bar y no repite la petición en cada refresco', () => {
     const http = TestBed.inject(HttpTestingController);
     service.getBarStats();
-    http.expectOne(r => r.url.endsWith('/admin/bar-stats')).flush(null, { status: 500, statusText: 'Error' });
+    http.expectOne((r) => r.url.endsWith('/admin/bar-stats')).flush(null, { status: 500, statusText: 'Error' });
 
     expect(service.getBarStats().totalProductos).toBe(0);
     expect(service.barStatsError).toBe(true);
-    http.expectNone(r => r.url.endsWith('/admin/bar-stats'));
+    http.expectNone((r) => r.url.endsWith('/admin/bar-stats'));
   });
 });

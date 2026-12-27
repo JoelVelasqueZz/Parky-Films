@@ -1,4 +1,10 @@
-.modal {z-index: 1050;}
-.modal-backdrop {z-index: 1040;}
-.spinner-border-sm {width: 1rem;
-  height: 1rem;}
+.modal {
+  z-index: 1050;
+}
+.modal-backdrop {
+  z-index: 1040;
+}
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}

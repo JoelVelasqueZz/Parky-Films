@@ -1,4 +1,4 @@
-import { ComponentFixture,TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
 import { ResetPassword } from './reset-password';
@@ -8,8 +8,7 @@ describe('ResetPassword', () => {
   let fixture: ComponentFixture<ResetPassword>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule(appTestingModule)
-    .compileComponents();
+    await TestBed.configureTestingModule(appTestingModule).compileComponents();
 
     fixture = TestBed.createComponent(ResetPassword);
     component = fixture.componentInstance;

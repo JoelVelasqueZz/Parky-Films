@@ -1,5 +1,5 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { RewardApi,Reward,RewardsStats } from '../../rewards/reward-api';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { RewardApi, Reward, RewardsStats } from '../../rewards/reward-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -8,11 +8,11 @@ import { SlicePipe } from '@angular/common';
 declare var bootstrap: any;
 
 @Component({
-    selector: 'app-admin-rewards',
-    templateUrl: './admin-rewards.html',
-    styleUrls: ['./admin-rewards.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, FormsModule, SlicePipe]
+  selector: 'app-admin-rewards',
+  templateUrl: './admin-rewards.html',
+  styleUrls: ['./admin-rewards.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ReactiveFormsModule, FormsModule, SlicePipe]
 })
 export class AdminRewards implements OnInit {
   // ==================== PROPIEDADES ====================
@@ -25,26 +25,26 @@ export class AdminRewards implements OnInit {
     totalCanjes: 0,
     puntosCanjeados: 0
   };
-  
+
   // Estados de UI
   loading = false;
   showForm = false;
   editMode = false;
-  
+
   //  Propiedades para vista previa de imagen
   rewardImageLoaded = false;
   rewardImageError = false;
-  
+
   // Filtros y búsqueda
   searchTerm = '';
   selectedCategory = '';
   selectedStatus = '';
-  
+
   // Paginación
   currentPage = 1;
   itemsPerPage = 10;
   totalPages = 0;
-  
+
   //   Formulario con stock incluido
   rewardForm: Partial<Reward> = {
     nombre: '',
@@ -59,10 +59,10 @@ export class AdminRewards implements OnInit {
     imagen_url: '',
     disponible: true
   };
-  
+
   // Validación
   formErrors: { [key: string]: string } = {};
-  
+
   // Configuraciones
   readonly CATEGORIAS = [
     { value: 'peliculas', label: 'Películas', icon: 'fas fa-film' },
@@ -70,7 +70,7 @@ export class AdminRewards implements OnInit {
     { value: 'especial', label: 'Especiales', icon: 'fas fa-star' },
     { value: 'descuentos', label: 'Descuentos', icon: 'fas fa-percent' }
   ];
-  
+
   readonly TIPOS = [
     { value: 'descuento', label: 'Descuento %', icon: 'fas fa-percent' },
     { value: 'producto', label: 'Producto Gratis', icon: 'fas fa-gift' },
@@ -92,13 +92,13 @@ export class AdminRewards implements OnInit {
   }
 
   // ==================== TRACK BY FUNCTIONS ====================
-  
+
   trackByRewardId(index: number, reward: Reward): number {
     return reward.id || index;
   }
 
   // ==================== VERIFICACIÓN DE ACCESO ====================
-  
+
   private checkAdminAccess(): void {
     if (!this.authService.isAdmin()) {
       this.toastService.showError('Acceso denegado: No tienes permisos de administrador');
@@ -107,16 +107,12 @@ export class AdminRewards implements OnInit {
   }
 
   // ==================== CARGA DE DATOS ====================
-  
+
   private async loadData(): Promise<void> {
     this.loading = true;
-    
+
     try {
-      await Promise.all([
-        this.loadRewards(),
-        this.loadCategories(),
-        this.loadStats()
-      ]);
+      await Promise.all([this.loadRewards(), this.loadCategories(), this.loadStats()]);
     } catch (error) {
       console.error('Error cargando datos:', error);
       this.toastService.showError('No se pudieron cargar los datos');
@@ -124,7 +120,7 @@ export class AdminRewards implements OnInit {
       this.loading = false;
     }
   }
-  
+
   private async loadRewards(): Promise<void> {
     try {
       this.rewardsService.getAllRewards().subscribe({
@@ -141,7 +137,7 @@ export class AdminRewards implements OnInit {
       console.error('Error en loadRewards:', error);
     }
   }
-  
+
   private async loadCategories(): Promise<void> {
     try {
       this.rewardsService.getCategories().subscribe({
@@ -156,7 +152,7 @@ export class AdminRewards implements OnInit {
       console.error('Error en loadCategories:', error);
     }
   }
-  
+
   private async loadStats(): Promise<void> {
     try {
       this.rewardsService.getRewardsStats().subscribe({
@@ -173,44 +169,45 @@ export class AdminRewards implements OnInit {
   }
 
   // ==================== FILTROS Y BÚSQUEDA ====================
-  
+
   applyFilters(): void {
     let filtered = [...this.rewards];
-    
+
     // Filtro por término de búsqueda
     if (this.searchTerm.trim()) {
       const term = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(reward => 
-        reward.nombre.toLowerCase().includes(term) ||
-        reward.descripcion.toLowerCase().includes(term)
+      filtered = filtered.filter(
+        (reward) => reward.nombre.toLowerCase().includes(term) || reward.descripcion.toLowerCase().includes(term)
       );
     }
-    
+
     // Filtro por categoría
     if (this.selectedCategory) {
-      filtered = filtered.filter(reward => reward.categoria === this.selectedCategory);
+      filtered = filtered.filter((reward) => reward.categoria === this.selectedCategory);
     }
-    
+
     //   Filtro por estado mejorado
     if (this.selectedStatus === 'disponible') {
-      filtered = filtered.filter(reward => reward.disponible);
+      filtered = filtered.filter((reward) => reward.disponible);
     } else if (this.selectedStatus === 'no_disponible') {
-      filtered = filtered.filter(reward => !reward.disponible);
+      filtered = filtered.filter((reward) => !reward.disponible);
     } else if (this.selectedStatus === 'sin_stock') {
-      filtered = filtered.filter(reward => {
+      filtered = filtered.filter((reward) => {
         // Solo aplicar filtro de stock a tipos que lo necesitan
         const tiposConStock = ['producto', 'paquete', 'experiencia'];
-        return tiposConStock.includes(reward.tipo) && 
-               reward.stock !== null && 
-               reward.stock !== undefined && 
-               reward.stock <= 0;
+        return (
+          tiposConStock.includes(reward.tipo) &&
+          reward.stock !== null &&
+          reward.stock !== undefined &&
+          reward.stock <= 0
+        );
       });
     }
-    
+
     this.filteredRewards = filtered;
     this.updatePagination();
   }
-  
+
   clearFilters(): void {
     this.searchTerm = '';
     this.selectedCategory = '';
@@ -219,45 +216,45 @@ export class AdminRewards implements OnInit {
   }
 
   // ==================== PAGINACIÓN ====================
-  
+
   private updatePagination(): void {
     this.totalPages = Math.ceil(this.filteredRewards.length / this.itemsPerPage);
     if (this.currentPage > this.totalPages) {
       this.currentPage = 1;
     }
   }
-  
+
   getPaginatedRewards(): Reward[] {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
     const endIndex = startIndex + this.itemsPerPage;
     return this.filteredRewards.slice(startIndex, endIndex);
   }
-  
+
   goToPage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
     }
   }
-  
+
   getVisiblePages(): number[] {
     const pages: number[] = [];
     const maxVisible = 5;
     let start = Math.max(1, this.currentPage - Math.floor(maxVisible / 2));
     let end = Math.min(this.totalPages, start + maxVisible - 1);
-    
+
     if (end - start + 1 < maxVisible) {
       start = Math.max(1, end - maxVisible + 1);
     }
-    
+
     for (let i = start; i <= end; i++) {
       pages.push(i);
     }
-    
+
     return pages;
   }
 
   // ==================== MÉTODOS PARA VISTA PREVIA DE IMAGEN ====================
-  
+
   /**
    * Maneja el evento cuando se carga correctamente la imagen de recompensa
    */
@@ -265,7 +262,7 @@ export class AdminRewards implements OnInit {
     this.rewardImageLoaded = true;
     this.rewardImageError = false;
   }
-  
+
   /**
    * Maneja el evento cuando hay error al cargar la imagen de recompensa
    */
@@ -273,7 +270,7 @@ export class AdminRewards implements OnInit {
     this.rewardImageLoaded = false;
     this.rewardImageError = true;
   }
-  
+
   /**
    * Resetea el estado de la imagen cuando cambia la URL
    */
@@ -281,7 +278,7 @@ export class AdminRewards implements OnInit {
     this.rewardImageLoaded = false;
     this.rewardImageError = false;
   }
-  
+
   /**
    * Establece una imagen de ejemplo para la recompensa
    */
@@ -291,26 +288,26 @@ export class AdminRewards implements OnInit {
   }
 
   // ==================== GESTIÓN DEL FORMULARIO ====================
-  
+
   openCreateForm(): void {
     this.resetForm();
     this.editMode = false;
     this.showForm = true;
     this.openModal('rewardFormModal');
   }
-  
+
   openEditForm(reward: Reward): void {
     this.rewardForm = { ...reward };
     this.editMode = true;
     this.showForm = true;
-    
+
     //  Resetear estado de imagen al editar
     this.rewardImageLoaded = false;
     this.rewardImageError = false;
 
     this.openModal('rewardFormModal');
   }
-  
+
   private resetForm(): void {
     this.rewardForm = {
       nombre: '',
@@ -326,12 +323,12 @@ export class AdminRewards implements OnInit {
       disponible: true
     };
     this.formErrors = {};
-    
+
     //  Resetear estado de imagen
     this.rewardImageLoaded = false;
     this.rewardImageError = false;
   }
-  
+
   closeForm(): void {
     this.showForm = false;
     this.resetForm();
@@ -339,11 +336,11 @@ export class AdminRewards implements OnInit {
   }
 
   // ==================== VALIDACIÓN ====================
-  
+
   private validateForm(): boolean {
     this.formErrors = {};
     let isValid = true;
-    
+
     // Nombre
     if (!this.rewardForm.nombre?.trim()) {
       this.formErrors['nombre'] = 'El nombre es obligatorio';
@@ -352,7 +349,7 @@ export class AdminRewards implements OnInit {
       this.formErrors['nombre'] = 'El nombre debe tener al menos 3 caracteres';
       isValid = false;
     }
-    
+
     // Descripción
     if (!this.rewardForm.descripcion?.trim()) {
       this.formErrors['descripcion'] = 'La descripción es obligatoria';
@@ -361,19 +358,19 @@ export class AdminRewards implements OnInit {
       this.formErrors['descripcion'] = 'La descripción debe tener al menos 10 caracteres';
       isValid = false;
     }
-    
+
     // Puntos requeridos
     if (!this.rewardForm.puntos_requeridos || this.rewardForm.puntos_requeridos <= 0) {
       this.formErrors['puntos_requeridos'] = 'Los puntos requeridos deben ser mayor a 0';
       isValid = false;
     }
-    
+
     // Valor (para descuentos y productos)
     if (this.needsValue() && (!this.rewardForm.valor || this.rewardForm.valor <= 0)) {
       this.formErrors['valor'] = 'El valor debe ser mayor a 0';
       isValid = false;
     }
-    
+
     //   Validación de stock mejorada
     if (this.needsStock()) {
       if (this.rewardForm.stock === null || this.rewardForm.stock === undefined || this.rewardForm.stock < 0) {
@@ -381,7 +378,7 @@ export class AdminRewards implements OnInit {
         isValid = false;
       }
     }
-    
+
     //  Validación de imagen URL
     if (!this.rewardForm.imagen_url?.trim()) {
       this.formErrors['imagen_url'] = 'La URL de la imagen es obligatoria';
@@ -394,155 +391,156 @@ export class AdminRewards implements OnInit {
         isValid = false;
       }
     }
-    
+
     return isValid;
   }
-  
+
   needsValue(): boolean {
     return ['descuento', 'producto', 'paquete'].includes(this.rewardForm.tipo || '');
   }
-  
+
   needsStock(): boolean {
     return ['producto', 'paquete', 'experiencia'].includes(this.rewardForm.tipo || '');
   }
 
   //   Método para manejar cambios de tipo
   onTipoChange(): void {
-  const tiposConStock = ['producto', 'paquete', 'experiencia'];
-  const tiposConValor = ['descuento', 'producto', 'paquete'];
+    const tiposConStock = ['producto', 'paquete', 'experiencia'];
+    const tiposConValor = ['descuento', 'producto', 'paquete'];
 
-  if (!tiposConStock.includes(this.rewardForm.tipo || '')) {
-    // Para tipos que no necesitan stock, establecer como null
-    this.rewardForm.stock = null;
-  } else if (this.rewardForm.stock === null || this.rewardForm.stock === undefined) {
-    // Para tipos que sí necesitan stock, establecer 0 por defecto
-    this.rewardForm.stock = 0;
-  }
+    if (!tiposConStock.includes(this.rewardForm.tipo || '')) {
+      // Para tipos que no necesitan stock, establecer como null
+      this.rewardForm.stock = null;
+    } else if (this.rewardForm.stock === null || this.rewardForm.stock === undefined) {
+      // Para tipos que sí necesitan stock, establecer 0 por defecto
+      this.rewardForm.stock = 0;
+    }
 
-  if (!tiposConValor.includes(this.rewardForm.tipo || '')) {
-    // Para tipos que no necesitan valor, establecer como 0
-    this.rewardForm.valor = 0;
+    if (!tiposConValor.includes(this.rewardForm.tipo || '')) {
+      // Para tipos que no necesitan valor, establecer como 0
+      this.rewardForm.valor = 0;
+    }
+
+    // Limpiar errores
+    if (!this.needsStock() && this.formErrors['stock']) {
+      delete this.formErrors['stock'];
+    }
+    if (!this.needsValue() && this.formErrors['valor']) {
+      delete this.formErrors['valor'];
+    }
   }
-  
-  // Limpiar errores
-  if (!this.needsStock() && this.formErrors['stock']) {
-    delete this.formErrors['stock'];
-  }
-  if (!this.needsValue() && this.formErrors['valor']) {
-    delete this.formErrors['valor'];
-  }
-}
 
   // ==================== OPERACIONES CRUD ====================
-  
+
   async saveReward(): Promise<void> {
-  if (!this.validateForm()) {
-    this.toastService.showError('Por favor corrige los errores en el formulario');
-    return;
+    if (!this.validateForm()) {
+      this.toastService.showError('Por favor corrige los errores en el formulario');
+      return;
+    }
+
+    this.loading = true;
+
+    try {
+      //   Preparar datos más cuidadosamente
+      const dataToSend: any = {
+        nombre: this.rewardForm.nombre?.trim(),
+        descripcion: this.rewardForm.descripcion?.trim(),
+        categoria: this.rewardForm.categoria,
+        tipo: this.rewardForm.tipo,
+        puntos_requeridos: Number(this.rewardForm.puntos_requeridos),
+        imagen_url: this.rewardForm.imagen_url?.trim(),
+        disponible: this.rewardForm.disponible !== false, // Asegurar boolean
+        limite_por_usuario: Number(this.rewardForm.limite_por_usuario) || 1,
+        validez_dias: Number(this.rewardForm.validez_dias) || 30
+      };
+
+      //   Manejo inteligente de valor
+      const tiposConValor = ['descuento', 'producto', 'paquete'];
+      if (tiposConValor.includes(this.rewardForm.tipo || '')) {
+        dataToSend.valor = Number(this.rewardForm.valor) || 0;
+      } else {
+        // Para tipos sin valor, no enviar el campo o enviar 0
+        dataToSend.valor = 0;
+      }
+
+      //   Manejo inteligente de stock
+      const tiposConStock = ['producto', 'paquete', 'experiencia'];
+      if (tiposConStock.includes(this.rewardForm.tipo || '')) {
+        dataToSend.stock = Number(this.rewardForm.stock) || 0;
+      } else {
+        // Para tipos sin stock, NO enviar el campo
+        // delete dataToSend.stock; // O puedes enviarlo como null
+        dataToSend.stock = null;
+      }
+
+      if (this.editMode && this.rewardForm.id) {
+        // Actualizar recompensa existente
+        this.rewardsService.updateReward(this.rewardForm.id, dataToSend).subscribe({
+          next: (success: boolean) => {
+            if (success) {
+              this.toastService.showSuccess('Recompensa actualizada correctamente');
+              this.closeForm();
+              this.loadRewards();
+            } else {
+              this.toastService.showError('No se pudo actualizar la recompensa');
+            }
+          },
+          error: (error: any) => {
+            console.error('Error actualizando recompensa:', error);
+            console.error('Error details:', error.error);
+            this.toastService.showError(
+              'Error al actualizar la recompensa: ' + (error.error?.message || error.message)
+            );
+          },
+          complete: () => {
+            this.loading = false;
+          }
+        });
+      } else {
+        // Crear nueva recompensa
+        this.rewardsService.createReward(dataToSend).subscribe({
+          next: (success: boolean) => {
+            if (success) {
+              this.toastService.showSuccess('Recompensa creada correctamente');
+              this.closeForm();
+              this.loadRewards();
+            } else {
+              this.toastService.showError('No se pudo crear la recompensa');
+            }
+          },
+          error: (error: any) => {
+            console.error('Error creando recompensa:', error);
+            console.error('Error details:', error.error);
+
+            //  Mostrar errores de validación específicos
+            if (error.error?.errors && Array.isArray(error.error.errors)) {
+              const errorMessages = error.error.errors.map((err: any) => `${err.field}: ${err.message}`).join(', ');
+              this.toastService.showError('Errores de validación: ' + errorMessages);
+            } else {
+              this.toastService.showError('Error al crear la recompensa: ' + (error.error?.message || error.message));
+            }
+          },
+          complete: () => {
+            this.loading = false;
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error en saveReward:', error);
+      this.toastService.showError('Error inesperado al guardar');
+      this.loading = false;
+    }
   }
-  
-  this.loading = true;
-  
-  try {
-    //   Preparar datos más cuidadosamente
-    const dataToSend: any = {
-      nombre: this.rewardForm.nombre?.trim(),
-      descripcion: this.rewardForm.descripcion?.trim(),
-      categoria: this.rewardForm.categoria,
-      tipo: this.rewardForm.tipo,
-      puntos_requeridos: Number(this.rewardForm.puntos_requeridos),
-      imagen_url: this.rewardForm.imagen_url?.trim(),
-      disponible: this.rewardForm.disponible !== false, // Asegurar boolean
-      limite_por_usuario: Number(this.rewardForm.limite_por_usuario) || 1,
-      validez_dias: Number(this.rewardForm.validez_dias) || 30
-    };
 
-    //   Manejo inteligente de valor
-    const tiposConValor = ['descuento', 'producto', 'paquete'];
-    if (tiposConValor.includes(this.rewardForm.tipo || '')) {
-      dataToSend.valor = Number(this.rewardForm.valor) || 0;
-    } else {
-      // Para tipos sin valor, no enviar el campo o enviar 0
-      dataToSend.valor = 0;
-    }
-
-    //   Manejo inteligente de stock
-    const tiposConStock = ['producto', 'paquete', 'experiencia'];
-    if (tiposConStock.includes(this.rewardForm.tipo || '')) {
-      dataToSend.stock = Number(this.rewardForm.stock) || 0;
-    } else {
-      // Para tipos sin stock, NO enviar el campo
-      // delete dataToSend.stock; // O puedes enviarlo como null
-      dataToSend.stock = null;
-    }
-
-    if (this.editMode && this.rewardForm.id) {
-      // Actualizar recompensa existente
-      this.rewardsService.updateReward(this.rewardForm.id, dataToSend).subscribe({
-        next: (success: boolean) => {
-          if (success) {
-            this.toastService.showSuccess('Recompensa actualizada correctamente');
-            this.closeForm();
-            this.loadRewards();
-          } else {
-            this.toastService.showError('No se pudo actualizar la recompensa');
-          }
-        },
-        error: (error: any) => {
-          console.error('Error actualizando recompensa:', error);
-          console.error('Error details:', error.error);
-          this.toastService.showError('Error al actualizar la recompensa: ' + (error.error?.message || error.message));
-        },
-        complete: () => {
-          this.loading = false;
-        }
-      });
-    } else {
-      // Crear nueva recompensa
-      this.rewardsService.createReward(dataToSend).subscribe({
-        next: (success: boolean) => {
-          if (success) {
-            this.toastService.showSuccess('Recompensa creada correctamente');
-            this.closeForm();
-            this.loadRewards();
-          } else {
-            this.toastService.showError('No se pudo crear la recompensa');
-          }
-        },
-        error: (error: any) => {
-          console.error('Error creando recompensa:', error);
-          console.error('Error details:', error.error);
-          
-          //  Mostrar errores de validación específicos
-          if (error.error?.errors && Array.isArray(error.error.errors)) {
-            const errorMessages = error.error.errors.map((err: any) => `${err.field}: ${err.message}`).join(', ');
-            this.toastService.showError('Errores de validación: ' + errorMessages);
-          } else {
-            this.toastService.showError('Error al crear la recompensa: ' + (error.error?.message || error.message));
-          }
-        },
-        complete: () => {
-          this.loading = false;
-        }
-      });
-    }
-  } catch (error) {
-    console.error('Error en saveReward:', error);
-    this.toastService.showError('Error inesperado al guardar');
-    this.loading = false;
-  }
-}
-  
   confirmDelete(reward: Reward): void {
     if (confirm(`¿Estás seguro de que quieres eliminar la recompensa "${reward.nombre}"?`)) {
       this.deleteReward(reward.id!);
     }
-    
   }
-  
+
   private deleteReward(rewardId: number): void {
     this.loading = true;
-    
+
     this.rewardsService.deleteReward(rewardId).subscribe({
       next: (success: boolean) => {
         if (success) {
@@ -561,18 +559,16 @@ export class AdminRewards implements OnInit {
       }
     });
   }
-  
+
   toggleRewardStatus(reward: Reward): void {
     const newStatus = !reward.disponible;
     const updatedReward = { ...reward, disponible: newStatus };
-    
+
     this.rewardsService.updateReward(reward.id!, updatedReward).subscribe({
       next: (success: boolean) => {
         if (success) {
           reward.disponible = newStatus;
-          this.toastService.showSuccess(
-            `Recompensa ${newStatus ? 'activada' : 'desactivada'} correctamente`
-          );
+          this.toastService.showSuccess(`Recompensa ${newStatus ? 'activada' : 'desactivada'} correctamente`);
         } else {
           this.toastService.showError('No se pudo cambiar el estado');
         }
@@ -585,62 +581,66 @@ export class AdminRewards implements OnInit {
   }
 
   // ==================== MÉTODOS AUXILIARES ====================
-  
+
   getCategoryIcon(categoria: string): string {
-    const cat = this.CATEGORIAS.find(c => c.value === categoria);
+    const cat = this.CATEGORIAS.find((c) => c.value === categoria);
     return cat ? cat.icon : 'fas fa-tag';
   }
-  
+
   getTipoIcon(tipo: string): string {
-    const t = this.TIPOS.find(t => t.value === tipo);
+    const t = this.TIPOS.find((t) => t.value === tipo);
     return t ? t.icon : 'fas fa-question';
   }
-  
+
   getCategoryLabel(categoria: string): string {
-    const cat = this.CATEGORIAS.find(c => c.value === categoria);
+    const cat = this.CATEGORIAS.find((c) => c.value === categoria);
     return cat ? cat.label : categoria;
   }
-  
+
   getTipoLabel(tipo: string): string {
-    const t = this.TIPOS.find(t => t.value === tipo);
+    const t = this.TIPOS.find((t) => t.value === tipo);
     return t ? t.label : tipo;
   }
-  
+
   //   Mejorar lógica de estado de la recompensa
   getStatusBadgeClass(reward: Reward): string {
     if (!reward.disponible) {
       return 'bg-danger';
     }
-    
+
     // Solo verificar stock para tipos que lo necesitan
     const tiposConStock = ['producto', 'paquete', 'experiencia'];
-    if (tiposConStock.includes(reward.tipo) && 
-        reward.stock !== null && 
-        reward.stock !== undefined && 
-        reward.stock <= 0) {
+    if (
+      tiposConStock.includes(reward.tipo) &&
+      reward.stock !== null &&
+      reward.stock !== undefined &&
+      reward.stock <= 0
+    ) {
       return 'bg-warning text-dark';
     }
-    
+
     return 'bg-success';
   }
-  
+
   getStatusText(reward: Reward): string {
     if (!reward.disponible) {
       return 'Inactiva';
     }
-    
+
     // Solo verificar stock para tipos que lo necesitan
     const tiposConStock = ['producto', 'paquete', 'experiencia'];
-    if (tiposConStock.includes(reward.tipo) && 
-        reward.stock !== null && 
-        reward.stock !== undefined && 
-        reward.stock <= 0) {
+    if (
+      tiposConStock.includes(reward.tipo) &&
+      reward.stock !== null &&
+      reward.stock !== undefined &&
+      reward.stock <= 0
+    ) {
       return 'Sin Stock';
     }
-    
+
     return 'Activa';
   }
-  
+
   private openModal(modalId: string): void {
     const modalElement = document.getElementById(modalId);
     if (modalElement) {
@@ -648,7 +648,7 @@ export class AdminRewards implements OnInit {
       modal.show();
     }
   }
-  
+
   private closeModal(modalId: string): void {
     const modalElement = document.getElementById(modalId);
     if (modalElement) {
@@ -658,7 +658,7 @@ export class AdminRewards implements OnInit {
       }
     }
   }
-  
+
   refreshData(): void {
     this.loadData();
   }

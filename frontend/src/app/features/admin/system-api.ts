@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable,of } from 'rxjs';
-import { catchError,map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { Toaster } from '../../shared/toast/toaster';
 import { environment } from '../../../environments/environment';
 
@@ -51,8 +51,7 @@ export class SystemApi {
   constructor(
     private http: HttpClient,
     private toastService: Toaster
-  ) { 
-  }
+  ) {}
 
   // ==================== MÉTRICAS DEL SISTEMA ====================
 
@@ -60,15 +59,14 @@ export class SystemApi {
    * Obtener métricas del dashboard del sistema
    */
   getDashboardMetrics(): Observable<SystemMetrics> {
-    
     return this.http.get<any>(`${this.API_URL}/admin/system/metrics`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return response.data;
         }
         throw new Error('Error obteniendo métricas');
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error obteniendo métricas:', error);
         return of({
           ordenes_hoy: 0,
@@ -85,14 +83,19 @@ export class SystemApi {
   /**
    * Obtener alertas del sistema con paginación
    */
-  getSystemAlerts(page: number = 1, limit: number = 20, severidad?: string, revisada?: boolean): Observable<{data: SystemAlert[], pagination: any}> {
+  getSystemAlerts(
+    page: number = 1,
+    limit: number = 20,
+    severidad?: string,
+    revisada?: boolean
+  ): Observable<{ data: SystemAlert[]; pagination: any }> {
     let params: any = { page: page.toString(), limit: limit.toString() };
-    
+
     if (severidad) params.severidad = severidad;
     if (revisada !== undefined) params.revisada = revisada.toString();
-    
+
     return this.http.get<any>(`${this.API_URL}/admin/system/alerts`, { params }).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return {
             data: response.data,
@@ -101,7 +104,7 @@ export class SystemApi {
         }
         throw new Error('Error obteniendo alertas');
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error obteniendo alertas:', error);
         this.toastService.showError('Error al cargar alertas del sistema');
         return of({
@@ -115,18 +118,18 @@ export class SystemApi {
   /**
    * Marcar alertas como revisadas
    */
-  markAlertsAsReviewed(alertIds: number[]): Observable<{updatedCount: number}> {
+  markAlertsAsReviewed(alertIds: number[]): Observable<{ updatedCount: number }> {
     const body = { alertIds };
-    
+
     return this.http.post<any>(`${this.API_URL}/admin/system/alerts/mark-reviewed`, body).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           this.toastService.showSuccess(response.message);
           return response.data;
         }
         throw new Error('Error marcando alertas');
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error marcando alertas:', error);
         this.toastService.showError('Error al marcar alertas como revisadas');
         return of({ updatedCount: 0 });
@@ -138,15 +141,14 @@ export class SystemApi {
    * Obtener resumen de alertas por severidad
    */
   getAlertsSummary(): Observable<AlertSummary[]> {
-    
     return this.http.get<any>(`${this.API_URL}/admin/system/alerts/summary`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return response.data;
         }
         throw new Error('Error obteniendo resumen');
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error obteniendo resumen de alertas:', error);
         return of([]);
       })
@@ -159,15 +161,14 @@ export class SystemApi {
    * Probar que los triggers del sistema funcionan
    */
   testTriggers(): Observable<TriggerTestResult> {
-    
     return this.http.get<any>(`${this.API_URL}/admin/system/test-triggers`).pipe(
-      map(response => {
+      map((response) => {
         if (response.success) {
           return response;
         }
         throw new Error('Error probando triggers');
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error probando triggers:', error);
         this.toastService.showError('Error al probar triggers del sistema');
         return of({
@@ -208,4 +209,4 @@ export class SystemApi {
       return date.toLocaleDateString('es-ES');
     }
   }
-}  
+}

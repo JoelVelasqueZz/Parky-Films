@@ -1,38 +1,37 @@
 import { Pricing } from '../../booking/pricing';
-import { Component,OnInit,Input,Output,EventEmitter,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ShowtimeApi,FuncionCine,CreateFunctionData } from '../../booking/showtime-api';
-import { MovieApi,Pelicula } from '../../movies/movie-api';
-import { AuthSession,motivoDelRechazo } from '../../../core/auth/auth-session';
+import { ShowtimeApi, FuncionCine, CreateFunctionData } from '../../booking/showtime-api';
+import { MovieApi, Pelicula } from '../../movies/movie-api';
+import { AuthSession, motivoDelRechazo } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
-    selector: 'app-admin-showtimes',
-    templateUrl: './admin-showtimes.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./admin-showtimes.css'],
-    imports: [ReactiveFormsModule, FormsModule]
+  selector: 'app-admin-showtimes',
+  templateUrl: './admin-showtimes.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-showtimes.css'],
+  imports: [ReactiveFormsModule, FormsModule]
 })
 export class AdminShowtimes implements OnInit {
-
   @Input() peliculaId: number | null = null; // Si se usa desde movie-detail
   @Output() funcionesChanged = new EventEmitter<void>(); //  EVENTO PARA NOTIFICAR CAMBIOS
-  
+
   // Formularios
   functionForm!: FormGroup;
-  
+
   // Datos
   peliculas: Pelicula[] = [];
   funciones: FuncionCine[] = [];
   funcionesFiltradas: FuncionCine[] = [];
-  
+
   // Estados
   loading: boolean = false;
   submitting: boolean = false;
   showForm: boolean = false;
   editMode: boolean = false;
   funcionEditando: FuncionCine | null = null;
-  
+
   // Filtros
   filtroFecha: string = '';
   filtroSala: string = '';
@@ -81,13 +80,13 @@ export class AdminShowtimes implements OnInit {
 
   private loadData(): void {
     this.loading = true;
-    
+
     // Cargar películas
     this.movieService.getPeliculas().subscribe({
       next: (peliculas) => {
         this.peliculas = peliculas;
         this.loading = false;
-        
+
         // Cargar funciones
         this.loadFunctions();
       },
@@ -150,7 +149,7 @@ export class AdminShowtimes implements OnInit {
     this.editMode = true;
     this.funcionEditando = funcion;
     this.showForm = true;
-    
+
     this.functionForm.patchValue({
       peliculaId: funcion.peliculaId,
       fecha: funcion.fecha,
@@ -180,7 +179,7 @@ export class AdminShowtimes implements OnInit {
     }
 
     this.submitting = true;
-    
+
     const formData = this.functionForm.getRawValue(); // getRawValue incluye campos disabled
     const funcionData: CreateFunctionData = {
       peliculaId: formData.peliculaId,
@@ -234,9 +233,10 @@ export class AdminShowtimes implements OnInit {
   }
 
   deleteFunction(funcion: FuncionCine): void {
-    const confirmMsg = `¿Estás seguro de eliminar la función de ${funcion.pelicula?.titulo || 'esta película'} ` +
-                      `el ${this.formatDate(funcion.fecha)} a las ${funcion.hora} en ${funcion.sala}?`;
-    
+    const confirmMsg =
+      `¿Estás seguro de eliminar la función de ${funcion.pelicula?.titulo || 'esta película'} ` +
+      `el ${this.formatDate(funcion.fecha)} a las ${funcion.hora} en ${funcion.sala}?`;
+
     if (confirm(confirmMsg)) {
       this.functionService.deleteFunction(funcion.id).subscribe({
         next: (success) => {
@@ -263,20 +263,21 @@ export class AdminShowtimes implements OnInit {
 
     // Filtro por fecha
     if (this.filtroFecha) {
-      filtradas = filtradas.filter(f => f.fecha === this.filtroFecha);
+      filtradas = filtradas.filter((f) => f.fecha === this.filtroFecha);
     }
 
     // Filtro por sala
     if (this.filtroSala) {
-      filtradas = filtradas.filter(f => f.sala === this.filtroSala);
+      filtradas = filtradas.filter((f) => f.sala === this.filtroSala);
     }
 
     // Primero las que vienen, de la más cercana a la más lejana; después las finalizadas, la más reciente arriba
     const ahora = Date.now();
     const inicio = (f: FuncionCine) => new Date(`${f.fecha}T${f.hora}`).getTime();
     filtradas.sort((a, b) => {
-      const ta = inicio(a), tb = inicio(b);
-      if ((ta < ahora) !== (tb < ahora)) return ta < ahora ? 1 : -1;
+      const ta = inicio(a),
+        tb = inicio(b);
+      if (ta < ahora !== tb < ahora) return ta < ahora ? 1 : -1;
       return ta < ahora ? tb - ta : ta - tb;
     });
 
@@ -292,7 +293,7 @@ export class AdminShowtimes implements OnInit {
   // ==================== UTILIDADES ====================
 
   private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach(field => {
+    Object.keys(formGroup.controls).forEach((field) => {
       const control = formGroup.get(field);
       control?.markAsTouched({ onlySelf: true });
     });
@@ -314,7 +315,7 @@ export class AdminShowtimes implements OnInit {
   }
 
   getPeliculaTitulo(peliculaId: number): string {
-    const pelicula = this.peliculas.find(p => p.id === peliculaId);
+    const pelicula = this.peliculas.find((p) => p.id === peliculaId);
     return pelicula?.titulo || 'Película no encontrada';
   }
 
@@ -335,11 +336,11 @@ export class AdminShowtimes implements OnInit {
   }
 
   getFechasDisponibles(): string[] {
-    return [...new Set(this.funciones.map(f => f.fecha))].sort();
+    return [...new Set(this.funciones.map((f) => f.fecha))].sort();
   }
 
   getSalasUsadas(): string[] {
-    return [...new Set(this.funciones.map(f => f.sala))].sort();
+    return [...new Set(this.funciones.map((f) => f.sala))].sort();
   }
 
   // ==================== ESTADÍSTICAS ====================

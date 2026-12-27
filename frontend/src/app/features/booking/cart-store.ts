@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject,Observable,of } from 'rxjs';
-import { Pelicula,FuncionCine } from '../movies/movie-api';
-import { ProductoBar,TamañoProducto,ExtraProducto } from '../bar/bar-api';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { Pelicula, FuncionCine } from '../movies/movie-api';
+import { ProductoBar, TamañoProducto, ExtraProducto } from '../bar/bar-api';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +12,7 @@ export class CartStore {
   public cart$ = this.cartSubject.asObservable();
   private totalSubject = new BehaviorSubject<number>(0);
 
-  constructor() { 
+  constructor() {
     this.loadCartFromStorage();
   }
 
@@ -29,11 +29,11 @@ export class CartStore {
         const asientosSeleccionados = item.asientos_seleccionados || [];
         const asientosInfo = item.asientos_info || [];
         const precioTotalReal = item.precio_total_real;
-        
+
         return this.addMovieToCartValidated(
-          item.pelicula, 
-          item.funcion, 
-          item.cantidad || 1, 
+          item.pelicula,
+          item.funcion,
+          item.cantidad || 1,
           asientosSeleccionados,
           asientosInfo,
           precioTotalReal
@@ -52,14 +52,14 @@ export class CartStore {
 
   //  AGREGAR PELÍCULA CON PRECIOS VIP
   private addMovieToCartValidated(
-    pelicula: Pelicula, 
-    funcion: FuncionCine, 
-    cantidad: number = 1, 
+    pelicula: Pelicula,
+    funcion: FuncionCine,
+    cantidad: number = 1,
     asientosSeleccionados?: string[],
     asientosInfo?: any[],
     precioTotalReal?: number
   ): Observable<boolean> {
-    return new Observable(observer => {
+    return new Observable((observer) => {
       // Validar disponibilidad
       if (funcion.asientosDisponibles < cantidad) {
         console.error('No hay suficientes asientos disponibles');
@@ -69,11 +69,12 @@ export class CartStore {
       }
 
       // Verificar si ya existe el item exacto
-      const existingItem = this.cartItems.find(item => 
-        item.tipo === 'pelicula' &&
-        item.pelicula?.id === pelicula.id && 
-        item.funcion?.id === funcion.id &&
-        JSON.stringify(item.asientos_seleccionados) === JSON.stringify(asientosSeleccionados)
+      const existingItem = this.cartItems.find(
+        (item) =>
+          item.tipo === 'pelicula' &&
+          item.pelicula?.id === pelicula.id &&
+          item.funcion?.id === funcion.id &&
+          JSON.stringify(item.asientos_seleccionados) === JSON.stringify(asientosSeleccionados)
       );
 
       if (existingItem) {
@@ -90,12 +91,10 @@ export class CartStore {
         //  USAR PRECIO REAL CALCULADO DESDE LOS ASIENTOS SELECCIONADOS
         subtotal = precioTotalReal;
         precioUnitario = precioTotalReal / cantidad;
-        
       } else {
         //  FALLBACK: Usar precio de la función
         precioUnitario = funcion.precio;
         subtotal = funcion.precio * cantidad;
-        
       }
 
       // Crear nuevo item con precios correctos
@@ -121,7 +120,7 @@ export class CartStore {
 
   // AGREGAR PRODUCTO DEL BAR (SIN CAMBIOS)
   private addBarProductToCartValidated(item: any): Observable<boolean> {
-    return new Observable(observer => {
+    return new Observable((observer) => {
       const producto = item.producto;
       const cantidad = item.cantidad || 1;
       const opciones = item.opciones || {};
@@ -137,10 +136,8 @@ export class CartStore {
       const itemKey = this.generateBarItemKey(producto, opciones);
 
       // Verificar si ya existe el item exacto
-      const existingItem = this.cartItems.find(cartItem => 
-        cartItem.tipo === 'bar' &&
-        cartItem.barProduct?.id === producto.id &&
-        cartItem.itemKey === itemKey
+      const existingItem = this.cartItems.find(
+        (cartItem) => cartItem.tipo === 'bar' && cartItem.barProduct?.id === producto.id && cartItem.itemKey === itemKey
       );
 
       if (existingItem) {
@@ -179,22 +176,21 @@ export class CartStore {
   // ==================== MÉTODOS DE GESTIÓN ====================
 
   removeFromCart(itemId: string): void {
-    this.cartItems = this.cartItems.filter(item => item.id !== itemId);
+    this.cartItems = this.cartItems.filter((item) => item.id !== itemId);
     this.updateCart();
   }
 
   updateQuantity(itemId: string, nuevaCantidad: number): void {
-    const item = this.cartItems.find(item => item.id === itemId);
+    const item = this.cartItems.find((item) => item.id === itemId);
     if (item) {
       if (nuevaCantidad <= 0) {
         this.removeFromCart(itemId);
       } else {
         // Validar límites
-        const maxQuantity = item.tipo === 'pelicula' ? 
-          (item.funcion?.asientosDisponibles || 20) : 10;
-        
+        const maxQuantity = item.tipo === 'pelicula' ? item.funcion?.asientosDisponibles || 20 : 10;
+
         item.cantidad = Math.min(nuevaCantidad, maxQuantity);
-        
+
         //  RECALCULAR SUBTOTAL MANTENIENDO PRECIO UNITARIO CORRECTO
         item.subtotal = item.precio * item.cantidad;
 
@@ -221,21 +217,15 @@ export class CartStore {
 
   isInCart(tipo: string, itemId: number | string): boolean {
     if (tipo === 'pelicula') {
-      return this.cartItems.some(item => 
-        item.tipo === 'pelicula' && 
-        item.pelicula?.id === itemId
-      );
+      return this.cartItems.some((item) => item.tipo === 'pelicula' && item.pelicula?.id === itemId);
     } else if (tipo === 'bar') {
-      return this.cartItems.some(item => 
-        item.tipo === 'bar' && 
-        item.barProduct?.id === itemId
-      );
+      return this.cartItems.some((item) => item.tipo === 'bar' && item.barProduct?.id === itemId);
     }
     return false;
   }
 
   getItemQuantity(tipo: string, itemId: number | string): number {
-    const items = this.cartItems.filter(item => {
+    const items = this.cartItems.filter((item) => {
       if (tipo === 'pelicula') {
         return item.tipo === 'pelicula' && item.pelicula?.id === itemId;
       } else if (tipo === 'bar') {
@@ -251,11 +241,11 @@ export class CartStore {
 
   private generateBarItemKey(producto: ProductoBar, opciones: any): string {
     let key = `bar_${producto.id}`;
-    
+
     if (opciones.tamano) {
       key += `_size_${opciones.tamano.nombre}`;
     }
-    
+
     if (opciones.extras && opciones.extras.length > 0) {
       const extrasKey = opciones.extras
         .map((extra: ExtraProducto) => extra.nombre)
@@ -263,22 +253,22 @@ export class CartStore {
         .join('_');
       key += `_extras_${extrasKey}`;
     }
-    
+
     return key;
   }
 
   private generateBarItemName(producto: ProductoBar, opciones: any): string {
     let nombre = producto.nombre;
-    
+
     if (opciones.tamano) {
       nombre += ` (${opciones.tamano.nombre})`;
     }
-    
+
     if (opciones.extras && opciones.extras.length > 0) {
       const extras = opciones.extras.map((extra: ExtraProducto) => extra.nombre).join(', ');
       nombre += ` + ${extras}`;
     }
-    
+
     return nombre;
   }
 
@@ -302,7 +292,6 @@ export class CartStore {
       try {
         this.cartItems = JSON.parse(savedCart);
         this.updateCart();
-        
       } catch (error) {
         console.error('Error cargando carrito:', error);
         this.cartItems = [];
@@ -313,7 +302,6 @@ export class CartStore {
   private generateId(): string {
     return Date.now().toString() + Math.random().toString(36).substr(2, 9);
   }
-
 }
 
 // ==================== INTERFACES ====================
@@ -321,13 +309,13 @@ export class CartStore {
 export interface CartItem {
   id: string;
   tipo: 'pelicula' | 'bar';
-  
+
   // Para películas
   pelicula?: Pelicula;
   funcion?: FuncionCine;
   asientos_seleccionados?: string[];
   asientos_info?: any[]; //  INFORMACIÓN DETALLADA DE ASIENTOS
-  
+
   // Para productos del bar
   barProduct?: ProductoBar;
   barOptions?: {
@@ -337,7 +325,7 @@ export interface CartItem {
   };
   itemKey?: string;
   nombre?: string;
-  
+
   // Propiedades comunes
   cantidad: number;
   precio: number; //  PRECIO UNITARIO REAL (puede ser promedio para películas)

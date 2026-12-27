@@ -16,33 +16,35 @@ export class PaypalSimulator {
         });
         return;
       }
-      
+
       // Simular ventana de PayPal
-      this.openPayPalWindow(orderData).then((result) => {
-        if (result.success) {
-          resolve({
-            success: true,
-            transactionId: this.generatePayPalTransactionId(),
-            payerId: this.generatePayerId(),
-            paymentStatus: 'COMPLETED',
-            amount: orderData.total,
-            timestamp: new Date().toISOString(),
-            method: 'PayPal'
-          });
-        } else {
+      this.openPayPalWindow(orderData)
+        .then((result) => {
+          if (result.success) {
+            resolve({
+              success: true,
+              transactionId: this.generatePayPalTransactionId(),
+              payerId: this.generatePayerId(),
+              paymentStatus: 'COMPLETED',
+              amount: orderData.total,
+              timestamp: new Date().toISOString(),
+              method: 'PayPal'
+            });
+          } else {
+            reject({
+              success: false,
+              error: result.error || 'Pago cancelado por el usuario',
+              timestamp: new Date().toISOString()
+            });
+          }
+        })
+        .catch((error) => {
           reject({
             success: false,
-            error: result.error || 'Pago cancelado por el usuario',
+            error: error.message || 'Error en el proceso de PayPal',
             timestamp: new Date().toISOString()
           });
-        }
-      }).catch((error) => {
-        reject({
-          success: false,
-          error: error.message || 'Error en el proceso de PayPal',
-          timestamp: new Date().toISOString()
         });
-      });
     });
   }
 
@@ -61,11 +63,11 @@ export class PaypalSimulator {
   }
 
   //  SIMULAR VENTANA EMERGENTE DE PAYPAL
-  private openPayPalWindow(orderData: any): Promise<{success: boolean, error?: string}> {
+  private openPayPalWindow(orderData: any): Promise<{ success: boolean; error?: string }> {
     return new Promise((resolve, reject) => {
       // Crear contenido HTML simulado de PayPal
       const paypalContent = this.createPayPalWindowContent(orderData);
-      
+
       // Configuración de la ventana emergente
       const windowFeatures = [
         'width=500',
@@ -79,10 +81,10 @@ export class PaypalSimulator {
         'left=' + (screen.width / 2 - 250),
         'top=' + (screen.height / 2 - 350)
       ].join(',');
-      
+
       // Abrir ventana emergente
       const popup = window.open('about:blank', 'PayPalPayment', windowFeatures);
-      
+
       if (!popup) {
         reject(new Error('No se pudo abrir la ventana de PayPal. Verifica que los popups estén habilitados.'));
         return;
@@ -92,10 +94,10 @@ export class PaypalSimulator {
       try {
         popup.document.write(paypalContent);
         popup.document.close();
-        
+
         // Enfocar la ventana
         popup.focus();
-        
+
         // Simular proceso de pago
         this.simulatePaymentProcess(popup, resolve, reject);
       } catch (error) {
@@ -477,9 +479,8 @@ export class PaypalSimulator {
       try {
         if (popup.closed) {
           // Obtener resultado del pago
-          const result = (popup as any).paymentResult || 
-            { success: false, error: 'Ventana cerrada inesperadamente' };
-          
+          const result = (popup as any).paymentResult || { success: false, error: 'Ventana cerrada inesperadamente' };
+
           resolveOnce(result);
           return;
         }
@@ -495,7 +496,7 @@ export class PaypalSimulator {
         resolveOnce({ success: false, error: 'Error de comunicación con PayPal' });
       }
     }, 1000);
-    
+
     // Timeout de seguridad (5 minutos)
     timeoutId = setTimeout(() => {
       try {

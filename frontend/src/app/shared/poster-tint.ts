@@ -1,6 +1,9 @@
-import { Directive,ElementRef,Input,OnChanges } from '@angular/core';
+import { Directive, ElementRef, Input, OnChanges } from '@angular/core';
 
-interface Tono { h: number; c: number; }
+interface Tono {
+  h: number;
+  c: number;
+}
 
 /**
  * Tiñe un elemento con el color dominante de un póster.
@@ -20,13 +23,18 @@ export class PosterTint implements OnChanges {
 
   ngOnChanges(): void {
     const url = this.poster;
-    if (!url) { this.aplicar(null); return; }
+    if (!url) {
+      this.aplicar(null);
+      return;
+    }
     let tono = PosterTint.cache.get(url);
     if (!tono) {
       tono = leerTono(url);
       PosterTint.cache.set(url, tono);
     }
-    tono.then(t => { if (this.poster === url) this.aplicar(t); });
+    tono.then((t) => {
+      if (this.poster === url) this.aplicar(t);
+    });
   }
 
   private aplicar(t: Tono | null): void {
@@ -42,18 +50,22 @@ export class PosterTint implements OnChanges {
 }
 
 function leerTono(url: string): Promise<Tono | null> {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const img = new Image();
     if (/^https?:/.test(url)) img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
-        const w = 32, h = 48;
+        const w = 32,
+          h = 48;
         const lienzo = document.createElement('canvas');
-        lienzo.width = w; lienzo.height = h;
+        lienzo.width = w;
+        lienzo.height = h;
         const ctx = lienzo.getContext('2d', { willReadFrequently: true })!;
         ctx.drawImage(img, 0, 0, w, h);
         resolve(dominante(ctx.getImageData(0, 0, w, h).data));
-      } catch { resolve(null); }   // imagen de otro dominio sin permiso: se queda el tono base
+      } catch {
+        resolve(null);
+      } // imagen de otro dominio sin permiso: se queda el tono base
     };
     img.onerror = () => resolve(null);
     img.src = url;
@@ -72,26 +84,40 @@ function dominante(px: Uint8ClampedArray): Tono {
     const croma = Math.hypot(a, b);
     const c = matiz > 35 && matiz < 85 && croma < 0.14 ? croma * 0.4 : croma;
     const g = grupos[Math.floor(matiz / 15) % 24];
-    g.peso += c; g.a += a * c; g.b += b * c;
+    g.peso += c;
+    g.a += a * c;
+    g.b += b * c;
     total++;
   }
-  let mejor = 0, puntaje = -1;
+  let mejor = 0,
+    puntaje = -1;
   grupos.forEach((g, i) => {
     const p = g.peso + 0.5 * (grupos[(i + 1) % 24].peso + grupos[(i + 23) % 24].peso);
-    if (p > puntaje) { puntaje = p; mejor = i; }
+    if (p > puntaje) {
+      puntaje = p;
+      mejor = i;
+    }
   });
   const g = grupos[mejor];
   if (!total || !g.peso) return { h: 163, c: 0.01 };
   let h = ((Math.atan2(g.b, g.a) * 180) / Math.PI + 360) % 360;
   let presencia = puntaje / total;
   // El amarillo oscurecido se ve sucio: se lleva a verde musgo, más apagado
-  if (h > 68 && h < 125) { h = 128; presencia *= 0.55; }
+  if (h > 68 && h < 125) {
+    h = 128;
+    presencia *= 0.55;
+  }
   return { h, c: Math.min(0.09, Math.max(0.018, presencia * 1.6)) };
 }
 
 function aOklab(r: number, g: number, b: number): [number, number, number] {
-  const f = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-  const R = f(r), G = f(g), B = f(b);
+  const f = (v: number) => {
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const R = f(r),
+    G = f(g),
+    B = f(b);
   const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
   const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
   const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);

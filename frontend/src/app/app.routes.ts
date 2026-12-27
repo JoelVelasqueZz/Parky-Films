@@ -6,15 +6,28 @@ import { authGuard } from './core/auth/auth-guard';
 export const routes: Routes = [
   { path: 'home', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
   { path: 'movies', loadComponent: () => import('./features/movies/movie-list/movie-list').then((m) => m.MovieList) },
-  { path: 'movie/:id', loadComponent: () => import('./features/movies/movie-detail/movie-detail').then((m) => m.MovieDetail) },
-  { path: 'ticket-purchase/:id', loadComponent: () => import('./features/booking/ticket-purchase/ticket-purchase').then((m) => m.TicketPurchase) },
+  {
+    path: 'movie/:id',
+    loadComponent: () => import('./features/movies/movie-detail/movie-detail').then((m) => m.MovieDetail)
+  },
+  {
+    path: 'ticket-purchase/:id',
+    loadComponent: () => import('./features/booking/ticket-purchase/ticket-purchase').then((m) => m.TicketPurchase)
+  },
   {
     path: 'seat-selection/:movieId/:funcionId/:cantidad',
     loadComponent: () => import('./features/booking/seat-selection/seat-selection').then((m) => m.SeatSelection),
     canActivate: [authGuard]
   },
-  { path: 'coming-soon', loadComponent: () => import('./features/movies/coming-soon/coming-soon').then((m) => m.ComingSoon) },
-  { path: 'coming-soon/:id', loadComponent: () => import('./features/movies/coming-soon-detail/coming-soon-detail').then((m) => m.ComingSoonDetail) },
+  {
+    path: 'coming-soon',
+    loadComponent: () => import('./features/movies/coming-soon/coming-soon').then((m) => m.ComingSoon)
+  },
+  {
+    path: 'coming-soon/:id',
+    loadComponent: () =>
+      import('./features/movies/coming-soon-detail/coming-soon-detail').then((m) => m.ComingSoonDetail)
+  },
   { path: 'bar', loadComponent: () => import('./features/bar/bar-list/bar-list').then((m) => m.BarList) },
   { path: 'bar/:id', loadComponent: () => import('./features/bar/bar-detail/bar-detail').then((m) => m.BarDetail) },
   {
@@ -66,9 +79,18 @@ export const routes: Routes = [
   { path: 'buscar/:termino', loadComponent: () => import('./features/movies/search/search').then((m) => m.Search) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then((m) => m.Login) },
   { path: 'register', loadComponent: () => import('./features/auth/register/register').then((m) => m.Register) },
-  { path: 'forgot-password', loadComponent: () => import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword) },
-  { path: 'reset-password/:token', loadComponent: () => import('./features/auth/reset-password/reset-password').then((m) => m.ResetPassword) },
-  { path: 'auth/oauth/callback', loadComponent: () => import('./features/auth/oauth-callback/oauth-callback').then((m) => m.OAuthCallback) },
+  {
+    path: 'forgot-password',
+    loadComponent: () => import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword)
+  },
+  {
+    path: 'reset-password/:token',
+    loadComponent: () => import('./features/auth/reset-password/reset-password').then((m) => m.ResetPassword)
+  },
+  {
+    path: 'auth/oauth/callback',
+    loadComponent: () => import('./features/auth/oauth-callback/oauth-callback').then((m) => m.OAuthCallback)
+  },
   {
     path: 'admin',
     canActivate: [authGuard, adminGuard],

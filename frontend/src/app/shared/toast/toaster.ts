@@ -5,7 +5,6 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root'
 })
 export class Toaster {
-
   private toastsSubject = new BehaviorSubject<ToastMessage[]>([]);
   public toasts$ = this.toastsSubject.asObservable();
 
@@ -68,7 +67,7 @@ export class Toaster {
   // REMOVER TOAST
   removeToast(id: string): void {
     const currentToasts = this.toastsSubject.value;
-    const filteredToasts = currentToasts.filter(toast => toast.id !== id);
+    const filteredToasts = currentToasts.filter((toast) => toast.id !== id);
     this.toastsSubject.next(filteredToasts);
   }
 

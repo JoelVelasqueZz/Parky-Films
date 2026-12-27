@@ -57,8 +57,7 @@ export interface SystemStats {
 export class LogApi {
   private apiUrl = `${environment.apiUrl}/logs`;
 
-  constructor(private http: HttpClient) {
-  }
+  constructor(private http: HttpClient) {}
 
   //   Obtener actividad reciente con mejor manejo de errores
   getRecentActivity(limit: number = 50, offset: number = 0): Observable<any> {

@@ -1,14 +1,14 @@
-import { Component,isDevMode,ChangeDetectionStrategy } from '@angular/core';
+import { Component, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { PasswordResetApi } from '../password-reset-api';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 @Component({
-    selector: 'app-forgot-password',
-    templateUrl: './forgot-password.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./forgot-password.css'],
-    imports: [ReactiveFormsModule, FormsModule, RouterLink]
+  selector: 'app-forgot-password',
+  templateUrl: './forgot-password.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./forgot-password.css'],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class ForgotPassword {
   email = '';

@@ -1,20 +1,20 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Router, RouterLink } from '@angular/router';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
-    selector: 'app-login',
-    templateUrl: './login.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./login.css'],
-    imports: [ReactiveFormsModule, FormsModule, RouterLink]
+  selector: 'app-login',
+  templateUrl: './login.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./login.css'],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Login implements OnInit {
-  loginData = { 
-    email: '', 
-    password: '' 
+  loginData = {
+    email: '',
+    password: ''
   };
   mensajeError = '';
   mensajeExito = '';
@@ -32,9 +32,9 @@ export class Login implements OnInit {
   // ==================== MÉTODOS DE AUTENTICACIÓN TRADICIONAL ====================
   onLogin() {
     this.cargando = true;
-    this.mensajeError = '';   
-    this.mensajeExito = '';   
-    
+    this.mensajeError = '';
+    this.mensajeExito = '';
+
     // Validaciones básicas
     if (!this.loginData.email.trim()) {
       this.toastService.showWarning('El email es requerido');
@@ -53,7 +53,7 @@ export class Login implements OnInit {
         if (response.success) {
           this.toastService.showSuccess(response.message || '¡Bienvenido de vuelta!');
           this.mensajeExito = response.message || '¡Bienvenido de vuelta!';
-          
+
           // Verificar si hay URL de redirección
           const redirectUrl = localStorage.getItem('redirectUrl');
           if (redirectUrl) {
@@ -75,7 +75,7 @@ export class Login implements OnInit {
           this.toastService.showError(response.message || 'Email o contraseña incorrectos');
           this.mensajeError = response.message || 'Email o contraseña incorrectos';
         }
-        
+
         this.cargando = false;
       },
       error: (error) => {
@@ -97,20 +97,20 @@ export class Login implements OnInit {
    */
   loginWithGoogle() {
     if (this.cargando) return;
-    
+
     this.toastService.showInfo('Redirigiendo a Google...');
-    
+
     this.authService.loginWithGoogle(this.recordarSesion);
   }
 
   // ==================== MÉTODOS DE CICLO DE VIDA ====================
   ngOnInit() {
-    this.authService.googleDisponible().subscribe(disponible => this.googleDisponible = disponible);
+    this.authService.googleDisponible().subscribe((disponible) => (this.googleDisponible = disponible));
 
     // Verificar si hay parámetros de error en la URL
     const urlParams = new URLSearchParams(window.location.search);
     const error = urlParams.get('error');
-    
+
     if (error) {
       this.mostrarErrorOAuth(error);
     }
@@ -121,7 +121,7 @@ export class Login implements OnInit {
    */
   private mostrarErrorOAuth(error: string) {
     let mensaje = '';
-    
+
     switch (error) {
       case 'oauth_failed':
         mensaje = 'No se pudo entrar con Google. Inténtalo de nuevo.';
@@ -147,10 +147,10 @@ export class Login implements OnInit {
       default:
         mensaje = 'No se pudo iniciar sesión. Inténtalo de nuevo.';
     }
-    
+
     this.toastService.showError(mensaje);
     this.mensajeError = mensaje;
-    
+
     // Limpiar la URL
     window.history.replaceState({}, document.title, window.location.pathname);
   }

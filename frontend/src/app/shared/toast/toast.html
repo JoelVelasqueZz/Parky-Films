@@ -3,7 +3,9 @@
     <div class="aviso-flotante" [attr.data-tipo]="toast.type" [@slideIn]>
       <i [class]="toast.icon" aria-hidden="true"></i>
       <span>{{ toast.message }}</span>
-      <button type="button" (click)="closeToast(toast.id)" aria-label="Cerrar aviso"><i class="fas fa-times" aria-hidden="true"></i></button>
+      <button type="button" (click)="closeToast(toast.id)" aria-label="Cerrar aviso">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
     </div>
   }
 </div>

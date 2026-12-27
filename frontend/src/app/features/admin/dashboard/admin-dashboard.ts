@@ -1,20 +1,20 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { AdminApi,AdminStats } from '../admin-api';
+import { AdminApi, AdminStats } from '../admin-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
-import { SystemApi,SystemMetrics,SystemAlert,AlertSummary,TriggerTestResult } from '../system-api';
+import { SystemApi, SystemMetrics, SystemAlert, AlertSummary, TriggerTestResult } from '../system-api';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-    selector: 'app-admin-dashboard',
-    templateUrl: './admin-dashboard.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./admin-dashboard.css'],
-    imports: [SlicePipe, CurrencyPipe]
+  selector: 'app-admin-dashboard',
+  templateUrl: './admin-dashboard.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-dashboard.css'],
+  imports: [SlicePipe, CurrencyPipe]
 })
 export class AdminDashboard implements OnInit, OnDestroy {
   stats: AdminStats = {
@@ -34,7 +34,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
   refreshingActivity: boolean = false;
   generatingReport: boolean = false;
   errorCargaDatos: boolean = false;
-  
+
   // Estado de datos y diagnóstico
   datosRealesDisponibles: boolean = false;
   usoFallback: boolean = false;
@@ -49,15 +49,15 @@ export class AdminDashboard implements OnInit, OnDestroy {
     alertas_pendientes: 0,
     ultima_actualizacion: ''
   };
-  
+
   systemAlerts: SystemAlert[] = [];
   alertsSummary: AlertSummary[] = [];
   triggerTestResult: TriggerTestResult | null = null;
-  
+
   // Estados de carga
   loadingSystemMetrics: boolean = false;
   loadingAlerts: boolean = false;
-  
+
   // Timers
   private updateTimer: any;
   private systemUpdateTimer: any;
@@ -69,7 +69,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
   private lastBarStatsUpdate: number = 0;
   private readonly ACTIVITY_CACHE_DURATION = 10000; // 10 segundos (más corto)
   private readonly BAR_CACHE_DURATION = 15000; // 15 segundos (más corto)
-  
+
   //  Flag para permitir primera carga sin restricciones
   private initialLoadCompleted: boolean = false;
 
@@ -80,7 +80,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
     private router: Router,
     private http: HttpClient,
     private systemService: SystemApi
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {
@@ -104,7 +104,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
     window.addEventListener('adminDataRefresh', this.handleDataRefresh.bind(this));
     this.testTriggersOnInit();
   }
-  
+
   ngOnDestroy(): void {
     if (this.updateTimer) {
       clearInterval(this.updateTimer);
@@ -132,12 +132,10 @@ export class AdminDashboard implements OnInit, OnDestroy {
         this.systemAlerts = alerts.data;
         this.alertsSummary = summary;
         this.loadingSystemMetrics = false;
-        
       },
       error: (error) => {
         console.error('Error cargando métricas del sistema:', error);
         this.loadingSystemMetrics = false;
-        
       }
     });
   }
@@ -162,8 +160,8 @@ export class AdminDashboard implements OnInit, OnDestroy {
       return;
     }
 
-    const alertIds = this.systemAlerts.map(alert => alert.id);
-    
+    const alertIds = this.systemAlerts.map((alert) => alert.id);
+
     this.systemService.markAlertsAsReviewed(alertIds).subscribe({
       next: (result) => {
         if (result.updatedCount > 0) {
@@ -179,16 +177,16 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   verTodasLasAlertas(): void {
     this.loadingAlerts = true;
-    
+
     this.systemService.getSystemAlerts(1, 50).subscribe({
       next: (response) => {
         this.systemAlerts = response.data;
         this.loadingAlerts = false;
-        
-        const alertsInfo = response.data.map(alert => 
-          `${alert.severidad.toUpperCase()}: ${alert.tipo.replace('_', ' ')} - ${alert.mensaje}`
-        ).join('\n\n');
-        
+
+        const alertsInfo = response.data
+          .map((alert) => `${alert.severidad.toUpperCase()}: ${alert.tipo.replace('_', ' ')} - ${alert.mensaje}`)
+          .join('\n\n');
+
         alert(`🚨 ALERTAS DEL SISTEMA (${response.data.length}):\n\n${alertsInfo}`);
       },
       error: (error) => {
@@ -202,7 +200,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
     this.systemService.markAlertsAsReviewed([alertId]).subscribe({
       next: (result) => {
         if (result.updatedCount > 0) {
-          this.systemAlerts = this.systemAlerts.filter(alert => alert.id !== alertId);
+          this.systemAlerts = this.systemAlerts.filter((alert) => alert.id !== alertId);
           this.cargarMetricasSistema(true);
           this.toastService.showSuccess('Alerta marcada como revisada');
         }
@@ -232,25 +230,22 @@ export class AdminDashboard implements OnInit, OnDestroy {
         this.cargando = false;
         this.errorCargaDatos = false;
         this.ultimaActualizacion = new Date().toLocaleTimeString('es-ES');
-        
+
         //  Marcar que la carga inicial está completa
         setTimeout(() => {
           this.initialLoadCompleted = true;
         }, 2000); // Dar tiempo para que se rendericen los datos
-        
+
         if (stats.totalUsuarios > 0 || stats.totalPeliculas > 0) {
           this.datosRealesDisponibles = true;
           this.usoFallback = false;
           this.mensajeEstado = 'Datos cargados exitosamente';
           this.tipoError = '';
-          
         } else {
           this.datosRealesDisponibles = false;
           this.usoFallback = true;
           this.mensajeEstado = 'Dashboard cargado - Sin datos en el sistema';
-          
         }
-        
       },
       error: (error) => {
         console.error('Error al cargar estadísticas:', error);
@@ -258,7 +253,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
         this.errorCargaDatos = true;
         this.datosRealesDisponibles = false;
         this.usoFallback = true;
-        
+
         if (error.status === 0) {
           this.tipoError = 'CONEXION';
           this.mensajeEstado = 'Error de conexión - Backend no disponible';
@@ -291,15 +286,15 @@ export class AdminDashboard implements OnInit, OnDestroy {
   //   Método getBarStats optimizado con cache inteligente
   getBarStats(): any {
     const now = Date.now();
-    
+
     //  SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || !this.barStatsCache) {
       const freshData = this.fetchBarStatsFromService();
       return freshData;
     }
-    
+
     // Si tenemos cache válido y ya pasó la primera carga, usar cache
-    if (this.barStatsCache && (now - this.lastBarStatsUpdate) < this.BAR_CACHE_DURATION) {
+    if (this.barStatsCache && now - this.lastBarStatsUpdate < this.BAR_CACHE_DURATION) {
       return this.barStatsCache;
     }
 
@@ -310,7 +305,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
   //  Método auxiliar para obtener datos del bar
   private fetchBarStatsFromService(): any {
     const barStats = this.adminService.getBarStats();
-    
+
     if (!barStats || barStats.totalProductos === 0) {
       this.barStatsCache = {
         totalProductos: 0,
@@ -326,7 +321,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
       };
     } else {
       const productosPopulares = barStats.productosPopularesBar || [];
-      
+
       this.barStatsCache = {
         totalProductos: barStats.totalProductos,
         productosDisponibles: barStats.productosDisponibles,
@@ -351,15 +346,15 @@ export class AdminDashboard implements OnInit, OnDestroy {
   //   Método getActividadRecienteCombinada optimizado
   getActividadRecienteCombinada(): any[] {
     const now = Date.now();
-    
+
     //  SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || this.actividadCache.length === 0) {
       const freshActivity = this.fetchActivityFromService();
       return freshActivity;
     }
-    
+
     // Si tenemos cache válido, usar cache
-    if (this.actividadCache.length > 0 && (now - this.lastActivityUpdate) < this.ACTIVITY_CACHE_DURATION) {
+    if (this.actividadCache.length > 0 && now - this.lastActivityUpdate < this.ACTIVITY_CACHE_DURATION) {
       return this.actividadCache;
     }
 
@@ -371,49 +366,53 @@ export class AdminDashboard implements OnInit, OnDestroy {
   private fetchActivityFromService(): any[] {
     // Usar actividad real del AdminApi
     const actividadReal = this.stats.actividadReciente || [];
-    
+
     // Complementar con actividad del bar si existe
-    const actividadBar = this.getBarActivity().filter(act => act.datosReales !== false);
-    
+    const actividadBar = this.getBarActivity().filter((act) => act.datosReales !== false);
+
     // Combinar y ordenar por fecha
     this.actividadCache = [...actividadReal, ...actividadBar]
       .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
       .slice(0, 8);
-    
+
     if (this.actividadCache.length === 0) {
-      this.actividadCache = [{
-        tipo: 'sin_actividad',
-        descripcion: 'No hay actividad reciente registrada',
-        fecha: new Date().toISOString(),
-        icono: 'fas fa-info-circle',
-        color: 'secondary',
-        datosReales: false
-      }];
+      this.actividadCache = [
+        {
+          tipo: 'sin_actividad',
+          descripcion: 'No hay actividad reciente registrada',
+          fecha: new Date().toISOString(),
+          icono: 'fas fa-info-circle',
+          color: 'secondary',
+          datosReales: false
+        }
+      ];
     }
-    
+
     this.lastActivityUpdate = Date.now();
-    
+
     // Solo log una vez cuando se actualiza el cache Y es primera carga
-    
+
     return this.actividadCache;
   }
 
   getTopBarProducts(): any[] {
     const barStats = this.adminService.getBarStats();
-    
+
     if (!barStats.productosPopularesBar || barStats.productosPopularesBar.length === 0) {
-      return [{
-        ranking: 1,
-        nombre: 'Sin productos registrados',
-        categoria: 'N/A',
-        ventas: 0,
-        ingresos: 0,
-        esCombo: false,
-        datosReales: false,
-        mensaje: 'No hay productos en el bar'
-      }];
+      return [
+        {
+          ranking: 1,
+          nombre: 'Sin productos registrados',
+          categoria: 'N/A',
+          ventas: 0,
+          ingresos: 0,
+          esCombo: false,
+          datosReales: false,
+          mensaje: 'No hay productos en el bar'
+        }
+      ];
     }
-    
+
     return barStats.productosPopularesBar.slice(0, 5).map((prod, index) => ({
       ranking: index + 1,
       nombre: prod.nombre,
@@ -428,20 +427,22 @@ export class AdminDashboard implements OnInit, OnDestroy {
   getBarActivity(): any[] {
     const barStats = this.adminService.getBarStats();
     const ventasReales = barStats.ventasSimuladasBar || [];
-    
+
     if (ventasReales.length === 0) {
-      return [{
-        tipo: 'sin_ventas',
-        descripcion: 'No hay ventas del bar registradas',
-        fecha: new Date().toISOString(),
-        icono: 'fas fa-info-circle',
-        color: 'secondary',
-        monto: 0,
-        datosReales: false
-      }];
+      return [
+        {
+          tipo: 'sin_ventas',
+          descripcion: 'No hay ventas del bar registradas',
+          fecha: new Date().toISOString(),
+          icono: 'fas fa-info-circle',
+          color: 'secondary',
+          monto: 0,
+          datosReales: false
+        }
+      ];
     }
-    
-    return ventasReales.slice(0, 5).map(venta => ({
+
+    return ventasReales.slice(0, 5).map((venta) => ({
       tipo: 'venta_bar',
       descripcion: `${venta.cliente} compró ${venta.cantidad}x ${venta.producto}`,
       fecha: venta.fecha,
@@ -476,10 +477,10 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   refreshActivity(): void {
     this.refreshingActivity = true;
-    
+
     // Limpiar cache de actividad
     this.clearCaches();
-    
+
     this.adminService.getAdminStats().subscribe({
       next: (stats) => {
         this.stats.actividadReciente = stats.actividadReciente;
@@ -496,10 +497,10 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   refreshAllStats(): void {
     this.toastService.showInfo('Actualizando todas las estadísticas y sistema de auditoría...');
-    
+
     // Limpiar todos los caches
     this.clearCaches();
-    
+
     this.cargarEstadisticasConDiagnostico();
     this.cargarMetricasSistema();
   }
@@ -508,7 +509,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   verificarEstadoConexion(): void {
     this.toastService.showInfo('Verificando conexión con el backend...');
-    
+
     this.adminService.checkDatabaseConnection().subscribe({
       next: (connected) => {
         if (connected) {
@@ -549,7 +550,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   verificarEstadoDatos(): void {
     this.toastService.showInfo('Verificando estado del sistema...');
-    
+
     this.adminService.getDataStatus().subscribe({
       next: (status) => {
         const mensaje = `
@@ -560,7 +561,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
           • Fuente: ${status.source}
           • Última actualización: ${new Date(status.lastUpdate).toLocaleTimeString()}
         `;
-        
+
         this.toastService.showInfo(mensaje);
       },
       error: (error) => {
@@ -571,10 +572,13 @@ export class AdminDashboard implements OnInit, OnDestroy {
   }
 
   getLastUpdateTime(): string {
-    return this.ultimaActualizacion || new Date().toLocaleTimeString('es-ES', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    return (
+      this.ultimaActualizacion ||
+      new Date().toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    );
   }
 
   formatActivityDate(fecha: string): string {
@@ -603,42 +607,42 @@ export class AdminDashboard implements OnInit, OnDestroy {
   generateSalesReport(): void {
     this.generatingReport = true;
     this.toastService.showInfo('Generando reporte de ventas en PDF...');
-    
+
     this.downloadReportPDF('ventas', 'Reporte de Ventas');
   }
 
   generateBarReport(): void {
     this.generatingReport = true;
     this.toastService.showInfo('Generando reporte del bar en PDF...');
-    
+
     this.downloadReportPDF('bar', 'Reporte del Bar');
   }
 
   generateUsersReport(): void {
     this.generatingReport = true;
     this.toastService.showInfo('Generando reporte de usuarios en PDF...');
-    
+
     this.downloadReportPDF('usuarios', 'Reporte de Usuarios');
   }
 
   generateMoviesReport(): void {
     this.generatingReport = true;
     this.toastService.showInfo('Generando reporte de películas en PDF...');
-    
+
     this.downloadReportPDF('peliculas', 'Reporte de Películas');
   }
 
   generateCombinedReport(): void {
     this.generatingReport = true;
     this.toastService.showInfo('Generando reporte combinado en PDF...');
-    
+
     this.downloadReportPDF('combinado', 'Reporte Combinado');
   }
 
   generateCompleteReport(): void {
     this.generatingReport = true;
     this.toastService.showInfo('Generando reporte ejecutivo en PDF...');
-    
+
     this.downloadReportPDF('ejecutivo', 'Reporte Ejecutivo');
   }
 
@@ -651,40 +655,41 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
     const url = `${environment.apiUrl}/reports/${tipoReporte}?formato=pdf`;
 
-    this.http.get(url, { 
-      responseType: 'blob' as 'json',
-      observe: 'response'
-    }).subscribe({
-      next: (response: any) => {
-        const blob = new Blob([response.body], { type: 'application/pdf' });
-        const downloadUrl = window.URL.createObjectURL(blob);
-        
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = `${tipoReporte}-${new Date().toISOString().split('T')[0]}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        window.URL.revokeObjectURL(downloadUrl);
-        
-        this.generatingReport = false;
-        this.toastService.showSuccess(`${nombreReporte} descargado exitosamente`);
-      },
-      error: (error) => {
-        console.error(`Error descargando ${nombreReporte}:`, error);
-        this.generatingReport = false;
-        
-        if (error.status === 401) {
-          this.toastService.showError('No tienes permisos para generar reportes');
-          this.router.navigate(['/login']);
-        } else if (error.status === 0) {
-          this.toastService.showError('Backend no disponible. Verifica que esté ejecutándose.');
-        } else {
-          this.toastService.showError(`Error al generar ${nombreReporte}`);
-        }
-      }
-    });
-  }
+    this.http
+      .get(url, {
+        responseType: 'blob' as 'json',
+        observe: 'response'
+      })
+      .subscribe({
+        next: (response: any) => {
+          const blob = new Blob([response.body], { type: 'application/pdf' });
+          const downloadUrl = window.URL.createObjectURL(blob);
 
+          const link = document.createElement('a');
+          link.href = downloadUrl;
+          link.download = `${tipoReporte}-${new Date().toISOString().split('T')[0]}.pdf`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          window.URL.revokeObjectURL(downloadUrl);
+
+          this.generatingReport = false;
+          this.toastService.showSuccess(`${nombreReporte} descargado exitosamente`);
+        },
+        error: (error) => {
+          console.error(`Error descargando ${nombreReporte}:`, error);
+          this.generatingReport = false;
+
+          if (error.status === 401) {
+            this.toastService.showError('No tienes permisos para generar reportes');
+            this.router.navigate(['/login']);
+          } else if (error.status === 0) {
+            this.toastService.showError('Backend no disponible. Verifica que esté ejecutándose.');
+          } else {
+            this.toastService.showError(`Error al generar ${nombreReporte}`);
+          }
+        }
+      });
+  }
 }

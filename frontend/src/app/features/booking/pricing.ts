@@ -43,8 +43,12 @@ export class Pricing {
 
   refrescar(): void {
     this.http.get<{ success: boolean; data: Tarifas }>(`${environment.apiUrl}/config/tarifas`).subscribe({
-      next: (r) => { if (r?.success && r.data) this._tarifas = { ...this._tarifas, ...r.data }; },
-      error: () => { /* se conservan los valores por defecto */ }
+      next: (r) => {
+        if (r?.success && r.data) this._tarifas = { ...this._tarifas, ...r.data };
+      },
+      error: () => {
+        /* se conservan los valores por defecto */
+      }
     });
   }
 

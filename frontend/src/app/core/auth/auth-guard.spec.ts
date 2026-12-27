@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot,Router,RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 
 import { AuthSession } from './auth-session';
 import { Toaster } from '../../shared/toast/toaster';
@@ -10,7 +10,9 @@ describe('authGuard', () => {
   let auth: Record<keyof Pick<AuthSession, 'restoreSessionIfNeeded' | 'isLoggedIn' | 'isAdmin'>, Mock>;
   let router: Record<keyof Pick<Router, 'navigate'>, Mock>;
   const enter = () =>
-    TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, { url: '/checkout' } as RouterStateSnapshot));
+    TestBed.runInInjectionContext(() =>
+      authGuard({} as ActivatedRouteSnapshot, { url: '/checkout' } as RouterStateSnapshot)
+    );
 
   beforeEach(() => {
     localStorage.removeItem('redirectUrl');

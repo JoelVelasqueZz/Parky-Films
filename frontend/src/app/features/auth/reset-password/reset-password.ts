@@ -1,15 +1,15 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PasswordResetApi,PasswordStrength } from '../password-reset-api';
+import { PasswordResetApi, PasswordStrength } from '../password-reset-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
-    selector: 'app-reset-password',
-    templateUrl: './reset-password.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./reset-password.css'],
-    imports: [RouterLink, ReactiveFormsModule, FormsModule]
+  selector: 'app-reset-password',
+  templateUrl: './reset-password.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./reset-password.css'],
+  imports: [RouterLink, ReactiveFormsModule, FormsModule]
 })
 export class ResetPassword implements OnInit {
   token = '';
@@ -22,7 +22,7 @@ export class ResetPassword implements OnInit {
   verificandoToken = true;
   mostrarPassword = false;
   mostrarConfirmPassword = false;
-  
+
   // Datos del usuario
   userData = {
     email: '',
@@ -39,7 +39,7 @@ export class ResetPassword implements OnInit {
   ngOnInit() {
     // Obtener token de la URL
     this.token = this.route.snapshot.paramMap.get('token') || '';
-    
+
     if (!this.token) {
       this.toastService.showError('Token de recuperación inválido');
       this.router.navigate(['/login']);
@@ -55,7 +55,7 @@ export class ResetPassword implements OnInit {
    */
   validarToken() {
     this.verificandoToken = true;
-    
+
     this.passwordResetService.validateResetToken(this.token).subscribe({
       next: (response) => {
         if (response.success && response.data) {
@@ -65,7 +65,7 @@ export class ResetPassword implements OnInit {
         } else {
           this.tokenValido = false;
         }
-        
+
         this.verificandoToken = false;
       },
       error: (error) => {
@@ -83,7 +83,7 @@ export class ResetPassword implements OnInit {
     this.cargando = true;
     this.mensajeError = '';
     this.mensajeExito = '';
-    
+
     // Validaciones
     if (!this.newPassword || !this.confirmPassword) {
       this.mensajeError = 'Escribe y repite la contraseña.';
@@ -109,7 +109,7 @@ export class ResetPassword implements OnInit {
       next: (response) => {
         if (response.success) {
           this.mensajeExito = response.message;
-          
+
           // Redirigir al login después de 3 segundos
           setTimeout(() => {
             this.router.navigate(['/login']);
@@ -117,7 +117,7 @@ export class ResetPassword implements OnInit {
         } else {
           this.mensajeError = response.message;
         }
-        
+
         this.cargando = false;
       },
       error: (error) => {

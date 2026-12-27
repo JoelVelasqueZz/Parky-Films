@@ -1,9 +1,9 @@
 import { Pricing } from '../pricing';
 
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi,Pelicula } from '../../movies/movie-api';
-import { ShowtimeApi,FuncionCine } from '../showtime-api';
+import { MovieApi, Pelicula } from '../../movies/movie-api';
+import { ShowtimeApi, FuncionCine } from '../showtime-api';
 import { CartStore } from '../cart-store';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -21,18 +21,18 @@ interface Seat {
   esta_deshabilitado: boolean;
   precio: string; // Viene como string de la BD
   seat_id: string;
-  
+
   // Propiedades para el frontend
   isSelected?: boolean;
   isDisabled?: boolean;
 }
 
 @Component({
-    selector: 'app-seat-selection',
-    templateUrl: './seat-selection.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./seat-selection.css'],
-    imports: [PosterTint, RouterLink, SlicePipe, CurrencyPipe]
+  selector: 'app-seat-selection',
+  templateUrl: './seat-selection.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./seat-selection.css'],
+  imports: [PosterTint, RouterLink, SlicePipe, CurrencyPipe]
 })
 export class SeatSelection implements OnInit {
   pelicula: Pelicula | null = null;
@@ -40,10 +40,10 @@ export class SeatSelection implements OnInit {
   funcion: FuncionCine | null = null;
   funcionId: string = '';
   cantidad: number = 1;
-  
+
   seats: Seat[] = [];
   selectedSeats: Seat[] = [];
-  
+
   // Estados de carga
   cargando: boolean = true;
   errorConexion: boolean = false;
@@ -149,42 +149,39 @@ export class SeatSelection implements OnInit {
   }
 
   // ==================== MANEJO DE ASIENTOS ====================
-  
+
   toggleSeat(seat: Seat): void {
     if (seat.esta_ocupado || seat.isDisabled) {
       this.toastService.showWarning('Este asiento no está disponible');
       return;
     }
-    
+
     if (seat.isSelected) {
       // Deseleccionar asiento
       seat.isSelected = false;
-      this.selectedSeats = this.selectedSeats.filter(s => s.id !== seat.id);
+      this.selectedSeats = this.selectedSeats.filter((s) => s.id !== seat.id);
     } else {
       // Verificar límite de cantidad
       if (this.selectedSeats.length >= this.cantidad) {
         this.toastService.showWarning(`Solo puedes seleccionar ${this.cantidad} asiento(s)`);
         return;
       }
-      
+
       // Seleccionar asiento
       seat.isSelected = true;
       this.selectedSeats.push(seat);
     }
-    
   }
 
   // ==================== UTILIDADES DE ASIENTOS ====================
-  
+
   getUniqueRows(): string[] {
-    const rows = [...new Set(this.seats.map(seat => seat.fila))];
+    const rows = [...new Set(this.seats.map((seat) => seat.fila))];
     return rows.sort();
   }
 
   getSeatsByRow(row: string): Seat[] {
-    return this.seats
-      .filter(seat => seat.fila === row)
-      .sort((a, b) => a.numero - b.numero);
+    return this.seats.filter((seat) => seat.fila === row).sort((a, b) => a.numero - b.numero);
   }
 
   isSeatAvailable(seat: Seat): boolean {
@@ -200,22 +197,22 @@ export class SeatSelection implements OnInit {
   }
 
   // ==================== CÁLCULOS DE PRECIOS ====================
-  
+
   //   Usar precio real de cada asiento
   getTotalPrice(): number {
     return this.selectedSeats.reduce((total, seat) => total + parseFloat(seat.precio), 0);
   }
 
   hasVipSeats(): boolean {
-    return this.selectedSeats.some(seat => seat.es_vip);
+    return this.selectedSeats.some((seat) => seat.es_vip);
   }
 
   getNormalSeats(): Seat[] {
-    return this.selectedSeats.filter(seat => !seat.es_vip);
+    return this.selectedSeats.filter((seat) => !seat.es_vip);
   }
 
   getVipSeats(): Seat[] {
-    return this.selectedSeats.filter(seat => seat.es_vip);
+    return this.selectedSeats.filter((seat) => seat.es_vip);
   }
 
   // Precio VIP base (función x multiplicador de la configuración) - solo para mostrar
@@ -224,9 +221,9 @@ export class SeatSelection implements OnInit {
   }
 
   // ==================== ACCIONES ====================
-  
+
   limpiarSeleccion(): void {
-    this.selectedSeats.forEach(seat => seat.isSelected = false);
+    this.selectedSeats.forEach((seat) => (seat.isSelected = false));
     this.selectedSeats = [];
     this.toastService.showInfo('Selección de asientos limpiada');
   }
@@ -270,8 +267,8 @@ export class SeatSelection implements OnInit {
       },
       cantidad: this.selectedSeats.length,
       //  INFORMACIÓN DETALLADA DE ASIENTOS
-      asientos_seleccionados: this.selectedSeats.map(s => s.seat_id),
-      asientos_info: this.selectedSeats.map(s => ({
+      asientos_seleccionados: this.selectedSeats.map((s) => s.seat_id),
+      asientos_info: this.selectedSeats.map((s) => ({
         id: s.id,
         seat_id: s.seat_id,
         precio: parseFloat(s.precio),

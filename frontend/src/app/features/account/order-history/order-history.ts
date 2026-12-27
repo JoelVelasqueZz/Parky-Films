@@ -1,36 +1,36 @@
-import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { OrderApi,Order,OrderDetails,OrderStats } from '../../booking/order-api';
+import { OrderApi, Order, OrderDetails, OrderStats } from '../../booking/order-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 
 @Component({
-    selector: 'app-order-history',
-    templateUrl: './order-history.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./order-history.css'],
-    imports: [RouterLink, ReactiveFormsModule, FormsModule, NgClass]
+  selector: 'app-order-history',
+  templateUrl: './order-history.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./order-history.css'],
+  imports: [RouterLink, ReactiveFormsModule, FormsModule, NgClass]
 })
 export class OrderHistory implements OnInit, OnDestroy {
   orders: Order[] = [];
   stats: OrderStats | null = null;
   selectedOrder: OrderDetails | null = null;
-  
+
   // Estados
   loading: boolean = true;
   loadingStats: boolean = true;
   loadingOrderDetails: boolean = false;
   loadingMore: boolean = false;
-  
+
   // Paginación
   currentPage: number = 1;
   itemsPerPage: number = 10;
   hasMoreOrders: boolean = false;
   totalOrders: number = 0;
-  
+
   // Filtros
   filterStatus: string = 'all';
   filterPaymentMethod: string = 'all';
@@ -53,7 +53,7 @@ export class OrderHistory implements OnInit, OnDestroy {
       this.router.navigate(['/login']);
       return;
     }
-    
+
     this.loadInitialData();
   }
 
@@ -79,7 +79,7 @@ export class OrderHistory implements OnInit, OnDestroy {
     } else {
       this.loadingMore = true;
     }
-    
+
     this.subscriptions.add(
       this.orderService.getUserOrders(page, this.itemsPerPage).subscribe({
         next: (orders: Order[]) => {
@@ -88,17 +88,16 @@ export class OrderHistory implements OnInit, OnDestroy {
           } else {
             this.orders = [...this.orders, ...orders];
           }
-          
+
           this.hasMoreOrders = orders.length === this.itemsPerPage;
           this.currentPage = page;
           this.totalOrders = this.orders.length;
-          
+
           if (page === 1) {
             this.loading = false;
           } else {
             this.loadingMore = false;
           }
-          
         },
         error: (error) => {
           console.error('Error cargando órdenes:', error);
@@ -113,7 +112,7 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   loadStats(): void {
     this.loadingStats = true;
-    
+
     this.subscriptions.add(
       this.orderService.getOrderStats().subscribe({
         next: (stats) => {
@@ -146,13 +145,13 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   viewOrderDetails(orderId: string): void {
     this.loadingOrderDetails = true;
-    
+
     this.subscriptions.add(
       this.orderService.getOrderById(orderId).subscribe({
         next: (orderDetails) => {
           this.selectedOrder = orderDetails;
           this.loadingOrderDetails = false;
-          
+
           if (orderDetails) {
             this.showOrderModal();
           } else {
@@ -169,8 +168,8 @@ export class OrderHistory implements OnInit, OnDestroy {
   }
 
   cancelOrder(orderId: string): void {
-    const order = this.orders.find(o => o.id === orderId);
-    
+    const order = this.orders.find((o) => o.id === orderId);
+
     if (!order) {
       this.toastService.showError('Orden no encontrada');
       return;
@@ -183,8 +182,8 @@ export class OrderHistory implements OnInit, OnDestroy {
 
     const confirmed = confirm(
       `¿Estás seguro de que quieres cancelar la orden #${orderId.substring(0, 8)}?\n\n` +
-      `Total: ${this.formatCurrency(order.total)}\n` +
-      `Esta acción no se puede deshacer.`
+        `Total: ${this.formatCurrency(order.total)}\n` +
+        `Esta acción no se puede deshacer.`
     );
 
     if (confirmed) {
@@ -211,24 +210,24 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   getFilteredOrders(): Order[] {
     let filtered = [...this.orders];
-    
+
     // Filtro por estado
     if (this.filterStatus !== 'all') {
-      filtered = filtered.filter(order => order.estado === this.filterStatus);
+      filtered = filtered.filter((order) => order.estado === this.filterStatus);
     }
-    
+
     // Filtro por método de pago
     if (this.filterPaymentMethod !== 'all') {
-      filtered = filtered.filter(order => 
+      filtered = filtered.filter((order) =>
         order.metodo_pago.toLowerCase().includes(this.filterPaymentMethod.toLowerCase())
       );
     }
-    
+
     // Filtro por rango de fechas
     if (this.filterDateRange !== 'all') {
       const now = new Date();
       let startDate = new Date();
-      
+
       switch (this.filterDateRange) {
         case 'today':
           startDate.setHours(0, 0, 0, 0);
@@ -243,12 +242,10 @@ export class OrderHistory implements OnInit, OnDestroy {
           startDate.setFullYear(now.getFullYear() - 1);
           break;
       }
-      
-      filtered = filtered.filter(order => 
-        new Date(order.fecha_creacion) >= startDate
-      );
+
+      filtered = filtered.filter((order) => new Date(order.fecha_creacion) >= startDate);
     }
-    
+
     return filtered;
   }
 
@@ -277,11 +274,15 @@ export class OrderHistory implements OnInit, OnDestroy {
   // Clase del sello de estado (sistema de diseño)
   getSelloClase(status: string): string {
     switch (status) {
-      case 'completada': return 'ok';
-      case 'pendiente': return 'alerta';
+      case 'completada':
+        return 'ok';
+      case 'pendiente':
+        return 'alerta';
       case 'cancelada':
-      case 'reembolsada': return 'mal';
-      default: return '';
+      case 'reembolsada':
+        return 'mal';
+      default:
+        return '';
     }
   }
 
@@ -332,19 +333,16 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   exportOrderHistory(): void {
     const filteredOrders = this.getFilteredOrders();
-    
+
     if (filteredOrders.length === 0) {
       this.toastService.showWarning('No hay órdenes para exportar');
       return;
     }
 
     try {
-      const csvHeaders = [
-        'Fecha', 'ID Orden', 'Estado', 'Método de Pago', 
-        'Items', 'Subtotal', 'Total'
-      ];
-      
-      const csvData = filteredOrders.map(order => [
+      const csvHeaders = ['Fecha', 'ID Orden', 'Estado', 'Método de Pago', 'Items', 'Subtotal', 'Total'];
+
+      const csvData = filteredOrders.map((order) => [
         this.formatDate(order.fecha_creacion),
         order.id.substring(0, 8),
         this.getStatusText(order.estado),
@@ -354,9 +352,7 @@ export class OrderHistory implements OnInit, OnDestroy {
         order.total.toFixed(2)
       ]);
 
-      const csvContent = [csvHeaders, ...csvData]
-        .map(row => row.join(','))
-        .join('\n');
+      const csvContent = [csvHeaders, ...csvData].map((row) => row.join(',')).join('\n');
 
       // Crear y descargar archivo
       const blob = new Blob([csvContent], { type: 'text/csv' });

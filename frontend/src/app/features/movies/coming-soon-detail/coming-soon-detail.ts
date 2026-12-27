@@ -1,27 +1,26 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi,ProximoEstreno } from '../movie-api';
-import { DomSanitizer,SafeResourceUrl } from '@angular/platform-browser';
+import { MovieApi, ProximoEstreno } from '../movie-api';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AuthSession } from '../../../core/auth/auth-session';
-import { diasHasta,soloDia } from '../../../shared/dates';
+import { diasHasta, soloDia } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { ImageFallback } from '../../../shared/poster';
 
 @Component({
-    selector: 'app-coming-soon-detail',
-    templateUrl: './coming-soon-detail.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./coming-soon-detail.css'],
-    imports: [PosterTint, ImageFallback, RouterLink]
+  selector: 'app-coming-soon-detail',
+  templateUrl: './coming-soon-detail.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./coming-soon-detail.css'],
+  imports: [PosterTint, ImageFallback, RouterLink]
 })
 export class ComingSoonDetail implements OnInit {
-  
   estreno: ProximoEstreno | null = null;
   trailerUrl: SafeResourceUrl = '';
   showTrailer: boolean = true;
   diasRestantes: number = 0;
-  
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -37,20 +36,20 @@ export class ComingSoonDetail implements OnInit {
 
   cargarEstreno(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    
+
     //  USAR MÉTODO HÍBRIDO API + FALLBACK LOCAL
     this.movieService.getProximoEstrenoByIdFromAPI(id).subscribe(
-      estreno => {
+      (estreno) => {
         if (estreno) {
           this.estreno = estreno;
-          
+
           // Sanitizar URL del trailer
           if (this.estreno.trailer) {
             this.trailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
               `https://www.youtube.com/embed/${this.estreno.trailer}?autoplay=0&rel=0`
             );
           }
-          
+
           // Calcular días restantes
           this.calcularDiasRestantes();
         } else {
@@ -58,20 +57,20 @@ export class ComingSoonDetail implements OnInit {
           this.router.navigate(['/coming-soon']);
         }
       },
-      error => {
+      (error) => {
         console.error('Error cargando estreno:', error);
-        
+
         //  FALLBACK: Intentar con método local si falla API
         const estrenoLocal = this.movieService.getProximoEstreno(id);
         if (estrenoLocal) {
           this.estreno = estrenoLocal;
-          
+
           if (this.estreno.trailer) {
             this.trailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
               `https://www.youtube.com/embed/${this.estreno.trailer}?autoplay=0&rel=0`
             );
           }
-          
+
           this.calcularDiasRestantes();
         } else {
           this.router.navigate(['/coming-soon']);
@@ -79,19 +78,19 @@ export class ComingSoonDetail implements OnInit {
       }
     );
   }
-  
-    irAAdminEstreno(): void {
-      if (this.validarAdmin()) {
-        this.router.navigate(['/admin/coming-soon']);
-      }
+
+  irAAdminEstreno(): void {
+    if (this.validarAdmin()) {
+      this.router.navigate(['/admin/coming-soon']);
     }
+  }
   private validarAdmin(): boolean {
-      if (!this.authService.isAdmin()) {
-        this.toastService.showError('No tienes permisos para realizar esta acción');
-        return false; 
-      }
-      return true;
+    if (!this.authService.isAdmin()) {
+      this.toastService.showError('No tienes permisos para realizar esta acción');
+      return false;
     }
+    return true;
+  }
 
   calcularDiasRestantes(): void {
     if (this.estreno) {
@@ -111,7 +110,7 @@ export class ComingSoonDetail implements OnInit {
   agregarRecordatorio(): void {
     // Aquí podrías implementar funcionalidad para agregar a favoritos o enviar recordatorio
     alert(`¡Te recordaremos cuando "${this.estreno?.titulo}" esté disponible!`);
-  } 
+  }
 
   compartir(): void {
     if (navigator.share && this.estreno) {

@@ -1,30 +1,30 @@
-import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { PointsApi,PointsTransaction } from '../points-api';
+import { PointsApi, PointsTransaction } from '../points-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
-    selector: 'app-points-history',
-    templateUrl: './points-history.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./points-history.css']
+  selector: 'app-points-history',
+  templateUrl: './points-history.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./points-history.css']
 })
 export class PointsHistory implements OnInit {
   transactions: PointsTransaction[] = [];
   currentUserPoints: number = 0;
-  
+
   // Estados
   loading: boolean = true;
-  
+
   // Paginación
   currentPage: number = 1;
   itemsPerPage: number = 20;
   hasMoreTransactions: boolean = false;
-  
+
   // Filtros
   filterType: string = 'all'; // 'all', 'ganancia', 'uso'
-  
+
   constructor(
     private pointsService: PointsApi,
     private authService: AuthSession,
@@ -37,7 +37,7 @@ export class PointsHistory implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
-    
+
     this.loadData();
   }
 
@@ -62,7 +62,7 @@ export class PointsHistory implements OnInit {
 
   loadTransactions(page: number = 1): void {
     this.loading = true;
-    
+
     this.pointsService.getPointsHistory(page, this.itemsPerPage).subscribe({
       next: (transactions) => {
         if (page === 1) {
@@ -70,11 +70,10 @@ export class PointsHistory implements OnInit {
         } else {
           this.transactions = [...this.transactions, ...transactions];
         }
-        
+
         this.hasMoreTransactions = transactions.length === this.itemsPerPage;
         this.currentPage = page;
         this.loading = false;
-        
       },
       error: (error) => {
         console.error('Error cargando historial:', error);
@@ -96,7 +95,7 @@ export class PointsHistory implements OnInit {
     if (this.filterType === 'all') {
       return this.transactions;
     }
-    return this.transactions.filter(t => t.tipo === this.filterType);
+    return this.transactions.filter((t) => t.tipo === this.filterType);
   }
 
   setFilterType(type: string): void {
@@ -119,15 +118,11 @@ export class PointsHistory implements OnInit {
   // ==================== ESTADÍSTICAS ====================
 
   getTotalEarned(): number {
-    return this.transactions
-      .filter(t => t.tipo === 'ganancia')
-      .reduce((sum, t) => sum + t.puntos, 0);
+    return this.transactions.filter((t) => t.tipo === 'ganancia').reduce((sum, t) => sum + t.puntos, 0);
   }
 
   getTotalUsed(): number {
-    return this.transactions
-      .filter(t => t.tipo === 'uso')
-      .reduce((sum, t) => sum + t.puntos, 0);
+    return this.transactions.filter((t) => t.tipo === 'uso').reduce((sum, t) => sum + t.puntos, 0);
   }
 
   // ==================== TRACKBY FUNCTIONS ====================

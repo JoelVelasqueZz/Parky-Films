@@ -13,9 +13,27 @@
     </div>
     @if (favoritas.length > 0) {
       <div class="chips">
-        <button type="button" class="chip" [class.on]="vistaActual === 'grid'" (click)="cambiarVista('grid')" aria-label="Ver como cuadrícula"><i class="fas fa-table-cells-large" aria-hidden="true"></i></button>
-        <button type="button" class="chip" [class.on]="vistaActual === 'list'" (click)="cambiarVista('list')" aria-label="Ver como lista"><i class="fas fa-list" aria-hidden="true"></i></button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearAllFavorites()">Quitar todas</button>
+        <button
+          type="button"
+          class="chip"
+          [class.on]="vistaActual === 'grid'"
+          (click)="cambiarVista('grid')"
+          aria-label="Ver como cuadrícula"
+        >
+          <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [class.on]="vistaActual === 'list'"
+          (click)="cambiarVista('list')"
+          aria-label="Ver como lista"
+        >
+          <i class="fas fa-list" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearAllFavorites()">
+          Quitar todas
+        </button>
       </div>
     }
   </div>
@@ -51,57 +69,87 @@
     <div class="rejilla-posters">
       @for (pelicula of favoritasPaginadas; track pelicula) {
         <article class="peli">
-          <a class="peli-marco" appViajaPoster (click)="verPelicula(pelicula.peliculaId)" (keydown.enter)="verPelicula(pelicula.peliculaId)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
-            <img class="poster" [src]="pelicula.poster" alt="" loading="lazy">
+          <a
+            class="peli-marco"
+            appViajaPoster
+            (click)="verPelicula(pelicula.peliculaId)"
+            (keydown.enter)="verPelicula(pelicula.peliculaId)"
+            tabindex="0"
+            role="link"
+            [attr.aria-label]="'Ver ' + pelicula.titulo"
+          >
+            <img class="poster" [src]="pelicula.poster" alt="" loading="lazy" />
           </a>
-          <button type="button" class="fav" (click)="removeFromFavorites(pelicula.peliculaId)" [attr.aria-label]="'Quitar de favoritas: ' + pelicula.titulo">
+          <button
+            type="button"
+            class="fav"
+            (click)="removeFromFavorites(pelicula.peliculaId)"
+            [attr.aria-label]="'Quitar de favoritas: ' + pelicula.titulo"
+          >
             <i class="fas fa-heart" aria-hidden="true"></i>
           </button>
           <h2 class="peli-titulo">{{ pelicula.titulo }}</h2>
-          <p class="peli-datos"><span>{{ pelicula.genero }}, {{ pelicula.anio }}</span>
-          <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number:'1.1-1' }}</span>
-        </p>
-        <p class="peli-nota">Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}</p>
-      </article>
-    }
-  </div>
-}
-
-<!-- Lista -->
-@if (!loading && vistaActual === 'list' && favoritasPaginadas.length > 0) {
-  <div class="lista-c">
-    @for (pelicula of favoritasPaginadas; track pelicula) {
-      <div class="fila-c">
-        <img class="mini" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo" loading="lazy">
-        <div class="fila-c-cuerpo">
-          <h2 class="fila-c-titulo">{{ pelicula.titulo }}</h2>
-          <p class="fila-c-meta">{{ pelicula.genero }}, {{ pelicula.anio }}. Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}</p>
-        </div>
-        <div class="fila-c-fin">
-          <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i> {{ pelicula.rating }}</span>
-          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="verPelicula(pelicula.peliculaId)">Ver</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="removeFromFavorites(pelicula.peliculaId)">Quitar</button>
-        </div>
-      </div>
-    }
-  </div>
-}
-
-@if (!loading && totalPaginas > 1) {
-  <nav aria-label="Paginación de favoritas" class="mt-4">
-    <ul class="pagination justify-content-center mb-0">
-      <li class="page-item" [class.disabled]="paginaActual === 1">
-        <button class="page-link" (click)="cambiarPagina(paginaActual - 1)" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button>
-      </li>
-      @for (pagina of [].constructor(totalPaginas); track $index; let i = $index) {
-        <li class="page-item" [class.active]="paginaActual === i + 1">
-          <button class="page-link" (click)="cambiarPagina(i + 1)">{{ i + 1 }}</button>
-        </li>
+          <p class="peli-datos">
+            <span>{{ pelicula.genero }}, {{ pelicula.anio }}</span>
+            <span class="valoracion"
+              ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
+            >
+          </p>
+          <p class="peli-nota">Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}</p>
+        </article>
       }
-      <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
-        <button class="page-link" (click)="cambiarPagina(paginaActual + 1)" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button>
-      </li>
-    </ul>
-  </nav>
-}
+    </div>
+  }
+
+  <!-- Lista -->
+  @if (!loading && vistaActual === 'list' && favoritasPaginadas.length > 0) {
+    <div class="lista-c">
+      @for (pelicula of favoritasPaginadas; track pelicula) {
+        <div class="fila-c">
+          <img class="mini" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo" loading="lazy" />
+          <div class="fila-c-cuerpo">
+            <h2 class="fila-c-titulo">{{ pelicula.titulo }}</h2>
+            <p class="fila-c-meta">
+              {{ pelicula.genero }}, {{ pelicula.anio }}. Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}
+            </p>
+          </div>
+          <div class="fila-c-fin">
+            <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i> {{ pelicula.rating }}</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="verPelicula(pelicula.peliculaId)">
+              Ver
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="removeFromFavorites(pelicula.peliculaId)"
+            >
+              Quitar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading && totalPaginas > 1) {
+    <nav aria-label="Paginación de favoritas" class="mt-4">
+      <ul class="pagination justify-content-center mb-0">
+        <li class="page-item" [class.disabled]="paginaActual === 1">
+          <button class="page-link" (click)="cambiarPagina(paginaActual - 1)" aria-label="Anterior">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+        </li>
+        @for (pagina of [].constructor(totalPaginas); track $index; let i = $index) {
+          <li class="page-item" [class.active]="paginaActual === i + 1">
+            <button class="page-link" (click)="cambiarPagina(i + 1)">{{ i + 1 }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+          <button class="page-link" (click)="cambiarPagina(paginaActual + 1)" aria-label="Siguiente">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  }
 </section>

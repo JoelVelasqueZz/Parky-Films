@@ -1,9 +1,11 @@
 @if (producto) {
   <div class="pagina">
-    <a class="volver" (click)="volverALista()" tabindex="0" role="link" (keydown.enter)="volverALista()"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a>
+    <a class="volver" (click)="volverALista()" tabindex="0" role="link" (keydown.enter)="volverALista()"
+      ><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a
+    >
     <div class="detalle">
       <div class="detalle-img" [class.combo]="producto.es_combo" [appTono]="producto.imagen">
-        <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible">
+        <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible" />
         @if (!producto.disponible) {
           <span class="sello mal etiqueta-agotado">No disponible</span>
         }
@@ -27,7 +29,10 @@
         <p class="descripcion">{{ producto.descripcion }}</p>
         @if (authService.isAdmin()) {
           <div class="admin-nota">
-            <span>Vista de administrador: ID {{ producto.id }}, {{ producto.disponible ? 'disponible' : 'no disponible' }}</span>
+            <span
+              >Vista de administrador: ID {{ producto.id }},
+              {{ producto.disponible ? 'disponible' : 'no disponible' }}</span
+            >
             <button class="btn btn-outline-secondary btn-sm" (click)="irAAdminBar()">Administrar</button>
           </div>
         }
@@ -47,9 +52,14 @@
               <h2 class="bloque-t">Tamaño</h2>
               <div class="opciones" role="radiogroup" aria-label="Tamaño">
                 @for (tamano of producto.tamanos; track tamano) {
-                  <button type="button" class="opcion"
-                    [class.on]="tamanoSeleccionado?.nombre === tamano.nombre" (click)="seleccionarTamano(tamano)"
-                    role="radio" [attr.aria-checked]="tamanoSeleccionado?.nombre === tamano.nombre">
+                  <button
+                    type="button"
+                    class="opcion"
+                    [class.on]="tamanoSeleccionado?.nombre === tamano.nombre"
+                    (click)="seleccionarTamano(tamano)"
+                    role="radio"
+                    [attr.aria-checked]="tamanoSeleccionado?.nombre === tamano.nombre"
+                  >
                     <b>{{ tamano.nombre }}</b><span>${{ tamano.precio.toFixed(2) }}</span>
                   </button>
                 }
@@ -61,8 +71,13 @@
               <h2 class="bloque-t">Extras</h2>
               <div class="opciones">
                 @for (extra of producto.extras; track extra) {
-                  <button type="button" class="opcion"
-                    [class.on]="estaExtraSeleccionado(extra)" (click)="toggleExtra(extra)" [attr.aria-pressed]="estaExtraSeleccionado(extra)">
+                  <button
+                    type="button"
+                    class="opcion"
+                    [class.on]="estaExtraSeleccionado(extra)"
+                    (click)="toggleExtra(extra)"
+                    [attr.aria-pressed]="estaExtraSeleccionado(extra)"
+                  >
                     <b>{{ extra.nombre }}</b><span>+${{ extra.precio.toFixed(2) }}</span>
                   </button>
                 }
@@ -72,31 +87,63 @@
           <div class="bloque">
             <h2 class="bloque-t">Cantidad</h2>
             <div class="stepper" role="group" aria-label="Cantidad">
-              <button type="button" (click)="cambiarCantidad(-1)" [disabled]="cantidad <= 1" aria-label="Menos"><i class="fas fa-minus" aria-hidden="true"></i></button>
+              <button type="button" (click)="cambiarCantidad(-1)" [disabled]="cantidad <= 1" aria-label="Menos">
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
               <output aria-live="polite">{{ cantidad }}</output>
-              <button type="button" (click)="cambiarCantidad(1)" [disabled]="cantidad >= 10" aria-label="Más"><i class="fas fa-plus" aria-hidden="true"></i></button>
+              <button type="button" (click)="cambiarCantidad(1)" [disabled]="cantidad >= 10" aria-label="Más">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
             </div>
           </div>
           <div class="bloque">
             <label class="bloque-t d-block" for="notas">Notas para el bar (opcional)</label>
-            <textarea id="notas" class="form-control" rows="2" [(ngModel)]="notasEspeciales" placeholder="Ej.: sin hielo, extra caliente" maxlength="200"></textarea>
+            <textarea
+              id="notas"
+              class="form-control"
+              rows="2"
+              [(ngModel)]="notasEspeciales"
+              placeholder="Ej.: sin hielo, extra caliente"
+              maxlength="200"
+            ></textarea>
             <small class="text-muted">{{ notasEspeciales.length || 0 }}/200</small>
           </div>
           <div class="resumen-precio">
-            <div><span>Precio base</span><span>${{ getPrecioBase().toFixed(2) }}</span></div>
+            <div>
+              <span>Precio base</span><span>${{ getPrecioBase().toFixed(2) }}</span>
+            </div>
             @if (getPrecioExtras() > 0) {
-              <div><span>Extras</span><span>${{ getPrecioExtras().toFixed(2) }}</span></div>
+              <div>
+                <span>Extras</span><span>${{ getPrecioExtras().toFixed(2) }}</span>
+              </div>
             }
-            <div><span>Por unidad</span><span>${{ getPrecioPorUnidad().toFixed(2) }}</span></div>
-            <div><span>Cantidad</span><span>{{ cantidad }}</span></div>
-            <div class="total"><span>Total</span><span>${{ getPrecioTotal().toFixed(2) }}</span></div>
+            <div>
+              <span>Por unidad</span><span>${{ getPrecioPorUnidad().toFixed(2) }}</span>
+            </div>
+            <div>
+              <span>Cantidad</span><span>{{ cantidad }}</span>
+            </div>
+            <div class="total">
+              <span>Total</span><span>${{ getPrecioTotal().toFixed(2) }}</span>
+            </div>
             @if (tieneDescuento()) {
               <small class="text-muted">Descuento aplicado: ${{ producto.descuento!.toFixed(2) }}</small>
             }
           </div>
           <div class="acciones-compra">
-            <button class="btn btn-primary btn-lg" (click)="comprarAhora()" [disabled]="!esFormularioValido() || agregandoAlCarrito">Comprar ahora</button>
-            <button class="btn btn-outline-secondary btn-lg" appAlCarrito (click)="agregarAlCarrito()" [disabled]="!esFormularioValido() || agregandoAlCarrito">
+            <button
+              class="btn btn-primary btn-lg"
+              (click)="comprarAhora()"
+              [disabled]="!esFormularioValido() || agregandoAlCarrito"
+            >
+              Comprar ahora
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-lg"
+              appAlCarrito
+              (click)="agregarAlCarrito()"
+              [disabled]="!esFormularioValido() || agregandoAlCarrito"
+            >
               {{ agregandoAlCarrito ? 'Agregando…' : 'Agregar al carrito' }}
             </button>
           </div>
@@ -125,9 +172,7 @@
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">
-          Editar: {{ producto?.nombre }}
-        </h5>
+        <h5 class="modal-title">Editar: {{ producto?.nombre }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       @if (productoEditando) {
@@ -137,14 +182,27 @@
               <div class="col-md-6">
                 <div class="mb-3">
                   <label class="form-label">Nombre *</label>
-                  <input type="text" class="form-control" name="nombre" [(ngModel)]="productoEditando.nombre" required>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="nombre"
+                    [(ngModel)]="productoEditando.nombre"
+                    required
+                  />
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Precio *</label>
                   <div class="input-group">
                     <span class="input-group-text">$</span>
-                    <input type="number" class="form-control" name="precio" [(ngModel)]="productoEditando.precio"
-                      required min="0.01" step="0.01">
+                    <input
+                      type="number"
+                      class="form-control"
+                      name="precio"
+                      [(ngModel)]="productoEditando.precio"
+                      required
+                      min="0.01"
+                      step="0.01"
+                    />
                   </div>
                 </div>
                 <div class="mb-3">
@@ -161,13 +219,23 @@
                 </div>
                 <div class="mb-3">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="disponible" [(ngModel)]="productoEditando.disponible">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="disponible"
+                      [(ngModel)]="productoEditando.disponible"
+                    />
                     <label class="form-check-label">Producto disponible</label>
                   </div>
                 </div>
                 <div class="mb-3">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="es_combo" [(ngModel)]="productoEditando.es_combo">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="es_combo"
+                      [(ngModel)]="productoEditando.es_combo"
+                    />
                     <label class="form-check-label">Es un combo especial</label>
                   </div>
                 </div>
@@ -175,62 +243,80 @@
               <div class="col-md-6">
                 <div class="mb-3">
                   <label class="form-label">URL de la imagen</label>
-                  <input type="url" class="form-control" name="imagen" [(ngModel)]="productoEditando.imagen"
-                    placeholder="https://ejemplo.com/imagen.jpg">
-                    @if (productoEditando.imagen) {
-                      <div class="mt-2">
-                        <small class="text-muted d-block mb-1">Vista previa:</small>
-                        <img [src]="productoEditando.imagen" class="img-thumbnail"
-                          style="max-width: 100px; max-height: 100px; object-fit: cover;" alt="Vista previa">
-                      </div>
-                    }
-                  </div>
-                  @if (productoEditando.es_combo) {
-                    <div class="mb-3">
-                      <label class="form-label">Descuento del combo</label>
-                      <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        <input type="number" class="form-control" name="descuento" [(ngModel)]="productoEditando.descuento"
-                          min="0" step="0.01" placeholder="0.00">
-                      </div>
-                      <small class="text-muted">Cantidad de descuento para el combo</small>
+                  <input
+                    type="url"
+                    class="form-control"
+                    name="imagen"
+                    [(ngModel)]="productoEditando.imagen"
+                    placeholder="https://ejemplo.com/imagen.jpg"
+                  />
+                  @if (productoEditando.imagen) {
+                    <div class="mt-2">
+                      <small class="text-muted d-block mb-1">Vista previa:</small>
+                      <img
+                        [src]="productoEditando.imagen"
+                        class="img-thumbnail"
+                        style="max-width: 100px; max-height: 100px; object-fit: cover"
+                        alt="Vista previa"
+                      />
                     </div>
                   }
                 </div>
+                @if (productoEditando.es_combo) {
+                  <div class="mb-3">
+                    <label class="form-label">Descuento del combo</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input
+                        type="number"
+                        class="form-control"
+                        name="descuento"
+                        [(ngModel)]="productoEditando.descuento"
+                        min="0"
+                        step="0.01"
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <small class="text-muted">Cantidad de descuento para el combo</small>
+                  </div>
+                }
               </div>
-              <div class="mb-3">
-                <label class="form-label">Descripción *</label>
-                <textarea class="form-control" rows="4" name="descripcion" [(ngModel)]="productoEditando.descripcion"
-                required placeholder="Describe el producto..."></textarea>
-              </div>
-              @if (errorEdicion) {
-                <div class="alert alert-danger">
-                  <strong>Error:</strong> {{ errorEdicion }}
-                </div>
-              }
-              @if (exitoEdicion) {
-                <div class="alert alert-success">
-                  <strong>Éxito!</strong> {{ exitoEdicion }}
-                </div>
-              }
-              <div class="text-end">
-                <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary" [disabled]="!formularioEdicion.form.valid || guardandoEdicion">
-                  @if (!guardandoEdicion) {
-                    <span>
-                      Guardar cambios
-                    </span>
-                  }
-                  @if (guardandoEdicion) {
-                    <span>
-                      <span class="spinner-border spinner-border-sm me-2"></span>Guardando...
-                    </span>
-                  }
-                </button>
-              </div>
-            </form>
-          </div>
-        }
-      </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descripción *</label>
+              <textarea
+                class="form-control"
+                rows="4"
+                name="descripcion"
+                [(ngModel)]="productoEditando.descripcion"
+                required
+                placeholder="Describe el producto..."
+              ></textarea>
+            </div>
+            @if (errorEdicion) {
+              <div class="alert alert-danger"><strong>Error:</strong> {{ errorEdicion }}</div>
+            }
+            @if (exitoEdicion) {
+              <div class="alert alert-success"><strong>Éxito!</strong> {{ exitoEdicion }}</div>
+            }
+            <div class="text-end">
+              <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="!formularioEdicion.form.valid || guardandoEdicion"
+              >
+                @if (!guardandoEdicion) {
+                  <span> Guardar cambios </span>
+                }
+                @if (guardandoEdicion) {
+                  <span> <span class="spinner-border spinner-border-sm me-2"></span>Guardando... </span>
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      }
     </div>
   </div>
+</div>
