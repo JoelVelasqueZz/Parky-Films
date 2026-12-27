@@ -1,24 +1,24 @@
 const express = require('express');
 const router = express.Router();
-const { authenticateToken } = require('../middleware/auth');
-const limites = require('../shared/middleware/limits');
+const { authenticateToken } = require('./auth.middleware');
+const limites = require('../../shared/middleware/limits');
 const {
   register,
   login,
   verifyToken,
   logout,
   changePassword
-} = require('../controllers/auth/authController');
+} = require('./auth.controller');
 
 //  IMPORTAR CONTROLADORES DE RECUPERACIÓN DE CONTRASEÑA
 const {
   requestPasswordReset,
   validateResetToken,
   resetPassword
-} = require('../controllers/auth/passwordResetController');
+} = require('./password-reset.controller');
 
 //  IMPORTAR CONTROLADOR DE OAUTH
-const { providers, iniciarGoogle, volverDeGoogle, completarGoogle } = require('../controllers/auth/oauthController');
+const { providers, iniciarGoogle, volverDeGoogle, completarGoogle } = require('./oauth.controller');
 
 // ==================== RUTAS PÚBLICAS ====================
 

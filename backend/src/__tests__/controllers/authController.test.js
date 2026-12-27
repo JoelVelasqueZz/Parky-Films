@@ -5,13 +5,13 @@
  * Objetivo: Verificar la lógica de autenticación y registro
  */
 
-const authController = require('../../controllers/auth/authController');
-const User = require('../../models/User');
-const Sesion = require('../../models/Sesion');
+const authController = require('../../modules/auth/auth.controller');
+const User = require('../../modules/users/users.repository');
+const Sesion = require('../../modules/auth/sessions.repository');
 
 // Mocks
-jest.mock('../../models/User');
-jest.mock('../../models/Sesion');
+jest.mock('../../modules/users/users.repository');
+jest.mock('../../modules/auth/sessions.repository');
 
 describe('AuthController - Pruebas Unitarias', () => {
   let mockReq;

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/auth');
+const { authenticateToken } = require('../modules/auth/auth.middleware');
+const { requireAdmin } = require('../modules/auth/auth.middleware');
 const { pool } = require('../shared/db');
 
 //  IMPORTAR EL SISTEMA CONTROLLER

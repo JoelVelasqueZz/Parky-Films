@@ -1,5 +1,5 @@
-const PasswordReset = require('../../models/PasswordReset');
-const { errorDeContrasena } = require('../../utils/password');
+const PasswordReset = require('./password-reset.repository');
+const { errorDeContrasena } = require('./password');
 const { esCorreo } = require('../../shared/middleware/validators');
 const nodemailer = require('nodemailer');
 

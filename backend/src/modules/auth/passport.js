@@ -1,6 +1,6 @@
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
-const User = require('../models/User');
+const User = require('../users/users.repository');
 
 const DE_RELLENO = 'local-disabled'; // el valor que traía la plantilla de configuración
 

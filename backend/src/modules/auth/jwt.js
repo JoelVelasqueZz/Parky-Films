@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const { getSecret } = require('../shared/config/secrets');
+const { getSecret } = require('../../shared/config/secrets');
 
 const EMISOR = { issuer: 'parkyfilms-api', audience: 'parkyfilms-app' };
 

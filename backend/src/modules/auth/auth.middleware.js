@@ -1,6 +1,6 @@
-const JWTUtils = require('../utils/jwt');
-const Sesion = require('../models/Sesion');
-const { unauthorized, forbidden } = require('../shared/errors');
+const JWTUtils = require('./jwt');
+const Sesion = require('./sessions.repository');
+const { unauthorized, forbidden } = require('../../shared/errors');
 
 const sinSesion = (next, code, message) => next(unauthorized(message, code));
 

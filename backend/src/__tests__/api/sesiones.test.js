@@ -76,12 +76,12 @@ describe('Sesiones', () => {
   });
 
   test('no se abre una sesión si la contraseña cambió mientras se comprobaba', async () => {
-    const Sesion = require('../../models/Sesion');
+    const Sesion = require('../../modules/auth/sessions.repository');
     expect(await Sesion.abrir(e.usuarios.cliente.id, { passwordHash: 'la-anterior' })).toBeNull();
   });
 
   test('recuperar la contraseña cierra todas las sesiones', async () => {
-    const PasswordReset = require('../../models/PasswordReset');
+    const PasswordReset = require('../../modules/auth/password-reset.repository');
     const abiertas = [await entrar('admin2'), await entrar('admin2', { recordar: true })];
     const { token } = await PasswordReset.createToken('admin2@cine.test');
     const cuerpo = { token, newPassword: 'clave-recuperada', confirmPassword: 'clave-recuperada' };
@@ -90,7 +90,7 @@ describe('Sesiones', () => {
   });
 
   test('si la base falla, responde 500 y no da la sesión por terminada', async () => {
-    const Sesion = require('../../models/Sesion');
+    const Sesion = require('../../modules/auth/sessions.repository');
     const espias = [jest.spyOn(Sesion, 'usuario').mockRejectedValue(new Error('sin conexión')), jest.spyOn(console, 'error').mockImplementation(() => {})];
     expect((await e.pedir('get', '/auth/verify', 'cliente')).status).toBe(500);
     espias.forEach((espia) => espia.mockRestore());
@@ -104,8 +104,8 @@ describe('Sesiones', () => {
   });
 
   test('un cambio de contraseña o de correo a medias no pisa una recuperación', async () => {
-    const User = require('../../models/User');
-    const PasswordReset = require('../../models/PasswordReset');
+    const User = require('../../modules/users/users.repository');
+    const PasswordReset = require('../../modules/auth/password-reset.repository');
     const { id, password_hash: comprobado } = await User.findByEmail('temporal@cine.test');
     const { token } = await PasswordReset.createToken('temporal@cine.test');
     await PasswordReset.consumeToken(token, 'clave-del-dueno');

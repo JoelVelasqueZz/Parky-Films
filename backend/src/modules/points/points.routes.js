@@ -3,7 +3,7 @@ const router = express.Router();
 require('../../shared/middleware/validators').validarParametros(router);
 const { query } = require('express-validator');
 const controller = require('./points.controller');
-const { authenticateToken } = require('../../middleware/auth');
+const { authenticateToken } = require('../auth/auth.middleware');
 const validation = require('../../shared/middleware/validation');
 const { MAX_ENTERO } = require('../../shared/middleware/validators');
 

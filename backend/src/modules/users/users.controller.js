@@ -1,4 +1,4 @@
-const User = require('../../models/User');
+const User = require('./users.repository');
 
 // Los rechazos con motivo (status) se muestran; el resto es un error interno
 const responderError = (res, error, contexto) => {

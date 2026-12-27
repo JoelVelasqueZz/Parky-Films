@@ -17,10 +17,10 @@ router.get('/health', (req, res) => {
 // Tarifas públicas (impuestos, cargo por servicio, multiplicador VIP, puntos por dólar)
 router.get('/config/tarifas', getRates);
 
-router.use('/auth', require('./auth'));
+router.use('/auth', require('../modules/auth/auth.routes'));
 
 // Rutas de usuarios
-router.use('/users', require('./users'));
+router.use('/users', require('../modules/users/users.routes'));
 
 // Rutas de películas
 router.use('/movies', require('../modules/movies/movies.routes'));

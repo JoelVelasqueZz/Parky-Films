@@ -1,5 +1,5 @@
-const { query } = require('../shared/db');
-const JWTUtils = require('../utils/jwt');
+const { query } = require('../../shared/db');
+const JWTUtils = require('./jwt');
 
 const HORA = 60 * 60;
 

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 require('../../shared/middleware/validators').validarParametros(router);
 const controller = require('./rewards.controller');
-const { authenticateToken, requireAdmin } = require('../../middleware/auth');
+const { authenticateToken, requireAdmin } = require('../auth/auth.middleware');
 const validation = require('../../shared/middleware/validation');
 const { createRules, updateRules, redemptionListRules, codeRules } = require('./rewards.validation');
 

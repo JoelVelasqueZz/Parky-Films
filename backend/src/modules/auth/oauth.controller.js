@@ -1,7 +1,7 @@
-const { passport, googleDisponible } = require('../../config/passport');
-const Sesion = require('../../models/Sesion');
-const User = require('../../models/User');
-const { datosDeUsuario } = require('./authController');
+const { passport, googleDisponible } = require('./passport');
+const Sesion = require('./sessions.repository');
+const User = require('../users/users.repository');
+const { datosDeUsuario } = require('./auth.controller');
 
 // Tiempo para que la app recoja la sesión al volver de Google
 const PLAZO = 2 * 60 * 1000;

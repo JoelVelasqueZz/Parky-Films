@@ -40,7 +40,7 @@ describe('Usuarios', () => {
   });
 
   test('un enlace de recuperación no sirve tras desactivar la cuenta ni tras cambiar su correo', async () => {
-    const PasswordReset = require('../../models/PasswordReset');
+    const PasswordReset = require('../../modules/auth/password-reset.repository');
     const usar = async (token) => (await e.pedir('post', '/auth/reset-password', null,
       { token, newPassword: 'clave-robada', confirmPassword: 'clave-robada' })).status;
 

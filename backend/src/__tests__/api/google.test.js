@@ -8,7 +8,7 @@ describe('Entrar con Google', () => {
 
   beforeAll(async () => {
     e = await crearEntorno();
-    const { passport } = require('../../config/passport');
+    const { passport } = require('../../modules/auth/passport');
     const google = passport._strategy('google');
     google._oauth2.getOAuthAccessToken = (codigo, params, cb) => fallo ? cb(fallo) : cb(null, 'token-de-google', null, {});
     google.userProfile = (token, cb) => cb(null, {
@@ -63,7 +63,7 @@ describe('Entrar con Google', () => {
 
   test('enlaza una cuenta con contraseña: la anula, cierra sus sesiones y conserva sus datos', async () => {
     await e.crearOrden('cliente');
-    const PasswordReset = require('../../models/PasswordReset');
+    const PasswordReset = require('../../modules/auth/password-reset.repository');
     const enlace = await PasswordReset.createToken('cliente@cine.test');
 
     const { nav } = await entrar({ id: 'g-cliente', email: 'Cliente@cine.test' });
@@ -82,7 +82,7 @@ describe('Entrar con Google', () => {
   });
 
   test('después puede crear una contraseña y usar las dos formas de entrar', async () => {
-    const PasswordReset = require('../../models/PasswordReset');
+    const PasswordReset = require('../../modules/auth/password-reset.repository');
     const { token } = await PasswordReset.createToken('cliente@cine.test');
     await e.pedir('post', '/auth/reset-password', null, { token, newPassword: 'clave-elegida', confirmPassword: 'clave-elegida' });
     const { nav } = await entrar({ id: 'g-cliente', email: 'cliente@cine.test' });

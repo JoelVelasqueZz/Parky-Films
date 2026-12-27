@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 require('../../shared/middleware/validators').validarParametros(router);
-const { authenticateToken, requireAdmin } = require('../../middleware/auth');
+const { authenticateToken, requireAdmin } = require('../auth/auth.middleware');
 const { validarProducto } = require('./bar.validation');
 const controller = require('./bar.controller');
 

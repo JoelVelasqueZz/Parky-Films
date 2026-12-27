@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { query, transaction } = require('../shared/db');
-const Sesion = require('./Sesion');
+const { query, transaction } = require('../../shared/db');
+const Sesion = require('./sessions.repository');
 
 // En la base solo queda la huella del token: quien lea la tabla no puede usarla para entrar
 const huella = (token) => crypto.createHash('sha256').update(token).digest('hex');

@@ -1,16 +1,16 @@
 const express = require('express');
 const router = express.Router();
-const { campo, validarParametros, esCorreo, esTexto } = require('../shared/middleware/validators');
-const validation = require('../shared/middleware/validation');
-const limites = require('../shared/middleware/limits');
+const { campo, validarParametros, esCorreo, esTexto } = require('../../shared/middleware/validators');
+const validation = require('../../shared/middleware/validation');
+const limites = require('../../shared/middleware/limits');
 validarParametros(router);
 const {
   getAllUsers,
   updateUser,
   setUserStatus,
-} = require('../controllers/auth/userController');
+} = require('./users.controller');
 
-const { authenticateToken, requireAdmin, requireAdminOrSelf } = require('../middleware/auth');
+const { authenticateToken, requireAdmin, requireAdminOrSelf } = require('../auth/auth.middleware');
 
 const opcional = { opcional: true };
 const validarUsuario = [

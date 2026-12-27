@@ -1,6 +1,6 @@
-const { query, transaction } = require('../shared/db');
+const { query, transaction } = require('../../shared/db');
 const bcrypt = require('bcryptjs');
-const Sesion = require('./Sesion');
+const Sesion = require('../auth/sessions.repository');
 
 // Hash de una contraseña aleatoria que nadie conoce. Se compara contra él cuando no hay cuenta,
 // para que un login fallido tarde lo mismo exista o no el correo.
