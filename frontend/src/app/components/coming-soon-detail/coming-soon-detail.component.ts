@@ -1,9 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MovieService, ProximoEstreno } from '../../services/movie.service'; // 🔧 USAR INTERFAZ DEL SERVICE
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute,Router } from '@angular/router';
+import { MovieService,ProximoEstreno } from '../../services/movie.service';
+import { DomSanitizer,SafeResourceUrl } from '@angular/platform-browser';
 import { AuthService } from '../../services/auth.service';
-import { diasHasta, soloDia } from '../../utils/fechas';
+import { diasHasta,soloDia } from '../../utils/fechas';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -36,7 +36,7 @@ export class ComingSoonDetailComponent implements OnInit {
   cargarEstreno(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     
-    // 🔄 USAR MÉTODO HÍBRIDO API + FALLBACK LOCAL
+    //  USAR MÉTODO HÍBRIDO API + FALLBACK LOCAL
     this.movieService.getProximoEstrenoByIdFromAPI(id).subscribe(
       estreno => {
         if (estreno) {
@@ -59,7 +59,7 @@ export class ComingSoonDetailComponent implements OnInit {
       error => {
         console.error('Error cargando estreno:', error);
         
-        // 🔄 FALLBACK: Intentar con método local si falla API
+        //  FALLBACK: Intentar con método local si falla API
         const estrenoLocal = this.movieService.getProximoEstreno(id);
         if (estrenoLocal) {
           this.estreno = estrenoLocal;

@@ -1,10 +1,10 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Pelicula, MovieService } from '../../services/movie.service';
+import { Pelicula,MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
-import { PointsService } from '../../services/points.service'; // 🆕 NUEVO
+import { PointsService } from '../../services/points.service';
 import { TarifasService } from '../../services/tarifas.service';
 
 @Component({
@@ -20,7 +20,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   sugerenciaSeleccionada: number = -1;
   terminoBusqueda: string = '';
 
-  // 🆕 NUEVAS PROPIEDADES PARA PUNTOS
+  //   PROPIEDADES PARA PUNTOS
   userPoints: number = 0;
   loadingPoints: boolean = false;
   private pointsSubscription: Subscription = new Subscription();
@@ -30,7 +30,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private movieService: MovieService,
     public authService: AuthService,
     public cartService: CartService,
-    private pointsService: PointsService, // 🆕 NUEVO
+    private pointsService: PointsService,
     public tarifasService: TarifasService
   ) {}
 
@@ -43,7 +43,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.pointsSubscription.unsubscribe();
   }
 
-  // 🆕 CARGAR PUNTOS DEL USUARIO
+  //  CARGAR PUNTOS DEL USUARIO
   private loadUserPoints(): void {
     if (this.authService.isLoggedIn()) {
       this.loadingPoints = true;
@@ -55,12 +55,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
           this.loadingPoints = false;
         },
         error: (error) => {
-          console.error('❌ Error cargando puntos:', error);
+          console.error('Error cargando puntos:', error);
           this.loadingPoints = false;
           // Usar método legacy como fallback
           const currentUser = this.authService.getCurrentUser();
           if (currentUser) {
-            this.userPoints = this.pointsService.getUserPoints_Legacy(currentUser.id);
+            this.userPoints = this.pointsService.getCurrentPoints();
           }
         }
       });
@@ -70,7 +70,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  // 🆕 SUSCRIBIRSE A CAMBIOS DE AUTENTICACIÓN
+  //  SUSCRIBIRSE A CAMBIOS DE AUTENTICACIÓN
   private subscribeToAuthChanges(): void {
     // Recargar puntos cuando el usuario se loguee/desloguee
     this.authService.authStatus$.subscribe((isLoggedIn) => {
@@ -103,7 +103,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
           this.sugerenciaSeleccionada = -1;
         },
         error: (error) => {
-          console.error('❌ Error en sugerencias:', error);
+          console.error('Error en sugerencias:', error);
           this.sugerencias = [];
           this.mostrarSugerencias = false;
         }
@@ -135,11 +135,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.terminoBusqueda = '';
       }
     }).catch(error => {
-      console.error('❌ Error en navegación:', error);
+      console.error('Error en navegación:', error);
     });
   }
 
-  // ==================== MÉTODO DE LOGOUT ACTUALIZADO ====================
+  // ==================== MÉTODO DE LOGOUT ====================
 
   logout() {
     // Limpiar puntos al cerrar sesión
@@ -151,7 +151,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.router.navigate(['/home']);
   }
 
-  // 🆕 NUEVOS MÉTODOS PARA PUNTOS
+  //   MÉTODOS PARA PUNTOS
 
   /**
    * Obtener texto de puntos para mostrar en el navbar
@@ -202,38 +202,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.router.navigate(['/profile']);
   }
 
-  // 🆕 MÉTODOS PARA DETECCIÓN DE CAMBIOS EN TIEMPO REAL
-
-  /**
-   * Refrescar puntos manualmente
-   */
-  refreshPoints(): void {
-    if (this.authService.isLoggedIn()) {
-      this.loadingPoints = true;
-      this.pointsService.getUserPoints().subscribe({
-        error: (error) => {
-          console.error('❌ Error actualizando puntos:', error);
-          this.loadingPoints = false;
-        }
-      });
-    }
-  }
-
-  /**
-   * Obtener clase CSS para el badge de puntos
-   */
-  getPointsBadgeClass(): string {
-    if (this.userPoints === 0) {
-      return 'bg-secondary';
-    } else if (this.userPoints < 100) {
-      return 'bg-info';
-    } else if (this.userPoints < 500) {
-      return 'bg-success';
-    } else {
-      return 'bg-warning text-dark';
-    }
-  }
-
   /**
    * Obtener mensaje de tooltip para los puntos
    */
@@ -249,7 +217,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return `Tienes ${this.userPoints} puntos (equivalente a ${this.getPointsValueText()})`;
   }
 
-  // 🆕 MÉTODOS AUXILIARES PARA NAVEGACIÓN
+  //  MÉTODOS AUXILIARES PARA NAVEGACIÓN
 
   /**
    * Verificar si la ruta actual es la página de recompensas
@@ -257,38 +225,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   isRewardsActive(): boolean {
     return this.router.url === '/rewards';
   }
-
-  /**
-   * Verificar si la ruta actual es el perfil
-   */
-  isProfileActive(): boolean {
-    return this.router.url === '/profile';
-  }
 goToPointsHistory(): void {
   this.router.navigate(['/points-history']);
-}
-showEarnPointsInfo(): void {
-  // Mostrar modal de información de puntos
-  const modalElement = document.getElementById('pointsInfoModal');
-  if (modalElement) {
-    const modal = new (window as any).bootstrap.Modal(modalElement);
-    modal.show();
-  }
-}
-showPointsUsageInfo(): void {
-  const modalElement = document.getElementById('pointsUsageModal');
-  if (modalElement) {
-    const modal = new (window as any).bootstrap.Modal(modalElement);
-    modal.show();
-  }
-}
-getUserPointsValue(): number {
-  return this.userPoints / 100; // 100 puntos = $1
-}
-
-getMaxPointsToUse(): number {
-  // En el navbar simplemente retornar los puntos disponibles
-  return this.userPoints;
 }
   /**
    * Manejar clic en el badge de puntos

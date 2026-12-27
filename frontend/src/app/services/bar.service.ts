@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, throwError } from 'rxjs';
-import { map, catchError, tap } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject,Observable,throwError } from 'rxjs';
+import { map,catchError } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { ToastService } from './toast.service';
 import { environment } from '../../environments/environment';
@@ -76,13 +76,9 @@ export class BarService {
   
   // Cache local
   private productosSubject = new BehaviorSubject<ProductoBar[]>([]);
-  public productos$ = this.productosSubject.asObservable();
   
   private categoriasSubject = new BehaviorSubject<string[]>([]);
-  public categorias$ = this.categoriasSubject.asObservable();
   
-  // Estados
-  private cargando = false;
   private productosCache: ProductoBar[] = [];
   private categoriasCache: string[] = [];
 
@@ -107,8 +103,6 @@ export class BarService {
   }
 
   getProductosObservable(): Observable<ProductoBar[]> {
-    this.cargando = true;
-    
     return this.http.get<APIResponse<ProductoBar[]>>(this.API_URL).pipe(
       map(response => {
         if (response && response.success && response.data) {
@@ -127,8 +121,7 @@ export class BarService {
         }
         
         return this.handleError('Error al cargar productos')(error);
-      }),
-      tap(() => this.cargando = false)
+      })
     );
   }
 
@@ -148,13 +141,6 @@ export class BarService {
     );
   }
 
-  getCategorias(): string[] {
-    if (this.categoriasCache.length === 0) {
-      this.cargarCategoriasDesdeAPI();
-    }
-    return this.categoriasCache;
-  }
-
   getCategoriasObservable(): Observable<CategoriaCount[]> {
     return this.http.get<APIResponse<CategoriaCount[]>>(`${this.API_URL}/categories`).pipe(
       map(response => {
@@ -165,7 +151,7 @@ export class BarService {
         }
         throw new Error(response?.message || 'Error al obtener categorías');
       }),
-      catchError(error => {
+      catchError(() => {
         this.categoriasCache = ['Todas', 'bebidas', 'snacks', 'dulces', 'combos', 'helados', 'comida'];
         this.categoriasSubject.next(this.categoriasCache);
         return [];
@@ -194,9 +180,7 @@ export class BarService {
     productoParaEnviar.extras = producto.extras || [];
     productoParaEnviar.combo_items = producto.combo_items || [];
 
-    const headers = this.getAuthHeaders();
-
-    return this.http.post<APIResponse<ProductoBar>>(this.API_URL, productoParaEnviar, { headers }).pipe(
+    return this.http.post<APIResponse<ProductoBar>>(this.API_URL, productoParaEnviar).pipe(
       map(response => {
         if (response && response.success && response.data) {
           const nuevoProducto = this.adaptarProductoDesdeAPI(response.data);
@@ -220,9 +204,7 @@ export class BarService {
       return false;
     }
 
-    const headers = this.getAuthHeaders();
-
-    this.http.patch<APIResponse<ProductoBar>>(`${this.API_URL}/${id}/toggle-disponibilidad`, {}, { headers }).pipe(
+    this.http.patch<APIResponse<ProductoBar>>(`${this.API_URL}/${id}/toggle-disponibilidad`, {}).pipe(
       map(response => {
         if (response && response.success && response.data) {
           const index = this.productosCache.findIndex(p => p.id === id);
@@ -249,9 +231,7 @@ export class BarService {
       return false;
     }
 
-    const headers = this.getAuthHeaders();
-
-    this.http.delete<APIResponse<any>>(`${this.API_URL}/${id}`, { headers }).pipe(
+    this.http.delete<APIResponse<any>>(`${this.API_URL}/${id}`).pipe(
       map(response => {
         if (response && response.success) {
           this.productosCache = this.productosCache.filter(p => p.id !== id);
@@ -321,7 +301,7 @@ export class BarService {
 
   private cargarProductosIniciales(): void {
     this.getProductosObservable().subscribe({
-      error: (error) => {
+      error: () => {
         this.toastService.showWarning('Error al conectar con el servidor.');
       }
     });
@@ -331,10 +311,6 @@ export class BarService {
 
   private cargarProductosDesdeAPI(): void {
     this.getProductosObservable().subscribe();
-  }
-
-  private cargarCategoriasDesdeAPI(): void {
-    this.getCategoriasObservable().subscribe();
   }
 
   private adaptarProductosDesdeAPI(productos: any[]): ProductoBar[] {
@@ -396,30 +372,6 @@ export class BarService {
     return result;
   }
 
-  private limpiarArray<T>(items: T[]): T[] {
-    if (!Array.isArray(items)) return [];
-    
-    const seen = new Set<string>();
-    return items
-      .filter(item => item != null)
-      .filter(item => {
-        const key = JSON.stringify(item);
-        if (seen.has(key)) {
-          return false;
-        }
-        seen.add(key);
-        return true;
-      });
-  }
-
-  private getAuthHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
-  }
-
   private handleError(mensaje: string) {
     return (error: any): Observable<never> => {
       let errorMessage = mensaje;
@@ -440,8 +392,6 @@ export class BarService {
     if (!this.authService.isAdmin()) {
       return throwError(() => new Error('No tienes permisos de administrador'));
     }
-
-    const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/${id}`;
 
     const productoParaEnviar: any = {};
@@ -469,7 +419,7 @@ export class BarService {
       productoParaEnviar.combo_items = producto.combo_items;
     }
 
-    return this.http.put<APIResponse<ProductoBar>>(url, productoParaEnviar, { headers }).pipe(
+    return this.http.put<APIResponse<ProductoBar>>(url, productoParaEnviar).pipe(
       map(response => {
         if (response && response.success && response.data) {
           const index = this.productosCache.findIndex(p => p.id === id);
@@ -492,30 +442,5 @@ export class BarService {
         return this.handleError('Error al actualizar producto')(error);
       })
     );
-  }
-
-  getProductosPorCategoria(categoria: string): ProductoBar[] {
-    if (categoria === 'Todas') {
-      return this.productosCache;
-    }
-    return this.productosCache.filter(p => 
-      p.categoria.toLowerCase() === categoria.toLowerCase()
-    );
-  }
-
-  isCargando(): boolean {
-    return this.cargando;
-  }
-
-  limpiarCache(): void {
-    this.productosCache = [];
-    this.categoriasCache = [];
-    this.productosSubject.next([]);
-    this.categoriasSubject.next([]);
-  }
-
-  recargar(): Observable<ProductoBar[]> {
-    this.limpiarCache();
-    return this.getProductosObservable();
   }
 } 

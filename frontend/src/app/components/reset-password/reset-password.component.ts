@@ -1,7 +1,6 @@
-// src/app/components/reset-password/reset-password.component.ts
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { PasswordResetService, PasswordStrength } from '../../services/password-reset.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute,Router } from '@angular/router';
+import { PasswordResetService,PasswordStrength } from '../../services/password-reset.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -69,7 +68,7 @@ export class ResetPasswordComponent implements OnInit {
         this.verificandoToken = false;
       },
       error: (error) => {
-        console.error('❌ Error validando token:', error);
+        console.error('Error validando token:', error);
         this.tokenValido = false;
         this.verificandoToken = false;
       }
@@ -121,7 +120,7 @@ export class ResetPasswordComponent implements OnInit {
         this.cargando = false;
       },
       error: (error) => {
-        console.error('❌ Error en reset password:', error);
+        console.error('Error en reset password:', error);
         this.mensajeError = 'No pudimos conectar con el servidor. Inténtalo de nuevo.';
         this.cargando = false;
       }
@@ -158,19 +157,5 @@ export class ResetPasswordComponent implements OnInit {
 
   toggleConfirmPassword() {
     this.mostrarConfirmPassword = !this.mostrarConfirmPassword;
-  }
-
-  /**
-   * Volver al login
-   */
-  goToLogin() {
-    this.router.navigate(['/login']);
-  }
-
-  /**
-   * Ir a forgot password
-   */
-  goToForgotPassword() {
-    this.router.navigate(['/forgot-password']);
   }
 }

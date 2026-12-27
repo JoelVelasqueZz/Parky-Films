@@ -1,10 +1,10 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
-import { Pelicula, MovieService } from '../../services/movie.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Router,ActivatedRoute } from '@angular/router';
+import { Pelicula,MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
 import { ToastService } from '../../services/toast.service';
-import { FunctionService, FuncionCine } from '../../services/function.service';
+import { FunctionService,FuncionCine } from '../../services/function.service';
 import { diasHasta } from '../../utils/fechas';
 
 @Component({
@@ -30,7 +30,7 @@ export class MovieListComponent implements OnInit {
   cargando = true;
   errorConexion = false;
 
-  // 🆕 Para manejar estado de favoritas
+  //  Para manejar estado de favoritas
   favoritasStatus: { [key: number]: boolean } = {};
   favoritasLoading: { [key: number]: boolean } = {};
 
@@ -103,7 +103,7 @@ export class MovieListComponent implements OnInit {
         this.cargando = false;
         this.errorConexion = false;
 
-        // 🆕 Cargar estado de favoritas después de cargar películas
+        //  Cargar estado de favoritas después de cargar películas
         this.cargarEstadoFavoritas();
 
         if (peliculas.length === 0) {
@@ -111,7 +111,7 @@ export class MovieListComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('❌ Error al cargar películas:', error);
+        console.error('Error al cargar películas:', error);
         this.errorConexion = true;
         this.cargando = false;
         this.toastService.showError('Error al cargar las películas');
@@ -124,7 +124,7 @@ export class MovieListComponent implements OnInit {
     });
   }
 
-  // 🆕 Cargar estado de favoritas para todas las películas
+  //  Cargar estado de favoritas para todas las películas
   cargarEstadoFavoritas(): void {
   const currentUser = this.authService.getCurrentUser();
   if (!currentUser) return;
@@ -135,7 +135,6 @@ export class MovieListComponent implements OnInit {
       return;
     }
     
-    // 🔥 CAMBIO: NO pasar userId como primer parámetro
     this.userService.isInFavorites(currentUser.id, peliculaId).subscribe({
       next: (isFavorite) => {
         this.favoritasStatus[peliculaId] = isFavorite;
@@ -148,17 +147,12 @@ export class MovieListComponent implements OnInit {
   });
 }
 
-  reintentarConexion(): void {
-    this.toastService.showInfo('Reintentando conexión...');
-    this.cargarPeliculas();
-  }
-
-  // 🔥 MÉTODO CORREGIDO: Ahora maneja Observable
+  //  Ahora maneja Observable
   isInFavorites(peliculaId: number): boolean {
     return this.favoritasStatus[peliculaId] || false;
   }
 
-  // 🔥 MÉTODO CORREGIDO: Ahora maneja Observable correctamente
+  //  Ahora maneja Observable correctamente
   toggleFavorite(peliculaIndex: number, event: Event): void {
   event.stopPropagation();
   
@@ -184,7 +178,7 @@ export class MovieListComponent implements OnInit {
   this.favoritasLoading[peliculaId] = true;
 
   if (isCurrentlyFavorite) {
-    // Remover de favoritas - 🔥 CAMBIO: NO pasar userId como primer parámetro
+    // Remover de favoritas NO pasar userId como primer parámetro
     this.userService.removeFromFavorites(currentUser.id, peliculaId).subscribe({
       next: (success) => {
         this.favoritasLoading[peliculaId] = false;
@@ -213,7 +207,6 @@ export class MovieListComponent implements OnInit {
       fechaAgregada: new Date().toISOString()
     };
     
-    // 🔥 CAMBIO: Seguir pasando userId para compatibilidad, pero el service lo ignora
     this.userService.addToFavorites(currentUser.id, peliculaFavorita).subscribe({
       next: (success) => {
         this.favoritasLoading[peliculaId] = false;
@@ -239,7 +232,7 @@ irAAdminMovies(): void {
   this.router.navigate(['/admin/movies']);
 }
 
-  // 🆕 Verificar si está cargando favorita
+  //  Verificar si está cargando favorita
   isFavoriteLoading(peliculaId: number): boolean {
     return this.favoritasLoading[peliculaId] || false;
   }
@@ -325,36 +318,7 @@ irAAdminMovies(): void {
     return count;
   }
 
-  getNombreGenero(): string {
-    return this.generoSeleccionado === 'todos' ? 'Todos los géneros' : this.generoSeleccionado;
-  }
-
-  getNombreFiltro(): string {
-    switch (this.filtroActivo) {
-      case 'rating': return 'Mejor Rating';
-      case 'recientes': return 'Más Recientes';
-      case 'alfabetico': return 'Orden Alfabético';
-      default: return 'Sin filtro';
-    }
-  }
-
-  scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
   verPelicula(idx: number): void {
     this.router.navigate(['/movie', idx]);
-  }
-
-  getConnectionStatusClass(): string {
-    if (this.cargando) return 'text-info';
-    if (this.errorConexion) return 'text-danger';
-    return 'text-success';
-  }
-
-  getConnectionStatusText(): string {
-    if (this.cargando) return 'Cargando...';
-    if (this.errorConexion) return 'Error de conexión';
-    return 'Conectado al servidor';
   }
 }

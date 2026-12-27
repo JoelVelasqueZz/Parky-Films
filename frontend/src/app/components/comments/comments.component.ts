@@ -1,6 +1,5 @@
-// frontend/src/app/components/comments/comments.component.ts - CORREGIDO CON TIPADO
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { CommentService, Comment, CommentStats, CreateCommentData, CommentReply, CreateReplyData } from '../../services/comment.service';
+import { Component,Input,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { CommentService,Comment,CommentStats,CreateCommentData,CommentReply,CreateReplyData } from '../../services/comment.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -35,7 +34,7 @@ export class CommentsComponent implements OnInit {
   editingComment: Comment | null = null;
   editForm: any = {};
 
-  // 🆕 ESTADO PARA RESPUESTAS
+  //  ESTADO PARA RESPUESTAS
   repliesVisible: { [commentId: number]: boolean } = {};
   repliesData: { [commentId: number]: CommentReply[] } = {};
   loadingReplies: { [commentId: number]: boolean } = {};
@@ -43,7 +42,7 @@ export class CommentsComponent implements OnInit {
   replyForm: { [commentId: number]: CreateReplyData } = {};
   submittingReply: { [commentId: number]: boolean } = {};
 
-  // 🔥 ESTADO PARA TRACKING DE REACCIONES
+  //  ESTADO PARA TRACKING DE REACCIONES
   reactionStates: { [commentId: number]: { isLiking: boolean; isDisliking: boolean } } = {};
 
   // Paginación
@@ -87,7 +86,7 @@ export class CommentsComponent implements OnInit {
           this.estadisticas = response.data.estadisticas;
           this.totalPages = response.data.pagination?.totalPages || 1;
           
-          // 🔥 PROCESAR COMENTARIOS PARA ASEGURAR TIPOS CORRECTOS
+          //  PROCESAR COMENTARIOS PARA ASEGURAR TIPOS CORRECTOS
           this.comentarios = this.comentarios.map(comment => ({
             ...comment,
             total_likes: parseInt(comment.total_likes as any) || 0,
@@ -100,7 +99,7 @@ export class CommentsComponent implements OnInit {
         this.loading = false;
       },
       error: (error: any) => {
-        console.error('❌ Error cargando comentarios:', error);
+        console.error('Error cargando comentarios:', error);
         this.loading = false;
       }
     });
@@ -124,7 +123,7 @@ export class CommentsComponent implements OnInit {
       });
   }
 
-  // ==================== 🔥 MÉTODOS DE REACCIONES CORREGIDOS ====================
+  // ==================== MÉTODOS DE REACCIONES ====================
 
   toggleReaction(commentId: number, tipo: 'like' | 'dislike'): void {
   if (!this.isAuthenticated()) {
@@ -132,7 +131,7 @@ export class CommentsComponent implements OnInit {
     return;
   }
 
-  // 🔥 PREVENIR MÚLTIPLES CLICS
+  //  PREVENIR MÚLTIPLES CLICS
   if (this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking) {
     return;
   }
@@ -140,28 +139,28 @@ export class CommentsComponent implements OnInit {
   const comment = this.comentarios.find(c => c.id === commentId);
   if (!comment) return;
 
-  // 🔥 INICIALIZAR ESTADO DE REACCIÓN
+  //  INICIALIZAR ESTADO DE REACCIÓN
   if (!this.reactionStates[commentId]) {
     this.reactionStates[commentId] = { isLiking: false, isDisliking: false };
   }
 
-  // 🔥 MARCAR COMO EN PROGRESO
+  //  MARCAR COMO EN PROGRESO
   if (tipo === 'like') {
     this.reactionStates[commentId].isLiking = true;
   } else {
     this.reactionStates[commentId].isDisliking = true;
   }
 
-  // 🔥 ENVIAR AL SERVIDOR (SIN ACTUALIZACIÓN OPTIMISTA)
+  //  ENVIAR AL SERVIDOR (SIN ACTUALIZACIÓN OPTIMISTA)
   this.commentService.addReaction(commentId, tipo)
     .subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          // 🔥 ACTUALIZAR CON DATOS REALES DEL SERVIDOR
+          //  ACTUALIZAR CON DATOS REALES DEL SERVIDOR
           comment.total_likes = parseInt(response.data.stats.totalLikes) || 0;
           comment.total_dislikes = parseInt(response.data.stats.totalDislikes) || 0;
           
-          // 🔥 DETERMINAR NUEVA REACCIÓN
+          //  DETERMINAR REACCIÓN
           if (response.data.action === 'removed') {
             comment.user_reaction = null;
             this.toastService.showInfo('Reacción eliminada');
@@ -176,47 +175,14 @@ export class CommentsComponent implements OnInit {
         this.resetReactionState(commentId, tipo);
       },
       error: (error) => {
-        console.error('❌ Error al reaccionar:', error);
+        console.error('Error al reaccionar:', error);
         this.toastService.showError('Error al procesar reacción');
         this.resetReactionState(commentId, tipo);
       }
     });
 }
 
-  // 🔥 MÉTODO PARA ACTUALIZACIÓN OPTIMISTA CORREGIDA
-  private updateCommentReactionOptimistic(comment: Comment, tipo: 'like' | 'dislike', previousReaction: 'like' | 'dislike' | null): void {
-    const wasUserReaction = comment.user_reaction === tipo;
-    
-    if (wasUserReaction) {
-      // 🔥 REMOVER REACCIÓN EXISTENTE
-      comment.user_reaction = null;
-      if (tipo === 'like') {
-        comment.total_likes = Math.max(0, (comment.total_likes || 0) - 1);
-      } else {
-        comment.total_dislikes = Math.max(0, (comment.total_dislikes || 0) - 1);
-      }
-    } else {
-      // 🔥 AGREGAR O CAMBIAR REACCIÓN
-      if (previousReaction) {
-        // Quitar reacción anterior
-        if (previousReaction === 'like') {
-          comment.total_likes = Math.max(0, (comment.total_likes || 0) - 1);
-        } else {
-          comment.total_dislikes = Math.max(0, (comment.total_dislikes || 0) - 1);
-        }
-      }
-      
-      // Agregar nueva reacción
-      comment.user_reaction = tipo;
-      if (tipo === 'like') {
-        comment.total_likes = (comment.total_likes || 0) + 1;
-      } else {
-        comment.total_dislikes = (comment.total_dislikes || 0) + 1;
-      }
-    }
-  }
-
-  // 🔥 MÉTODO PARA RESETEAR ESTADO DE REACCIÓN
+  //  MÉTODO PARA RESETEAR ESTADO DE REACCIÓN
   private resetReactionState(commentId: number, tipo: 'like' | 'dislike'): void {
   if (this.reactionStates[commentId]) {
     if (tipo === 'like') {
@@ -226,35 +192,19 @@ export class CommentsComponent implements OnInit {
     }
   }
 }
-
-  // 🔥 MÉTODOS AUXILIARES PARA REACCIONES CORREGIDOS
-  getReactionButtonClass(comment: Comment, tipo: 'like' | 'dislike'): string {
-  const isActive = comment.user_reaction === tipo;
-  const isProcessing = this.isReactionProcessing(comment.id);
-  
-  if (isProcessing) {
-    return tipo === 'like' ? 'btn-outline-success' : 'btn-outline-danger';
-  }
-  
-  if (tipo === 'like') {
-    return isActive ? 'btn-success' : 'btn-outline-success';
-  } else {
-    return isActive ? 'btn-danger' : 'btn-outline-danger';
-  }
-}
   isReactionActive(comment: Comment, tipo: 'like' | 'dislike'): boolean {
   return comment.user_reaction === tipo && !this.isReactionProcessing(comment.id);
 }
 
-  // 🔥 MÉTODO PARA VERIFICAR SI UNA REACCIÓN ESTÁ EN PROGRESO
+  //  MÉTODO PARA VERIFICAR SI UNA REACCIÓN ESTÁ EN PROGRESO
   isReactionProcessing(commentId: number): boolean {
   return this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking || false;
 }
 
-  // ==================== 🆕 MÉTODOS DE RESPUESTAS ====================
+  // ==================== MÉTODOS DE RESPUESTAS ====================
 
   /**
-   * 🆕 Alternar visibilidad de respuestas
+   *  Alternar visibilidad de respuestas
    */
   toggleReplies(commentId: number): void {
     if (!this.repliesVisible[commentId]) {
@@ -266,7 +216,7 @@ export class CommentsComponent implements OnInit {
   }
 
   /**
-   * 🆕 Cargar respuestas de un comentario
+   *  Cargar respuestas de un comentario
    */
   loadReplies(commentId: number): void {
     if (this.repliesData[commentId]) {
@@ -293,7 +243,7 @@ export class CommentsComponent implements OnInit {
   }
 
   /**
-   * 🆕 Mostrar/ocultar formulario de respuesta
+   *  Mostrar/ocultar formulario de respuesta
    */
   toggleReplyForm(commentId: number): void {
     if (!this.currentUser) {
@@ -315,7 +265,7 @@ export class CommentsComponent implements OnInit {
   }
 
   /**
-   * 🆕 Crear respuesta a comentario
+   *  Crear respuesta a comentario
    */
   createReply(commentId: number): void {
     if (!this.currentUser) {
@@ -370,7 +320,7 @@ export class CommentsComponent implements OnInit {
   }
 
   /**
-   * 🆕 Eliminar respuesta
+   *  Eliminar respuesta
    */
   deleteReply(replyId: number, commentId: number): void {
     if (!confirm('¿Estás seguro de que quieres eliminar esta respuesta?')) {
@@ -404,7 +354,7 @@ export class CommentsComponent implements OnInit {
   }
 
   /**
-   * 🆕 Verificar si el usuario puede editar una respuesta
+   *  Verificar si el usuario puede editar una respuesta
    */
   canEditReply(reply: CommentReply): boolean {
     return this.currentUser && this.currentUser.id === reply.usuario_id;
@@ -593,10 +543,6 @@ export class CommentsComponent implements OnInit {
     return this.commentService.formatDate(dateString);
   }
 
-  getTypeIcon(tipo: string): string {
-    return this.commentService.getTypeIcon(tipo);
-  }
-
   getTypeText(tipo: string): string {
     return this.commentService.getTypeText(tipo);
   }
@@ -613,7 +559,7 @@ export class CommentsComponent implements OnInit {
     return comment.id;
   }
 
-  // 🆕 TRACK BY PARA RESPUESTAS
+  //  TRACK BY PARA RESPUESTAS
   trackByReplyId(index: number, reply: CommentReply): number {
     return reply.id;
   }

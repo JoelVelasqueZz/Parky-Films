@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
-import { map, catchError, tap } from 'rxjs/operators';
+import { HttpClient,HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRouteSnapshot,Router } from '@angular/router';
+import { Observable,BehaviorSubject,of,throwError } from 'rxjs';
+import { map,catchError,tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ToastService } from './toast.service';
 
@@ -30,7 +30,6 @@ export class AuthService {
   public authStatus$ = this.authStatusSubject.asObservable();
 
   private currentUserSubject = new BehaviorSubject<Usuario | null>(null);
-  public currentUser$ = this.currentUserSubject.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -63,7 +62,7 @@ export class AuthService {
         return { success: true, message: response.message, user: this.currentUser! };
       }),
       catchError(error => {
-        console.error('❌ Error de acceso:', error);
+        console.error('Error de acceso:', error);
         return of({ success: false, message: motivoDelRechazo(error, porDefecto) });
       })
     );
@@ -95,8 +94,8 @@ export class AuthService {
   /** Cierra la sesión también en el servidor: el token deja de servir */
   logout(): void {
     if (this.authToken) {
-      this.http.post(`${this.API_URL}/auth/logout`, {}, { headers: this.getAuthHeaders() }).subscribe({
-        error: (error) => console.error('⚠️ Error en logout:', error)
+      this.http.post(`${this.API_URL}/auth/logout`, {}).subscribe({
+        error: (error) => console.error('Error en logout:', error)
       });
     }
     this.clearAuthData();
@@ -214,7 +213,7 @@ export class AuthService {
       localStorage.setItem('current_user', JSON.stringify(this.currentUser));
       localStorage.setItem('is_authenticated', 'true');
     } catch (error) {
-      console.error('❌ Error al guardar la sesión:', error);
+      console.error('Error al guardar la sesión:', error);
     }
     this.updateAuthState();
   }
@@ -233,10 +232,6 @@ export class AuthService {
     };
   }
 
-  private getAuthHeaders(): HttpHeaders {
-    return new HttpHeaders({ 'Authorization': `Bearer ${this.authToken}` });
-  }
-
   private updateAuthState(): void {
     this.authStatusSubject.next(this.isAuthenticated);
     this.currentUserSubject.next(this.currentUser);
@@ -253,7 +248,7 @@ export class AuthService {
       this.isAuthenticated = true;
       this.updateAuthState();
     } catch (error) {
-      console.error('❌ Error al cargar la sesión:', error);
+      console.error('Error al cargar la sesión:', error);
       this.clearAuthData();
     }
   }

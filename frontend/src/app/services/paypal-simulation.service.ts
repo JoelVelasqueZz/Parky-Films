@@ -4,9 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class PaypalSimulationService {
-  constructor() { }
-
-  // ✅ MÉTODO PRINCIPAL - simulatePayPalRedirect
+  //  MÉTODO PRINCIPAL - simulatePayPalRedirect
   simulatePayPalRedirect(orderData: any): Promise<PayPalResult> {
     return new Promise((resolve, reject) => {
       // Verificar si el navegador permite popups
@@ -48,7 +46,7 @@ export class PaypalSimulationService {
     });
   }
 
-  // ✅ VERIFICAR SI SE PUEDEN ABRIR POPUPS
+  //  VERIFICAR SI SE PUEDEN ABRIR POPUPS
   private canOpenPopup(): boolean {
     try {
       const popup = window.open('', '', 'width=1,height=1');
@@ -62,7 +60,7 @@ export class PaypalSimulationService {
     }
   }
 
-  // ✅ SIMULAR VENTANA EMERGENTE DE PAYPAL - MEJORADO
+  //  SIMULAR VENTANA EMERGENTE DE PAYPAL
   private openPayPalWindow(orderData: any): Promise<{success: boolean, error?: string}> {
     return new Promise((resolve, reject) => {
       // Crear contenido HTML simulado de PayPal
@@ -107,7 +105,7 @@ export class PaypalSimulationService {
     });
   }
 
-  // ✅ CREAR CONTENIDO HTML DE LA VENTANA PAYPAL - MEJORADO
+  //  CREAR CONTENIDO HTML DE LA VENTANA PAYPAL
   private createPayPalWindowContent(orderData: any): string {
     // Dirección completa: la ventana se abre en about:blank
     const logo = new URL('parky.svg', document.baseURI).href;
@@ -447,7 +445,7 @@ export class PaypalSimulationService {
 </html>`;
   }
 
-  // ✅ SIMULAR PROCESO DE PAGO - MEJORADO
+  //  SIMULAR PROCESO DE PAGO
   private simulatePaymentProcess(popup: Window, resolve: Function, reject: Function): void {
     let checkInterval: any;
     let timeoutId: any;
@@ -511,7 +509,7 @@ export class PaypalSimulationService {
     }, 300000);
   }
 
-  // ✅ GENERAR ID DE TRANSACCIÓN REALISTA
+  //  GENERAR ID DE TRANSACCIÓN REALISTA
   private generatePayPalTransactionId(): string {
     const prefix = 'PAY';
     const timestamp = Date.now().toString().slice(-8);
@@ -519,17 +517,17 @@ export class PaypalSimulationService {
     return `${prefix}-${timestamp}-${random}`;
   }
 
-  // ✅ GENERAR PAYER ID
+  //  GENERAR PAYER ID
   private generatePayerId(): string {
     return Math.random().toString(36).substring(2, 15).toUpperCase();
   }
 
-  // ✅ MÉTODO PÚBLICO PARA VERIFICAR COMPATIBILIDAD
+  //  MÉTODO PÚBLICO PARA VERIFICAR COMPATIBILIDAD
   public isPayPalAvailable(): boolean {
     return this.canOpenPopup() && typeof window !== 'undefined';
   }
 
-  // ✅ MÉTODO PARA MOSTRAR INSTRUCCIONES SI HAY PROBLEMAS
+  //  MÉTODO PARA MOSTRAR INSTRUCCIONES SI HAY PROBLEMAS
   public getPopupInstructions(): string {
     return `
       Para usar PayPal necesitas:
@@ -540,7 +538,7 @@ export class PaypalSimulationService {
   }
 }
 
-// ✅ INTERFACE PAYPAL RESULT - EXPANDIDA
+//  INTERFACE PAYPAL RESULT - EXPANDIDA
 export interface PayPalResult {
   success: boolean;
   transactionId?: string;

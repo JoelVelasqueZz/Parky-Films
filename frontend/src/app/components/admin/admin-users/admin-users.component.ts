@@ -1,9 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { EMPTY, Observable, concat } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
-import { AuthService, Usuario } from '../../../services/auth.service';
-import { AdminService } from '../../../services/admin.service';
+import { EMPTY,Observable,concat } from 'rxjs';
+import { catchError,tap } from 'rxjs/operators';
+import { AuthService,Usuario } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
 import { ToastService } from '../../../services/toast.service';
 // Importar jsPDF al inicio del archivo
@@ -45,7 +44,7 @@ export class AdminUsersComponent implements OnInit {
   // Usuario actual (no puede modificarse a sí mismo)
   currentUserId: number;
   
-  // 🆕 Cache para favoritas y historial POR USUARIO ESPECÍFICO
+  //  Cache para favoritas y historial POR USUARIO ESPECÍFICO
   userStats: { 
     [userId: number]: { 
       favoritas: number; 
@@ -57,7 +56,6 @@ export class AdminUsersComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private adminService: AdminService,
     private userService: UserService,
     private toastService: ToastService,
     private router: Router
@@ -89,11 +87,11 @@ export class AdminUsersComponent implements OnInit {
         this.applyFilters();
         this.loading = false;
         
-        // 🆕 Cargar estadísticas de usuarios individualmente
+        //  Cargar estadísticas de usuarios individualmente
         this.loadUserStatsIndividually();
       },
       error: (error) => {
-        console.error('❌ Error al cargar usuarios:', error);
+        console.error('Error al cargar usuarios:', error);
         this.toastService.showError('Error al cargar la lista de usuarios');
         this.allUsers = [];
         this.filteredUsers = [];
@@ -103,11 +101,11 @@ export class AdminUsersComponent implements OnInit {
   }
 
   /**
-   * 🔥 MÉTODO CORREGIDO: Cargar estadísticas por usuario específico
+   *  Cargar estadísticas por usuario específico
    */
   private loadUserStatsIndividually(): void {
   this.allUsers.forEach(user => {
-    // 🔥 IMPORTANTE: Crear cache específico para cada usuario
+    //  IMPORTANTE: Crear cache específico para cada usuario
     this.userStats[user.id] = { 
       favoritas: 0, 
       historial: 0, 
@@ -115,17 +113,17 @@ export class AdminUsersComponent implements OnInit {
       lastUpdated: Date.now()
     };
     
-    // 🎯 Cargar favoritas ESPECÍFICAS del usuario usando API
+    //  Cargar favoritas ESPECÍFICAS del usuario usando API
     this.userService.getUserFavoritesById(user.id).subscribe({
       next: (favoritas) => {
-        // 🔥 Actualizar cache específico del usuario
+        //  Actualizar cache específico del usuario
         if (this.userStats[user.id]) {
           this.userStats[user.id].favoritas = favoritas.length;
           this.checkIfStatsComplete(user.id);
         }
       },
       error: (error) => {
-        console.error(`❌ Error cargando favoritas para usuario ${user.id}:`, error);
+        console.error(`Error cargando favoritas para usuario ${user.id}:`, error);
         
         if (this.userStats[user.id]) {
           this.userStats[user.id].favoritas = 0;
@@ -134,7 +132,7 @@ export class AdminUsersComponent implements OnInit {
       }
     });
     
-    // 🔥 CORREGIDO: Cargar historial ESPECÍFICO del usuario usando API
+    //   Cargar historial ESPECÍFICO del usuario usando API
     this.userService.getUserHistoryById(user.id, { limit: 50 }).subscribe({
       next: (historial) => {
         if (this.userStats[user.id]) {
@@ -143,7 +141,7 @@ export class AdminUsersComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error(`❌ Error cargando historial para usuario ${user.id}:`, error);
+        console.error(`Error cargando historial para usuario ${user.id}:`, error);
         if (this.userStats[user.id]) {
           this.userStats[user.id].historial = 0;
           this.checkIfStatsComplete(user.id);
@@ -169,7 +167,7 @@ export class AdminUsersComponent implements OnInit {
   refreshData(): void {
     this.clearSelection();
     
-    // 🔥 Limpiar cache de estadísticas
+    //  Limpiar cache de estadísticas
     this.userStats = {};
     
     this.loadUsers();
@@ -258,11 +256,11 @@ export class AdminUsersComponent implements OnInit {
     ).length;
   }
 
-  // 🔥 MÉTODOS COMPLETAMENTE CORREGIDOS: Usar cache específico por usuario
+  //  MÉTODOS Usar cache específico por usuario
   getUserFavorites(userId: number): number {
     const stats = this.userStats[userId];
     if (!stats) {
-      console.warn(`⚠️ No hay estadísticas cargadas para usuario ID: ${userId}`);
+      console.warn(`No hay estadísticas cargadas para usuario ID: ${userId}`);
       return 0;
     }
     
@@ -272,19 +270,14 @@ export class AdminUsersComponent implements OnInit {
   getUserHistory(userId: number): number {
     const stats = this.userStats[userId];
     if (!stats) {
-      console.warn(`⚠️ No hay estadísticas de historial para usuario ID: ${userId}`);
+      console.warn(`No hay estadísticas de historial para usuario ID: ${userId}`);
       return 0;
     }
     
     return stats.historial;
   }
 
-  // 🆕 Verificar si está cargando las estadísticas
-  isUserStatsLoading(userId: number): boolean {
-    return this.userStats[userId]?.loading || false;
-  }
-
-  // 🆕 Forzar recarga de estadísticas para un usuario específico
+  //  Forzar recarga de estadísticas para un usuario específico
   refreshUserStats(userId: number): void {
   if (this.userStats[userId]) {
     this.userStats[userId].loading = true;
@@ -300,14 +293,14 @@ export class AdminUsersComponent implements OnInit {
       }
     },
     error: (error) => {
-      console.error(`❌ Error recargando favoritas para usuario ${userId}:`, error);
+      console.error(`Error recargando favoritas para usuario ${userId}:`, error);
       if (this.userStats[userId]) {
         this.userStats[userId].favoritas = 0;
       }
     }
   });
 
-  // 🔥 CORREGIDO: Recargar historial usando API específica para admin
+  //   Recargar historial usando API específica para admin
   this.userService.getUserHistoryById(userId, { limit: 50 }).subscribe({
     next: (historial) => {
       if (this.userStats[userId]) {
@@ -317,7 +310,7 @@ export class AdminUsersComponent implements OnInit {
       }
     },
     error: (error) => {
-      console.error(`❌ Error recargando historial para usuario ${userId}:`, error);
+      console.error(`Error recargando historial para usuario ${userId}:`, error);
       if (this.userStats[userId]) {
         this.userStats[userId].historial = 0;
         this.userStats[userId].loading = false;
@@ -423,7 +416,7 @@ export class AdminUsersComponent implements OnInit {
   viewUserDetails(user: Usuario): void {
     this.selectedUserDetails = user;
     
-    // 🔄 Refrescar estadísticas del usuario seleccionado
+    //  Refrescar estadísticas del usuario seleccionado
     this.refreshUserStats(user.id);
     
     // Abrir modal (usando Bootstrap)
@@ -523,7 +516,7 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  // ==================== 🆕 MÉTODOS PARA VER HISTORIAL DE USUARIO ====================
+  // ==================== MÉTODOS PARA VER HISTORIAL DE USUARIO ====================
   
   /**
    * Ver historial detallado de un usuario específico
@@ -535,7 +528,7 @@ export class AdminUsersComponent implements OnInit {
         this.showUserHistoryAlert(user, historial);
       },
       error: (error) => {
-        console.error(`❌ Error al obtener historial para usuario ${user.id}:`, error);
+        console.error(`Error al obtener historial para usuario ${user.id}:`, error);
         this.toastService.showError(`Error al cargar historial de ${user.nombre}`);
       }
     });

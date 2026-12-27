@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ProductoBar, TamañoProducto, ExtraProducto, BarService, ProductoCreateRequest } from '../../services/bar.service';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute,Router } from '@angular/router';
+import { ProductoBar,TamañoProducto,ExtraProducto,BarService,ProductoCreateRequest } from '../../services/bar.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { CartService } from '../../services/cart.service';
@@ -168,7 +168,7 @@ export class BarDetailComponent implements OnInit, OnDestroy {
 
     this.agregandoAlCarrito = true;
     
-    // 🆕 USAR Observable CORRECTAMENTE
+    //  USAR Observable CORRECTAMENTE
     this.cartService.addToCart(this.crearProductoCarrito()).subscribe({
       next: (agregado) => {
         this.agregandoAlCarrito = false;
@@ -180,7 +180,7 @@ export class BarDetailComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        console.error('❌ Error agregando al carrito:', error);
+        console.error('Error agregando al carrito:', error);
         this.agregandoAlCarrito = false;
         this.toastService.showError('Error al agregar al carrito');
       }
@@ -219,14 +219,6 @@ export class BarDetailComponent implements OnInit, OnDestroy {
       return false;
     }
     return true;
-  }
-
-  editarProducto(): void {
-    if (!this.validarAdmin() || !this.producto) return;
-
-    // Crear una copia compatible con el formulario de edición
-    this.productoEditando = { ...this.producto };
-    this.resetearMensajes();
   }
 
   private resetearMensajes(): void {
@@ -293,40 +285,6 @@ export class BarDetailComponent implements OnInit, OnDestroy {
       
       this.guardandoEdicion = false;
     }, 1500);
-  }
-
-  confirmarEliminarProducto(): void {
-    if (!this.validarAdmin() || !this.producto) return;
-
-    const confirmar = confirm(
-      `Estás seguro de que quieres eliminar "${this.producto.nombre}"?\n\nEsta acción no se puede deshacer.\nSerás redirigido a la lista de productos.`
-    );
-
-    if (confirmar) {
-      const nombreProducto = this.producto.nombre;
-      const exito = this.barService.deleteProducto(this.productoId);
-      
-      if (exito) {
-        this.toastService.showSuccess(`Producto "${nombreProducto}" eliminado exitosamente`);
-        setTimeout(() => this.router.navigate(['/bar']), 1500);
-      } else {
-        this.toastService.showError('Error al eliminar el producto');
-      }
-    }
-  }
-
-  toggleDisponibilidad(): void {
-    if (!this.validarAdmin() || !this.producto) return;
-
-    const exito = this.barService.toggleDisponibilidad(this.producto.id);
-    
-    if (exito) {
-      const estado = this.producto.disponible ? 'deshabilitado' : 'habilitado';
-      this.toastService.showSuccess(`Producto ${estado} exitosamente`);
-      this.recargarProducto();
-    } else {
-      this.toastService.showError('Error al cambiar disponibilidad');
-    }
   }
 
   private recargarProducto(): void {

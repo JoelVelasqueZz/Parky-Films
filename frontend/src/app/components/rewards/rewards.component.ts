@@ -1,9 +1,9 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { PointsService } from '../../services/points.service';
-import { RewardsService, Reward, RedemptionCode } from '../../services/rewards.service';
+import { RewardsService,Reward,RedemptionCode } from '../../services/rewards.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -20,7 +20,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
   
   // Datos del usuario
   userPoints: number = 0;
-  userId: number = 0;
   
   // Recompensas
   allRewards: Reward[] = [];
@@ -106,7 +105,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
           this.userPoints = response.puntosActuales;
         },
         error: (error) => {
-          console.error('❌ Error cargando puntos:', error);
+          console.error('Error cargando puntos:', error);
           this.userPoints = 0;
         }
       })
@@ -117,13 +116,13 @@ export class RewardsComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.rewardsService.getAllRewards().subscribe({
         next: (rewards) => {
-          // 🔧 CORRECCIÓN: Procesar recompensas para normalizar tipos de datos
+          //   Procesar recompensas para normalizar tipos de datos
           this.allRewards = this.processRewards(rewards);
           this.applyFilters();
           this.cargando = false;
         },
         error: (error) => {
-          console.error('❌ Error cargando recompensas:', error);
+          console.error('Error cargando recompensas:', error);
           this.cargando = false;
           this.toastService.showError('Error al cargar las recompensas');
         }
@@ -131,17 +130,17 @@ export class RewardsComponent implements OnInit, OnDestroy {
     );
   }
 
-  // 🔧 NUEVO MÉTODO: Procesar recompensas para normalizar tipos de datos
+  //   Procesar recompensas para normalizar tipos de datos
   private processRewards(rawRewards: any[]): Reward[] {
     if (!Array.isArray(rawRewards)) {
-      console.warn('⚠️ Las recompensas no son un array:', rawRewards);
+      console.warn('Las recompensas no son un array:', rawRewards);
       return [];
     }
 
     return rawRewards.map(reward => {
       const processed: Reward = {
         ...reward,
-        // 🔧 CORRECCIÓN: Convertir valores string a number donde sea necesario
+        //   Convertir valores string a number donde sea necesario
         puntos_requeridos: this.ensureNumber(reward.puntos_requeridos),
         valor: this.ensureNumber(reward.valor),
         stock: reward.stock !== null ? this.ensureNumber(reward.stock) : null,
@@ -154,7 +153,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
     });
   }
 
-  // 🔧 NUEVO MÉTODO: Asegurar que un valor sea número
+  //   Asegurar que un valor sea número
   private ensureNumber(value: any, defaultValue: number = 0): number {
     if (value === null || value === undefined) {
       return defaultValue;
@@ -179,7 +178,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
           this.categories = ['todas', ...categories];
         },
         error: (error) => {
-          console.error('❌ Error cargando categorías:', error);
+          console.error('Error cargando categorías:', error);
           this.categories = ['todas', 'peliculas', 'bar', 'especial', 'descuentos'];
         }
       })
@@ -194,7 +193,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
           this.activeRedemptions = redemptions.filter(r => !r.usado && !this.isExpired(r.fecha_vencimiento));
         },
         error: (error) => {
-          console.error('❌ Error cargando canjes:', error);
+          console.error('Error cargando canjes:', error);
         }
       })
     );
@@ -331,7 +330,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          console.error('❌ Error canjeando recompensa:', error);
+          console.error('Error canjeando recompensa:', error);
           this.canjeando = false;
           this.toastService.showError('Error al canjear la recompensa');
         }
@@ -384,7 +383,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
             }
           },
           error: (error) => {
-            console.error('❌ Error marcando canje como usado:', error);
+            console.error('Error marcando canje como usado:', error);
             this.toastService.showError('Error al marcar canje como usado');
           }
         })
@@ -429,41 +428,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
     return names[category] || category;
   }
 
-  getCategoryIcon(category: string): string {
-    const icons: { [key: string]: string } = {
-      'peliculas': 'fas fa-film',
-      'bar': 'fas fa-utensils',
-      'especial': 'fas fa-star',
-      'descuentos': 'fas fa-percent',
-      'todas': 'fas fa-th-large'
-    };
-    return icons[category] || 'fas fa-gift';
-  }
-
-  getRewardTypeIcon(tipo: string): string {
-    const icons: { [key: string]: string } = {
-      'descuento': 'fas fa-percent',
-      'producto': 'fas fa-box',
-      'paquete': 'fas fa-gifts',
-      'experiencia': 'fas fa-star',
-      'codigo': 'fas fa-qrcode',
-      'bonus': 'fas fa-gem'
-    };
-    return icons[tipo] || 'fas fa-gift';
-  }
-
-  getRewardTypeName(tipo: string): string {
-    const names: { [key: string]: string } = {
-      'descuento': 'Descuento',
-      'producto': 'Producto',
-      'paquete': 'Paquete',
-      'experiencia': 'Experiencia',
-      'codigo': 'Código',
-      'bonus': 'Bonus'
-    };
-    return names[tipo] || tipo;
-  }
-
   getRedeemButtonText(reward: Reward): string {
     if (!this.canAffordReward(reward)) {
       const missing = reward.puntos_requeridos - this.userPoints;
@@ -498,24 +462,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
            this.sortBy !== 'puntos-asc';
   }
 
-  getFilterSummary(): string {
-    const parts = [];
-    
-    if (this.selectedCategory !== 'todas') {
-      parts.push(this.getCategoryName(this.selectedCategory));
-    }
-    
-    if (this.searchTerm.trim()) {
-      parts.push(`"${this.searchTerm}"`);
-    }
-    
-    if (this.showOnlyAffordable) {
-      parts.push('Solo asequibles');
-    }
-    
-    return parts.join(' • ');
-  }
-
   // ==================== MÉTODOS PARA FECHAS ====================
   
   isExpired(fechaExpiracion: string): boolean {
@@ -530,54 +476,14 @@ export class RewardsComponent implements OnInit, OnDestroy {
     return canje.usado;
   }
 
-  getCanjeStatusClass(canje: RedemptionCode): string {
-    if (this.isUsed(canje)) return 'bg-secondary';
-    if (this.isActive(canje)) return 'bg-success';
-    return 'bg-warning'; // Expirado
-  }
-
   getCanjeStatusText(canje: RedemptionCode): string {
     if (this.isUsed(canje)) return 'Usado';
     if (this.isActive(canje)) return 'Activo';
     return 'Expirado';
   }
 
-  getCanjeStatusIcon(canje: RedemptionCode): string {
-    if (this.isUsed(canje)) return 'fas fa-check';
-    if (this.isActive(canje)) return 'fas fa-clock';
-    return 'fas fa-times';
-  }
-
-  canMarkAsUsed(canje: RedemptionCode): boolean {
-    return !canje.usado && !this.isExpired(canje.fecha_vencimiento);
-  }
-
-  // ==================== NAVEGACIÓN ====================
-  
-  goToProfile(): void {
-    this.router.navigate(['/profile']);
-  }
-
-  goToMovies(): void {
-    this.router.navigate(['/movies']);
-  }
-
-  goToBar(): void {
-    this.router.navigate(['/bar']);
-  }
-
   goToPointsHistory(): void {
     this.router.navigate(['/points-history']);
-  }
-
-  // ==================== MÉTODOS DE RECARGA ====================
-  
-  refreshData(): void {
-    this.cargando = true;
-    this.loadRewards();
-    this.loadUserPoints();
-    this.loadUserRedemptions();
-    this.toastService.showSuccess('Datos actualizados');
   }
 
   // ==================== MÉTODOS DE VALIDACIÓN ====================
@@ -587,98 +493,10 @@ export class RewardsComponent implements OnInit, OnDestroy {
            (reward.stock === null || reward.stock === undefined || reward.stock > 0);
   }
 
-  getValidationMessage(reward: Reward): string {
-    if (!reward.disponible) {
-      return 'Esta recompensa no está disponible';
-    }
-    
-    if (reward.stock !== undefined && reward.stock !== null && reward.stock <= 0) {
-      return 'Esta recompensa está agotada';
-    }
-    
-    if (!this.canAffordReward(reward)) {
-      const missing = reward.puntos_requeridos - this.userPoints;
-      return `Te faltan ${missing} puntos`;
-    }
-    
-    return 'Recompensa disponible';
-  }
-
-  // ==================== MÉTODOS DE ESTADÍSTICAS ====================
-  
-  getTotalRedemptions(): number {
-    return this.userRedemptions.length;
-  }
-
-  getTotalActiveRedemptions(): number {
-    return this.activeRedemptions.length;
-  }
-
-  getTotalPointsUsed(): number {
-    return this.userRedemptions.reduce((total, canje) => {
-      const reward = this.allRewards.find(r => r.id === canje.recompensa.id);
-      return total + (reward ? reward.puntos_requeridos : 0);
-    }, 0);
-  }
-
-  getMostUsedCategory(): string {
-    if (this.userRedemptions.length === 0) return 'Ninguna';
-    
-    const categoryCounts: { [key: string]: number } = {};
-    
-    this.userRedemptions.forEach(canje => {
-      const category = canje.recompensa.categoria;
-      categoryCounts[category] = (categoryCounts[category] || 0) + 1;
-    });
-    
-    let mostUsedCategory = '';
-    let maxCount = 0;
-    
-    Object.entries(categoryCounts).forEach(([category, count]) => {
-      if (count > maxCount) {
-        maxCount = count;
-        mostUsedCategory = category;
-      }
-    });
-    
-    return this.getCategoryName(mostUsedCategory) || 'Ninguna';
-  }
-
-  // ==================== MÉTODOS DE BÚSQUEDA AVANZADA ====================
-  
-  searchRewardsByPoints(maxPoints: number): Reward[] {
-    return this.allRewards.filter(reward => 
-      reward.puntos_requeridos <= maxPoints && 
-      reward.disponible && 
-      (reward.stock === undefined || reward.stock === null || reward.stock > 0)
-    );
-  }
-
-  getRecommendedRewards(): Reward[] {
-    const affordable = this.searchRewardsByPoints(this.userPoints);
-    return affordable.slice(0, 3);
-  }
-
-  // ==================== MÉTODOS DE ACCESIBILIDAD ====================
-  
-  announceToScreenReader(message: string): void {
-    const announcement = document.createElement('div');
-    announcement.setAttribute('aria-live', 'polite');
-    announcement.setAttribute('aria-atomic', 'true');
-    announcement.className = 'sr-only';
-    announcement.textContent = message;
-    
-    document.body.appendChild(announcement);
-    
-    setTimeout(() => {
-      document.body.removeChild(announcement);
-    }, 1000);
-  }
-
-  // ==================== MÉTODOS AUXILIARES PARA RECOMPENSAS - CORREGIDOS ====================
+  // ==================== MÉTODOS AUXILIARES PARA RECOMPENSAS ====================
 
   /**
-   * 🔧 CORREGIDO: Formatea el valor de una recompensa de manera segura
+   *   Formatea el valor de una recompensa de manera segura
    * @param valor - El valor opcional de la recompensa (number, string, null, undefined)
    * @returns String formateado con el valor o mensaje alternativo
    */
@@ -693,7 +511,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🔧 CORREGIDO: Obtiene el valor formateado con validación de tipo
+   *   Obtiene el valor formateado con validación de tipo
    * @param reward - La recompensa
    * @returns String con el valor formateado
    */
@@ -702,7 +520,7 @@ export class RewardsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🔧 CORREGIDO: Verifica si una recompensa tiene valor monetario válido
+   *   Verifica si una recompensa tiene valor monetario válido
    * @param reward - La recompensa a verificar
    * @returns true si tiene valor válido
    */
@@ -712,34 +530,12 @@ export class RewardsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🔧 CORREGIDO: Obtiene el valor en texto para mostrar en el template
-   * @param valor - Valor opcional de la recompensa
-   * @returns String para mostrar
-   */
-  getValueDisplay(valor?: number | string | null): string {
-    const numericValue = this.ensureNumber(valor);
-    if (numericValue <= 0) {
-      return '';
-    }
-    return this.getFormattedValue(valor);
-  }
-
-  /**
-   * 🔧 CORREGIDO: Verifica si debe mostrar la sección de valor
+   *   Verifica si debe mostrar la sección de valor
    * @param reward - La recompensa
    * @returns true si debe mostrar la sección
    */
   shouldShowValue(reward: Reward): boolean {
     return this.hasValidValue(reward);
-  }
-
-  /**
-   * 🔧 CORREGIDO: Obtiene un valor numérico seguro con soporte para strings
-   * @param valor - Valor que puede ser undefined/null/string/number
-   * @returns Número válido o 0
-   */
-  getSafeNumber(valor?: number | string | null): number {
-    return this.ensureNumber(valor);
   }
 
   /**
@@ -756,24 +552,6 @@ irAAdminRewards(): void {
   }
   this.router.navigate(['/admin/rewards']);
 }
-  /**
-   * Obtiene las clases CSS para el estado de la recompensa
-   * @param reward - La recompensa
-   * @returns String con las clases CSS
-   */
-  getRewardCardClasses(reward: Reward): string {
-    const classes = ['card', 'h-100', 'shadow-lg', 'border-0'];
-    
-    if (this.canAffordReward(reward) && this.validateRewardAccess(reward)) {
-      classes.push('border-success');
-    } else if (!this.canAffordReward(reward) && this.validateRewardAccess(reward)) {
-      classes.push('border-warning');
-    } else {
-      classes.push('border-danger');
-    }
-    
-    return classes.join(' ');
-  }
 
   /**
    * Obtiene el texto del badge de puntos
@@ -785,35 +563,6 @@ irAAdminRewards(): void {
       return 'Agotado';
     }
     return `${reward.puntos_requeridos} puntos`;
-  }
-
-  /**
-   * Obtiene las clases CSS para el badge de puntos
-   * @param reward - La recompensa
-   * @returns String con las clases CSS
-   */
-  getPointsBadgeClasses(reward: Reward): string {
-    if (reward.stock !== null && reward.stock !== undefined && reward.stock <= 0) {
-      return 'badge bg-danger text-white fs-6 px-3 py-2';
-    }
-    
-    if (this.canAffordReward(reward)) {
-      return 'badge bg-success text-white fs-6 px-3 py-2';
-    }
-    
-    return 'badge bg-warning text-dark fs-6 px-3 py-2';
-  }
-
-  /**
-   * Formatea el stock de manera segura
-   * @param stock - Stock de la recompensa
-   * @returns String formateado
-   */
-  getFormattedStock(stock?: number | null): string {
-    if (stock === null || stock === undefined) {
-      return 'Sin límite';
-    }
-    return stock.toString();
   }
 
   /**
@@ -859,38 +608,5 @@ getRewardImageUrl(reward: Reward): string {
   getPointsValueInDollars(puntos: number): number {
     // Asumiendo que 100 puntos = $1
     return puntos / 100;
-  }
-
-  /**
-   * 🔧 CORREGIDO: Obtiene el texto de ahorro para mostrar
-   * @param reward - La recompensa
-   * @returns String con el ahorro
-   */
-  getSavingsText(reward: Reward): string {
-    if (!this.hasValidValue(reward)) return '';
-    
-    const pointsValue = this.getPointsValueInDollars(reward.puntos_requeridos);
-    const actualValue = this.ensureNumber(reward.valor);
-    
-    if (actualValue > pointsValue) {
-      const savings = actualValue - pointsValue;
-      return `¡Ahorras ${savings.toFixed(2)}!`;
-    }
-    
-    return '';
-  }
-
-  /**
-   * 🔧 CORREGIDO: Verifica si hay ahorro en la recompensa
-   * @param reward - La recompensa
-   * @returns true si hay ahorro
-   */
-  hasSavings(reward: Reward): boolean {
-    if (!this.hasValidValue(reward)) return false;
-    
-    const pointsValue = this.getPointsValueInDollars(reward.puntos_requeridos);
-    const actualValue = this.ensureNumber(reward.valor);
-    
-    return actualValue > pointsValue;
   }
 }

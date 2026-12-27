@@ -1,8 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { MovieService, ProximoEstreno } from '../../services/movie.service';
+import { MovieService,ProximoEstreno } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
-import { diasHasta, soloDia } from '../../utils/fechas';
+import { diasHasta,soloDia } from '../../utils/fechas';
 
 
 @Component({
@@ -30,7 +30,7 @@ export class ComingSoonComponent implements OnInit {
   }
 
   cargarEstrenos(): void {
-    // 🔄 USAR MÉTODO HÍBRIDO API + FALLBACK LOCAL
+    //  USAR MÉTODO HÍBRIDO API + FALLBACK LOCAL
     this.movieService.getProximosEstrenosHybrid().subscribe(
       estrenos => {
         this.estrenos = estrenos;
@@ -113,20 +113,5 @@ export class ComingSoonComponent implements OnInit {
   getDiasRestantes(fecha: string): number {
     return diasHasta(fecha);
   }
-
-  getColorPorGenero(genero: string): string {
-    const colores: { [key: string]: string } = {
-      'Acción': 'danger',
-      'Aventura': 'success',
-      'Comedia': 'warning',
-      'Drama': 'info',
-      'Terror': 'dark',
-      'Ciencia Ficción': 'primary',
-      'Animación': 'success',
-      'Romance': 'danger'
-    };
-    return colores[genero] || 'secondary';
-  }
 }
 
-// 🚫 INTERFAZ ELIMINADA - AHORA SE USA LA DEL MovieService

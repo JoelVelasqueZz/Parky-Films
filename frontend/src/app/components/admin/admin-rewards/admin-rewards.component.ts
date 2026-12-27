@@ -1,6 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { RewardsService, Reward, RewardsStats } from '../../../services/rewards.service';
-import { AdminService } from '../../../services/admin.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { RewardsService,Reward,RewardsStats } from '../../../services/rewards.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
 
@@ -30,7 +29,7 @@ export class AdminRewardsComponent implements OnInit {
   showForm = false;
   editMode = false;
   
-  // 🆕 Propiedades para vista previa de imagen
+  //  Propiedades para vista previa de imagen
   rewardImageLoaded = false;
   rewardImageError = false;
   
@@ -44,7 +43,7 @@ export class AdminRewardsComponent implements OnInit {
   itemsPerPage = 10;
   totalPages = 0;
   
-  // 🔧 CORRECCIÓN: Formulario con stock incluido
+  //   Formulario con stock incluido
   rewardForm: Partial<Reward> = {
     nombre: '',
     descripcion: '',
@@ -52,7 +51,7 @@ export class AdminRewardsComponent implements OnInit {
     tipo: 'descuento',
     puntos_requeridos: 0,
     valor: 0,
-    stock: 0, // 🔧 Campo stock agregado
+    stock: 0, //  Campo stock agregado
     limite_por_usuario: 1,
     validez_dias: 30,
     imagen_url: '',
@@ -81,7 +80,6 @@ export class AdminRewardsComponent implements OnInit {
 
   constructor(
     private rewardsService: RewardsService,
-    private adminService: AdminService,
     private toastService: ToastService,
     private authService: AuthService
   ) {}
@@ -118,7 +116,7 @@ export class AdminRewardsComponent implements OnInit {
         this.loadStats()
       ]);
     } catch (error) {
-      console.error('❌ Error cargando datos:', error);
+      console.error('Error cargando datos:', error);
       this.toastService.showError('No se pudieron cargar los datos');
     } finally {
       this.loading = false;
@@ -133,12 +131,12 @@ export class AdminRewardsComponent implements OnInit {
           this.applyFilters();
         },
         error: (error: any) => {
-          console.error('❌ Error cargando recompensas:', error);
+          console.error('Error cargando recompensas:', error);
           this.toastService.showError('No se pudieron cargar las recompensas');
         }
       });
     } catch (error) {
-      console.error('❌ Error en loadRewards:', error);
+      console.error('Error en loadRewards:', error);
     }
   }
   
@@ -149,11 +147,11 @@ export class AdminRewardsComponent implements OnInit {
           this.categories = categories;
         },
         error: (error: any) => {
-          console.error('❌ Error cargando categorías:', error);
+          console.error('Error cargando categorías:', error);
         }
       });
     } catch (error) {
-      console.error('❌ Error en loadCategories:', error);
+      console.error('Error en loadCategories:', error);
     }
   }
   
@@ -164,11 +162,11 @@ export class AdminRewardsComponent implements OnInit {
           this.rewardsStats = stats;
         },
         error: (error: any) => {
-          console.error('❌ Error cargando estadísticas:', error);
+          console.error('Error cargando estadísticas:', error);
         }
       });
     } catch (error) {
-      console.error('❌ Error en loadStats:', error);
+      console.error('Error en loadStats:', error);
     }
   }
 
@@ -191,7 +189,7 @@ export class AdminRewardsComponent implements OnInit {
       filtered = filtered.filter(reward => reward.categoria === this.selectedCategory);
     }
     
-    // 🔧 CORRECCIÓN: Filtro por estado mejorado
+    //   Filtro por estado mejorado
     if (this.selectedStatus === 'disponible') {
       filtered = filtered.filter(reward => reward.disponible);
     } else if (this.selectedStatus === 'no_disponible') {
@@ -304,7 +302,7 @@ export class AdminRewardsComponent implements OnInit {
     this.editMode = true;
     this.showForm = true;
     
-    // 🆕 Resetear estado de imagen al editar
+    //  Resetear estado de imagen al editar
     this.rewardImageLoaded = false;
     this.rewardImageError = false;
 
@@ -319,7 +317,7 @@ export class AdminRewardsComponent implements OnInit {
       tipo: 'descuento',
       puntos_requeridos: 0,
       valor: 0,
-      stock: 0, // 🔧 CORRECCIÓN: Incluir stock en reset
+      stock: 0, //   Incluir stock en reset
       limite_por_usuario: 1,
       validez_dias: 30,
       imagen_url: '',
@@ -327,7 +325,7 @@ export class AdminRewardsComponent implements OnInit {
     };
     this.formErrors = {};
     
-    // 🆕 Resetear estado de imagen
+    //  Resetear estado de imagen
     this.rewardImageLoaded = false;
     this.rewardImageError = false;
   }
@@ -374,7 +372,7 @@ export class AdminRewardsComponent implements OnInit {
       isValid = false;
     }
     
-    // 🔧 CORRECCIÓN: Validación de stock mejorada
+    //   Validación de stock mejorada
     if (this.needsStock()) {
       if (this.rewardForm.stock === null || this.rewardForm.stock === undefined || this.rewardForm.stock < 0) {
         this.formErrors['stock'] = 'El stock debe ser 0 o mayor';
@@ -382,7 +380,7 @@ export class AdminRewardsComponent implements OnInit {
       }
     }
     
-    // 🆕 Validación de imagen URL
+    //  Validación de imagen URL
     if (!this.rewardForm.imagen_url?.trim()) {
       this.formErrors['imagen_url'] = 'La URL de la imagen es obligatoria';
       isValid = false;
@@ -406,7 +404,7 @@ export class AdminRewardsComponent implements OnInit {
     return ['producto', 'paquete', 'experiencia'].includes(this.rewardForm.tipo || '');
   }
 
-  // 🔧 CORRECCIÓN: Método para manejar cambios de tipo
+  //   Método para manejar cambios de tipo
   onTipoChange(): void {
   const tiposConStock = ['producto', 'paquete', 'experiencia'];
   const tiposConValor = ['descuento', 'producto', 'paquete'];
@@ -444,7 +442,7 @@ export class AdminRewardsComponent implements OnInit {
   this.loading = true;
   
   try {
-    // 🔧 CORRECCIÓN: Preparar datos más cuidadosamente
+    //   Preparar datos más cuidadosamente
     const dataToSend: any = {
       nombre: this.rewardForm.nombre?.trim(),
       descripcion: this.rewardForm.descripcion?.trim(),
@@ -457,7 +455,7 @@ export class AdminRewardsComponent implements OnInit {
       validez_dias: Number(this.rewardForm.validez_dias) || 30
     };
 
-    // 🔧 CORRECCIÓN: Manejo inteligente de valor
+    //   Manejo inteligente de valor
     const tiposConValor = ['descuento', 'producto', 'paquete'];
     if (tiposConValor.includes(this.rewardForm.tipo || '')) {
       dataToSend.valor = Number(this.rewardForm.valor) || 0;
@@ -466,7 +464,7 @@ export class AdminRewardsComponent implements OnInit {
       dataToSend.valor = 0;
     }
 
-    // 🔧 CORRECCIÓN: Manejo inteligente de stock
+    //   Manejo inteligente de stock
     const tiposConStock = ['producto', 'paquete', 'experiencia'];
     if (tiposConStock.includes(this.rewardForm.tipo || '')) {
       dataToSend.stock = Number(this.rewardForm.stock) || 0;
@@ -489,8 +487,8 @@ export class AdminRewardsComponent implements OnInit {
           }
         },
         error: (error: any) => {
-          console.error('❌ Error actualizando recompensa:', error);
-          console.error('❌ Error details:', error.error);
+          console.error('Error actualizando recompensa:', error);
+          console.error('Error details:', error.error);
           this.toastService.showError('Error al actualizar la recompensa: ' + (error.error?.message || error.message));
         },
         complete: () => {
@@ -510,10 +508,10 @@ export class AdminRewardsComponent implements OnInit {
           }
         },
         error: (error: any) => {
-          console.error('❌ Error creando recompensa:', error);
-          console.error('❌ Error details:', error.error);
+          console.error('Error creando recompensa:', error);
+          console.error('Error details:', error.error);
           
-          // 🔧 Mostrar errores de validación específicos
+          //  Mostrar errores de validación específicos
           if (error.error?.errors && Array.isArray(error.error.errors)) {
             const errorMessages = error.error.errors.map((err: any) => `${err.field}: ${err.message}`).join(', ');
             this.toastService.showError('Errores de validación: ' + errorMessages);
@@ -527,7 +525,7 @@ export class AdminRewardsComponent implements OnInit {
       });
     }
   } catch (error) {
-    console.error('❌ Error en saveReward:', error);
+    console.error('Error en saveReward:', error);
     this.toastService.showError('Error inesperado al guardar');
     this.loading = false;
   }
@@ -553,7 +551,7 @@ export class AdminRewardsComponent implements OnInit {
         }
       },
       error: (error: any) => {
-        console.error('❌ Error eliminando recompensa:', error);
+        console.error('Error eliminando recompensa:', error);
         this.toastService.showError('Error al eliminar la recompensa');
       },
       complete: () => {
@@ -578,7 +576,7 @@ export class AdminRewardsComponent implements OnInit {
         }
       },
       error: (error: any) => {
-        console.error('❌ Error cambiando estado:', error);
+        console.error('Error cambiando estado:', error);
         this.toastService.showError('Error al cambiar el estado');
       }
     });
@@ -606,7 +604,7 @@ export class AdminRewardsComponent implements OnInit {
     return t ? t.label : tipo;
   }
   
-  // 🔧 CORRECCIÓN: Mejorar lógica de estado de la recompensa
+  //   Mejorar lógica de estado de la recompensa
   getStatusBadgeClass(reward: Reward): string {
     if (!reward.disponible) {
       return 'bg-danger';
@@ -668,7 +666,7 @@ export class AdminRewardsComponent implements OnInit {
     return Math.min(a, b);
   }
 
-  // 🔧 NUEVO MÉTODO: Verificar si un tipo necesita stock (para usar en el template)
+  //   Verificar si un tipo necesita stock (para usar en el template)
   needsStockForType(tipo: string): boolean {
     return ['producto', 'paquete', 'experiencia'].includes(tipo);
   }

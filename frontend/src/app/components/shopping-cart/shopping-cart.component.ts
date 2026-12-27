@@ -1,8 +1,8 @@
 import { TarifasService } from '../../services/tarifas.service';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CartService, CartItem } from '../../services/cart.service';
+import { CartService,CartItem } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -52,7 +52,7 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🆕 NUEVO: Cambiar cantidad de productos del bar
+   *   Cambiar cantidad de productos del bar
    */
   cambiarCantidad(itemId: string, nuevaCantidad: number): void {
     if (nuevaCantidad < 1 || nuevaCantidad > 10) {
@@ -129,21 +129,21 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   // ==================== MÉTODOS ESPECÍFICOS POR TIPO ====================
 
   /**
-   * 🆕 NUEVO: Verificar si hay películas en el carrito
+   *   Verificar si hay películas en el carrito
    */
   tienePeliculas(): boolean {
     return this.cartItems.some(item => item.tipo === 'pelicula');
   }
 
   /**
-   * 🆕 NUEVO: Verificar si hay productos del bar en el carrito
+   *   Verificar si hay productos del bar en el carrito
    */
   tieneProductosBar(): boolean {
     return this.cartItems.some(item => item.tipo === 'bar');
   }
 
   /**
-   * 🆕 NUEVO: Obtener total de películas
+   *   Obtener total de películas
    */
   getTotalPeliculas(): number {
     return this.cartItems
@@ -152,7 +152,7 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🆕 NUEVO: Obtener total de productos del bar
+   *   Obtener total de productos del bar
    */
   getTotalProductosBar(): number {
     return this.cartItems
@@ -161,7 +161,7 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🆕 NUEVO: Obtener subtotal de películas
+   *   Obtener subtotal de películas
    */
   getSubtotalPeliculas(): number {
     return this.cartItems
@@ -170,7 +170,7 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🆕 NUEVO: Obtener subtotal de productos del bar
+   *   Obtener subtotal de productos del bar
    */
   getSubtotalBar(): number {
     return this.cartItems
@@ -181,7 +181,7 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   // ==================== MÉTODOS AUXILIARES PARA EL TEMPLATE ====================
 
   /**
-   * 🆕 NUEVO: Obtener nombre del item para mostrar
+   *   Obtener nombre del item para mostrar
    */
   getItemDisplayName(item: CartItem): string {
     if (item.tipo === 'pelicula' && item.pelicula) {
@@ -193,7 +193,7 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🆕 NUEVO: Obtener descripción del item
+   *   Obtener descripción del item
    */
   getItemDescription(item: CartItem): string {
     if (item.tipo === 'pelicula' && item.funcion) {
@@ -215,20 +215,6 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
     return '';
   }
 
-  /**
-   * 🆕 NUEVO: Verificar si un producto del bar se puede editar la cantidad
-   */
-  puedeEditarCantidad(item: CartItem): boolean {
-    return item.tipo === 'bar';
-  }
-
-  /**
-   * 🆕 NUEVO: Obtener resumen del carrito
-   */
-  getCartSummary() {
-    return this.cartService.getCartSummary();
-  }
-
   // ==================== MÉTODOS EXISTENTES ====================
 
   formatearFecha(fecha: string): string {
@@ -240,77 +226,5 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
       month: 'short',
       day: 'numeric'
     });
-  }
-
-  /**
-   * 🆕 NUEVO: Obtener icono según el tipo de item
-   */
-  getItemIcon(item: CartItem): string {
-    switch (item.tipo) {
-      case 'pelicula':
-        return 'fas fa-film';
-      case 'bar':
-        return 'fas fa-utensils';
-      default:
-        return 'fas fa-question-circle';
-    }
-  }
-
-  /**
-   * 🆕 NUEVO: Obtener color del badge según categoría del bar
-   */
-  getBadgeClass(categoria: string): string {
-    switch (categoria) {
-      case 'Bebidas':
-        return 'bg-primary';
-      case 'Snacks':
-        return 'bg-warning text-dark';
-      case 'Dulces':
-        return 'bg-info';
-      case 'Combos':
-        return 'bg-danger';
-      case 'Helados':
-        return 'bg-secondary';
-      default:
-        return 'bg-secondary';
-    }
-  }
-
-  /**
-   * 🆕 NUEVO: Navegar a un producto específico
-   */
-  verProducto(item: CartItem): void {
-    if (item.tipo === 'pelicula' && item.pelicula) {
-      // Necesitarías el índice de la película, esto podría requerir ajustes
-      this.router.navigate(['/movies']); // Por ahora va a la lista
-    } else if (item.tipo === 'bar' && item.barProduct) {
-      this.router.navigate(['/bar', item.barProduct.id]);
-    }
-  }
-
-  /**
-   * 🆕 NUEVO: Obtener texto del botón de continuar comprando
-   */
-  getContinuarComprandoTexto(): string {
-    if (this.tienePeliculas() && !this.tieneProductosBar()) {
-      return 'Ver más películas';
-    } else if (!this.tienePeliculas() && this.tieneProductosBar()) {
-      return 'Ver más productos';
-    } else {
-      return 'Seguir comprando';
-    }
-  }
-
-  /**
-   * 🆕 NUEVO: Obtener mensaje del botón de checkout según el contenido
-   */
-  getCheckoutButtonText(): string {
-    if (this.tienePeliculas() && !this.tieneProductosBar()) {
-      return 'Comprar Entradas';
-    } else if (!this.tienePeliculas() && this.tieneProductosBar()) {
-      return 'Comprar Productos';
-    } else {
-      return 'Proceder al Pago';
-    }
   }
 }

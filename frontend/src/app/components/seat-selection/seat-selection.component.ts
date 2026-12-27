@@ -1,10 +1,10 @@
 import { TarifasService } from '../../services/tarifas.service';
 // seat-selection.component.ts - CORRECCIÓN DE PRECIOS VIP
 
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MovieService, Pelicula } from '../../services/movie.service';
-import { FunctionService, FuncionCine } from '../../services/function.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute,Router } from '@angular/router';
+import { MovieService,Pelicula } from '../../services/movie.service';
+import { FunctionService,FuncionCine } from '../../services/function.service';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
 import { AuthService } from '../../services/auth.service';
@@ -91,7 +91,7 @@ export class SeatSelectionComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('❌ Error al cargar película:', error);
+        console.error('Error al cargar película:', error);
         this.errorConexion = true;
         this.cargando = false;
         this.toastService.showError('Error al cargar la película');
@@ -112,7 +112,7 @@ export class SeatSelectionComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('❌ Error al cargar función:', error);
+        console.error('Error al cargar función:', error);
         this.errorConexion = true;
         this.cargando = false;
         this.toastService.showError('Error al cargar la función');
@@ -133,13 +133,13 @@ export class SeatSelectionComponent implements OnInit {
 
           this.cargando = false;
         } else {
-          console.error('❌ No se pudieron cargar los asientos');
+          console.error('No se pudieron cargar los asientos');
           this.toastService.showError('No se pudieron cargar los asientos');
           this.cargando = false;
         }
       },
       error: (error) => {
-        console.error('❌ Error al cargar asientos:', error);
+        console.error('Error al cargar asientos:', error);
         this.errorConexion = true;
         this.cargando = false;
         this.toastService.showError('Error al cargar los asientos');
@@ -198,9 +198,9 @@ export class SeatSelectionComponent implements OnInit {
     return this.functionService.formatPrice(parseFloat(seat.precio));
   }
 
-  // ==================== CÁLCULOS DE PRECIOS CORREGIDOS ====================
+  // ==================== CÁLCULOS DE PRECIOS ====================
   
-  // 🔧 CORREGIDO: Usar precio real de cada asiento
+  //   Usar precio real de cada asiento
   getTotalPrice(): number {
     return this.selectedSeats.reduce((total, seat) => total + parseFloat(seat.precio), 0);
   }
@@ -217,19 +217,9 @@ export class SeatSelectionComponent implements OnInit {
     return this.selectedSeats.filter(seat => seat.es_vip);
   }
 
-  // 🔧 CORREGIDO: Calcular precio real de asientos normales
-  getNormalPrice(): number {
-    return this.getNormalSeats().reduce((total, seat) => total + parseFloat(seat.precio), 0);
-  }
-
   // Precio VIP base (función x multiplicador de la configuración) - solo para mostrar
   getVipPrice(): number {
     return this.funcion ? this.tarifasService.precioVip(this.funcion.precio) : 0;
-  }
-
-  // 🔧 CORREGIDO: Calcular precio real de asientos VIP seleccionados
-  getVipTotalPrice(): number {
-    return this.getVipSeats().reduce((total, seat) => total + parseFloat(seat.precio), 0);
   }
 
   // ==================== ACCIONES ====================
@@ -244,7 +234,7 @@ export class SeatSelectionComponent implements OnInit {
     this.router.navigate(['/ticket-purchase', this.peliculaId]);
   }
 
-  // 🔧 CORREGIDO: Enviar precios correctos al carrito
+  //   Enviar precios correctos al carrito
   confirmarSeleccion(): void {
     if (this.selectedSeats.length === 0) {
       this.toastService.showWarning('Debes seleccionar al menos un asiento');
@@ -264,21 +254,21 @@ export class SeatSelectionComponent implements OnInit {
     // Agregar al historial
     this.agregarAlHistorial();
 
-    // 🔧 CORRECCIÓN CRÍTICA: Calcular precio promedio correcto
+    //   Calcular precio promedio correcto
     const totalPrecio = this.getTotalPrice();
     const precioPromedio = totalPrecio / this.selectedSeats.length;
 
-    // 🔧 CREAR ITEM CON PRECIOS CORRECTOS
+    //  CREAR ITEM CON PRECIOS CORRECTOS
     const itemParaCarrito = {
       tipo: 'pelicula',
       pelicula: this.pelicula,
       funcion: {
         ...this.funcion,
-        // 🔧 USAR PRECIO PROMEDIO REAL CALCULADO DESDE LOS ASIENTOS
+        //  USAR PRECIO PROMEDIO REAL CALCULADO DESDE LOS ASIENTOS
         precio: precioPromedio
       },
       cantidad: this.selectedSeats.length,
-      // 🆕 INFORMACIÓN DETALLADA DE ASIENTOS
+      //  INFORMACIÓN DETALLADA DE ASIENTOS
       asientos_seleccionados: this.selectedSeats.map(s => s.seat_id),
       asientos_info: this.selectedSeats.map(s => ({
         id: s.id,
@@ -286,7 +276,7 @@ export class SeatSelectionComponent implements OnInit {
         precio: parseFloat(s.precio),
         es_vip: s.es_vip
       })),
-      // 🔧 PRECIO TOTAL REAL
+      //  PRECIO TOTAL REAL
       precio_total_real: totalPrecio
     };
 
@@ -301,7 +291,7 @@ export class SeatSelectionComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('❌ Error agregando al carrito:', error);
+        console.error('Error agregando al carrito:', error);
         this.toastService.showError('Error al agregar al carrito');
       }
     });

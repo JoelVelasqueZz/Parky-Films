@@ -1,14 +1,13 @@
-// src/app/components/admin/admin-layout/admin-layout.component.ts - CORREGIDO
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Router,NavigationEnd } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { MovieService } from '../../../services/movie.service';
 import { ToastService } from '../../../services/toast.service';
 import { BarService } from '../../../services/bar.service';
 import { UserService } from '../../../services/user.service';
 import { RewardsService } from '../../../services/rewards.service';
-import { Observable, Subscription } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
+import { Observable,Subscription } from 'rxjs';
+import { filter,map } from 'rxjs/operators';
 import { FunctionService } from '../../../services/function.service';
 
 @Component({
@@ -24,7 +23,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   refreshing: boolean = false;
   lastUpdate: string = '';
   
-  // 🔧 PROPIEDADES PARA CACHE DE DATOS REALES
+  //  PROPIEDADES PARA CACHE DE DATOS REALES
   private totalMovies: number = 0;
   private totalUsers: number = 0;
   private totalBarProducts: number = 0;
@@ -86,7 +85,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     datos.subscribe({
       next: lista => guardar(lista.length),
       error: error => {
-        console.error(`❌ Error al cargar ${nombre}:`, error);
+        console.error(`Error al cargar ${nombre}:`, error);
         guardar(0);
       }
     });
@@ -98,7 +97,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ==================== MÉTODOS GETTER CORREGIDOS ====================
+  // ==================== MÉTODOS GETTER ====================
 
   getTotalMovies(): number {
     return this.totalMovies;
@@ -124,7 +123,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     return this.totalRewards;
   }
 
-  // ==================== MÉTODO REFRESH ACTUALIZADO ====================
+  // ==================== MÉTODO REFRESH ====================
 
   refreshData(): void {
   this.refreshing = true;
@@ -142,7 +141,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   }, 1500);
 }
 
-  // ✅ MÉTODO updateCurrentSection ACTUALIZADO
   private updateCurrentSection(url: string): void {
     if (url.includes('/admin/dashboard')) {
       this.currentSection = 'Resumen';
@@ -211,7 +209,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     this.toastService.showInfo('Redirigiendo a agregar producto del bar...');
   }
 
-  // ✅ MÉTODO getSystemStatus ACTUALIZADO
   private getSystemStatus(): any {
     return {
       peliculas: this.totalMovies,
@@ -224,7 +221,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     };
   }
 
-  // ✅ MÉTODO viewSystemStatus ACTUALIZADO
   viewSystemStatus(): void {
     const status = this.getSystemStatus();
     
@@ -257,19 +253,11 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  getLastUpdate(): string {
-    return this.lastUpdate;
-  }
-
   private updateLastUpdate(): void {
     this.lastUpdate = new Date().toLocaleTimeString('es-ES', {
       hour: '2-digit',
       minute: '2-digit'
     });
-  }
-
-  getDefaultAvatar(): string {
-    return 'https://ui-avatars.com/api/?name=Admin&background=dc3545&color=fff&size=128';
   }
 
   private reloadCurrentSectionData(): void {
@@ -286,24 +274,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       this.toastService.showInfo('Sesión cerrada. ¡Hasta pronto!');
       this.router.navigate(['/home']);
     }
-  }
-
-  isRouteActive(route: string): boolean {
-    return this.router.url.includes(route);
-  }
-
-  navigateWithLoading(route: string[]): void {
-    this.loading = true;
-    
-    this.router.navigate(route).then(() => {
-      setTimeout(() => {
-        this.loading = false;
-      }, 500);
-    });
-  }
-
-  getActiveClass(route: string): string {
-    return this.isRouteActive(route) ? 'active bg-primary text-white' : '';
   }
 
 }

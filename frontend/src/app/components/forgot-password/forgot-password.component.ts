@@ -1,4 +1,4 @@
-import { Component, isDevMode, ChangeDetectionStrategy } from '@angular/core';
+import { Component,isDevMode,ChangeDetectionStrategy } from '@angular/core';
 import { PasswordResetService } from '../../services/password-reset.service';
 
 @Component({

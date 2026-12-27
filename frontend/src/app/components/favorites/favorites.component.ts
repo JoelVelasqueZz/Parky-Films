@@ -1,8 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthService, Usuario } from '../../services/auth.service';
-import { UserService, PeliculaFavorita } from '../../services/user.service';
-import { MovieService } from '../../services/movie.service';
+import { AuthService,Usuario } from '../../services/auth.service';
+import { UserService,PeliculaFavorita } from '../../services/user.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -29,7 +28,6 @@ export class FavoritesComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private userService: UserService,
-    private movieService: MovieService,
     private router: Router,
     private toastService: ToastService
   ) {}
@@ -47,7 +45,6 @@ export class FavoritesComponent implements OnInit {
 
   this.loading = true;
   
-  // 🔥 CAMBIO: NO pasar userId, solo usar getUserFavorites()
   this.userService.getUserFavorites().subscribe({
     next: (favoritas) => {
       this.favoritas = favoritas;
@@ -55,7 +52,7 @@ export class FavoritesComponent implements OnInit {
       this.loading = false;
     },
     error: (error) => {
-      console.error('❌ Error al cargar favoritas:', error);
+      console.error('Error al cargar favoritas:', error);
       this.favoritas = [];
       this.loading = false;
       this.toastService.showError('Error al cargar favoritas');
@@ -92,7 +89,6 @@ export class FavoritesComponent implements OnInit {
   removeFromFavorites(peliculaId: number): void {
   if (!this.currentUser) return;
 
-  // 🔥 CAMBIO: NO pasar userId
   this.userService.removeFromFavorites(this.currentUser.id, peliculaId).subscribe({
     next: (success) => {
       if (success) {
@@ -110,7 +106,7 @@ export class FavoritesComponent implements OnInit {
       }
     },
     error: (error) => {
-      console.error('❌ Error al remover favorita:', error);
+      console.error('Error al remover favorita:', error);
       this.toastService.showError('Error al remover de favoritas');
     }
   });
@@ -154,8 +150,7 @@ export class FavoritesComponent implements OnInit {
   if (!this.currentUser) return;
   
   if (confirm('¿Estás seguro de que quieres eliminar todas tus películas favoritas?')) {
-    // 🔥 CAMBIO: NO pasar userId
-    this.userService.clearAllFavorites(this.currentUser.id).subscribe({
+    this.userService.clearAllFavorites().subscribe({
       next: (success) => {
         if (success) {
           this.favoritas = [];
@@ -166,7 +161,7 @@ export class FavoritesComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('❌ Error al limpiar favoritas:', error);
+        console.error('Error al limpiar favoritas:', error);
         this.toastService.showError('Error al eliminar todas las favoritas');
       }
     });

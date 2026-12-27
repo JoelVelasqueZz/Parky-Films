@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot,Router,RouterStateSnapshot } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';

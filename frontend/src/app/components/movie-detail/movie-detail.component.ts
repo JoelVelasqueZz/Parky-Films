@@ -1,9 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MovieService, Pelicula } from '../../services/movie.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute,Router } from '@angular/router';
+import { MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer,SafeResourceUrl } from '@angular/platform-browser';
 import { FunctionService } from '../../services/function.service';
 import { UserService } from '../../services/user.service';
 
@@ -17,7 +17,6 @@ import { UserService } from '../../services/user.service';
 export class MovieDetailComponent implements OnInit {
   pelicula: any = {};
   peliculaId: number = -1;
-  mostrarModal: boolean = false;
   trailerUrl: SafeResourceUrl = '';
   
   // Estados de carga
@@ -25,13 +24,13 @@ export class MovieDetailComponent implements OnInit {
   errorConexion = false;
   peliculaNoEncontrada = false;
 
-  // 🆕 PROPIEDADES PARA ADMINISTRACIÓN DE FUNCIONES
+  //  PROPIEDADES PARA ADMINISTRACIÓN DE FUNCIONES
   showFunctionAdmin: boolean = false;
 
   constructor(
     private functionService: FunctionService,
     private activatedRoute: ActivatedRoute, 
-    private movieService: MovieService, // 🔧 Solo MovieService
+    private movieService: MovieService, //  Solo MovieService
     private router: Router,
     private sanitizer: DomSanitizer,
     public authService: AuthService,
@@ -43,7 +42,7 @@ export class MovieDetailComponent implements OnInit {
   this.activatedRoute.params.subscribe(params => {
     this.peliculaId = +params['id'];
     this.cargarPelicula();
-    this.cargarConteoFunciones(); // 🆕 Cargar conteo al inicializar
+    this.cargarConteoFunciones(); //  Cargar conteo al inicializar
   });
 }
 private cargarConteoFunciones(): void {
@@ -62,7 +61,7 @@ private cargarConteoFunciones(): void {
   });
 }
 
-  // 🔧 MÉTODO ACTUALIZADO: Usar solo MovieService
+  //  Usar solo MovieService
   cargarPelicula(): void {
   this.cargando = true;
   this.errorConexion = false;
@@ -77,7 +76,7 @@ private cargarConteoFunciones(): void {
         this.errorConexion = false;
         this.peliculaNoEncontrada = false;
         
-        // 🆕 AGREGAR TRACKING AUTOMÁTICO
+        //  AGREGAR TRACKING AUTOMÁTICO
         this.trackMovieView();
         
       } else {
@@ -91,7 +90,7 @@ private cargarConteoFunciones(): void {
       }
     },
     error => {
-      console.error('❌ Error al cargar película:', error);
+      console.error('Error al cargar película:', error);
       this.errorConexion = true;
       this.cargando = false;
       this.toastService.showError('Error al cargar la película');
@@ -123,12 +122,6 @@ private validarAdmin(): boolean {
       this.trailerUrl = '';
     }
   }
-
-  // MÉTODO: Reintentar conexión
-  reintentarConexion(): void {
-    this.toastService.showInfo('Reintentando conexión...');
-    this.cargarPelicula();
-  }
   
   // ==================== MÉTODOS EXISTENTES ====================
   
@@ -145,20 +138,11 @@ private validarAdmin(): boolean {
 
   comprarEntradas() {
   if (this.pelicula) {
-    // 🔧 CORRECCIÓN: Ir a ticket-purchase donde se eligen funciones
+    //   Ir a ticket-purchase donde se eligen funciones
     // No ir directo al carrito, sino a la selección de funciones
     this.router.navigate(['/ticket-purchase', this.peliculaId]);
   }
 }
-
-  // 🆕 MÉTODOS ACTUALIZADOS PARA GESTIÓN DE FUNCIONES
-  gestionarFunciones(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para realizar esta acción');
-      return;
-    }
-    this.showFunctionAdmin = !this.showFunctionAdmin;
-  }
 
   agregarFuncion(): void {
     if (!this.authService.isAdmin()) {
@@ -202,22 +186,9 @@ refreshFuncionesCount(): void {
 
     this.userService.addToHistory(currentUser.id, historialItem).subscribe({
       error: (error) => {
-        console.error('❌ Error al registrar vista:', error);
+        console.error('Error al registrar vista:', error);
       }
     });
   }
 }
-  // MÉTODOS PARA LA INTERFAZ
-  getConnectionStatusClass(): string {
-    if (this.cargando) return 'text-info';
-    if (this.peliculaNoEncontrada || this.errorConexion) return 'text-danger';
-    return 'text-success';
-  }
-
-  getConnectionStatusText(): string {
-    if (this.cargando) return 'Cargando...';
-    if (this.peliculaNoEncontrada) return 'Película no encontrada';
-    if (this.errorConexion) return 'Error de conexión';
-    return 'Conectado al servidor';
-  }
 }

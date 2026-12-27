@@ -1,15 +1,14 @@
-// src/app/services/password-reset.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { Observable,of } from 'rxjs';
+import { map,catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PasswordResetService {
-  // 🔗 API Configuration
+  //  API Configuration
   private readonly API_URL = environment.apiUrl;
 
   constructor(private http: HttpClient) {
@@ -34,7 +33,7 @@ export class PasswordResetService {
         throw new Error(response.error || 'Error al solicitar recuperación');
       }),
       catchError(error => {
-        console.error('❌ Error en solicitud de recuperación:', error);
+        console.error('Error en solicitud de recuperación:', error);
         return of({
           success: false,
           message: error.error?.error || error.error?.message || 'Error al enviar el email de recuperación'
@@ -62,7 +61,7 @@ export class PasswordResetService {
         throw new Error(response.error || 'Token inválido');
       }),
       catchError(error => {
-        console.error('❌ Error validando token:', error);
+        console.error('Error validando token:', error);
         return of({
           success: false,
           message: error.error?.error || error.error?.message || 'Token inválido o expirado'
@@ -92,7 +91,7 @@ export class PasswordResetService {
         throw new Error(response.error || 'Error al restablecer contraseña');
       }),
       catchError(error => {
-        console.error('❌ Error restableciendo contraseña:', error);
+        console.error('Error restableciendo contraseña:', error);
         return of({
           success: false,
           message: error.error?.error || error.error?.message || 'Error al restablecer la contraseña'

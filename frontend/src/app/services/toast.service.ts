@@ -9,8 +9,6 @@ export class ToastService {
   private toastsSubject = new BehaviorSubject<Toast[]>([]);
   public toasts$ = this.toastsSubject.asObservable();
 
-  constructor() {}
-
   // MOSTRAR TOAST DE ÉXITO
   showSuccess(message: string, duration: number = 4000): void {
     this.showToast({
@@ -72,11 +70,6 @@ export class ToastService {
     const currentToasts = this.toastsSubject.value;
     const filteredToasts = currentToasts.filter(toast => toast.id !== id);
     this.toastsSubject.next(filteredToasts);
-  }
-
-  // LIMPIAR TODOS LOS TOASTS
-  clearAll(): void {
-    this.toastsSubject.next([]);
   }
 
   private generateId(): string {

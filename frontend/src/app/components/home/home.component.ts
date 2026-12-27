@@ -1,9 +1,8 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
-import { Subscription, forkJoin, of } from 'rxjs';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Subscription,forkJoin,of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Pelicula, ProximoEstreno, MovieService } from '../../services/movie.service';
-import { FunctionService, FuncionCine } from '../../services/function.service';
+import { Pelicula,ProximoEstreno,MovieService } from '../../services/movie.service';
+import { FunctionService,FuncionCine } from '../../services/function.service';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -30,7 +29,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   private subs: Subscription[] = [];
 
   constructor(
-    private router: Router,
     private movieService: MovieService,
     private functionService: FunctionService,
     public authService: AuthService
@@ -129,10 +127,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     const d = new Date((iso || '').substring(0, 10) + 'T12:00:00');
     if (isNaN(d.getTime())) return { dia: '', mes: 'Pronto' };
     return { dia: String(d.getDate()), mes: d.toLocaleDateString('es-EC', { month: 'short' }).replace('.', '') };
-  }
-
-  verPelicula(id?: number): void {
-    if (id) this.router.navigate(['/movie', id]);
   }
 
   private hoy(masDias = 0): string {

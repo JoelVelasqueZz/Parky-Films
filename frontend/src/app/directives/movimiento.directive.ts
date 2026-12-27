@@ -1,4 +1,4 @@
-import { AfterViewInit, Directive, ElementRef, HostListener, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { AfterViewInit,Directive,ElementRef,HostListener,Input,OnChanges,OnDestroy,SimpleChanges } from '@angular/core';
 
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

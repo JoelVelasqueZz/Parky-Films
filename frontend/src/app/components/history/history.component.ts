@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthService, Usuario } from '../../services/auth.service';
-import { UserService, HistorialItem, HistoryOptions } from '../../services/user.service';
+import { AuthService,Usuario } from '../../services/auth.service';
+import { UserService,HistorialItem,HistoryOptions } from '../../services/user.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -21,7 +21,6 @@ export class HistoryComponent implements OnInit {
   // Para paginación
   itemsPorPagina: number = 10;
   paginaActual: number = 1;
-  totalItems: number = 0;
   hasMore: boolean = false;
 
   constructor(
@@ -37,7 +36,7 @@ export class HistoryComponent implements OnInit {
   }
 
   /**
-   * 🔥 ACTUALIZADO: Cargar historial desde API
+   *   Cargar historial desde API
    */
   loadHistorial(): void {
   if (!this.currentUser) {
@@ -61,7 +60,6 @@ export class HistoryComponent implements OnInit {
     options.fechaHasta = fechaHasta;
   }
 
-  // 🔥 CAMBIO PRINCIPAL: NO pasar userId como primer parámetro
   this.userService.getUserHistory(options).subscribe({
     next: (historial) => {
       if (this.paginaActual === 1) {
@@ -75,7 +73,7 @@ export class HistoryComponent implements OnInit {
       
     },
     error: (error) => {
-      console.error('❌ Error al cargar historial:', error);
+      console.error('Error al cargar historial:', error);
       this.historial = [];
       this.loading = false;
       this.toastService.showError('Error al cargar historial');
@@ -83,7 +81,7 @@ export class HistoryComponent implements OnInit {
   });
 }
   /**
-   * 🆕 NUEVO: Obtener rango de fechas según filtro
+   *   Obtener rango de fechas según filtro
    */
   private getFechaRange(filtro: string): { fechaDesde?: string; fechaHasta?: string } {
     const hoy = new Date();
@@ -110,7 +108,7 @@ export class HistoryComponent implements OnInit {
   }
 
   /**
-   * 🔥 ACTUALIZADO: Usar filtros con recarga desde API
+   *   Usar filtros con recarga desde API
    */
   get historialFiltrado(): HistorialItem[] {
     // Ya no necesitamos filtrar aquí porque la API hace el filtrado
@@ -128,7 +126,7 @@ export class HistoryComponent implements OnInit {
   }
 
   verPelicula(peliculaId: number): void {
-    // 🔥 MEJORADO: Agregar al historial automáticamente
+    //   Agregar al historial automáticamente
     if (this.currentUser) {
       const pelicula = this.historial.find(h => h.peliculaId === peliculaId);
       if (pelicula) {
@@ -142,7 +140,7 @@ export class HistoryComponent implements OnInit {
           tipoAccion: 'vista'
         }).subscribe({
           error: (error) => {
-            console.error('❌ Error al agregar al historial:', error);
+            console.error('Error al agregar al historial:', error);
           }
         });
       }
@@ -152,7 +150,7 @@ export class HistoryComponent implements OnInit {
   }
 
   /**
-   * 🔥 ACTUALIZADO: Limpiar historial usando API
+   *   Limpiar historial usando API
    */
  clearHistory(): void {
   if (!this.currentUser) return;
@@ -170,7 +168,7 @@ export class HistoryComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('❌ Error al limpiar historial:', error);
+        console.error('Error al limpiar historial:', error);
         this.toastService.showError('Error al eliminar el historial');
       }
     });
@@ -178,7 +176,7 @@ export class HistoryComponent implements OnInit {
 }
 
   /**
-   * 🔥 ACTUALIZADO: Cambiar página (ahora recarga desde API)
+   *   Cambiar página (ahora recarga desde API)
    */
   cambiarPagina(pagina: number): void {
     if (pagina >= 1 && pagina <= this.totalPaginas) {
@@ -188,17 +186,7 @@ export class HistoryComponent implements OnInit {
   }
 
   /**
-   * 🆕 NUEVO: Cargar más elementos (scroll infinito)
-   */
-  loadMore(): void {
-    if (this.hasMore && !this.loading) {
-      this.paginaActual++;
-      this.loadHistorial();
-    }
-  }
-
-  /**
-   * 🔥 ACTUALIZADO: Filtrar por tipo (recarga desde API)
+   *   Filtrar por tipo (recarga desde API)
    */
   filtrarPorTipo(tipo: string): void {
     this.filtroTipo = tipo;
@@ -207,29 +195,12 @@ export class HistoryComponent implements OnInit {
   }
 
   /**
-   * 🔥 ACTUALIZADO: Filtrar por fecha (recarga desde API)
+   *   Filtrar por fecha (recarga desde API)
    */
   filtrarPorFecha(fecha: string): void {
     this.filtroFecha = fecha;
     this.paginaActual = 1;
     this.loadHistorial();
-  }
-
-  /**
-   * 🆕 NUEVO: Método para refrescar datos
-   */
-  refreshData(): void {
-    this.paginaActual = 1;
-    this.historial = [];
-    this.loadHistorial();
-  }
-
-  // ==================== MÉTODOS DE UTILIDAD ====================
-
-  private isSameDay(date1: Date, date2: Date): boolean {
-    return date1.getFullYear() === date2.getFullYear() &&
-           date1.getMonth() === date2.getMonth() &&
-           date1.getDate() === date2.getDate();
   }
 
   getTimeAgo(fechaVista: string): string {
@@ -248,22 +219,6 @@ export class HistoryComponent implements OnInit {
       return diffDays === 1 ? 'Ayer' : `Hace ${diffDays} días`;
     } else {
       return fecha.toLocaleDateString('es-ES');
-    }
-  }
-
-  getTipoIcon(tipo: string): string {
-    switch (tipo) {
-      case 'vista': return 'fas fa-eye';
-      case 'comprada': return 'fas fa-shopping-cart';
-      default: return 'fas fa-film';
-    }
-  }
-
-  getTipoColor(tipo: string): string {
-    switch (tipo) {
-      case 'vista': return 'text-info';
-      case 'comprada': return 'text-success';
-      default: return 'text-primary';
     }
   }
 

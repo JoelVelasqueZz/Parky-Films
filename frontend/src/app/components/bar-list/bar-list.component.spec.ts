@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture,TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
 import { BarListComponent } from './bar-list.component';

@@ -1,11 +1,9 @@
-// src/app/components/admin/admin-dashboard/admin-dashboard.component.ts - SOLUCIÓN HÍBRIDA
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { AdminService, AdminStats } from '../../../services/admin.service';
+import { AdminService,AdminStats } from '../../../services/admin.service';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
-import { ReportsService } from '../../../services/reports.service';
-import { SystemService, SystemMetrics, SystemAlert, AlertSummary, TriggerTestResult } from '../../../services/system.service';
+import { SystemService,SystemMetrics,SystemAlert,AlertSummary,TriggerTestResult } from '../../../services/system.service';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -58,14 +56,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   // Estados de carga
   loadingSystemMetrics: boolean = false;
   loadingAlerts: boolean = false;
-  testingTriggers: boolean = false;
-  runningCleanup: boolean = false;
   
   // Timers
   private updateTimer: any;
   private systemUpdateTimer: any;
 
-  // 🔧 FIX: Cache optimizado para evitar bucles pero permitir carga inicial
+  //   Cache optimizado para evitar bucles pero permitir carga inicial
   private actividadCache: any[] = [];
   private barStatsCache: any = null;
   private lastActivityUpdate: number = 0;
@@ -73,7 +69,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   private readonly ACTIVITY_CACHE_DURATION = 10000; // 10 segundos (más corto)
   private readonly BAR_CACHE_DURATION = 15000; // 15 segundos (más corto)
   
-  // 🆕 Flag para permitir primera carga sin restricciones
+  //  Flag para permitir primera carga sin restricciones
   private initialLoadCompleted: boolean = false;
 
   constructor(
@@ -81,7 +77,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private toastService: ToastService,
     private router: Router,
-    private reportsService: ReportsService,
     private http: HttpClient,
     private systemService: SystemService
   ) { }
@@ -139,7 +134,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         
       },
       error: (error) => {
-        console.error('❌ Error cargando métricas del sistema:', error);
+        console.error('Error cargando métricas del sistema:', error);
         this.loadingSystemMetrics = false;
         
       }
@@ -151,11 +146,11 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       next: (result) => {
         this.triggerTestResult = result;
         if (!result.success) {
-          console.warn('⚠️ Problemas con triggers:', result);
+          console.warn('Problemas con triggers:', result);
         }
       },
       error: (error) => {
-        console.error('❌ Error probando triggers:', error);
+        console.error('Error probando triggers:', error);
       }
     });
   }
@@ -176,41 +171,9 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        console.error('❌ Error marcando alertas:', error);
+        console.error('Error marcando alertas:', error);
       }
     });
-  }
-
-  ejecutarLimpiezaSistema(): void {
-    const confirmLimpieza = confirm(
-      '¿Ejecutar limpieza del sistema?\n\n' +
-      'Esta acción:\n' +
-      '• Eliminará tokens expirados\n' +
-      '• Limpiará alertas antiguas revisadas\n' +
-      '• Desactivará funciones pasadas\n\n' +
-      '¿Continuar?'
-    );
-    
-    if (confirmLimpieza) {
-      this.runningCleanup = true;
-      this.toastService.showInfo('Ejecutando limpieza del sistema...');
-      
-      this.systemService.runSystemCleanup().subscribe({
-        next: (result) => {
-          this.runningCleanup = false;
-          
-          setTimeout(() => {
-            alert(`🧹 Limpieza del Sistema Completada:\n\n${result.resultado}`);
-          }, 1000);
-          
-          this.cargarMetricasSistema(true);
-        },
-        error: (error) => {
-          this.runningCleanup = false;
-          console.error('❌ Error en limpieza:', error);
-        }
-      });
-    }
   }
 
   verTodasLasAlertas(): void {
@@ -228,28 +191,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         alert(`🚨 ALERTAS DEL SISTEMA (${response.data.length}):\n\n${alertsInfo}`);
       },
       error: (error) => {
-        console.error('❌ Error cargando alertas:', error);
+        console.error('Error cargando alertas:', error);
         this.loadingAlerts = false;
-      }
-    });
-  }
-
-  verLogDeAuditoria(): void {
-    this.systemService.getRecentAuditActivity(20).subscribe({
-      next: (auditLogs) => {
-        const auditInfo = auditLogs.map(log => 
-          `${log.fecha_accion}: ${log.accion} en ${log.tabla_afectada} por ${log.usuario_nombre || 'Sistema'}`
-        ).join('\n');
-        
-        if (auditLogs.length > 0) {
-          alert(`📋 LOGS DE AUDITORÍA (${auditLogs.length}):\n\n${auditInfo}`);
-        } else {
-          alert('📋 No hay logs de auditoría recientes');
-        }
-      },
-      error: (error) => {
-        console.error('❌ Error obteniendo logs:', error);
-        this.toastService.showError('Error al obtener logs de auditoría');
       }
     });
   }
@@ -264,38 +207,16 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        console.error('❌ Error marcando alerta:', error);
+        console.error('Error marcando alerta:', error);
       }
     });
-  }
-
-  getSeverityClass(severidad: string): string {
-    const severityMap: { [key: string]: string } = {
-      'critica': 'danger',
-      'alta': 'warning',
-      'media': 'info',
-      'baja': 'secondary'
-    };
-    
-    return severityMap[severidad] || 'info';
-  }
-
-  getAlertIcon(tipo: string): string {
-    const iconMap: { [key: string]: string } = {
-      'actividad_sospechosa': 'fas fa-user-secret',
-      'orden_grande': 'fas fa-dollar-sign',
-      'sistema': 'fas fa-cogs',
-      'seguridad': 'fas fa-shield-alt'
-    };
-    
-    return iconMap[tipo] || 'fas fa-bell';
   }
 
   formatAlertDate(dateString: string): string {
     return this.systemService.formatDate(dateString);
   }
 
-  // ==================== MÉTODOS EXISTENTES (OPTIMIZADOS) ====================
+  // ==================== MÉTODOS EXISTENTES ====================
 
   cargarEstadisticasConDiagnostico(silencioso: boolean = false): void {
     if (!silencioso) {
@@ -311,7 +232,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.errorCargaDatos = false;
         this.ultimaActualizacion = new Date().toLocaleTimeString('es-ES');
         
-        // 🆕 Marcar que la carga inicial está completa
+        //  Marcar que la carga inicial está completa
         setTimeout(() => {
           this.initialLoadCompleted = true;
         }, 2000); // Dar tiempo para que se rendericen los datos
@@ -331,7 +252,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         
       },
       error: (error) => {
-        console.error('❌ Error al cargar estadísticas:', error);
+        console.error('Error al cargar estadísticas:', error);
         this.cargando = false;
         this.errorCargaDatos = true;
         this.datosRealesDisponibles = false;
@@ -366,11 +287,11 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     }, 2000);
   }
 
-  // 🔧 FIX: Método getBarStats optimizado con cache inteligente
+  //   Método getBarStats optimizado con cache inteligente
   getBarStats(): any {
     const now = Date.now();
     
-    // 🆕 SIEMPRE obtener datos frescos en la primera carga O si no hay cache
+    //  SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || !this.barStatsCache) {
       const freshData = this.fetchBarStatsFromService();
       return freshData;
@@ -385,7 +306,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     return this.fetchBarStatsFromService();
   }
 
-  // 🆕 Método auxiliar para obtener datos del bar
+  //  Método auxiliar para obtener datos del bar
   private fetchBarStatsFromService(): any {
     const barStats = this.adminService.getBarStats();
     
@@ -426,11 +347,11 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     return datos;
   }
 
-  // 🔧 FIX: Método getActividadRecienteCombinada optimizado
+  //   Método getActividadRecienteCombinada optimizado
   getActividadRecienteCombinada(): any[] {
     const now = Date.now();
     
-    // 🆕 SIEMPRE obtener datos frescos en la primera carga O si no hay cache
+    //  SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || this.actividadCache.length === 0) {
       const freshActivity = this.fetchActivityFromService();
       return freshActivity;
@@ -445,7 +366,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     return this.fetchActivityFromService();
   }
 
-  // 🆕 Método auxiliar para obtener actividad
+  //  Método auxiliar para obtener actividad
   private fetchActivityFromService(): any[] {
     // Usar actividad real del AdminService
     const actividadReal = this.stats.actividadReciente || [];
@@ -536,14 +457,14 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   private handleDataRefresh(event: any): void {
     if (event.detail.section === 'Dashboard') {
-      // 🔧 Limpiar caches cuando se hace refresh manual
+      //  Limpiar caches cuando se hace refresh manual
       this.clearCaches();
       this.cargarEstadisticasConDiagnostico(true);
       this.cargarMetricasSistema(true);
     }
   }
 
-  // 🆕 Método para limpiar caches
+  //  Método para limpiar caches
   private clearCaches(): void {
     this.adminService.invalidateCache();
     this.actividadCache = [];
@@ -565,7 +486,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.toastService.showSuccess('Actividad actualizada');
       },
       error: (error) => {
-        console.error('❌ Error al refrescar actividad:', error);
+        console.error('Error al refrescar actividad:', error);
         this.refreshingActivity = false;
         this.toastService.showError('Error al actualizar actividad');
       }
@@ -642,20 +563,9 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.toastService.showInfo(mensaje);
       },
       error: (error) => {
-        console.error('❌ Error verificando estado:', error);
+        console.error('Error verificando estado:', error);
         this.toastService.showError('Error al verificar estado del sistema');
       }
-    });
-  }
-
-  // ==================== UTILIDADES DE FECHA Y FORMATO ====================
-
-  getCurrentDate(): string {
-    return new Date().toLocaleDateString('es-ES', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
     });
   }
 
@@ -687,24 +597,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  getGenreColorClass(genero: string): string {
-    const colorMap: { [key: string]: string } = {
-      'Acción': 'bg-danger',
-      'Aventura': 'bg-warning',
-      'Comedia': 'bg-success',
-      'Drama': 'bg-primary',
-      'Terror': 'bg-dark',
-      'Romance': 'bg-info',
-      'Ciencia Ficción': 'bg-secondary',
-      'Fantasía': 'bg-purple',
-      'Animación': 'bg-orange',
-      'Misterio': 'bg-indigo'
-    };
-    
-    return colorMap[genero] || 'bg-primary';
-  }
-
-  // ==================== REPORTES SIMPLIFICADOS ====================
+  // ==================== REPORTES ====================
 
   generateSalesReport(): void {
     this.generatingReport = true;
@@ -749,23 +642,15 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   }
 
   private downloadReportPDF(tipoReporte: string, nombreReporte: string): void {
-    const token = this.authService.getToken();
-    
-    if (!token) {
+    if (!this.authService.getToken()) {
       this.generatingReport = false;
       this.toastService.showError('No hay token de autenticación');
       return;
     }
 
-    const headers = {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    };
-
     const url = `${environment.apiUrl}/reports/${tipoReporte}?formato=pdf`;
 
     this.http.get(url, { 
-      headers, 
       responseType: 'blob' as 'json',
       observe: 'response'
     }).subscribe({
@@ -786,7 +671,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.toastService.showSuccess(`${nombreReporte} descargado exitosamente`);
       },
       error: (error) => {
-        console.error(`❌ Error descargando ${nombreReporte}:`, error);
+        console.error(`Error descargando ${nombreReporte}:`, error);
         this.generatingReport = false;
         
         if (error.status === 401) {

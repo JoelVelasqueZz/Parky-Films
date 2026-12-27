@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { ToastService } from '../../services/toast.service';
@@ -78,7 +78,7 @@ export class LoginComponent implements OnInit {
         this.cargando = false;
       },
       error: (error) => {
-        console.error('❌ Error en login:', error);
+        console.error('Error en login:', error);
         this.toastService.showError('Error de conexión. Intenta de nuevo.');
         this.mensajeError = 'Error de conexión. Intenta de nuevo.';
         this.cargando = false;
@@ -92,7 +92,7 @@ export class LoginComponent implements OnInit {
 
   // ==================== MÉTODO DE OAUTH (SOLO GOOGLE) ====================
   /**
-   * 🔗 Iniciar autenticación con Google
+   *  Iniciar autenticación con Google
    */
   loginWithGoogle() {
     if (this.cargando) return;
@@ -100,16 +100,6 @@ export class LoginComponent implements OnInit {
     this.toastService.showInfo('Redirigiendo a Google...');
     
     this.authService.loginWithGoogle(this.recordarSesion);
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  /**
-   * Limpiar mensajes de error/éxito
-   */
-  private limpiarMensajes() {
-    this.mensajeError = '';
-    this.mensajeExito = '';
   }
 
   // ==================== MÉTODOS DE CICLO DE VIDA ====================

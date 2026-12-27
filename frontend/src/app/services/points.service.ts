@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, BehaviorSubject, of } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { Observable,BehaviorSubject,of } from 'rxjs';
+import { catchError,map } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 
@@ -47,10 +47,8 @@ export class PointsService {
     if (!this.authService.isLoggedIn()) {
       return of({ puntosActuales: 0, totalGanados: 0, totalUsados: 0 });
     }
-
-    const headers = this.getAuthHeaders();
     
-    return this.http.get<ApiResponse<UserPointsData>>(`${this.API_URL}`, { headers }).pipe(
+    return this.http.get<ApiResponse<UserPointsData>>(`${this.API_URL}`).pipe(
       map(response => {
         if (response.success && response.data) {
           this.userPointsSubject.next(response.data.puntos_actuales || 0);
@@ -63,12 +61,12 @@ export class PointsService {
         return { puntosActuales: 0, totalGanados: 0, totalUsados: 0 };
       }),
       catchError(error => {
-        console.error('❌ Error al obtener puntos del usuario:', error);
+        console.error('Error al obtener puntos del usuario:', error);
         
         // Sin conexión, usar fallback legacy. Si la sesión terminó, ya no hay usuario
         const currentUser = this.authService.getCurrentUser();
         if (currentUser) {
-          const puntosLegacy = this.getUserPoints_Legacy(currentUser.id);
+          const puntosLegacy = this.getCurrentPoints();
           return of({ 
             puntosActuales: puntosLegacy, 
             totalGanados: puntosLegacy, 
@@ -82,91 +80,21 @@ export class PointsService {
   }
 
   /**
-   * Obtener estadísticas completas de puntos
-   */
-  getUserPointsStats(): Observable<PointsStats> {
-    if (!this.authService.isLoggedIn()) {
-      return of(this.getDefaultStats());
-    }
-
-    const headers = this.getAuthHeaders();
-    
-    return this.http.get<ApiResponse<PointsStats>>(`${this.API_URL}/stats`, { headers }).pipe(
-      map(response => response.success ? response.data : this.getDefaultStats()),
-      catchError(error => {
-        console.error('❌ Error al obtener estadísticas de puntos:', error);
-        return of(this.getDefaultStats());
-      })
-    );
-  }
-
-  /**
    * Obtener historial de transacciones de puntos
    */
   getPointsHistory(page: number = 1, limit: number = 20): Observable<PointsTransaction[]> {
     if (!this.authService.isLoggedIn()) {
       return of([]);
     }
-
-    const headers = this.getAuthHeaders();
     const params = { page: page.toString(), limit: limit.toString() };
     
     return this.http.get<ApiResponse<PointsTransaction[]>>(`${this.API_URL}/history`, { 
-      headers, 
       params 
     }).pipe(
       map(response => response.success ? response.data : []),
       catchError(error => {
-        console.error('❌ Error al obtener historial de puntos:', error);
+        console.error('Error al obtener historial de puntos:', error);
         return of([]);
-      })
-    );
-  }
-
-  /**
-   * Usar puntos del usuario
-   */
-  usePoints(puntos: number, concepto: string, metadata?: any): Observable<boolean> {
-    if (!this.authService.isLoggedIn()) {
-      return of(false);
-    }
-
-    const headers = this.getAuthHeaders();
-    const payload = { puntos, concepto, metadata };
-    
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/use`, payload, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          this.loadUserPoints(); // Recargar puntos después de usar
-          return true;
-        }
-        return false;
-      }),
-      catchError(error => {
-        console.error('❌ Error al usar puntos:', error);
-        return of(false);
-      })
-    );
-  }
-
-  /**
-   * Verificar si el usuario puede usar cierta cantidad de puntos
-   */
-  canUsePoints(puntos: number): Observable<boolean> {
-    if (!this.authService.isLoggedIn()) {
-      return of(false);
-    }
-
-    const headers = this.getAuthHeaders();
-    const params = { puntos: puntos.toString() };
-    
-    return this.http.get<ApiResponse<any>>(`${this.API_URL}/check`, { headers, params }).pipe(
-      map(response => response.success && response.data.puede_usar),
-      catchError(error => {
-        console.error('❌ Error al verificar puntos:', error);
-        // Fallback: verificar con puntos actuales
-        const puntosActuales = this.userPointsSubject.value;
-        return of(puntosActuales >= puntos);
       })
     );
   }
@@ -180,10 +108,8 @@ export class PointsService {
     if (!this.authService.isLoggedIn()) {
       return of(false);
     }
-
-    const headers = this.getAuthHeaders();
     
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/welcome`, {}, { headers }).pipe(
+    return this.http.post<ApiResponse<any>>(`${this.API_URL}/welcome`, {}).pipe(
       map(response => {
         if (response.success) {
           this.loadUserPoints(); // Recargar puntos después de otorgar bienvenida
@@ -192,56 +118,10 @@ export class PointsService {
         return false;
       }),
       catchError(error => {
-        console.error('❌ Error al otorgar puntos de bienvenida:', error);
+        console.error('Error al otorgar puntos de bienvenida:', error);
         return of(false);
       })
     );
-  }
-
-  // ==================== CONFIGURACIÓN DEL SISTEMA ====================
-
-  /**
-   * Obtener configuración del sistema de puntos
-   */
-  getSystemConfig(): Observable<PointsConfig> {
-    const headers = this.getAuthHeaders();
-    
-    return this.http.get<ApiResponse<PointsConfig>>(`${this.API_URL}/config`, { headers }).pipe(
-      map(response => response.success ? response.data : this.getDefaultConfig()),
-      catchError(error => {
-        console.error('❌ Error al obtener configuración:', error);
-        return of(this.getDefaultConfig());
-      })
-    );
-  }
-
-  /**
-   * Calcular valor en dólares de una cantidad de puntos
-   */
-  getPointsValue(puntos: number): Observable<number> {
-    const headers = this.getAuthHeaders();
-    
-    return this.http.get<ApiResponse<any>>(`${this.API_URL}/value/${puntos}`, { headers }).pipe(
-      map(response => response.success ? response.data.valor_dolares : puntos / 100),
-      catchError(error => {
-        console.error('❌ Error al calcular valor de puntos:', error);
-        // Fallback: 100 puntos = $1
-        return of(puntos / 100);
-      })
-    );
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  /**
-   * Obtener headers de autenticación
-   */
-  private getAuthHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    });
   }
 
   /**
@@ -250,90 +130,14 @@ export class PointsService {
   private loadUserPoints(): void {
     this.getUserPoints().subscribe({
       error: (error) => {
-        console.error('❌ Error cargando puntos:', error);
+        console.error('Error cargando puntos:', error);
       }
     });
   }
 
-  /**
-   * Obtener estadísticas por defecto
-   */
-  private getDefaultStats(): PointsStats {
-    return {
-      puntosActuales: 0,
-      totalGanados: 0,
-      totalUsados: 0,
-      valorEnDolares: 0,
-      ultimaActividad: null
-    };
-  }
-
-  /**
-   * Obtener configuración por defecto
-   */
-  private getDefaultConfig(): PointsConfig {
-    return {
-      puntos_por_dolar: 1,
-      puntos_bienvenida: 50
-    };
-  }
-
-  // ==================== MÉTODOS LEGACY (PARA COMPATIBILIDAD) ====================
-
-  /**
-   * Métodos legacy para mantener compatibilidad con código existente
-   */
-  getUserPoints_Legacy(userId: number): number {
-    // Retorna el valor actual del BehaviorSubject
-    return this.userPointsSubject.value;
-  }
-
-  getPointsConfig_Legacy() {
-    return {
-      puntosPorDolar: 1,
-      puntosBienvenida: 50
-    };
-  }
-
-  processPointsForPurchase_Legacy(userId: number, totalCompra: number, items: any[]): number {
-    // Este método ahora se maneja en el backend durante el checkout
-    return Math.floor(totalCompra * 1); // 1 punto por dólar
-  }
-
-  getPointsValue_Legacy(puntos: number): number {
-    return puntos / 100; // 100 puntos = $1
-  }
-
-  getUserPointsStats_Legacy(userId: number): PointsStats {
-    return this.getDefaultStats();
-  }
-
-  // ==================== MÉTODOS PÚBLICOS ADICIONALES ====================
-
-  /**
-   * Refrescar puntos manualmente
-   */
-  refreshPoints(): void {
-    if (this.authService.isLoggedIn()) {
-      this.loadUserPoints();
-    }
-  }
-
-  /**
-   * Obtener puntos actuales de forma síncrona
-   */
+  /** Puntos del usuario según la última carga */
   getCurrentPoints(): number {
     return this.userPointsSubject.value;
-  }
-
-  /**
-   * Verificar si el servicio está disponible
-   */
-  isServiceAvailable(): Observable<boolean> {
-    return this.http.get<any>(`${this.API_URL}/health`).pipe(
-      map(() => true),
-      catchError(() => of(false))
-    );
   }
 }
 
@@ -375,9 +179,4 @@ export interface PointsTransaction {
   puntosNuevos: number;
   metadata?: any;
   fecha: string;
-}
-
-export interface PointsConfig {
-  puntos_por_dolar: number;
-  puntos_bienvenida: number;
 }

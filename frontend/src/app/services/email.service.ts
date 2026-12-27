@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { CartItem } from './cart.service';
 import { environment } from '../../environments/environment';
 
-// ✅ Declarar emailjs como variable global
+//  Declarar emailjs como variable global
 declare var emailjs: any;
 
 @Injectable({
@@ -20,10 +20,10 @@ export class EmailService {
     }
   }
 
-  // ✅ ENVIAR EMAIL CON ENTRADAS Y PRODUCTOS DEL BAR
+  //  ENVIAR EMAIL CON ENTRADAS Y PRODUCTOS DEL BAR
   async sendTicketEmail(orderData: any, cartItems: CartItem[]): Promise<boolean> {
     if (!this.isConfigured()) {
-      console.warn('📧 EmailJS sin configurar: no se envía el correo de confirmación.');
+      console.warn('EmailJS sin configurar: no se envía el correo de confirmación.');
       return false;
     }
     try {
@@ -75,12 +75,12 @@ export class EmailService {
       return true;
 
     } catch (error) {
-      console.error('❌ Error enviando email:', error);
+      console.error('Error enviando email:', error);
       return false;
     }
   }
 
-  // ✅ FORMATEAR INFORMACIÓN DE PELÍCULAS PARA EMAIL
+  //  FORMATEAR INFORMACIÓN DE PELÍCULAS PARA EMAIL
   private formatMoviesForEmail(cartItems: CartItem[]): string {
     return cartItems
       .filter(item => item.tipo === 'pelicula' && item.pelicula && item.funcion)
@@ -98,7 +98,7 @@ export class EmailService {
 `).join('\n');
   }
 
-  // 🍿 NUEVO: FORMATEAR INFORMACIÓN DE PRODUCTOS DEL BAR PARA EMAIL
+  //   FORMATEAR INFORMACIÓN DE PRODUCTOS DEL BAR PARA EMAIL
   private formatBarItemsForEmail(cartItems: CartItem[]): string {
     return cartItems
       .filter(item => item.tipo === 'bar' && item.barProduct)
@@ -135,97 +135,9 @@ export class EmailService {
       }).join('\n');
   }
 
-  // ✅ VALIDAR CONFIGURACIÓN
+  //  VALIDAR CONFIGURACIÓN
   isConfigured(): boolean {
     const c = environment.emailjs;
     return typeof emailjs !== 'undefined' && !!(c.publicKey && c.serviceId && c.templateId);
-  }
-
-  // ✅ TEST EMAIL ACTUALIZADO (para probar con ambos tipos de productos)
-  async sendTestEmail(testEmail: string): Promise<boolean> {
-    try {
-      if (typeof emailjs === 'undefined') {
-        throw new Error('EmailJS no está disponible');
-      }
-
-      const testParams = {
-        to_email: testEmail,
-        to_name: 'Usuario de Prueba',
-        order_id: 'TEST-001',
-        total_amount: '35.50',
-        purchase_date: new Date().toLocaleDateString('es-ES'),
-        payment_method: 'Tarjeta de Crédito',
-        
-        movies_details: `
-🎬 ENTRADA 1:
-   • Película: Avatar: El Camino del Agua
-   • Género: Aventura
-   • Sala: Sala 1 - IMAX
-   • Fecha: 2024-12-20
-   • Hora: 14:30
-   • Formato: IMAX 3D
-   • Asientos: 2
-   • Precio: $25.00
-   🪑 ASIENTOS ESTÁNDAR`,
-   
-        bar_details: `
-🍿 PRODUCTO 1:
-   • Producto: Combo Clásico
-   • Categoría: Combos
-   • Cantidad: 1
-   • Precio unitario: $12.00
-   • Subtotal: $12.00
-   • Tamaño: Mediano
-   🎁 COMBO ESPECIAL`,
-   
-        subtotal: '30.00',
-        service_fee: '1.50',
-        taxes: '2.40',
-        phone: '+1 234 567 8900',
-        has_movies: true,
-        has_bar_items: true,
-        total_tickets: 2,
-        total_bar_items: 1
-      };
-
-      await emailjs.send(
-        this.SERVICE_ID,
-        this.TEMPLATE_ID,
-        testParams
-      );
-
-      return true;
-    } catch (error) {
-      console.error('❌ Error en email de prueba:', error);
-      return false;
-    }
-  }
-
-  // 🆕 NUEVO: Obtener resumen de compra para mostrar en la app
-  getOrderSummary(cartItems: CartItem[]): {
-    peliculas: any[],
-    productosBar: any[],
-    totalEntradas: number,
-    totalProductosBar: number,
-    tieneAmbos: boolean
-  } {
-    const peliculaItems = cartItems.filter(item => item.tipo === 'pelicula');
-    const barItems = cartItems.filter(item => item.tipo === 'bar');
-    
-    return {
-      peliculas: peliculaItems.map(item => ({
-        titulo: item.pelicula?.titulo || 'Película desconocida',
-        cantidad: item.cantidad,
-        precio: item.subtotal
-      })),
-      productosBar: barItems.map(item => ({
-        nombre: item.nombre || item.barProduct?.nombre || 'Producto desconocido',
-        cantidad: item.cantidad,
-        precio: item.subtotal
-      })),
-      totalEntradas: peliculaItems.reduce((sum, item) => sum + item.cantidad, 0),
-      totalProductosBar: barItems.reduce((sum, item) => sum + item.cantidad, 0),
-      tieneAmbos: peliculaItems.length > 0 && barItems.length > 0
-    };
   }
 }

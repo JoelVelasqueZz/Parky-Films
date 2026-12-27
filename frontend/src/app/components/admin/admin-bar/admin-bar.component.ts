@@ -1,11 +1,10 @@
-// src/app/components/admin/admin-bar/admin-bar.component.ts
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Router,ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { ProductoBar, BarService, ProductoCreateRequest } from '../../../services/bar.service';
+import { ProductoBar,BarService,ProductoCreateRequest } from '../../../services/bar.service';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 
@@ -215,7 +214,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
       }
         
     } catch (error) {
-      console.error('❌ Error inesperado:', error);
+      console.error('Error inesperado:', error);
       this.toastService.showError('Error inesperado al guardar el producto');
       this.procesando = false;
     }
@@ -277,20 +276,20 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   }
 
   private manejarErrorCreacion(error: any): void {
-    console.error('❌ Error completo al crear producto:', error);
+    console.error('Error completo al crear producto:', error);
     const mensajeError = this.obtenerMensajeError(error, 'Error al crear el producto');
-    this.procesarErrorOperacion(error, mensajeError);
+    this.procesarErrorOperacion(mensajeError);
   }
 
   private manejarErrorActualizacion(error: any): void {
-    console.error('❌ Error completo al actualizar producto:', error);
+    console.error('Error completo al actualizar producto:', error);
     let mensajeError = this.obtenerMensajeError(error, 'Error al actualizar el producto');
     
     if (error.status === 404) {
       mensajeError = 'El producto que intentas actualizar no existe';
     }
     
-    this.procesarErrorOperacion(error, mensajeError);
+    this.procesarErrorOperacion(mensajeError);
   }
 
   private obtenerMensajeError(error: any, mensajePorDefecto: string): string {
@@ -322,7 +321,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
     return 'Datos del formulario inválidos';
   }
 
-  private procesarErrorOperacion(error: any, mensajeError: string): void {
+  private procesarErrorOperacion(mensajeError: string): void {
     this.toastService.showError(mensajeError);
     this.procesando = false;
   }
@@ -534,7 +533,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   
   private limpiarTamanos(tamanos: any[]): any[] {
     if (!Array.isArray(tamanos)) {
-      console.warn('⚠️ tamanos no es un array:', tamanos);
+      console.warn('tamanos no es un array:', tamanos);
       return [];
     }
     
@@ -543,7 +542,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
         const isValid = t && t.nombre && t.nombre.trim() && 
                         t.precio !== undefined && t.precio >= 0;
         if (!isValid) {
-          console.warn('⚠️ Tamaño inválido filtrado:', t);
+          console.warn('Tamaño inválido filtrado:', t);
         }
         return isValid;
       })
@@ -557,7 +556,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   
   private limpiarExtras(extras: any[]): any[] {
     if (!Array.isArray(extras)) {
-      console.warn('⚠️ extras no es un array:', extras);
+      console.warn('extras no es un array:', extras);
       return [];
     }
     
@@ -566,7 +565,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
         const isValid = e && e.nombre && e.nombre.trim() && 
                         e.precio !== undefined && e.precio >= 0;
         if (!isValid) {
-          console.warn('⚠️ Extra inválido filtrado:', e);
+          console.warn('Extra inválido filtrado:', e);
         }
         return isValid;
       })
@@ -580,7 +579,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   
   private limpiarComboItems(comboItems: any[]): any[] {
     if (!Array.isArray(comboItems)) {
-      console.warn('⚠️ combo_items no es un array:', comboItems);
+      console.warn('combo_items no es un array:', comboItems);
       return [];
     }
     
@@ -588,7 +587,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
       .filter(c => {
         const isValid = c && c.item_nombre && c.item_nombre.trim();
         if (!isValid) {
-          console.warn('⚠️ Combo item inválido filtrado:', c);
+          console.warn('Combo item inválido filtrado:', c);
         }
         return isValid;
       })
@@ -838,18 +837,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
 
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
-  private descargarJSON(data: any, filename: string): void {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    
-    Object.assign(link, { href: url, download: filename });
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
   }
 
   private getFechaHoy(): string {

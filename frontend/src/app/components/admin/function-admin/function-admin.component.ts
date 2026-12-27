@@ -1,9 +1,9 @@
 import { TarifasService } from '../../../services/tarifas.service';
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { FunctionService, FuncionCine, CreateFunctionData } from '../../../services/function.service';
-import { MovieService, Pelicula } from '../../../services/movie.service';
-import { AuthService, motivoDelRechazo } from '../../../services/auth.service';
+import { Component,OnInit,Input,Output,EventEmitter,ChangeDetectionStrategy } from '@angular/core';
+import { FormBuilder,FormGroup,Validators } from '@angular/forms';
+import { FunctionService,FuncionCine,CreateFunctionData } from '../../../services/function.service';
+import { MovieService,Pelicula } from '../../../services/movie.service';
+import { AuthService,motivoDelRechazo } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 
 @Component({
@@ -16,7 +16,7 @@ import { ToastService } from '../../../services/toast.service';
 export class FunctionAdminComponent implements OnInit {
 
   @Input() peliculaId: number | null = null; // Si se usa desde movie-detail
-  @Output() funcionesChanged = new EventEmitter<void>(); // 🆕 EVENTO PARA NOTIFICAR CAMBIOS
+  @Output() funcionesChanged = new EventEmitter<void>(); //  EVENTO PARA NOTIFICAR CAMBIOS
   
   // Formularios
   functionForm!: FormGroup;
@@ -92,7 +92,7 @@ export class FunctionAdminComponent implements OnInit {
         this.loadFunctions();
       },
       error: (error) => {
-        console.error('❌ Error al cargar películas:', error);
+        console.error('Error al cargar películas:', error);
         this.toastService.showError('Error al cargar películas');
         this.loading = false;
       }
@@ -108,7 +108,7 @@ export class FunctionAdminComponent implements OnInit {
           this.aplicarFiltros();
         },
         error: (error) => {
-          console.error('❌ Error al cargar funciones:', error);
+          console.error('Error al cargar funciones:', error);
           this.toastService.showError('Error al cargar funciones');
         }
       });
@@ -120,7 +120,7 @@ export class FunctionAdminComponent implements OnInit {
           this.aplicarFiltros();
         },
         error: (error) => {
-          console.error('❌ Error al cargar funciones:', error);
+          console.error('Error al cargar funciones:', error);
           this.toastService.showError('Error al cargar funciones');
         }
       });
@@ -201,7 +201,7 @@ export class FunctionAdminComponent implements OnInit {
             this.toastService.showSuccess('Función actualizada exitosamente');
             this.cancelForm();
             this.loadFunctions();
-            this.funcionesChanged.emit(); // 🆕 EMITIR EVENTO DE CAMBIO
+            this.funcionesChanged.emit(); //  EMITIR EVENTO DE CAMBIO
           } else {
             this.toastService.showError('Error al actualizar la función');
           }
@@ -220,7 +220,7 @@ export class FunctionAdminComponent implements OnInit {
             this.toastService.showSuccess('Función creada exitosamente');
             this.cancelForm();
             this.loadFunctions();
-            this.funcionesChanged.emit(); // 🆕 EMITIR EVENTO DE CAMBIO
+            this.funcionesChanged.emit(); //  EMITIR EVENTO DE CAMBIO
           } else {
             this.toastService.showError('Error al crear la función');
           }
@@ -243,13 +243,13 @@ export class FunctionAdminComponent implements OnInit {
           if (success) {
             this.toastService.showSuccess('Función eliminada exitosamente');
             this.loadFunctions();
-            this.funcionesChanged.emit(); // 🆕 EMITIR EVENTO DE CAMBIO
+            this.funcionesChanged.emit(); //  EMITIR EVENTO DE CAMBIO
           } else {
             this.toastService.showError('Error al eliminar la función');
           }
         },
         error: (error) => {
-          console.error('❌ Error al eliminar función:', error);
+          console.error('Error al eliminar función:', error);
           this.toastService.showError('Error al eliminar la función');
         }
       });
@@ -346,13 +346,6 @@ export class FunctionAdminComponent implements OnInit {
 
   getTotalFunciones(): number {
     return this.funcionesFiltradas.length;
-  }
-
-  getFuncionesPorSala(): { [sala: string]: number } {
-    return this.funcionesFiltradas.reduce((acc, funcion) => {
-      acc[funcion.sala] = (acc[funcion.sala] || 0) + 1;
-      return acc;
-    }, {} as { [sala: string]: number });
   }
 
   getPromedioAsientos(): number {

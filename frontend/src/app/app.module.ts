@@ -1,9 +1,8 @@
-// frontend/src/app/app.module.ts - ACTUALIZADO CON INTERCEPTOR
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule,ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http'; // ✅ AGREGADO HTTP_INTERCEPTORS
+import { HttpClientModule,HTTP_INTERCEPTORS } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -31,10 +30,9 @@ import { UserService } from './services/user.service';
 import { ToastService } from './services/toast.service';
 import { SystemService } from './services/system.service';
 
-// 🆕 NUEVO SERVICIO DE COMENTARIOS
+//   SERVICIO DE COMENTARIOS
 import { CommentService } from './services/comment.service';
 
-// ✅ IMPORTAR EL INTERCEPTOR
 import { AuthInterceptor } from './interceptors/auth.interceptor';
 
 // Componentes principales
@@ -73,23 +71,23 @@ import { PointsHistoryComponent } from './components/points-history/points-histo
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
-// 🆕 COMPONENTE OAUTH CALLBACK
+//  COMPONENTE OAUTH CALLBACK
 import { OAuthCallbackComponent } from './components/oauth-callback/oauth-callback.component';
 
 import { FooterComponent } from './components/footer/footer.component';
 
-// 🎬 COMPONENTES STANDALONE (van en imports)
+//  COMPONENTES STANDALONE (van en imports)
 import { AdminComingSoonComponent } from './components/admin/admin-coming-soon/admin-coming-soon.component';
 import { AdminConfigComponent } from './components/admin/admin-config/admin-config.component';
 import { AdminLogsComponent } from './components/admin/admin-logs/admin-logs.component';
 
-// 🆕 NUEVOS COMPONENTES DE COMENTARIOS
+//   COMPONENTES DE COMENTARIOS
 import { CommentsComponent } from './components/comments/comments.component';
 import { SuggestionsComponent } from './components/suggestions/suggestions.component';
 
 import { TonoDirective } from './directives/tono.directive';
-import { PosterDirective, ViajaPosterDirective } from './directives/poster.directive';
-import { AlVerDirective, SaltoDirective, AlCarritoDirective } from './directives/movimiento.directive';
+import { PosterDirective,ViajaPosterDirective } from './directives/poster.directive';
+import { AlVerDirective,SaltoDirective,AlCarritoDirective } from './directives/movimiento.directive';
 
 @NgModule({
   declarations: [
@@ -121,7 +119,7 @@ import { AlVerDirective, SaltoDirective, AlCarritoDirective } from './directives
     ForgotPasswordComponent,
     ResetPasswordComponent,
     
-    // 🆕 COMPONENTE OAUTH CALLBACK
+    //  COMPONENTE OAUTH CALLBACK
     OAuthCallbackComponent,
     
     // Componentes de compra
@@ -161,7 +159,7 @@ import { AlVerDirective, SaltoDirective, AlCarritoDirective } from './directives
     AdminConfigComponent,
     AdminLogsComponent,
     
-    // 🆕 NUEVOS COMPONENTES DE COMENTARIOS
+    //   COMPONENTES DE COMENTARIOS
     CommentsComponent,
     SuggestionsComponent
   ],
@@ -172,7 +170,7 @@ import { AlVerDirective, SaltoDirective, AlCarritoDirective } from './directives
     BrowserAnimationsModule,
     HttpClientModule,
     ReactiveFormsModule,
-    FormsModule, // ✅ ESTO SOLUCIONA EL ERROR DE ngModel
+    FormsModule,
     
     // Componentes Standalone
     AdminComingSoonComponent
@@ -205,10 +203,9 @@ import { AlVerDirective, SaltoDirective, AlCarritoDirective } from './directives
     // Sistema de Auditoría y Alertas
     SystemService,
     
-    // 🆕 NUEVO SERVICIO DE COMENTARIOS
+    //   SERVICIO DE COMENTARIOS
     CommentService,
     
-    // ✅ AGREGAR EL INTERCEPTOR AQUÍ
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,

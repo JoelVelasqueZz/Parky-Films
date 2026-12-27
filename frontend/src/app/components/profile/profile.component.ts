@@ -1,8 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router'; // 🆕 AGREGAR ESTA IMPORTACIÓN
-import { AuthService, Usuario } from '../../services/auth.service';
-import { UserService, UpdateProfileData, UserStats } from '../../services/user.service';
-import { PointsService, PointsStats } from '../../services/points.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService,Usuario } from '../../services/auth.service';
+import { UserService,UpdateProfileData,UserStats } from '../../services/user.service';
+import { PointsService,PointsStats } from '../../services/points.service';
 import { ToastService } from '../../services/toast.service';
 import { CommentService } from '../../services/comment.service';
 import { TarifasService } from '../../services/tarifas.service';
@@ -26,7 +26,6 @@ export class ProfileComponent implements OnInit {
   userCommentsTotalPages = 1;
   userCommentsLimit = 5;
 
-  // 🆕 AGREGAR ESTA VARIABLE PARA CONTAR FAVORITAS REAL
   realFavoritesCount: number = 0;
   
   // Datos del formulario de edición
@@ -43,7 +42,7 @@ export class ProfileComponent implements OnInit {
   guardandoPassword = false;
   showAvatarOptions: boolean = false;
   
-  // 🆕 NUEVAS PROPIEDADES PARA PUNTOS
+  //   PROPIEDADES PARA PUNTOS
   userPoints: number = 0;
   
   // Opciones de avatares predefinidos
@@ -61,8 +60,8 @@ export class ProfileComponent implements OnInit {
     private userService: UserService,
     private pointsService: PointsService,
     private toastService: ToastService,
-    private router: Router, // 🆕 AGREGAR ROUTER
-    private commentService: CommentService, // 🆕 AGREGAR COMMENT SERVICE
+    private router: Router,
+    private commentService: CommentService,
     private tarifasService: TarifasService,
     private passwordResetService: PasswordResetService
   ) {}
@@ -71,18 +70,18 @@ export class ProfileComponent implements OnInit {
     this.loadUserData();
   }
 
-  // 🔧 MÉTODO ACTUALIZADO CON CORRECCIONES
+  //  MÉTODO CON CORRECCIONES
   private loadUserData(): void {
     this.currentUser = this.authService.getCurrentUser();
     
     if (this.currentUser) {
-      // 🔧 CORREGIDO: Usar Observable correctamente
+      //   Usar Observable correctamente
       this.userService.getUserStats(this.currentUser.id).subscribe({
         next: (stats) => {
           this.userStats = stats;
         },
         error: (error) => {
-          console.error('❌ Error al cargar estadísticas de usuario:', error);
+          console.error('Error al cargar estadísticas de usuario:', error);
           this.userStats = {
             totalFavoritas: 0,
             totalVistas: 0,
@@ -92,7 +91,7 @@ export class ProfileComponent implements OnInit {
         }
       });
 
-      // 🔧 CORREGIDO: Cargar puntos con Observable
+      //   Cargar puntos con Observable
       this.pointsService.getUserPoints().subscribe({
         next: (response) => {
           this.pointsStats = {
@@ -105,7 +104,7 @@ export class ProfileComponent implements OnInit {
           this.userPoints = response.puntosActuales;
         },
         error: (error) => {
-          console.error('❌ Error cargando puntos:', error);
+          console.error('Error cargando puntos:', error);
           this.userPoints = 0;
           this.pointsStats = {
             puntosActuales: 0,
@@ -117,10 +116,10 @@ export class ProfileComponent implements OnInit {
         }
       });
 
-      // 🔧 CORREGIDO: Dar puntos de bienvenida
+      //   Dar puntos de bienvenida
       this.pointsService.giveWelcomePoints().subscribe({
         error: (error) => {
-          console.error('❌ Error con puntos de bienvenida:', error);
+          console.error('Error con puntos de bienvenida:', error);
         }
       });
     }
@@ -130,7 +129,6 @@ export class ProfileComponent implements OnInit {
   
   this.loadingUserComments = true;
   
-  // 🔥 CAMBIAR A: usar método con reacciones
   this.commentService.getMyCommentsWithReactions(this.userCommentsCurrentPage, this.userCommentsLimit)
     .subscribe({
       next: (response: any) => {
@@ -141,7 +139,7 @@ export class ProfileComponent implements OnInit {
         this.loadingUserComments = false;
       },
       error: (error: any) => {
-        console.error('❌ Error cargando comentarios del usuario:', error);
+        console.error('Error cargando comentarios del usuario:', error);
         this.userComments = [];
         this.loadingUserComments = false;
         this.toastService.showError('Error al cargar comentarios');
@@ -225,9 +223,6 @@ getReactionButtonClass(comment: any, tipo: 'like' | 'dislike'): string {
     return isActive ? 'btn-danger' : 'btn-outline-danger';
   }
 }
-isReactionActive(comment: any, tipo: 'like' | 'dislike'): boolean {
-  return comment.user_reaction === tipo;
-}
 refreshUserComments(): void {
   this.userCommentsCurrentPage = 1;
   this.loadUserComments();
@@ -252,7 +247,7 @@ getCommentStatusText(estado: string): string {
   return statusMap[estado] || estado;
 }
 
-  // 🆕 MÉTODO SIMPLE PARA OBTENER EL CONTEO CORRECTO DE FAVORITAS
+  //  MÉTODO SIMPLE PARA OBTENER EL CONTEO CORRECTO DE FAVORITAS
   getFavoritesCount(): number {
     return this.realFavoritesCount;
   }
@@ -354,26 +349,8 @@ getCommentStatusText(estado: string): string {
     });
   }
 
-  refreshData(): void {
-    this.loadUserData();
-  }
-
-  /**
-   * 🆕 MÉTODO PARA VERIFICAR SI LAS ESTADÍSTICAS ESTÁN CARGANDO
-   */
-  isStatsLoading(): boolean {
-    return this.userStats === null;
-  }
-
   isLoggedIn(): boolean {
     return this.authService.isLoggedIn();
-  }
-
-  /**
-   * Verificar si el usuario es cliente
-   */
-  isCliente(): boolean {
-    return this.isLoggedIn() && this.currentUser?.role === 'cliente';
   }
 
   /**
@@ -402,17 +379,8 @@ getCommentStatusText(estado: string): string {
     }
   }
 
-  // 🆕 NUEVOS MÉTODOS PARA SISTEMA DE PUNTOS
-
   /**
-   * 🔧 MÉTODO CORREGIDO: Obtener valor en dólares de los puntos
-   */
-  getUserPointsValue(): number {
-    return this.userPoints / 100; // 100 puntos = $1
-  }
-
-  /**
-   * 🔧 MÉTODO AGREGADO: Obtener valor de puntos (método adicional requerido)
+   *  Obtener valor de puntos (método adicional requerido)
    */
   getPointsValue(): number {
     return this.userPoints / 100; // 100 puntos = $1
@@ -471,14 +439,14 @@ getCommentStatusText(estado: string): string {
   }
 
   /**
-   * 🆕 CORREGIDO: Navegar a la página de recompensas
+   *   Navegar a la página de recompensas
    */
   goToRewards(): void {
     this.router.navigate(['/rewards']);
   }
 
   /**
-   * 🆕 CORREGIDO: Navegar al historial de puntos
+   *   Navegar al historial de puntos
    */
   goToPointsHistory(): void {
     this.router.navigate(['/points-history']);

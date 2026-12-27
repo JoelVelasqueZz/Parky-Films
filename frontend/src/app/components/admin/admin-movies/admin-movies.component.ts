@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
-import { MovieService, Pelicula } from '../../../services/movie.service';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Router,ActivatedRoute } from '@angular/router';
+import { Pelicula } from '../../../services/movie.service';
 import { AdminService } from '../../../services/admin.service';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
@@ -67,7 +67,6 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   constructor(
-    private movieService: MovieService,
     private adminService: AdminService,
     private authService: AuthService,
     private toastService: ToastService,
@@ -104,7 +103,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
     this.cargando = true;
     this.connectionStatus = 'connected';
     
-    // 🔄 ACTUALIZADO: Usar AdminService con Observables
+    //   Usar AdminService con Observables
     this.adminService.getAllPeliculas().subscribe(
       peliculas => {
         this.peliculas = peliculas.map((pelicula, index) => ({ 
@@ -128,10 +127,6 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
         console.error('Error cargando películas:', error);
       }
     );
-  }
-
-  recargarPeliculas(): void {
-    this.cargarPeliculas();
   }
 
   getStatsArray() {
@@ -234,7 +229,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
   }
 
   private crearPelicula(): void {
-    // 🔄 ACTUALIZADO: Usar AdminService Observable
+    //   Usar AdminService Observable
     this.adminService.createPelicula(this.peliculaForm as Omit<Pelicula, 'idx' | 'id'>).subscribe(
       success => {
         this.procesando = false;
@@ -272,7 +267,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
       return;
     }
     
-    // 🔄 ACTUALIZADO: Usar AdminService Observable
+    //   Usar AdminService Observable
     this.adminService.updatePelicula(peliculaId, this.peliculaForm).subscribe(
       success => {
         this.procesando = false;
@@ -326,7 +321,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
         return;
       }
       
-      // 🔄 ACTUALIZADO: Usar AdminService Observable
+      //   Usar AdminService Observable
       this.adminService.deletePelicula(peliculaId).subscribe(
         success => {
           this.procesando = false;
@@ -680,22 +675,5 @@ private setupPDFFooter(doc: jsPDF, seccion: string): void {
     this.peliculaForm.poster = url;
     this.imageError = false;
     this.imageLoaded = false;
-  }
-
-  getConnectionStatusClass(): string {
-    return 'text-success'; // Siempre conectado
-  }
-
-  getConnectionStatusIcon(): string {
-    return 'fas fa-wifi';
-  }
-
-  getConnectionStatusText(): string {
-    return 'Conectado al servidor PostgreSQL';
-  }
-
-  sincronizarDatos(): void {
-    this.toastService.showInfo('Recargando datos desde el servidor...');
-    this.cargarPeliculas();
   }
 }

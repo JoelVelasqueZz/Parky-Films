@@ -1,6 +1,5 @@
-// frontend/src/app/app-routing.module.ts - ACTUALIZADO CON COMENTARIOS
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule,Routes } from '@angular/router';
 import { HomeComponent } from './components/home/home.component';
 import { MovieListComponent } from './components/movie-list/movie-list.component';
 import { MovieDetailComponent } from './components/movie-detail/movie-detail.component';
@@ -42,10 +41,10 @@ import { PointsHistoryComponent } from './components/points-history/points-histo
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
-// 🆕 COMPONENTE DE OAUTH CALLBACK
+//  COMPONENTE DE OAUTH CALLBACK
 import { OAuthCallbackComponent } from './components/oauth-callback/oauth-callback.component';
 
-// 🆕 NUEVO COMPONENTE DE SUGERENCIAS
+//   COMPONENTE DE SUGERENCIAS
 import { SuggestionsComponent } from './components/suggestions/suggestions.component';
 
 const routes: Routes = [
@@ -117,7 +116,7 @@ const routes: Routes = [
     data: { title: 'Finalizar Compra' }
   },
   
-  // ==================== 🆕 RUTAS DE COMENTARIOS Y SUGERENCIAS ====================
+  // ==================== RUTAS DE COMENTARIOS Y SUGERENCIAS ====================
   { 
     path: 'suggestions', 
     component: SuggestionsComponent,
@@ -201,7 +200,7 @@ const routes: Routes = [
     data: { title: 'Nueva Contraseña' }
   },
   
-  // 🆕 RUTA DE OAUTH CALLBACK
+  //  RUTA DE OAUTH CALLBACK
   { 
     path: 'auth/oauth/callback', 
     component: OAuthCallbackComponent,

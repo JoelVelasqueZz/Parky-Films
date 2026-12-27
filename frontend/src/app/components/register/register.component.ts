@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { AuthService, RegistroUsuario } from '../../services/auth.service';
+import { Component,ChangeDetectionStrategy } from '@angular/core';
+import { AuthService,RegistroUsuario } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { ToastService } from '../../services/toast.service';
 import { PasswordResetService } from '../../services/password-reset.service';
@@ -32,7 +32,7 @@ export class RegisterComponent {
     private passwordResetService: PasswordResetService
   ) {}
 
-  // VALIDACIÓN DE EMAIL MEJORADA
+  // VALIDACIÓN DE EMAIL
   validarEmailAvanzado(email: string): { valid: boolean, message: string } {
     if (!email.trim()) {
       return { valid: false, message: 'El email es requerido' };
@@ -61,7 +61,6 @@ export class RegisterComponent {
     return { valid: true, message: 'Nombre válido' };
   }
 
-  // MÉTODO onRegister MEJORADO
   onRegister() {
   this.cargando = true;
   this.mensajeError = '';
@@ -103,7 +102,7 @@ export class RegisterComponent {
     return;
   }
 
-  // ✅ PROCESAR REGISTRO - MÉTODO CORREGIDO PARA USAR OBSERVABLE
+  //  PROCESAR REGISTRO - MÉTODO PARA USAR OBSERVABLE
   this.authService.register(this.registerData).subscribe({
     next: (response) => {
       if (response.success) {
@@ -122,18 +121,13 @@ export class RegisterComponent {
       this.cargando = false;
     },
     error: (error) => {
-      console.error('❌ Error en registro:', error);
+      console.error('Error en registro:', error);
       this.toastService.showError('Error de conexión. Intenta de nuevo.');
       this.mensajeError = 'Error de conexión. Intenta de nuevo.';
       this.cargando = false;
     }
   });
 }
-
-  // MÉTODOS EXISTENTES
-  goToLogin() {
-    this.router.navigate(['/login']);
-  }
 
   passwordsNoCoinciden(): boolean {
     return this.registerData.password !== this.registerData.confirmarPassword;

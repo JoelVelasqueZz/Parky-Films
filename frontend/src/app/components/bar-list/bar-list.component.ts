@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
-import { ProductoBar, BarService } from '../../services/bar.service';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Router,ActivatedRoute } from '@angular/router';
+import { ProductoBar,BarService } from '../../services/bar.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { CartService } from '../../services/cart.service';
@@ -68,7 +68,7 @@ export class BarListComponent implements OnInit, OnDestroy {
       this.productos = [...this.productosOriginales];
       this.productosFiltrados = [...this.productos];
       
-      // 🔧 FIX: Solo aplicar filtros sin cambiar el estado del toggle
+      //   Solo aplicar filtros sin cambiar el estado del toggle
       this.aplicarFiltrosCombinados();
       this.cargando = false;
     },
@@ -128,7 +128,7 @@ export class BarListComponent implements OnInit, OnDestroy {
     );
   }
 
-  // 🔧 FIX: Filtro por disponibilidad (solo si está activado)
+  //   Filtro por disponibilidad (solo si está activado)
   if (this.mostrandoSoloDisponibles) {
     productosBase = productosBase.filter(producto => producto.disponible);
   }
@@ -275,7 +275,7 @@ export class BarListComponent implements OnInit, OnDestroy {
       opciones: {}
     };
 
-    // 🆕 USAR Observable CORRECTAMENTE
+    //  USAR Observable CORRECTAMENTE
     this.cartService.addToCart(productoCarrito).subscribe({
       next: (agregado) => {
         if (agregado) {
@@ -285,7 +285,7 @@ export class BarListComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        console.error('❌ Error agregando al carrito:', error);
+        console.error('Error agregando al carrito:', error);
         this.toastService.showError('Error al agregar al carrito');
       }
     });
@@ -300,27 +300,6 @@ export class BarListComponent implements OnInit, OnDestroy {
    */
   contarProductosPorCategoria(categoria: string): number {
     return this.barService.contarProductosPorCategoria(categoria);
-  }
-
-  /**
-   * Obtener nombre de la categoría actual
-   */
-  getNombreCategoria(): string {
-    return this.categoriaSeleccionada;
-  }
-
-  /**
-   * Obtener nombre del filtro actual
-   */
-  getNombreFiltro(): string {
-    switch (this.filtroActivo) {
-      case 'precio-menor': return 'Precio: Menor a Mayor';
-      case 'precio-mayor': return 'Precio: Mayor a Menor';
-      case 'alfabetico': return 'Orden Alfabético';
-      case 'categoria': return 'Por Categoría';
-      case 'combos': return 'Combos Primero';
-      default: return 'Sin filtro';
-    }
   }
 
   /**
@@ -377,13 +356,6 @@ export class BarListComponent implements OnInit, OnDestroy {
    */
   irAlCarrito(): void {
     this.router.navigate(['/cart']);
-  }
-
-  /**
-   * Scroll hacia arriba
-   */
-  scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /**

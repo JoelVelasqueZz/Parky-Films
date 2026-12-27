@@ -1,12 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { PointsService, PointsTransaction } from '../../services/points.service';
+import { PointsService,PointsTransaction } from '../../services/points.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-points-history',
-  standalone: false, // ✅ IMPORTANTE: Debe ser false para usar en app.module.ts
+  standalone: false, //  IMPORTANTE: Debe ser false para usar en app.module.ts
   templateUrl: './points-history.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./points-history.component.css']
@@ -55,7 +55,7 @@ export class PointsHistoryComponent implements OnInit {
         this.currentUserPoints = response.puntosActuales;
       },
       error: (error) => {
-        console.error('❌ Error cargando puntos:', error);
+        console.error('Error cargando puntos:', error);
         this.currentUserPoints = 0;
       }
     });
@@ -78,7 +78,7 @@ export class PointsHistoryComponent implements OnInit {
         
       },
       error: (error) => {
-        console.error('❌ Error cargando historial:', error);
+        console.error('Error cargando historial:', error);
         this.loading = false;
         this.toastService.showError('Error al cargar el historial de puntos');
       }
@@ -117,18 +117,6 @@ export class PointsHistoryComponent implements OnInit {
     });
   }
 
-  getTransactionIcon(tipo: string): string {
-    return tipo === 'ganancia' ? 'fas fa-plus-circle text-success' : 'fas fa-minus-circle text-warning';
-  }
-
-  getTransactionBadgeClass(tipo: string): string {
-    return tipo === 'ganancia' ? 'bg-success' : 'bg-warning text-dark';
-  }
-
-  getTransactionText(tipo: string): string {
-    return tipo === 'ganancia' ? 'Ganancia' : 'Uso';
-  }
-
   // ==================== ESTADÍSTICAS ====================
 
   getTotalEarned(): number {
@@ -141,17 +129,6 @@ export class PointsHistoryComponent implements OnInit {
     return this.transactions
       .filter(t => t.tipo === 'uso')
       .reduce((sum, t) => sum + t.puntos, 0);
-  }
-
-  // ==================== MÉTODOS PARA METADATA ====================
-
-  getMetadataKeys(metadata: any): string[] {
-    if (!metadata || typeof metadata !== 'object') return [];
-    // Solo datos simples y legibles (sin objetos, ids largos ni listas)
-    const ocultas = ['order_id', 'orden_id', 'items'];
-    return Object.keys(metadata)
-      .filter(k => !ocultas.includes(k) && ['string', 'number'].includes(typeof metadata[k]))
-      .slice(0, 3);
   }
 
   // ==================== TRACKBY FUNCTIONS ====================

@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
-import { Usuario, motivoDelRechazo } from './auth.service';
+import { HttpClient } from '@angular/common/http';
+import { Observable,of,throwError } from 'rxjs';
+import { map,catchError } from 'rxjs/operators';
+import { Usuario,motivoDelRechazo } from './auth.service';
 import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
-  // 🔗 API Configuration
+  //  API Configuration
   private readonly API_URL = environment.apiUrl;
 
   constructor(private http: HttpClient) {
@@ -21,35 +21,14 @@ export class UserService {
    * Obtener todos los usuarios (solo admin)
    */
   getAllUsers(): Observable<Usuario[]> {
-    const headers = this.getAuthHeaders();
     
-    return this.http.get<any>(`${this.API_URL}/users`, { headers }).pipe(
+    return this.http.get<any>(`${this.API_URL}/users`).pipe(
       map(response => {
         return (response.data || []).map((user: any) => this.convertApiToLocal(user));
       }),
       catchError(error => {
-        console.error('❌ Error al obtener usuarios:', error);
+        console.error('Error al obtener usuarios:', error);
         return of([]);
-      })
-    );
-  }
-
-  /**
-   * Obtener usuario por ID
-   */
-  getUserById(id: number): Observable<Usuario | null> {
-    const headers = this.getAuthHeaders();
-    
-    return this.http.get<any>(`${this.API_URL}/users/${id}`, { headers }).pipe(
-      map(response => {
-        if (response.success && response.data) {
-          return this.convertApiToLocal(response.data);
-        }
-        return null;
-      }),
-      catchError(error => {
-        console.error('❌ Error al obtener usuario:', error);
-        return of(null);
       })
     );
   }
@@ -59,58 +38,20 @@ export class UserService {
    * Si el servidor lo rechaza, el error lleva el motivo.
    */
   updateUser(userId: number, datos: UpdateUserData): Observable<Usuario> {
-    return this.guardar(this.http.put<any>(`${this.API_URL}/users/${userId}`, datos, { headers: this.getAuthHeaders() }));
+    return this.guardar(this.http.put<any>(`${this.API_URL}/users/${userId}`, datos));
   }
 
   /** Activar o desactivar una cuenta (solo admin). Desactivarla cierra sus sesiones y conserva sus datos */
   setUserStatus(userId: number, activo: boolean): Observable<Usuario> {
-    return this.guardar(this.http.patch<any>(`${this.API_URL}/users/${userId}/status`, { activo }, { headers: this.getAuthHeaders() }));
+    return this.guardar(this.http.patch<any>(`${this.API_URL}/users/${userId}/status`, { activo }));
   }
 
   private guardar(peticion: Observable<any>): Observable<Usuario> {
     return peticion.pipe(
       map(response => this.convertApiToLocal(response.data)),
       catchError(error => {
-        console.error('❌ Error al guardar el usuario:', error);
+        console.error('Error al guardar el usuario:', error);
         return throwError(() => new Error(motivoDelRechazo(error, 'No se pudieron guardar los cambios')));
-      })
-    );
-  }
-
-  /**
-   * Buscar usuarios
-   */
-  searchUsers(searchTerm: string): Observable<Usuario[]> {
-    const headers = this.getAuthHeaders();
-    const encodedTerm = encodeURIComponent(searchTerm);
-    
-    return this.http.get<any>(`${this.API_URL}/users/search?q=${encodedTerm}`, { headers }).pipe(
-      map(response => {
-        return (response.data || []).map((user: any) => this.convertApiToLocal(user));
-      }),
-      catchError(error => {
-        console.error('❌ Error en búsqueda de usuarios:', error);
-        return of([]);
-      })
-    );
-  }
-
-  /**
-   * Obtener estadísticas de usuarios (solo admin)
-   */
-  getUsersStats(): Observable<any> {
-    const headers = this.getAuthHeaders();
-    
-    return this.http.get<any>(`${this.API_URL}/users/stats`, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          return response.data;
-        }
-        return null;
-      }),
-      catchError(error => {
-        console.error('❌ Error al obtener estadísticas:', error);
-        return of(null);
       })
     );
   }
@@ -121,28 +62,26 @@ export class UserService {
    * Obtener favoritas del usuario desde la API
    */
   getUserFavorites(): Observable<PeliculaFavorita[]> {
-  const headers = this.getAuthHeaders();
   
   // Solo para usuario actual - la API toma el userId del token
-  return this.http.get<any>(`${this.API_URL}/favorites`, { headers }).pipe(
+  return this.http.get<any>(`${this.API_URL}/favorites`).pipe(
     map(response => {
       return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
     }),
     catchError(error => {
-      console.error(`❌ Error al obtener favoritas del usuario actual:`, error);
+      console.error(`Error al obtener favoritas del usuario actual:`, error);
       return of([]);
     })
   );
 }
 getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
-  const headers = this.getAuthHeaders();
   
-  return this.http.get<any>(`${this.API_URL}/favorites/${userId}`, { headers }).pipe(
+  return this.http.get<any>(`${this.API_URL}/favorites/${userId}`).pipe(
     map(response => {
       return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
     }),
     catchError(error => {
-      console.error(`❌ [ADMIN] Error al obtener favoritas para usuario ${userId}:`, error);
+      console.error(`[ADMIN] Error al obtener favoritas para usuario ${userId}:`, error);
       return of([]);
     })
   );
@@ -152,13 +91,12 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
    * Agregar a favoritas usando API
    */
   addToFavorites(userId: number, pelicula: PeliculaFavorita): Observable<boolean> {
-  const headers = this.getAuthHeaders();
   const body = { 
     peliculaId: pelicula.peliculaId
     // No enviar userId porque la API lo toma del token
   };
 
-  return this.http.post<any>(`${this.API_URL}/favorites`, body, { headers }).pipe(
+  return this.http.post<any>(`${this.API_URL}/favorites`, body).pipe(
     map(response => {
       if (response.success) {
         return true;
@@ -166,7 +104,7 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
       return false;
     }),
     catchError(error => {
-      console.error(`❌ Error al agregar a favoritas:`, error);
+      console.error(`Error al agregar a favoritas:`, error);
       // Fallback a localStorage si falla la API
       return of(this.addToFavoritesLocal(userId, pelicula));
     })
@@ -177,9 +115,8 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
    * Remover de favoritas usando API
    */
   removeFromFavorites(userId: number, peliculaId: number): Observable<boolean> {
-  const headers = this.getAuthHeaders();
 
-  return this.http.delete<any>(`${this.API_URL}/favorites/${peliculaId}`, { headers }).pipe(
+  return this.http.delete<any>(`${this.API_URL}/favorites/${peliculaId}`).pipe(
     map(response => {
       if (response.success) {
         return true;
@@ -187,7 +124,7 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
       return false;
     }),
     catchError(error => {
-      console.error(`❌ Error al remover de favoritas:`, error);
+      console.error(`Error al remover de favoritas:`, error);
       // Fallback a localStorage si falla la API
       return of(this.removeFromFavoritesLocal(userId, peliculaId));
     })
@@ -198,9 +135,8 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
    * Verificar si está en favoritas
    */
  isInFavorites(userId: number, peliculaId: number): Observable<boolean> {
-  const headers = this.getAuthHeaders();
 
-  return this.http.get<any>(`${this.API_URL}/favorites/check/${peliculaId}`, { headers }).pipe(
+  return this.http.get<any>(`${this.API_URL}/favorites/check/${peliculaId}`).pipe(
     map(response => {
       if (response.success) {
         return response.data.isFavorite;
@@ -208,7 +144,7 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
       return false;
     }),
     catchError(error => {
-      console.error(`❌ Error al verificar favorita:`, error);
+      console.error(`Error al verificar favorita:`, error);
       // Fallback a localStorage
       return of(this.isInFavoritesLocal(userId, peliculaId));
     })
@@ -218,10 +154,9 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
   /**
    * Limpiar todas las favoritas
    */
-  clearAllFavorites(userId: number): Observable<boolean> {
-  const headers = this.getAuthHeaders();
+  clearAllFavorites(): Observable<boolean> {
 
-  return this.http.delete<any>(`${this.API_URL}/favorites/clear`, { headers }).pipe(
+  return this.http.delete<any>(`${this.API_URL}/favorites/clear`).pipe(
     map(response => {
       if (response.success) {
         return true;
@@ -229,19 +164,18 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
       return false;
     }),
     catchError(error => {
-      console.error(`❌ Error al limpiar favoritas:`, error);
+      console.error(`Error al limpiar favoritas:`, error);
       return of(false);
     })
   );
 }
 
-  // ==================== MÉTODOS DE HISTORIAL (ACTUALIZADOS PARA API) ====================
+  // ==================== MÉTODOS DE HISTORIAL PARA API) ====================
 
   /**
-   * 🔥 NUEVO: Obtener historial del usuario desde la API
+   *   Obtener historial del usuario desde la API
    */
 getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
-  const headers = this.getAuthHeaders();
   
   // Construir parámetros de query
   let params = new URLSearchParams();
@@ -254,28 +188,27 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   const queryString = params.toString();
   const url = `${this.API_URL}/history${queryString ? '?' + queryString : ''}`;
   
-  return this.http.get<any>(url, { headers }).pipe(
+  return this.http.get<any>(url).pipe(
     map(response => {
       return (response.data || []).map((item: any) => this.convertApiHistoryToLocal(item));
     }),
     catchError(error => {
-      console.error(`❌ Error al obtener historial del usuario actual:`, error);
+      console.error(`Error al obtener historial del usuario actual:`, error);
       return of([]);
     })
   );
 }
 
   /**
-   * 🔥 NUEVO: Agregar al historial usando API
+   *   Agregar al historial usando API
    */
   addToHistory(userId: number, historialItem: HistorialItem): Observable<boolean> {
-    const headers = this.getAuthHeaders();
     const body = {
       peliculaId: historialItem.peliculaId,
       tipoAccion: historialItem.tipoAccion
     };
 
-    return this.http.post<any>(`${this.API_URL}/history`, body, { headers }).pipe(
+    return this.http.post<any>(`${this.API_URL}/history`, body).pipe(
       map(response => {
         if (response.success) {
           return true;
@@ -283,25 +216,24 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
         return false;
       }),
       catchError(error => {
-  // 🔧 NUEVO MANEJO
+  //   MANEJO
       if (error.status === 409) {
-        return of(true); // ✅ Silencioso
+        return of(true); //  Silencioso
       }
       
       // Para otros errores, mantener tu fallback
-      console.error(`❌ Error al agregar al historial para usuario ${userId}:`, error);
+      console.error(`Error al agregar al historial para usuario ${userId}:`, error);
       return of(this.addToHistoryLocal(userId, historialItem));
     })
     );
   }
 
   /**
-   * 🔥 NUEVO: Limpiar historial usando API
+   *   Limpiar historial usando API
    */
   clearHistory(userId: number): Observable<boolean> {
-    const headers = this.getAuthHeaders();
 
-    return this.http.delete<any>(`${this.API_URL}/history/clear`, { headers }).pipe(
+    return this.http.delete<any>(`${this.API_URL}/history/clear`).pipe(
       map(response => {
         if (response.success) {
           return true;
@@ -309,19 +241,18 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
         return false;
       }),
       catchError(error => {
-        console.error(`❌ Error al limpiar historial para usuario ${userId}:`, error);
+        console.error(`Error al limpiar historial para usuario ${userId}:`, error);
         return of(false);
       })
     );
   }
 
   /**
-   * 🔥 NUEVO: Obtener estadísticas de historial desde API
+   *   Obtener estadísticas de historial desde API
    */
   getUserHistoryStats(userId: number): Observable<HistoryStats | null> {
-    const headers = this.getAuthHeaders();
 
-    return this.http.get<any>(`${this.API_URL}/history/stats`, { headers }).pipe(
+    return this.http.get<any>(`${this.API_URL}/history/stats`).pipe(
       map(response => {
         if (response.success) {
           return response.data;
@@ -329,17 +260,16 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
         return null;
       }),
       catchError(error => {
-        console.error(`❌ Error al obtener estadísticas de historial para usuario ${userId}:`, error);
+        console.error(`Error al obtener estadísticas de historial para usuario ${userId}:`, error);
         return of(null);
       })
     );
   }
 
   /**
-   * 🔥 NUEVO: Obtener historial de usuario específico (solo admin)
+   *   Obtener historial de usuario específico (solo admin)
    */
   getUserHistoryById(userId: number, options?: HistoryOptions): Observable<HistorialItem[]> {
-    const headers = this.getAuthHeaders();
     
     // Construir parámetros de query
     let params = new URLSearchParams();
@@ -349,19 +279,19 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
     const queryString = params.toString();
     const url = `${this.API_URL}/history/${userId}${queryString ? '?' + queryString : ''}`;
     
-    return this.http.get<any>(url, { headers }).pipe(
+    return this.http.get<any>(url).pipe(
       map(response => {
         return (response.data || []).map((item: any) => this.convertApiHistoryToLocal(item));
       }),
       catchError(error => {
-        console.error(`❌ [ADMIN] Error al obtener historial para usuario ${userId}:`, error);
+        console.error(`[ADMIN] Error al obtener historial para usuario ${userId}:`, error);
         return of([]);
       })
     );
   }
 
   /**
-   * 🔥 ACTUALIZAR: Obtener estadísticas del usuario (ahora usa API si está disponible)
+   *   Obtener estadísticas del usuario (ahora usa API si está disponible)
    */
   getUserStats(userId: number): Observable<UserStats> {
     // Intentar obtener desde API primero
@@ -569,25 +499,6 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
     };
   }
 
-  // ==================== MÉTODOS PRIVADOS ====================
-
-  /**
-   * Obtener headers con token de autenticación
-   */
-  private getAuthHeaders(): HttpHeaders {
-    const token = localStorage.getItem('auth_token');
-    
-    if (!token) {
-      console.warn('⚠️ No hay token de autenticación');
-      return new HttpHeaders();
-    }
-
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    });
-  }
-
   /**
    * Convertir usuario de API a formato local
    */
@@ -615,7 +526,7 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
   }
 }
 
-// ==================== INTERFACES ACTUALIZADAS ====================
+// ==================== INTERFACES ====================
 
 export interface UpdateProfileData {
   nombre?: string;

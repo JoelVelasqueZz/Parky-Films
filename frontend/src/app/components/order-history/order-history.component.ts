@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { OrderService, Order, OrderDetails, OrderStats } from '../../services/order.service';
+import { OrderService,Order,OrderDetails,OrderStats } from '../../services/order.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -99,7 +99,7 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
           
         },
         error: (error) => {
-          console.error('❌ Error cargando órdenes:', error);
+          console.error('Error cargando órdenes:', error);
           this.errorCarga = page === 1;
           this.loading = false;
           this.loadingMore = false;
@@ -119,7 +119,7 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
           this.loadingStats = false;
         },
         error: (error) => {
-          console.error('❌ Error cargando estadísticas:', error);
+          console.error('Error cargando estadísticas:', error);
           this.loadingStats = false;
           this.stats = {
             totalOrdenes: 0,
@@ -158,7 +158,7 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          console.error('❌ Error cargando detalles de orden:', error);
+          console.error('Error cargando detalles de orden:', error);
           this.loadingOrderDetails = false;
           this.toastService.showError('Error al cargar los detalles de la orden');
         }
@@ -197,7 +197,7 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
             }
           },
           error: (error) => {
-            console.error('❌ Error cancelando orden:', error);
+            console.error('Error cancelando orden:', error);
             this.toastService.showError('Error al cancelar la orden');
           }
         })
@@ -262,12 +262,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     this.showFilters = !this.showFilters;
   }
 
-  hasActiveFilters(): boolean {
-    return this.filterStatus !== 'all' || 
-           this.filterPaymentMethod !== 'all' || 
-           this.filterDateRange !== 'all';
-  }
-
   // ==================== MÉTODOS AUXILIARES ====================
 
   formatDate(dateString: string): string {
@@ -276,10 +270,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
 
   formatCurrency(amount: number): string {
     return this.orderService.formatCurrency(amount);
-  }
-
-  getStatusBadgeClass(status: string): string {
-    return this.orderService.getStatusBadgeClass(status);
   }
 
   // Clase del sello de estado (sistema de diseño)
@@ -295,10 +285,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
 
   getStatusText(status: string): string {
     return this.orderService.getStatusText(status);
-  }
-
-  getPaymentMethodIcon(method: string): string {
-    return this.orderService.getPaymentMethodIcon(method);
   }
 
   canCancelOrder(order: Order): boolean {
@@ -330,52 +316,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     this.selectedOrder = null;
   }
 
-  // ==================== MÉTODOS PARA ESTADÍSTICAS ====================
-
-  getSuccessRate(): number {
-    if (!this.stats || this.stats.totalOrdenes === 0) return 0;
-    return Math.round((this.stats.ordenesCompletadas / this.stats.totalOrdenes) * 100);
-  }
-
-  getRecentOrdersCount(): number {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    return this.orders.filter(order => 
-      new Date(order.fecha_creacion) >= thirtyDaysAgo
-    ).length;
-  }
-
-  getMostUsedPaymentMethod(): string {
-    if (this.orders.length === 0) return 'N/A';
-    
-    const paymentMethods: { [key: string]: number } = {};
-    
-    this.orders.forEach(order => {
-      const method = order.metodo_pago;
-      paymentMethods[method] = (paymentMethods[method] || 0) + 1;
-    });
-    
-    let mostUsed = '';
-    let maxCount = 0;
-    
-    Object.entries(paymentMethods).forEach(([method, count]) => {
-      if (count > maxCount) {
-        maxCount = count;
-        mostUsed = method;
-      }
-    });
-    
-    return this.orderService.getFormattedPaymentMethod(mostUsed) || 'N/A';
-  }
-
-  getAverageOrderValue(): number {
-    if (this.orders.length === 0) return 0;
-    
-    const total = this.orders.reduce((sum, order) => sum + order.total, 0);
-    return total / this.orders.length;
-  }
-
   // ==================== MÉTODOS DE NAVEGACIÓN ====================
 
   goToMovies(): void {
@@ -384,14 +324,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
 
   goToBar(): void {
     this.router.navigate(['/bar']);
-  }
-
-  goToProfile(): void {
-    this.router.navigate(['/profile']);
-  }
-
-  goToRewards(): void {
-    this.router.navigate(['/rewards']);
   }
 
   // ==================== MÉTODOS PARA EXPORTAR ====================
@@ -440,22 +372,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ==================== MÉTODOS PARA DETALLES DE ORDEN ====================
-
-  getOrderItemsDescription(order: OrderDetails): string {
-    const items: string[] = [];
-    
-    if (order.total_entradas > 0) {
-      items.push(`${order.total_entradas} entrada(s)`);
-    }
-    
-    if (order.total_productos_bar > 0) {
-      items.push(`${order.total_productos_bar} producto(s) del bar`);
-    }
-    
-    return items.join(' + ');
-  }
-
   hasMovieItems(order: OrderDetails): boolean {
     return order.items_peliculas && order.items_peliculas.length > 0;
   }
@@ -464,24 +380,10 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     return order.items_bar && order.items_bar.length > 0;
   }
 
-  getMovieItemsTotal(order: OrderDetails): number {
-    if (!this.hasMovieItems(order)) return 0;
-    return order.items_peliculas.reduce((total, item) => total + item.subtotal, 0);
-  }
-
-  getBarItemsTotal(order: OrderDetails): number {
-    if (!this.hasBarItems(order)) return 0;
-    return order.items_bar.reduce((total, item) => total + item.subtotal, 0);
-  }
-
   // ==================== TRACKBY FUNCTIONS ====================
 
   trackByOrderId(index: number, order: Order): string {
     return order.id;
-  }
-
-  trackByItemId(index: number, item: any): number {
-    return item.id;
   }
 
   // ==================== MÉTODO PARA REFRESCAR DATOS ====================
@@ -492,67 +394,5 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     this.loadOrders();
     this.loadStats();
     this.toastService.showInfo('Datos actualizados');
-  }
-
-  // ==================== MÉTODOS PARA BÚSQUEDA ====================
-
-  searchOrders(searchTerm: string): Order[] {
-    if (!searchTerm.trim()) return this.orders;
-    
-    return this.orderService.searchOrders(this.orders, searchTerm);
-  }
-
-  // ==================== MÉTODOS DE VALIDACIÓN ====================
-
-  isValidOrder(order: Order): boolean {
-    return !!order && !!order.id && order.total > 0;
-  }
-
-  isRecentOrder(order: Order): boolean {
-    const orderDate = new Date(order.fecha_creacion);
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    
-    return orderDate >= sevenDaysAgo;
-  }
-
-  // ==================== MÉTODOS DE UTILIDAD ====================
-
-  getOrderAge(order: Order): string {
-    const orderDate = new Date(order.fecha_creacion);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - orderDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    if (diffDays === 1) return 'Hace 1 día';
-    if (diffDays < 7) return `Hace ${diffDays} días`;
-    if (diffDays < 30) {
-      const weeks = Math.floor(diffDays / 7);
-      return weeks === 1 ? 'Hace 1 semana' : `Hace ${weeks} semanas`;
-    }
-    if (diffDays < 365) {
-      const months = Math.floor(diffDays / 30);
-      return months === 1 ? 'Hace 1 mes' : `Hace ${months} meses`;
-    }
-    
-    const years = Math.floor(diffDays / 365);
-    return years === 1 ? 'Hace 1 año' : `Hace ${years} años`;
-  }
-
-  getRangeText(): string {
-    if (this.orders.length === 0) return '0-0 de 0';
-    
-    const start = 1;
-    const end = Math.min(this.orders.length, this.currentPage * this.itemsPerPage);
-    const total = this.totalOrders;
-    
-    return `${start}-${end} de ${total}`;
-  }
-
-  // ==================== MÉTODOS PARA DEBUGGING ====================
-
-  logOrdersState(): void {
-    if (!this.authService.isAdmin()) return;
-    
   }
 }

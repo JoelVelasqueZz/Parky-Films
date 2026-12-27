@@ -1,9 +1,8 @@
-// src/app/components/admin/admin-config/admin-config.component.ts
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 import { Router } from '@angular/router';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import jsPDF from 'jspdf';
 
@@ -69,7 +68,6 @@ export class AdminConfigComponent implements OnInit {
   
   // Estados
   cargando = true;
-  procesando = false;
   
   // Valores que el administrador está editando (aún sin guardar), por clave
   borrador: { [clave: string]: string } = {};
@@ -93,10 +91,6 @@ export class AdminConfigComponent implements OnInit {
     private router: Router,
     private http: HttpClient
   ) {}
-
-  private get headers(): HttpHeaders {
-    return new HttpHeaders({ Authorization: `Bearer ${this.authService.getToken()}` });
-  }
 
   private aConfig(fila: any): ConfiguracionSistema {
     return {
@@ -123,7 +117,7 @@ export class AdminConfigComponent implements OnInit {
 
   cargarConfiguraciones(): void {
     this.cargando = true;
-    this.http.get<any>(`${environment.apiUrl}/admin/config`, { headers: this.headers }).subscribe({
+    this.http.get<any>(`${environment.apiUrl}/admin/config`).subscribe({
       next: (resp) => {
         this.configuraciones = (resp.data || []).map((f: any) => this.aConfig(f));
         this.calcularEstadisticas();
@@ -188,7 +182,7 @@ export class AdminConfigComponent implements OnInit {
     if (!this.modificada(c) || this.errorDe(c)) return;
     const valor = this.borrador[c.clave].trim();
     this.guardando[c.clave] = true;
-    this.http.put<any>(`${environment.apiUrl}/admin/config/${c.clave}`, { valor }, { headers: this.headers }).subscribe({
+    this.http.put<any>(`${environment.apiUrl}/admin/config/${c.clave}`, { valor }).subscribe({
       next: (resp) => {
         const i = this.configuraciones.findIndex(x => x.clave === c.clave);
         if (i !== -1) this.configuraciones[i] = this.aConfig(resp.data);
@@ -529,48 +523,6 @@ private formatearValorParaPDF(valor: string, tipo: string): string {
 
   getTiposDisponibles(): string[] {
     return ['number', 'string', 'boolean', 'json'];
-  }
-
-  getIconoTipo(tipo: string): string {
-    const iconos: { [key: string]: string } = {
-      'number': 'fas fa-hashtag',
-      'string': 'fas fa-font',
-      'boolean': 'fas fa-toggle-on',
-      'json': 'fas fa-code'
-    };
-    return iconos[tipo] || 'fas fa-cog';
-  }
-
-  getColorTipo(tipo: string): string {
-    const colores: { [key: string]: string } = {
-      'number': 'primary',
-      'string': 'success',
-      'boolean': 'warning',
-      'json': 'info'
-    };
-    return colores[tipo] || 'secondary';
-  }
-
-  formatearValor(valor: string, tipo: string): string {
-    switch (tipo) {
-      case 'number':
-        const num = parseFloat(valor);
-        return isNaN(num) ? valor : num.toString();
-      case 'boolean':
-        return valor.toLowerCase() === 'true' ? '✅ Activo' : '❌ Inactivo';
-      default:
-        return valor;
-    }
-  }
-
-  formatearFecha(fecha: string): string {
-    return new Date(fecha).toLocaleString('es-ES', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
   }
 
   isConfiguracionCritica(clave: string): boolean {

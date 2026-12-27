@@ -1,15 +1,14 @@
 import { TarifasService } from '../../services/tarifas.service';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { CartService, CartItem } from '../../services/cart.service';
-import { OrderService, CheckoutData, PaymentData } from '../../services/order.service';
+import { CartService,CartItem } from '../../services/cart.service';
+import { OrderService,CheckoutData,PaymentData } from '../../services/order.service';
 import { PointsService } from '../../services/points.service';
 import { ToastService } from '../../services/toast.service';
 import { EmailService } from '../../services/email.service';
-import { PaypalSimulationService, PayPalResult } from '../../services/paypal-simulation.service';
-import { AuthService } from '../../services/auth.service'; 
-import { UserService } from '../../services/user.service';
+import { PaypalSimulationService,PayPalResult } from '../../services/paypal-simulation.service';
+import { AuthService } from '../../services/auth.service';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -68,7 +67,6 @@ export class CheckoutComponent implements OnInit {
     private emailService: EmailService,
     private paypalService: PaypalSimulationService,
     public authService: AuthService,
-    private userService: UserService,
     private http: HttpClient,
     private tarifasService: TarifasService
   ) {}
@@ -102,7 +100,7 @@ export class CheckoutComponent implements OnInit {
         this.inicializandoCheckout = false;
       },
       error: (error) => {
-        console.error('❌ Error inicializando checkout:', error);
+        console.error('Error inicializando checkout:', error);
         this.toastService.showWarning('Usando cálculo local por error de conexión');
         this.fallbackToLocalCalculation();
         this.inicializandoCheckout = false;
@@ -140,8 +138,8 @@ export class CheckoutComponent implements OnInit {
           this.userPoints = response.puntosActuales;
         },
         error: (error) => {
-          console.error('❌ Error cargando puntos:', error);
-          this.userPoints = this.pointsService.getUserPoints_Legacy(this.userId);
+          console.error('Error cargando puntos:', error);
+          this.userPoints = this.pointsService.getCurrentPoints();
         }
       });
     }
@@ -150,7 +148,7 @@ export class CheckoutComponent implements OnInit {
   // ==================== GESTIÓN DE PUNTOS ====================
 
   aplicarPuntos(): void {
-  // 🔧 VALIDACIÓN CORREGIDA
+  //  VALIDACIÓN
   const maxAllowed = this.getMaxPointsToUse();
   
   if (this.puntosAUsar <= 0) {
@@ -163,7 +161,7 @@ export class CheckoutComponent implements OnInit {
     return;
   }
   
-  // 🔧 NUEVA VALIDACIÓN: Límite máximo por compra
+  //   VALIDACIÓN: Límite máximo por compra
   if (this.puntosAUsar > maxAllowed) {
     this.toastService.showWarning(`Máximo ${maxAllowed} puntos para esta compra`);
     return;
@@ -187,7 +185,7 @@ export class CheckoutComponent implements OnInit {
       this.aplicandoPuntos = false;
     },
     error: (error) => {
-      console.error('❌ Error aplicando puntos:', error);
+      console.error('Error aplicando puntos:', error);
       this.toastService.showError('Error al aplicar puntos');
       this.aplicandoPuntos = false;
     }
@@ -216,10 +214,10 @@ export class CheckoutComponent implements OnInit {
 }
 
   getUserPointsValue(): number {
-  return this.userPoints / 100; // 🔧 CORREGIDO: 100 puntos = $1
+  return this.userPoints / 100; //   100 puntos = $1
 }
 calculatePointsDiscount(puntos: number): number {
-  return puntos / 100; // 🔧 CORREGIDO: 100 puntos = $1.00
+  return puntos / 100; //   100 puntos = $1.00
 }
 onPuntosAUsarChange(): void {
   const maxAllowed = this.getMaxPointsToUse();
@@ -232,9 +230,6 @@ onPuntosAUsarChange(): void {
   if (this.puntosAUsar < 0) {
     this.puntosAUsar = 0;
   }
-}
-getPointsConversionText(): string {
-  return "100 puntos = $1.00 de descuento";
 }
 getPointsValueText(): string {
   return `Equivalente a $${this.getUserPointsValue().toFixed(2)}`;
@@ -336,7 +331,7 @@ getPointsValueText(): string {
         }
       },
       error: (error) => {
-        console.error('❌ Error validando disponibilidad:', error);
+        console.error('Error validando disponibilidad:', error);
         if (this.datosCheckout.metodoPago === 'paypal') {
           this.procesarPayPal();
         } else {
@@ -396,14 +391,14 @@ getPointsValueText(): string {
       });
   }
 
-  // 🔧 MÉTODO CORREGIDO: finalizarPago con formateo de asientos
+  //  MÉTODO finalizarPago con formateo de asientos
   finalizarPago(paypalData?: any): void {
-    // 🔧 FIX: Procesar cartItems antes de enviar
+    //   Procesar cartItems antes de enviar
     const processedCartItems = this.cartItems.map(item => {
       if (item.tipo === 'pelicula') {
         return {
           ...item,
-          // 🔧 CRÍTICO: Formatear asientos correctamente
+          //   Formatear asientos correctamente
           asientos_seleccionados: this.formatSeatsForAPI(item.asientos_seleccionados),
           funcion_id: item.funcion?.id,
           tipo_asiento: (item as any).tipo_asiento || 'estandar'
@@ -417,7 +412,7 @@ getPointsValueText(): string {
       email_cliente: this.datosCheckout.email,
       telefono_cliente: this.datosCheckout.telefono?.trim() || undefined, // vacío no pasa la validación del servidor
       metodo_pago: this.datosCheckout.metodoPago as 'tarjeta' | 'paypal',
-      cartItems: processedCartItems // 🔧 FIX: Usar cartItems procesados
+      cartItems: processedCartItems //   Usar cartItems procesados
     };
 
     if (paypalData) {
@@ -438,7 +433,7 @@ getPointsValueText(): string {
         }
       },
       error: (error) => {
-        console.error('❌ Error procesando pago:', error);
+        console.error('Error procesando pago:', error);
         this.procesandoPago = false;
         this.toastService.showError('Error al procesar el pago');
       }
@@ -451,21 +446,16 @@ getPointsValueText(): string {
 
   const currentUser = this.authService.getCurrentUser();
   if (currentUser) {
-    // 🔧 FIX: Usar environment.apiUrl
+    //   Usar environment.apiUrl
     this.cartItems
       .filter(item => item.tipo === 'pelicula' && item.pelicula)
       .forEach((item) => {
         this.http.post(`${environment.apiUrl}/history`, {
           peliculaId: item.pelicula!.id,
           tipoAccion: 'comprada'
-        }, {
-          headers: {
-            'Authorization': `Bearer ${this.authService.getToken()}`,
-            'Content-Type': 'application/json'
-          }
         }).subscribe({
           error: (error) => {
-            console.error(`❌ Error guardando historial para ${item.pelicula!.titulo}:`, error);
+            console.error(`Error guardando historial para ${item.pelicula!.titulo}:`, error);
           }
           });
         });
@@ -545,7 +535,7 @@ getPointsValueText(): string {
       });
   }
 
-  // ==================== 🔧 NUEVO MÉTODO: FORMATEAR ASIENTOS ====================
+  // ==================== MÉTODO: FORMATEAR ASIENTOS ====================
   
   private formatSeatsForAPI(asientos: any): string[] {
     if (!asientos) {
@@ -557,7 +547,7 @@ getPointsValueText(): string {
         .filter(asiento => {
           const isValid = typeof asiento === 'string' && /^[A-Z]\d+$/.test(asiento);
           if (!isValid) {
-            console.warn(`⚠️ Asiento inválido ignorado: ${asiento}`);
+            console.warn(`Asiento inválido ignorado: ${asiento}`);
           }
           return isValid;
         })
@@ -573,7 +563,7 @@ getPointsValueText(): string {
         .filter(asiento => {
           const isValid = /^[A-Z]\d+$/.test(asiento);
           if (!isValid) {
-            console.warn(`⚠️ Asiento inválido ignorado: ${asiento}`);
+            console.warn(`Asiento inválido ignorado: ${asiento}`);
           }
           return isValid;
         });
@@ -581,7 +571,7 @@ getPointsValueText(): string {
       return seats;
     }
     
-    console.warn('⚠️ Formato de asientos no reconocido:', typeof asientos);
+    console.warn('Formato de asientos no reconocido:', typeof asientos);
     return [];
   }
 
@@ -698,32 +688,6 @@ getPointsValueText(): string {
     return 'TMP-' + Date.now().toString();
   }
 
-  cancelarCompra(): void {
-    this.toastService.showInfo('Compra cancelada');
-    this.router.navigate(['/cart']);
-  }
-
-  getPeliculaItems(): CartItem[] {
-    return this.cartItems.filter(item => item.tipo === 'pelicula');
-  }
-
-  getBarItems(): CartItem[] {
-    return this.cartItems.filter(item => item.tipo === 'bar');
-  }
-
-  tienePeliculas(): boolean {
-    return this.getPeliculaItems().length > 0;
-  }
-
-  tieneProductosBar(): boolean {
-    return this.getBarItems().length > 0;
-  }
-
-  getCartSummary() {
-    return this.cartService.getCartSummary();
-  }
-
-  // 🆕 MÉTODOS FALTANTES PARA EL TEMPLATE
 
   /**
    * Obtener nombre para mostrar del item

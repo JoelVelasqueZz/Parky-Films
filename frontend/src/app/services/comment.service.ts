@@ -1,6 +1,5 @@
-// frontend/src/app/services/comment.service.ts - COMPLETO CON RESPUESTAS
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
+import { HttpClient,HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -22,11 +21,11 @@ export interface Comment {
   pelicula_poster?: string;
   total_likes?: number;
   total_dislikes?: number;
-  total_replies?: number; // 🆕 CONTADOR DE RESPUESTAS
+  total_replies?: number; //  CONTADOR DE RESPUESTAS
   user_reaction?: 'like' | 'dislike' | null;
 }
 
-// 🆕 INTERFAZ PARA RESPUESTAS
+//  INTERFAZ PARA RESPUESTAS
 export interface CommentReply {
   id: number;
   comentario_id: number;
@@ -57,7 +56,7 @@ export interface CreateCommentData {
   puntuacion?: number;
 }
 
-// 🆕 INTERFAZ PARA CREAR RESPUESTA
+//  INTERFAZ PARA CREAR RESPUESTA
 export interface CreateReplyData {
   contenido: string;
 }
@@ -83,122 +82,45 @@ export class CommentService {
 
   constructor(private http: HttpClient) {}
 
-  // 🔥 MÉTODO PARA OBTENER HEADERS CON TOKEN
-  private getAuthHeaders(): HttpHeaders {
-    const token = localStorage.getItem('auth_token');
-    
-    if (!token) {
-      console.warn('⚠️ No hay token de autenticación para comentarios');
-      return new HttpHeaders({
-        'Content-Type': 'application/json'
-      });
-    }
-
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    });
-  }
-
   // ==================== MÉTODOS PÚBLICOS CON AUTENTICACIÓN ====================
 
   /**
-   * 🔥 CREAR COMENTARIO CON TOKEN
+   *  CREAR COMENTARIO CON TOKEN
    */
   create(commentData: CreateCommentData): Observable<ApiResponse<Comment>> {
-    const headers = this.getAuthHeaders();
 
-    return this.http.post<ApiResponse<Comment>>(`${this.apiUrl}`, commentData, { headers });
+    return this.http.post<ApiResponse<Comment>>(`${this.apiUrl}`, commentData);
   }
 
   /**
-   * 🔥 OBTENER COMENTARIO POR ID CON TOKEN
-   */
-  getById(id: number): Observable<ApiResponse<Comment>> {
-    const headers = this.getAuthHeaders();
-    return this.http.get<ApiResponse<Comment>>(`${this.apiUrl}/${id}`, { headers });
-  }
-
-  /**
-   * OBTENER COMENTARIOS DE PELÍCULA (PÚBLICO - SIN TOKEN)
-   */
-  getByMovie(peliculaId: number, page: number = 1, limit: number = 20): Observable<ApiResponse<{
-    comentarios: Comment[];
-    estadisticas: CommentStats;
-    pagination: any;
-  }>> {
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
-
-    // Este endpoint es público, no necesita token
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/movie/${peliculaId}`, { params });
-  }
-
-  /**
-   * 🔥 OBTENER MIS COMENTARIOS CON TOKEN
-   */
-  getMyComments(page: number = 1, limit: number = 20): Observable<ApiResponse<{
-    comentarios: Comment[];
-    pagination: any;
-  }>> {
-    const headers = this.getAuthHeaders();
-    
-    let params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
-
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/user/my-comments`, { params, headers });
-  }
-
-  /**
-   * 🔥 OBTENER SUGERENCIAS DEL SISTEMA CON TOKEN
-   */
-  getSystemFeedback(page: number = 1, limit: number = 10): Observable<any> {
-    // 🔥 AGREGAR HEADERS CON TOKEN
-    const headers = this.getAuthHeaders();
-    
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
-
-    // ✅ Ruta correcta: /suggestions (ya coincide con backend)
-    return this.http.get<any>(`${this.apiUrl}/suggestions`, { params, headers });
-  }
-
-  /**
-   * 🔥 ACTUALIZAR COMENTARIO CON TOKEN
+   *  ACTUALIZAR COMENTARIO CON TOKEN
    */
   update(id: number, updateData: UpdateCommentData): Observable<ApiResponse<Comment>> {
-    const headers = this.getAuthHeaders();
-    return this.http.put<ApiResponse<Comment>>(`${this.apiUrl}/${id}`, updateData, { headers });
+    return this.http.put<ApiResponse<Comment>>(`${this.apiUrl}/${id}`, updateData);
   }
 
   /**
-   * 🔥 ELIMINAR COMENTARIO CON TOKEN
+   *  ELIMINAR COMENTARIO CON TOKEN
    */
   delete(id: number): Observable<ApiResponse<any>> {
-    const headers = this.getAuthHeaders();
-    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/${id}`, { headers });
+    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/${id}`);
   }
 
-  // ==================== 🆕 MÉTODOS DE RESPUESTAS ====================
+  // ==================== MÉTODOS DE RESPUESTAS ====================
 
   /**
-   * 🆕 CREAR RESPUESTA A COMENTARIO
+   *  CREAR RESPUESTA A COMENTARIO
    */
   createReply(commentId: number, replyData: CreateReplyData): Observable<ApiResponse<CommentReply>> {
-    const headers = this.getAuthHeaders();
 
     return this.http.post<ApiResponse<CommentReply>>(
       `${this.apiUrl}/${commentId}/replies`, 
-      replyData, 
-      { headers }
+      replyData
     );
   }
 
   /**
-   * 🆕 OBTENER RESPUESTAS DE UN COMENTARIO
+   *  OBTENER RESPUESTAS DE UN COMENTARIO
    */
   getReplies(commentId: number, page: number = 1, limit: number = 10): Observable<ApiResponse<{
     respuestas: CommentReply[];
@@ -213,57 +135,10 @@ export class CommentService {
   }
 
   /**
-   * 🆕 ELIMINAR RESPUESTA
+   *  ELIMINAR RESPUESTA
    */
   deleteReply(replyId: number): Observable<ApiResponse<any>> {
-    const headers = this.getAuthHeaders();
-    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/replies/${replyId}`, { headers });
-  }
-
-  // ==================== MÉTODOS ADMIN CON TOKEN ====================
-
-  /**
-   * Obtener todos los comentarios (admin)
-   */
-  getAllForAdmin(filters: {
-    tipo?: string;
-    estado?: string;
-    usuario_id?: number;
-    page?: number;
-    limit?: number;
-  } = {}): Observable<ApiResponse<{
-    comentarios: Comment[];
-    estadisticas: any;
-    pagination: any;
-  }>> {
-    const headers = this.getAuthHeaders();
-    
-    let params = new HttpParams();
-    
-    Object.keys(filters).forEach(key => {
-      const value = filters[key as keyof typeof filters];
-      if (value !== undefined && value !== null) {
-        params = params.set(key, value.toString());
-      }
-    });
-
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/admin/all`, { params, headers });
-  }
-
-  /**
-   * Cambiar estado del comentario (admin)
-   */
-  updateStatus(id: number, estado: string): Observable<ApiResponse<Comment>> {
-    const headers = this.getAuthHeaders();
-    return this.http.put<ApiResponse<Comment>>(`${this.apiUrl}/admin/${id}/status`, { estado }, { headers });
-  }
-
-  /**
-   * Destacar/quitar destaque de comentario (admin)
-   */
-  toggleFeatured(id: number): Observable<ApiResponse<Comment>> {
-    const headers = this.getAuthHeaders();
-    return this.http.put<ApiResponse<Comment>>(`${this.apiUrl}/admin/${id}/featured`, {}, { headers });
+    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/replies/${replyId}`);
   }
 
   // ==================== MÉTODOS AUXILIARES (SIN CAMBIOS) ====================
@@ -294,26 +169,6 @@ export class CommentService {
     });
   }
 
-  getStatusText(estado: string): string {
-    const statusMap = {
-      'activo': 'Activo',
-      'oculto': 'Oculto',
-      'moderacion': 'En moderación',
-      'rechazado': 'Rechazado'
-    };
-    return statusMap[estado as keyof typeof statusMap] || estado;
-  }
-
-  getStatusClass(estado: string): string {
-    const classMap = {
-      'activo': 'badge-success',
-      'oculto': 'badge-secondary',
-      'moderacion': 'badge-warning',
-      'rechazado': 'badge-danger'
-    };
-    return classMap[estado as keyof typeof classMap] || 'badge-secondary';
-  }
-
   getTypeText(tipo: string): string {
     const typeMap = {
       'pelicula': 'Reseña de película',
@@ -323,16 +178,7 @@ export class CommentService {
     return typeMap[tipo as keyof typeof typeMap] || tipo;
   }
 
-  getTypeIcon(tipo: 'pelicula' | 'sistema' | 'sugerencia' | string): string {
-    const iconMap: Record<'pelicula' | 'sistema' | 'sugerencia', string> = {
-      'pelicula': 'fas fa-film',
-      'sistema': 'fas fa-cog',
-      'sugerencia': 'fas fa-lightbulb'
-    };
-    return iconMap[tipo as 'pelicula' | 'sistema' | 'sugerencia'] || 'fas fa-comment';
-  }
-
-  // 🔥 MÉTODO PARA VERIFICAR SI EL USUARIO ESTÁ AUTENTICADO
+  //  MÉTODO PARA VERIFICAR SI EL USUARIO ESTÁ AUTENTICADO
   isAuthenticated(): boolean {
     const token = localStorage.getItem('auth_token');
     const isAuth = localStorage.getItem('is_authenticated') === 'true';
@@ -340,24 +186,8 @@ export class CommentService {
     return !!(token && isAuth);
   }
 
-  getUserComments(page: number = 1, limit: number = 10): Observable<any> {
-    // 🔥 AGREGAR HEADERS CON TOKEN
-    const headers = this.getAuthHeaders();
-    
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
-
-    return this.http.get<any>(`${this.apiUrl}/user/my-comments`, { params, headers });
-  }
-
   addReaction(commentId: number, tipo: 'like' | 'dislike'): Observable<ApiResponse<any>> {
-    const headers = this.getAuthHeaders();
-    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${commentId}/reactions`, { tipo }, { headers });
-  }
-
-  getReactionStats(commentId: number): Observable<ApiResponse<any>> {
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/${commentId}/reactions`);
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${commentId}/reactions`, { tipo });
   }
 
   getByMovieWithReactions(peliculaId: number, page: number = 1, limit: number = 20): Observable<ApiResponse<any>> {
@@ -365,25 +195,19 @@ export class CommentService {
       .set('page', page.toString())
       .set('limit', limit.toString());
 
-    // Si hay usuario logueado, enviar token para obtener sus reacciones
-    const headers = this.isAuthenticated() ? this.getAuthHeaders() : new HttpHeaders();
-
     return this.http.get<ApiResponse<any>>(`${this.apiUrl}/movie/${peliculaId}/with-reactions`, { 
-      params, 
-      headers 
+      params 
     });
   }
 
   getMyCommentsWithReactions(page: number = 1, limit: number = 20): Observable<ApiResponse<any>> {
-    const headers = this.getAuthHeaders();
     
     let params = new HttpParams()
       .set('page', page.toString())
       .set('limit', limit.toString());
 
     return this.http.get<ApiResponse<any>>(`${this.apiUrl}/user/my-comments-with-reactions`, { 
-      params, 
-      headers 
+      params 
     });
   }
 
@@ -392,12 +216,8 @@ export class CommentService {
       .set('page', page.toString())
       .set('limit', limit.toString());
 
-    // Si hay usuario logueado, enviar token para obtener sus reacciones
-    const headers = this.isAuthenticated() ? this.getAuthHeaders() : new HttpHeaders();
-
     return this.http.get<any>(`${this.apiUrl}/suggestions-with-reactions`, { 
-      params, 
-      headers 
+      params 
     });
   }
 

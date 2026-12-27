@@ -1,6 +1,5 @@
-// src/app/components/admin/admin-logs/admin-logs.component.ts
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { LogsService, ActivityLog, OrderLog, UserLog, ErrorLog, SystemStats } from '../../../services/logs.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { LogsService,ActivityLog,OrderLog,UserLog,ErrorLog,SystemStats } from '../../../services/logs.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
 import { Router } from '@angular/router';
@@ -240,7 +239,7 @@ trackError(index: number, error: ErrorLog): any {
     // =========================== HEADER ===========================
     // Título principal
     doc.setFontSize(20);
-    doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
+    doc.setFont('helvetica', 'bold');
     doc.text('REPORTE DE LOGS DEL SISTEMA', pageWidth / 2, yPosition, { align: 'center' });
     
     yPosition += 10;
@@ -249,7 +248,7 @@ trackError(index: number, error: ErrorLog): any {
     
     yPosition += 15;
     doc.setFontSize(12);
-    doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+    doc.setFont('helvetica', 'normal');
     doc.text(`Fecha: ${fechaReporte} | Hora: ${horaReporte}`, pageWidth / 2, yPosition, { align: 'center' });
     
     // Línea separadora
@@ -260,11 +259,11 @@ trackError(index: number, error: ErrorLog): any {
     // =========================== ESTADÍSTICAS ===========================
     if (this.estadisticasSistema) {
       doc.setFontSize(14);
-      doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
-      doc.text('ESTADISTICAS DEL SISTEMA', margin, yPosition);  // ✅ Sin emojis para evitar problemas
+      doc.setFont('helvetica', 'bold');
+      doc.text('ESTADISTICAS DEL SISTEMA', margin, yPosition);  //  Sin emojis para evitar problemas
       yPosition += 15;
 
-      doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
 
       // Primera fila de estadísticas
@@ -292,15 +291,15 @@ trackError(index: number, error: ErrorLog): any {
       }
 
       doc.setFontSize(14);
-      doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'bold');
       doc.text(`ACTIVIDAD RECIENTE (${this.actividadReciente.length} eventos)`, margin, yPosition);
       yPosition += 15;
 
-      doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
 
       // Encabezados de tabla
-      doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'bold');
       doc.text('Tipo', margin, yPosition);
       doc.text('Descripcion', margin + 30, yPosition);
       doc.text('Fecha', margin + 120, yPosition);
@@ -309,7 +308,7 @@ trackError(index: number, error: ErrorLog): any {
       // Línea bajo encabezados
       doc.line(margin, yPosition - 3, pageWidth - margin, yPosition - 3);
 
-      doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'normal');
       
       // Mostrar primeros 8 elementos de actividad
       this.actividadReciente.slice(0, 8).forEach((actividad) => {
@@ -342,15 +341,15 @@ trackError(index: number, error: ErrorLog): any {
       }
 
       doc.setFontSize(14);
-      doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'bold');
       doc.text(`ORDENES RECIENTES (${this.logsOrdenes.length} ordenes)`, margin, yPosition);
       yPosition += 15;
 
-      doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
 
       // Encabezados
-      doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'bold');
       doc.text('ID', margin, yPosition);
       doc.text('Cliente', margin + 35, yPosition);
       doc.text('Total', margin + 85, yPosition);
@@ -359,7 +358,7 @@ trackError(index: number, error: ErrorLog): any {
       yPosition += 8;
 
       doc.line(margin, yPosition - 3, pageWidth - margin, yPosition - 3);
-      doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'normal');
 
       // Mostrar primeras 8 órdenes
       this.logsOrdenes.slice(0, 8).forEach((orden) => {
@@ -393,15 +392,15 @@ trackError(index: number, error: ErrorLog): any {
       }
 
       doc.setFontSize(14);
-      doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'bold');
       doc.text(`USUARIOS RECIENTES (${this.logsUsuarios.length} usuarios)`, margin, yPosition);
       yPosition += 15;
 
-      doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
 
       // Encabezados
-      doc.setFont('helvetica', 'bold');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'bold');
       doc.text('ID', margin, yPosition);
       doc.text('Nombre', margin + 20, yPosition);
       doc.text('Email', margin + 60, yPosition);
@@ -410,7 +409,7 @@ trackError(index: number, error: ErrorLog): any {
       yPosition += 8;
 
       doc.line(margin, yPosition - 3, pageWidth - margin, yPosition - 3);
-      doc.setFont('helvetica', 'normal');  // ✅ Cambio aquí
+      doc.setFont('helvetica', 'normal');
 
       // Mostrar primeros 8 usuarios
       this.logsUsuarios.slice(0, 8).forEach((usuario) => {

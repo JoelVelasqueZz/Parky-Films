@@ -1,5 +1,4 @@
-// frontend/src/app/components/suggestions/suggestions.component.ts
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -11,9 +10,6 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: ['./suggestions.component.css']
 })
 export class SuggestionsComponent implements OnInit {
-
-  // Estado del componente
-  loading = false;
   currentUser: any = null;
 
   constructor(

@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { trigger, transition, style, animate } from '@angular/animations';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { trigger,transition,style,animate } from '@angular/animations';
 import { Subscription } from 'rxjs';
-import { ToastService, Toast } from '../../services/toast.service';
+import { ToastService,Toast } from '../../services/toast.service';
 
 @Component({
   selector: 'app-toast',

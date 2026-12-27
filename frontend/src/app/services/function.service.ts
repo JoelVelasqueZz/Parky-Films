@@ -1,23 +1,22 @@
-// src/app/services/function.service.ts - VERSIÓN CORREGIDA
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { Observable,of,throwError } from 'rxjs';
+import { map,catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FunctionService {
-  // 🔧 CORRECCIÓN PRINCIPAL: URL construida de forma segura
+  //   URL construida de forma segura
   private readonly API_URL: string;
 
   constructor(private http: HttpClient) {
-    // 🔧 CONSTRUCCIÓN SEGURA DE URL
+    //  CONSTRUCCIÓN SEGURA DE URL
     this.API_URL = this.buildApiUrl();
   }
 
-  // 🔧 MÉTODO NUEVO: Construir URL de API de forma segura
+  //  Construir URL de API de forma segura
   private buildApiUrl(): string {
     if (!environment.apiUrl) {
       throw new Error('API URL no configurada en environment');
@@ -31,17 +30,17 @@ export class FunctionService {
     return baseUrl; // No agregamos /functions aquí porque se agrega en cada método
   }
 
-  // ==================== MÉTODOS PÚBLICOS CORREGIDOS ====================
+  // ==================== MÉTODOS PÚBLICOS ====================
 
   /**
-   * 🔧 CORREGIDO: Obtener todas las funciones
+   *   Obtener todas las funciones
    */
   getAllFunctions(): Observable<FuncionCine[]> {
     const url = `${this.API_URL}/functions`;
 
     return this.http.get<any>(url).pipe(
       map(response => {
-        // 🔧 MANEJO INTELIGENTE DE RESPUESTA
+        //  MANEJO INTELIGENTE DE RESPUESTA
         let functions: any[] = [];
         
         if (Array.isArray(response)) {
@@ -49,19 +48,19 @@ export class FunctionService {
         } else if (response && response.data && Array.isArray(response.data)) {
           functions = response.data;
         } else {
-          console.warn('⚠️ Formato de respuesta inesperado:', response);
+          console.warn('Formato de respuesta inesperado:', response);
           functions = [];
         }
         
         return functions.map((func: any) => this.convertApiToLocal(func));
       }),
       catchError(error => {
-        console.error('❌ Error al obtener funciones:', error);
-        console.error('❌ URL que falló:', url);
+        console.error('Error al obtener funciones:', error);
+        console.error('URL que falló:', url);
         
-        // 🔧 LOG DE DIAGNÓSTICO
+        //  LOG DE DIAGNÓSTICO
         if (error.status === 0) {
-          console.error('🚫 CONEXIÓN RECHAZADA - Verificar backend y CORS');
+          console.error('CONEXIÓN RECHAZADA - Verificar backend y CORS');
         }
         
         return of([]);
@@ -70,14 +69,14 @@ export class FunctionService {
   }
 
   /**
-   * 🔧 CORREGIDO: Obtener funciones por película
+   *   Obtener funciones por película
    */
   getFunctionsByMovie(peliculaId: number): Observable<FuncionCine[]> {
     const url = `${this.API_URL}/functions/movie/${peliculaId}`;
 
     return this.http.get<any>(url).pipe(
       map(response => {
-        // 🔧 MANEJO INTELIGENTE DE RESPUESTA
+        //  MANEJO INTELIGENTE DE RESPUESTA
         let functions: any[] = [];
         
         if (Array.isArray(response)) {
@@ -91,15 +90,15 @@ export class FunctionService {
         return functions.map((func: any) => this.convertApiToLocal(func));
       }),
       catchError(error => {
-        console.error('❌ Error al obtener funciones por película:', error);
-        console.error('❌ URL que falló:', url);
+        console.error('Error al obtener funciones por película:', error);
+        console.error('URL que falló:', url);
         return of([]);
       })
     );
   }
 
   /**
-   * 🔧 CORREGIDO: Obtener función por ID
+   *   Obtener función por ID
    */
   getFunctionById(funcionId: string): Observable<FuncionCine | null> {
     const url = `${this.API_URL}/functions/${funcionId}`;
@@ -109,7 +108,7 @@ export class FunctionService {
         if (response && response.success && response.data) {
           return this.convertApiToLocal(response.data);
         } else if (response && !response.success) {
-          console.warn('⚠️ Función no encontrada o inactiva');
+          console.warn('Función no encontrada o inactiva');
           return null;
         } else if (response) {
           // Si la respuesta es directamente los datos
@@ -119,49 +118,19 @@ export class FunctionService {
         return null;
       }),
       catchError(error => {
-        console.error('❌ Error al obtener función:', error);
-        console.error('❌ URL que falló:', url);
+        console.error('Error al obtener función:', error);
+        console.error('URL que falló:', url);
         return of(null);
       })
     );
   }
 
-  /**
-   * 🔧 CORREGIDO: Obtener funciones por fecha
-   */
-  getFunctionsByDate(fecha: string): Observable<FuncionCine[]> {
-    const url = `${this.API_URL}/functions/date/${fecha}`;
-
-    return this.http.get<any>(url).pipe(
-      map(response => {
-        // 🔧 MANEJO INTELIGENTE DE RESPUESTA
-        let functions: any[] = [];
-        
-        if (Array.isArray(response)) {
-          functions = response;
-        } else if (response && response.data && Array.isArray(response.data)) {
-          functions = response.data;
-        } else {
-          functions = [];
-        }
-        
-        return functions.map((func: any) => this.convertApiToLocal(func));
-      }),
-      catchError(error => {
-        console.error('❌ Error al obtener funciones por fecha:', error);
-        console.error('❌ URL que falló:', url);
-        return of([]);
-      })
-    );
-  }
-
-  // ==================== MÉTODOS ADMIN CORREGIDOS ====================
+  // ==================== MÉTODOS ADMIN ====================
 
   /**
-   * 🔧 CORREGIDO: Crear nueva función (solo admin)
+   *   Crear nueva función (solo admin)
    */
   createFunction(funcionData: CreateFunctionData): Observable<boolean> {
-    const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/functions`;
     
     const body = {
@@ -174,7 +143,7 @@ export class FunctionService {
       asientosDisponibles: funcionData.asientosDisponibles || 50
     };
 
-    return this.http.post<any>(url, body, { headers }).pipe(
+    return this.http.post<any>(url, body).pipe(
       map(response => {
         if (response && response.success) {
           return true;
@@ -183,24 +152,23 @@ export class FunctionService {
           return true;
         }
         
-        console.warn('⚠️ Respuesta inesperada al crear función:', response);
+        console.warn('Respuesta inesperada al crear función:', response);
         return false;
       }),
       catchError(error => {
-        console.error('❌ Error al crear función:', error);
+        console.error('Error al crear función:', error);
         return throwError(() => error);
       })
     );
   }
 
   /**
-   * 🔧 CORREGIDO: Actualizar función (solo admin)
+   *   Actualizar función (solo admin)
    */
   updateFunction(funcionId: string, funcionData: Partial<CreateFunctionData>): Observable<boolean> {
-    const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/functions/${funcionId}`;
 
-    return this.http.put<any>(url, funcionData, { headers }).pipe(
+    return this.http.put<any>(url, funcionData).pipe(
       map(response => {
         if (response && response.success) {
           return true;
@@ -212,20 +180,19 @@ export class FunctionService {
         return false;
       }),
       catchError(error => {
-        console.error('❌ Error al actualizar función:', error);
+        console.error('Error al actualizar función:', error);
         return throwError(() => error);
       })
     );
   }
 
   /**
-   * 🔧 CORREGIDO: Eliminar función (solo admin)
+   *   Eliminar función (solo admin)
    */
   deleteFunction(funcionId: string): Observable<boolean> {
-    const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/functions/${funcionId}`;
 
-    return this.http.delete<any>(url, { headers }).pipe(
+    return this.http.delete<any>(url).pipe(
       map(response => {
         if (response && response.success) {
           return true;
@@ -237,17 +204,17 @@ export class FunctionService {
         return false;
       }),
       catchError(error => {
-        console.error('❌ Error al eliminar función:', error);
-        console.error('❌ URL que falló:', url);
+        console.error('Error al eliminar función:', error);
+        console.error('URL que falló:', url);
         return of(false);
       })
     );
   }
 
-  // ==================== MÉTODOS DE ASIENTOS CORREGIDOS ====================
+  // ==================== MÉTODOS DE ASIENTOS ====================
 
   /**
-   * 🔧 CORREGIDO: Obtener asientos de una función
+   *   Obtener asientos de una función
    */
   getSeatsForFunction(funcionId: string): Observable<any> {
     const url = `${this.API_URL}/functions/${funcionId}/seats`;
@@ -267,86 +234,11 @@ export class FunctionService {
         return { success: false, data: [] };
       }),
       catchError(error => {
-        console.error('❌ Error al obtener asientos:', error);
-        console.error('❌ URL que falló:', url);
+        console.error('Error al obtener asientos:', error);
+        console.error('URL que falló:', url);
         return of({ success: false, data: [] });
       })
     );
-  }
-
-  /**
-   * 🔧 CORREGIDO: Reservar asientos (usuario autenticado)
-   */
-  reserveSeats(funcionId: string, seatIds: number[]): Observable<boolean> {
-    const headers = this.getAuthHeaders();
-    const url = `${this.API_URL}/functions/${funcionId}/seats/reserve`;
-    const body = { seatIds };
-
-    return this.http.post<any>(url, body, { headers }).pipe(
-      map(response => {
-        if (response && response.success) {
-          return true;
-        } else if (response && !response.hasOwnProperty('success')) {
-          // Si no hay campo 'success', asumir que fue exitosa
-          return true;
-        }
-        
-        return false;
-      }),
-      catchError(error => {
-        console.error('❌ Error al reservar asientos:', error);
-        console.error('❌ URL que falló:', url);
-        return of(false);
-      })
-    );
-  }
-
-  /**
-   * 🔧 CORREGIDO: Liberar asientos (usuario autenticado)
-   */
-  releaseSeats(funcionId: string, seatIds: number[]): Observable<boolean> {
-    const headers = this.getAuthHeaders();
-    const url = `${this.API_URL}/functions/${funcionId}/seats/release`;
-    const body = { seatIds };
-
-    return this.http.post<any>(url, body, { headers }).pipe(
-      map(response => {
-        if (response && response.success) {
-          return true;
-        } else if (response && !response.hasOwnProperty('success')) {
-          // Si no hay campo 'success', asumir que fue exitosa
-          return true;
-        }
-        
-        return false;
-      }),
-      catchError(error => {
-        console.error('❌ Error al liberar asientos:', error);
-        console.error('❌ URL que falló:', url);
-        return of(false);
-      })
-    );
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  /**
-   * 🔧 MEJORADO: Obtener headers con token de autenticación
-   */
-  private getAuthHeaders(): HttpHeaders {
-    const token = localStorage.getItem('auth_token');
-    
-    if (!token) {
-      console.warn('⚠️ No hay token de autenticación para FunctionService');
-      return new HttpHeaders({
-        'Content-Type': 'application/json'
-      });
-    }
-
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    });
   }
 
   /**
@@ -403,28 +295,6 @@ export class FunctionService {
   }
 
   /**
-   * Agrupar funciones por fecha
-   */
-  groupFunctionsByDate(funciones: FuncionCine[]): { [fecha: string]: FuncionCine[] } {
-    return funciones.reduce((groups, funcion) => {
-      const fecha = funcion.fecha;
-      if (!groups[fecha]) {
-        groups[fecha] = [];
-      }
-      groups[fecha].push(funcion);
-      return groups;
-    }, {} as { [fecha: string]: FuncionCine[] });
-  }
-
-  /**
-   * Obtener fechas disponibles
-   */
-  getAvailableDates(funciones: FuncionCine[]): string[] {
-    const fechas = [...new Set(funciones.map(f => f.fecha))];
-    return fechas.sort();
-  }
-
-  /**
    * Formatear precio para mostrar
    */
   formatPrice(precio: number): string {
@@ -443,13 +313,6 @@ export class FunctionService {
       month: 'long',
       day: 'numeric'
     });
-  }
-
-  /**
-   * Formatear hora para mostrar
-   */
-  formatTimeForDisplay(hora: string): string {
-    return hora; // Ya está en formato HH:mm
   }
 }
 

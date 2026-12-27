@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener } from '@angular/core';
+import { Directive,ElementRef,HostListener } from '@angular/core';
 
 /** Si un póster o una foto no carga, muestra la marca en vez del icono de imagen rota. */
 @Directive({ selector: 'img.poster, img[appImagen]', standalone: false })

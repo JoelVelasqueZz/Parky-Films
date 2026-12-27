@@ -1,15 +1,13 @@
-// src/app/components/admin/admin-coming-soon/admin-coming-soon.component.ts
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule,ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router,ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { MovieService, ProximoEstreno } from '../../../services/movie.service';
-import { AdminService } from '../../../services/admin.service';
+import { MovieService,ProximoEstreno } from '../../../services/movie.service';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 
@@ -85,7 +83,6 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
 
   constructor(
     private movieService: MovieService,
-    private adminService: AdminService,
     private authService: AuthService,
     private toastService: ToastService,
     private router: Router,

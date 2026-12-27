@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MovieService, Pelicula } from '../../services/movie.service';
-import { FunctionService, FuncionCine } from '../../services/function.service';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute,Router } from '@angular/router';
+import { MovieService,Pelicula } from '../../services/movie.service';
+import { FunctionService,FuncionCine } from '../../services/function.service';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
 import { AuthService } from '../../services/auth.service';
@@ -66,7 +66,7 @@ export class TicketPurchaseComponent implements OnInit {
           }
         },
         error: (error) => {
-          console.error('❌ Error al cargar película:', error);
+          console.error('Error al cargar película:', error);
           this.errorConexion = true;
           this.cargando = false;
           this.toastService.showError('Error al cargar la película');
@@ -102,7 +102,7 @@ export class TicketPurchaseComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('❌ Error al cargar funciones:', error);
+        console.error('Error al cargar funciones:', error);
         this.cargandoFunciones = false;
         this.cargando = false;
         this.errorConexion = true;
@@ -152,7 +152,7 @@ private generarAsientosAutomaticos(cantidad: number): string[] {
     }
   }
 
-  // 🔧 MÉTODO CORREGIDO: Agregar al carrito en lugar de ir directo a seat-selection
+  //  Agregar al carrito en lugar de ir directo a seat-selection
   agregarAlCarritoDirecto(): void {
   if (!this.pelicula || !this.funcionSeleccionada) {
     console.error('Faltan datos para proceder');
@@ -203,14 +203,14 @@ private generarAsientosAutomaticos(cantidad: number): string[] {
       }
     },
     error: (error) => {
-      console.error('❌ Error agregando al carrito:', error);
+      console.error('Error agregando al carrito:', error);
       this.agregandoCarrito = false;
       this.toastService.showError('Error al agregar al carrito');
     }
   });
 }
 
-  // 🆕 NUEVO MÉTODO: Mostrar opciones después de agregar al carrito
+  //   Mostrar opciones después de agregar al carrito
   private mostrarOpcionesPostAgregarCarrito(): void {
     // Mostrar toast con botones de acción
     setTimeout(() => {
@@ -246,7 +246,7 @@ seleccionarAsientos(): void {
     return;
   }
 
-  // 🆕 NAVEGACIÓN CORRECTA: Ir a seat-selection
+  //  NAVEGACIÓN CORRECTA: Ir a seat-selection
   this.router.navigate([
     '/seat-selection', 
     this.peliculaId, 
@@ -254,7 +254,7 @@ seleccionarAsientos(): void {
     this.cantidadEntradas
   ]);
 }
-  // 🆕 NUEVO MÉTODO: Ir directo al checkout
+  //   Ir directo al checkout
   comprarAhora(): void {
     if (!this.pelicula || !this.funcionSeleccionada) {
       this.toastService.showError('Por favor selecciona una función');
@@ -289,7 +289,7 @@ seleccionarAsientos(): void {
         }
       },
       error: (error) => {
-        console.error('❌ Error:', error);
+        console.error('Error:', error);
         this.agregandoCarrito = false;
         this.toastService.showError('Error al procesar la compra');
       }
@@ -378,7 +378,7 @@ seleccionarAsientos(): void {
     return Math.min(a, b);
   }
 
-  // 🆕 NUEVOS MÉTODOS AUXILIARES
+  //   MÉTODOS AUXILIARES
 
   /**
    * Verificar si ya está en el carrito

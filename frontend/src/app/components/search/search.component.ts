@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
-import { Pelicula, MovieService } from '../../services/movie.service';
+import { Pelicula,MovieService } from '../../services/movie.service';
 
 @Component({
   selector: 'app-search',
@@ -22,7 +22,7 @@ export class SearchComponent implements OnInit {
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    private movieService: MovieService // ✅ Solo usar MovieService
+    private movieService: MovieService //  Solo usar MovieService
   ) {}
 
   ngOnInit(): void {
@@ -56,15 +56,15 @@ export class SearchComponent implements OnInit {
       // Log para debugging
     },
     error: (error) => {
-      console.error('❌ Error en búsqueda desde BD:', error);
+      console.error('Error en búsqueda desde BD:', error);
       
       // Manejar diferentes tipos de errores
       if (error.status === 0) {
-        console.error('🚫 Error de conexión - servidor no disponible');
+        console.error('Error de conexión - servidor no disponible');
       } else if (error.status >= 500) {
-        console.error('💥 Error del servidor');
+        console.error('Error del servidor');
       } else {
-        console.error('⚠️ Error de búsqueda:', error.message);
+        console.error('Error de búsqueda:', error.message);
       }
       
       this.peliculas = [];
@@ -74,13 +74,6 @@ export class SearchComponent implements OnInit {
     }
   });
 }
-
-  /**
-   * Reintentar búsqueda
-   */
-  reintentarBusqueda(): void {
-    this.buscarPeliculas();
-  }
   
   /**
    * Ver película usando el ID correcto
@@ -107,21 +100,5 @@ export class SearchComponent implements OnInit {
    */
   scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  /**
-   * Obtener mensaje de estado
-   */
-  getStatusMessage(): string {
-    if (this.buscando) return 'Buscando...';
-    if (this.peliculas.length === 0) return 'No se encontraron resultados';
-    return `${this.peliculas.length} resultado(s) encontrado(s)`;
-  }
-
-  /**
-   * Mostrar advertencia de conexión
-   */
-  showConnectionWarning(): boolean {
-    return !this.usingApi && this.errorBusqueda;
   }
 }

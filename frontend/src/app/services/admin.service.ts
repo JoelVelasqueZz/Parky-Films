@@ -1,11 +1,8 @@
-// admin.service.ts - CORREGIDO SIN LOGS EXCESIVOS
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
-import { map, catchError, tap } from 'rxjs/operators';
-import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import { MovieService, Pelicula } from './movie.service';
-import { UserService } from './user.service';
-import { AuthService, Usuario } from './auth.service';
+import { Observable,of,throwError } from 'rxjs';
+import { map,catchError,tap } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { MovieService,Pelicula } from './movie.service';
 import { environment } from '../../environments/environment';
 
 // Interfaces (mantener todas las existentes)
@@ -141,9 +138,6 @@ const SIN_DATOS_BAR: BarStats = {
 export class AdminService {
   private readonly API_URL = environment.apiUrl;
   
-  private peliculasSubject = new BehaviorSubject<Pelicula[]>([]);
-  public peliculas$ = this.peliculasSubject.asObservable();
-  
   // Cache para estadísticas
   private statsCache: AdminStats | null = null;
   private barStatsCache: BarStats | null = null;
@@ -155,20 +149,14 @@ export class AdminService {
 
   constructor(
     private http: HttpClient,
-    private movieService: MovieService,
-    private userService: UserService,
-    private authService: AuthService
+    private movieService: MovieService
   ) {
   }
 
   // ==================== MÉTODOS DE LOG CONTROLADOS ====================
 
   private verificarBackend(): Observable<boolean> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json'
-    });
-
-    return this.http.get<any>(`${this.API_URL}/health`, { headers }).pipe(
+    return this.http.get<any>(`${this.API_URL}/health`).pipe(
       map(() => true),
       catchError(() => of(false))
     );
@@ -181,10 +169,8 @@ export class AdminService {
     if (this.statsCache && (Date.now() - this.lastStatsUpdate) < this.CACHE_DURATION) {
       return of(this.statsCache);
     }
-
-    const headers = this.getAuthHeaders();
     
-    return this.http.get<any>(`${this.API_URL}/admin/stats`, { headers }).pipe(
+    return this.http.get<any>(`${this.API_URL}/admin/stats`).pipe(
       map(response => {
         if (response.success && response.source === 'database') {
           this.statsCache = response.data;
@@ -194,16 +180,16 @@ export class AdminService {
         throw new Error('Respuesta inválida del servidor');
       }),
       catchError(error => {
-        console.error('❌ Error al obtener estadísticas:', error);
+        console.error('Error al obtener estadísticas:', error);
         return throwError(() => error);
       })
     );
   }
 
-  // ==================== MÉTODOS DEL BAR (CORREGIDOS) ====================
+  // ==================== MÉTODOS DEL BAR ====================
 
   getBarStats(): BarStats {
-    // 🔧 FIX: Verificar cache SIN log repetitivo
+    //   Verificar cache SIN log repetitivo
     if (this.barStatsCache && (Date.now() - this.lastStatsUpdate) < this.CACHE_DURATION) {
       return this.barStatsCache;
     }
@@ -236,9 +222,8 @@ export class AdminService {
   }
 
   getBarStatsObservable(): Observable<BarStats> {
-    const headers = this.getAuthHeaders();
     
-    return this.http.get<any>(`${this.API_URL}/admin/bar-stats`, { headers }).pipe(
+    return this.http.get<any>(`${this.API_URL}/admin/bar-stats`).pipe(
       map(response => {
         if (response.success && response.source === 'database') {
           this.barStatsCache = response.data;
@@ -248,7 +233,7 @@ export class AdminService {
         throw new Error('Respuesta inválida del servidor');
       }),
       catchError(error => {
-        console.error('❌ Error al obtener estadísticas del bar:', error);
+        console.error('Error al obtener estadísticas del bar:', error);
         return throwError(() => error);
       })
     );
@@ -298,21 +283,8 @@ export class AdminService {
     );
   }
 
-  buscarPeliculas(termino: string): Observable<Pelicula[]> {
-    return this.movieService.buscarPeliculas(termino);
-  }
-
   validatePeliculaData(pelicula: Partial<Pelicula>): { valid: boolean; errors: string[] } {
     return this.movieService.validatePeliculaData(pelicula);
-  }
-
-  refreshStats(): Observable<AdminStats> {
-    this.invalidateCache();
-    return this.getAdminStats();
-  }
-
-  isAdminUser(): boolean {
-    return this.authService.isAdmin();
   }
 
   checkDatabaseConnection(): Observable<boolean> {
@@ -329,20 +301,5 @@ export class AdminService {
         lastUpdate: new Date().toISOString()
       }))
     );
-  }
-
-  private getAuthHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    
-    if (!token) {
-      return new HttpHeaders({
-        'Content-Type': 'application/json'
-      });
-    }
-
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    });
   }
 }
