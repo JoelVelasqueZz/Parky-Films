@@ -1,4 +1,4 @@
-const BarProduct = require('../../models/BarProduct');
+const BarProduct = require('./bar.repository');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
 
 const productoNoEncontrado = (res) => res.status(404).json({ success: false, message: 'Producto no encontrado' });

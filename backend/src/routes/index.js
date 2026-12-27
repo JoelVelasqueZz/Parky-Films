@@ -54,7 +54,7 @@ router.use('/history', require('../modules/history/history.routes'));
 router.use('/coming-soon', require('../modules/coming-soon/coming-soon.routes'));
 
 // Rutas de productos del bar
-router.use('/bar', require('./bar'));
+router.use('/bar', require('../modules/bar/bar.routes'));
 
 // ==================== RUTAS DE ÓRDENES Y PUNTOS ====================
 // Rutas de órdenes y checkout
