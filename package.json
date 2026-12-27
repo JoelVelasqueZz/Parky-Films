@@ -14,22 +14,21 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:api": "npm --prefix backend run test:api --",
-    "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
+    "test:ci": "ng test --watch=false --browsers=ChromiumHeadless"
   },
   "private": true,
   "engines": {
-    "node": ">=20.11.1",
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
     "npm": ">=8.0.0"
   },
   "dependencies": {
-    "@angular/animations": "^19.2.25",
-    "@angular/common": "^19.2.25",
-    "@angular/compiler": "^19.2.25",
-    "@angular/core": "^19.2.25",
-    "@angular/forms": "^19.2.25",
-    "@angular/platform-browser": "^19.2.25",
-    "@angular/platform-browser-dynamic": "^19.2.25",
-    "@angular/router": "^19.2.25",
+    "@angular/animations": "^22.3.4",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "rxjs": "~7.8.0",
@@ -37,16 +36,12 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^19.2.27",
-    "@angular/cli": "^19.2.27",
-    "@angular/compiler-cli": "^19.2.25",
-    "@types/jasmine": "~5.1.0",
-    "jasmine-core": "~5.6.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~5.7.2"
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.66.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

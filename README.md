@@ -24,14 +24,14 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | Angular 19, TypeScript, Bootstrap 5 |
+| Frontend | Angular 22, TypeScript, Bootstrap 5 |
 | Backend | Node.js, Express, JWT, Passport (Google), Nodemailer |
 | Base de datos | PostgreSQL 17 en Docker |
 | Correo | Gmail/SMTP (recuperación de contraseña) y EmailJS (confirmación de compra) |
 
 ## Probarlo en tu computador
 
-Necesitas **Node.js 20.11.1 o superior** y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
+Necesitas **Node.js 22.22.3 o superior** (también sirven la 24, desde la 24.15, y la 26) y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
 
 ### 1. Descargar e instalar
 
@@ -94,7 +94,8 @@ Más detalles de la base, las migraciones y los scripts en [`backend/db/README.m
 ## Pruebas y compilación
 
 ```bash
-npm run test:ci             # pruebas de Angular (necesita Chrome)
+npx playwright install chromium   # solo la primera vez: navegador de las pruebas de Angular
+npm run test:ci             # pruebas de Angular
 npm --prefix backend test   # pruebas del backend
 npm run test:api            # pruebas de la API (necesita Docker; usa una base temporal)
 npm run build               # compilación optimizada

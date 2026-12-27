@@ -1,42 +1,53 @@
 <section class="pagina">
 
   <div class="pagina-titulo">
-    <h1>Próximos estrenos <span class="cuenta-total" *ngIf="estrenos.length">{{ estrenos.length }}</span></h1>
-    <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary" (click)="irAAdminComingSoon()">Administrar estrenos</button>
+    <h1>Próximos estrenos @if (estrenos.length) {
+      <span class="cuenta-total">{{ estrenos.length }}</span>
+    }</h1>
+    @if (authService.isAdmin()) {
+      <button class="btn btn-outline-secondary" (click)="irAAdminComingSoon()">Administrar estrenos</button>
+    }
   </div>
 
   <!-- El más cercano -->
-  <article class="proximo sala" *ngIf="proximo as e" [appTono]="e.poster">
-    <a class="proximo-poster" appViajaPoster (click)="verDetalles(e)" tabindex="-1" aria-hidden="true"><img class="poster" [src]="e.poster" alt=""></a>
-    <div class="proximo-cuerpo">
-      <p class="cuenta-atras">{{ cuentaAtras(e.fechaEstreno) }}</p>
-      <h2>{{ e.titulo }}</h2>
-      <p class="proximo-meta"><span>{{ formatearFecha(e.fechaEstreno) }}</span><span>{{ e.genero }}</span><span>{{ e.duracion }}</span></p>
-      <p class="proximo-sinopsis">{{ e.sinopsis }}</p>
-      <button type="button" class="btn btn-primary btn-lg" (click)="verDetalles(e)">Ver tráiler</button>
-    </div>
-  </article>
+  @if (proximo; as e) {
+    <article class="proximo sala" [appTono]="e.poster">
+      <a class="proximo-poster" appViajaPoster (click)="verDetalles(e)" tabindex="-1" aria-hidden="true"><img class="poster" [src]="e.poster" alt=""></a>
+      <div class="proximo-cuerpo">
+        <p class="cuenta-atras">{{ cuentaAtras(e.fechaEstreno) }}</p>
+        <h2>{{ e.titulo }}</h2>
+        <p class="proximo-meta"><span>{{ formatearFecha(e.fechaEstreno) }}</span><span>{{ e.genero }}</span><span>{{ e.duracion }}</span></p>
+        <p class="proximo-sinopsis">{{ e.sinopsis }}</p>
+        <button type="button" class="btn btn-primary btn-lg" (click)="verDetalles(e)">Ver tráiler</button>
+      </div>
+    </article>
+  }
 
   <!-- Calendario por mes -->
-  <section class="mes" *ngFor="let mes of mesesOrdenados" [attr.aria-label]="mes">
-    <h2 class="mes-titulo">{{ partesMes(mes).nombre }} <span>{{ partesMes(mes).anio }}</span></h2>
+  @for (mes of mesesOrdenados; track mes) {
+    <section class="mes" [attr.aria-label]="mes">
+      <h2 class="mes-titulo">{{ partesMes(mes).nombre }} <span>{{ partesMes(mes).anio }}</span></h2>
+      <div class="estrenos">
+        @for (estreno of estrenosPorMes[mes]; track estreno) {
+          <article class="estreno">
+            <a class="peli-marco" appViajaPoster (click)="verDetalles(estreno)" (keydown.enter)="verDetalles(estreno)" tabindex="0" role="link"
+              [attr.aria-label]="estreno.titulo + ', se estrena el ' + formatearFecha(estreno.fechaEstreno)">
+              <img class="poster" [src]="estreno.poster" alt="" loading="lazy">
+              <span class="hoja-dia" aria-hidden="true"><small>{{ diaSemana(estreno.fechaEstreno) }}</small>{{ diaDelMes(estreno.fechaEstreno) }}</span>
+            </a>
+            <h3 class="peli-titulo">{{ estreno.titulo }}</h3>
+            <p class="peli-datos"><span>{{ estreno.genero }}, {{ estreno.duracion }}</span></p>
+          </article>
+        }
+      </div>
+    </section>
+  }
 
-    <div class="estrenos">
-      <article class="estreno" *ngFor="let estreno of estrenosPorMes[mes]">
-        <a class="peli-marco" appViajaPoster (click)="verDetalles(estreno)" (keydown.enter)="verDetalles(estreno)" tabindex="0" role="link"
-           [attr.aria-label]="estreno.titulo + ', se estrena el ' + formatearFecha(estreno.fechaEstreno)">
-          <img class="poster" [src]="estreno.poster" alt="" loading="lazy">
-          <span class="hoja-dia" aria-hidden="true"><small>{{ diaSemana(estreno.fechaEstreno) }}</small>{{ diaDelMes(estreno.fechaEstreno) }}</span>
-        </a>
-        <h3 class="peli-titulo">{{ estreno.titulo }}</h3>
-        <p class="peli-datos"><span>{{ estreno.genero }}, {{ estreno.duracion }}</span></p>
-      </article>
+  @if (estrenos.length === 0) {
+    <div class="vacio-c">
+      <h2>Aún no hay estrenos anunciados</h2>
+      <p>Cuando se anuncie el próximo, lo verás aquí.</p>
+      <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
     </div>
-  </section>
-
-  <div class="vacio-c" *ngIf="estrenos.length === 0">
-    <h2>Aún no hay estrenos anunciados</h2>
-    <p>Cuando se anuncie el próximo, lo verás aquí.</p>
-    <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
-  </div>
+  }
 </section>

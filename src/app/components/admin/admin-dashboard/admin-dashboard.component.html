@@ -1,33 +1,43 @@
 <div class="resumen">
 
   <!-- Estado de los datos -->
-  <div class="aviso aviso-error" *ngIf="errorCargaDatos" role="alert">
-    <p><b>No se pudieron cargar los datos.</b> {{ mensajeEstado }}</p>
-    <div>
-      <button class="btn btn-outline-secondary btn-sm" (click)="reintentarCarga()">Reintentar</button>
-      <button class="btn btn-outline-secondary btn-sm" (click)="verificarEstadoConexion()">Probar conexión</button>
-    </div>
-  </div>
-  <p class="nota-datos" *ngIf="!errorCargaDatos && !datosRealesDisponibles && !cargando">Todavía no hay datos en el sistema.</p>
-  <p class="nota-datos" *ngIf="cargando" aria-busy="true">Cargando estadísticas…</p>
-
-  <!-- Alertas del sistema (solo si existen) -->
-  <section class="alertas" *ngIf="systemAlerts.length > 0" aria-label="Alertas del sistema">
-    <div class="alertas-cab">
-      <h2 class="h5">Alertas pendientes <span class="cuenta">{{ systemMetrics.alertas_pendientes }}</span></h2>
+  @if (errorCargaDatos) {
+    <div class="aviso aviso-error" role="alert">
+      <p><b>No se pudieron cargar los datos.</b> {{ mensajeEstado }}</p>
       <div>
-        <button class="btn btn-outline-secondary btn-sm" (click)="verTodasLasAlertas()">Ver todas</button>
-        <button class="btn btn-outline-secondary btn-sm" (click)="markAllAlertsAsReviewed()">Marcar como revisadas</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="reintentarCarga()">Reintentar</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="verificarEstadoConexion()">Probar conexión</button>
       </div>
     </div>
-    <ul>
-      <li *ngFor="let alerta of systemAlerts.slice(0, 5)">
-        <span>{{ alerta.mensaje }} <small>({{ alerta.severidad }})</small></span>
-        <small>{{ formatAlertDate(alerta.fecha_creacion) }}</small>
-        <button type="button" class="enlace" (click)="markSingleAlert(alerta.id)">Revisada</button>
-      </li>
-    </ul>
-  </section>
+  }
+  @if (!errorCargaDatos && !datosRealesDisponibles && !cargando) {
+    <p class="nota-datos">Todavía no hay datos en el sistema.</p>
+  }
+  @if (cargando) {
+    <p class="nota-datos" aria-busy="true">Cargando estadísticas…</p>
+  }
+
+  <!-- Alertas del sistema (solo si existen) -->
+  @if (systemAlerts.length > 0) {
+    <section class="alertas" aria-label="Alertas del sistema">
+      <div class="alertas-cab">
+        <h2 class="h5">Alertas pendientes <span class="cuenta">{{ systemMetrics.alertas_pendientes }}</span></h2>
+        <div>
+          <button class="btn btn-outline-secondary btn-sm" (click)="verTodasLasAlertas()">Ver todas</button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="markAllAlertsAsReviewed()">Marcar como revisadas</button>
+        </div>
+      </div>
+      <ul>
+        @for (alerta of systemAlerts.slice(0, 5); track alerta) {
+          <li>
+            <span>{{ alerta.mensaje }} <small>({{ alerta.severidad }})</small></span>
+            <small>{{ formatAlertDate(alerta.fecha_creacion) }}</small>
+            <button type="button" class="enlace" (click)="markSingleAlert(alerta.id)">Revisada</button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 
   <!-- Hoy -->
   <section aria-labelledby="t-hoy">
@@ -56,43 +66,59 @@
       <h2 class="h5" id="t-bar">Bar</h2>
       <button class="btn btn-outline-secondary btn-sm" (click)="irAGestionBar()">Gestionar bar</button>
     </div>
-    <p class="aviso aviso-error" *ngIf="adminService.barStatsError" role="alert">No se pudieron cargar los datos del bar.</p>
-    <dl class="cifras cifras-4" *ngIf="!adminService.barStatsError">
-      <div><dt>Productos</dt><dd>{{ getBarStats().totalProductos }}<small>{{ getBarStats().productosDisponibles }} disponibles</small></dd></div>
-      <div><dt>Combos</dt><dd>{{ getBarStats().combosEspeciales }}</dd></div>
-      <div><dt>Precio promedio</dt><dd>{{ getBarStats().precioPromedio | currency:'USD' }}</dd></div>
-      <div><dt>Ventas en 30 días</dt><dd>{{ getBarStats().ventasSimuladas }}<small>{{ getBarStats().ingresoSimulado | currency:'USD':'symbol':'1.0-0' }}</small></dd></div>
-    </dl>
+    @if (adminService.barStatsError) {
+      <p class="aviso aviso-error" role="alert">No se pudieron cargar los datos del bar.</p>
+    }
+    @if (!adminService.barStatsError) {
+      <dl class="cifras cifras-4">
+        <div><dt>Productos</dt><dd>{{ getBarStats().totalProductos }}<small>{{ getBarStats().productosDisponibles }} disponibles</small></dd></div>
+        <div><dt>Combos</dt><dd>{{ getBarStats().combosEspeciales }}</dd></div>
+        <div><dt>Precio promedio</dt><dd>{{ getBarStats().precioPromedio | currency:'USD' }}</dd></div>
+        <div><dt>Ventas en 30 días</dt><dd>{{ getBarStats().ventasSimuladas }}<small>{{ getBarStats().ingresoSimulado | currency:'USD':'symbol':'1.0-0' }}</small></dd></div>
+      </dl>
+    }
   </section>
 
   <div class="dos">
     <!-- Más vendidos del bar -->
     <section class="panel" aria-labelledby="t-top-bar">
       <h2 class="h5" id="t-top-bar">Lo más vendido del bar</h2>
-      <p class="vacio" *ngIf="!getBarStats().datosReales || getTopBarProducts()[0]?.datosReales === false">Aún no hay ventas del bar registradas.</p>
-      <table class="tabla" *ngIf="getBarStats().datosReales && getTopBarProducts()[0]?.datosReales !== false">
-        <thead><tr><th>Producto</th><th class="num">Ventas</th><th class="num">Ingresos</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let producto of getTopBarProducts()">
-            <td>{{ producto.nombre }}<small>{{ producto.categoria }}</small></td>
-            <td class="num">{{ producto.ventas }}</td>
-            <td class="num">{{ producto.ingresos | currency:'USD' }}</td>
-          </tr>
-        </tbody>
-      </table>
+      @if (!getBarStats().datosReales || getTopBarProducts()[0]?.datosReales === false) {
+        <p class="vacio">Aún no hay ventas del bar registradas.</p>
+      }
+      @if (getBarStats().datosReales && getTopBarProducts()[0]?.datosReales !== false) {
+        <table class="tabla">
+          <thead><tr><th>Producto</th><th class="num">Ventas</th><th class="num">Ingresos</th></tr></thead>
+          <tbody>
+            @for (producto of getTopBarProducts(); track producto.ranking) {
+              <tr>
+                <td>{{ producto.nombre }}<small>{{ producto.categoria }}</small></td>
+                <td class="num">{{ producto.ventas }}</td>
+                <td class="num">{{ producto.ingresos | currency:'USD' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     </section>
 
     <!-- Géneros -->
     <section class="panel" aria-labelledby="t-gen">
       <h2 class="h5" id="t-gen">Películas por género</h2>
-      <p class="vacio" *ngIf="stats.generosMasPopulares.length === 0">No hay películas registradas.</p>
-      <ul class="barras" *ngIf="stats.generosMasPopulares.length > 0">
-        <li *ngFor="let genero of stats.generosMasPopulares">
-          <span>{{ genero.genero }}</span>
-          <span class="barra"><i [style.width.%]="genero.porcentaje"></i></span>
-          <small>{{ genero.cantidad }}</small>
-        </li>
-      </ul>
+      @if (stats.generosMasPopulares.length === 0) {
+        <p class="vacio">No hay películas registradas.</p>
+      }
+      @if (stats.generosMasPopulares.length > 0) {
+        <ul class="barras">
+          @for (genero of stats.generosMasPopulares; track genero) {
+            <li>
+              <span>{{ genero.genero }}</span>
+              <span class="barra"><i [style.width.%]="genero.porcentaje"></i></span>
+              <small>{{ genero.cantidad }}</small>
+            </li>
+          }
+        </ul>
+      }
     </section>
   </div>
 
@@ -100,17 +126,23 @@
     <!-- Populares -->
     <section class="panel" aria-labelledby="t-pop">
       <h2 class="h5" id="t-pop">Películas más vistas</h2>
-      <p class="vacio" *ngIf="stats.peliculasPopulares.length === 0">Sin datos de visualizaciones todavía.</p>
-      <table class="tabla" *ngIf="stats.peliculasPopulares.length > 0">
-        <thead><tr><th>Película</th><th class="num">Vistas</th><th class="num">Puntaje</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let pelicula of stats.peliculasPopulares">
-            <td>{{ pelicula.titulo }}<small>{{ pelicula.genero }}</small></td>
-            <td class="num">{{ pelicula.vistas }}</td>
-            <td class="num">{{ pelicula.rating.toFixed(1) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      @if (stats.peliculasPopulares.length === 0) {
+        <p class="vacio">Sin datos de visualizaciones todavía.</p>
+      }
+      @if (stats.peliculasPopulares.length > 0) {
+        <table class="tabla">
+          <thead><tr><th>Película</th><th class="num">Vistas</th><th class="num">Puntaje</th></tr></thead>
+          <tbody>
+            @for (pelicula of stats.peliculasPopulares; track pelicula) {
+              <tr>
+                <td>{{ pelicula.titulo }}<small>{{ pelicula.genero }}</small></td>
+                <td class="num">{{ pelicula.vistas }}</td>
+                <td class="num">{{ pelicula.rating.toFixed(1) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     </section>
 
     <!-- Actividad -->
@@ -119,35 +151,47 @@
         <h2 class="h5" id="t-act">Actividad reciente</h2>
         <button class="btn btn-outline-secondary btn-sm" (click)="refreshActivity()" [disabled]="refreshingActivity">{{ refreshingActivity ? 'Actualizando…' : 'Actualizar' }}</button>
       </div>
-      <p class="vacio" *ngIf="getActividadRecienteCombinada().length === 0 || getActividadRecienteCombinada()[0]?.tipo === 'sin_actividad'">No hay actividad reciente.</p>
-      <ul class="actividad" *ngIf="getActividadRecienteCombinada().length > 0 && getActividadRecienteCombinada()[0]?.tipo !== 'sin_actividad'">
-        <li *ngFor="let actividad of getActividadRecienteCombinada()">
-          <span>{{ actividad.descripcion }}</span>
-          <small>{{ formatActivityDate(actividad.fecha) }}<ng-container *ngIf="actividad.monto">, {{ actividad.monto | currency:'USD' }}</ng-container></small>
-        </li>
-      </ul>
+      @if (getActividadRecienteCombinada().length === 0 || getActividadRecienteCombinada()[0]?.tipo === 'sin_actividad') {
+        <p class="vacio">No hay actividad reciente.</p>
+      }
+      @if (getActividadRecienteCombinada().length > 0 && getActividadRecienteCombinada()[0]?.tipo !== 'sin_actividad') {
+        <ul class="actividad">
+          @for (actividad of getActividadRecienteCombinada(); track $index) {
+            <li>
+              <span>{{ actividad.descripcion }}</span>
+              <small>{{ formatActivityDate(actividad.fecha) }}@if (actividad.monto) {, {{ actividad.monto | currency:'USD' }}}</small>
+            </li>
+          }
+        </ul>
+      }
     </section>
   </div>
 
   <!-- Ventas recientes -->
   <section class="panel" aria-labelledby="t-ventas">
     <h2 class="h5" id="t-ventas">Ventas recientes</h2>
-    <p class="vacio" *ngIf="stats.ventasRecientes.length === 0">Todavía no hay ventas.</p>
-    <div class="tabla-scroll" *ngIf="stats.ventasRecientes.length > 0">
-      <table class="tabla">
-        <thead><tr><th>Cliente</th><th>Película</th><th class="num">Entradas</th><th class="num">Total</th><th>Estado</th><th>Fecha</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let venta of stats.ventasRecientes">
-            <td>{{ venta.usuario }}</td>
-            <td>{{ venta.pelicula | slice:0:35 }}{{ venta.pelicula.length > 35 ? '…' : '' }}</td>
-            <td class="num">{{ venta.entradas }}</td>
-            <td class="num">{{ venta.total | currency:'USD' }}</td>
-            <td>{{ venta.estado }}</td>
-            <td>{{ formatActivityDate(venta.fecha) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    @if (stats.ventasRecientes.length === 0) {
+      <p class="vacio">Todavía no hay ventas.</p>
+    }
+    @if (stats.ventasRecientes.length > 0) {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Cliente</th><th>Película</th><th class="num">Entradas</th><th class="num">Total</th><th>Estado</th><th>Fecha</th></tr></thead>
+          <tbody>
+            @for (venta of stats.ventasRecientes; track venta) {
+              <tr>
+                <td>{{ venta.usuario }}</td>
+                <td>{{ venta.pelicula | slice:0:35 }}{{ venta.pelicula.length > 35 ? '…' : '' }}</td>
+                <td class="num">{{ venta.entradas }}</td>
+                <td class="num">{{ venta.total | currency:'USD' }}</td>
+                <td>{{ venta.estado }}</td>
+                <td>{{ formatActivityDate(venta.fecha) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   </section>
 
   <!-- Reportes -->

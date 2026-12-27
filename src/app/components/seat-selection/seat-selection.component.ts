@@ -1,7 +1,7 @@
 import { TarifasService } from '../../services/tarifas.service';
 // seat-selection.component.ts - CORRECCIÓN DE PRECIOS VIP
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MovieService, Pelicula } from '../../services/movie.service';
 import { FunctionService, FuncionCine } from '../../services/function.service';
@@ -30,6 +30,7 @@ interface Seat {
   selector: 'app-seat-selection',
   standalone: false,
   templateUrl: './seat-selection.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./seat-selection.component.css']
 })
 export class SeatSelectionComponent implements OnInit {

@@ -1,5 +1,5 @@
 // frontend/src/app/components/comments/comments.component.ts - CORREGIDO CON TIPADO
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommentService, Comment, CommentStats, CreateCommentData, CommentReply, CreateReplyData } from '../../services/comment.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
@@ -8,6 +8,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-comments',
   standalone: false,
   templateUrl: './comments.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./comments.component.css']
 })
 export class CommentsComponent implements OnInit {

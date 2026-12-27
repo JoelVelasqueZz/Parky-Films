@@ -8,198 +8,233 @@
 
   <div class="pagina-titulo"><h1>Finalizar compra</h1></div>
 
-  <p class="text-muted" *ngIf="inicializandoCheckout" aria-busy="true">Preparando tu compra…</p>
+  @if (inicializandoCheckout) {
+    <p class="text-muted" aria-busy="true">Preparando tu compra…</p>
+  }
 
-  <div class="pago" *ngIf="!inicializandoCheckout">
-
-    <!-- Formulario -->
-    <div class="pago-form">
-
-      <!-- Puntos -->
-      <section class="bloque" *ngIf="userPoints > 0" aria-labelledby="t-puntos">
-        <h2 id="t-puntos">Usar tus puntos</h2>
-        <p class="text-muted mb-2">Tienes <b class="puntos">{{ userPoints }}</b> puntos. 100 puntos equivalen a $1.00 de descuento; puedes usar hasta {{ getMaxPointsToUse() }} en esta compra.</p>
-
-        <div class="puntos-fila" *ngIf="!usandoPuntos">
-          <label class="visually-hidden" for="puntos">Puntos a usar</label>
-          <input id="puntos" type="number" class="form-control" [(ngModel)]="puntosAUsar" [max]="getMaxPointsToUse()" [min]="0" step="10"
-                 (input)="onPuntosAUsarChange()" placeholder="Puntos a usar">
-          <button type="button" class="btn btn-outline-secondary" (click)="aplicarPuntos()"
+  @if (!inicializandoCheckout) {
+    <div class="pago">
+      <!-- Formulario -->
+      <div class="pago-form">
+        <!-- Puntos -->
+        @if (userPoints > 0) {
+          <section class="bloque" aria-labelledby="t-puntos">
+            <h2 id="t-puntos">Usar tus puntos</h2>
+            <p class="text-muted mb-2">Tienes <b class="puntos">{{ userPoints }}</b> puntos. 100 puntos equivalen a $1.00 de descuento; puedes usar hasta {{ getMaxPointsToUse() }} en esta compra.</p>
+            @if (!usandoPuntos) {
+              <div class="puntos-fila">
+                <label class="visually-hidden" for="puntos">Puntos a usar</label>
+                <input id="puntos" type="number" class="form-control" [(ngModel)]="puntosAUsar" [max]="getMaxPointsToUse()" [min]="0" step="10"
+                  (input)="onPuntosAUsarChange()" placeholder="Puntos a usar">
+                <button type="button" class="btn btn-outline-secondary" (click)="aplicarPuntos()"
                   [disabled]="aplicandoPuntos || puntosAUsar <= 0 || puntosAUsar > getMaxPointsToUse()">
-            {{ aplicandoPuntos ? 'Aplicando…' : 'Aplicar' }}
+                  {{ aplicandoPuntos ? 'Aplicando…' : 'Aplicar' }}
+                </button>
+              </div>
+            }
+            @if (!usandoPuntos && puntosAUsar > 0) {
+              <p class="text-muted small mt-2 mb-0">
+                {{ puntosAUsar }} puntos = {{ calculatePointsDiscount(puntosAUsar) | currency:'USD' }} de descuento.
+              </p>
+            }
+            @if (usandoPuntos) {
+              <div class="puntos-ok">
+                <p class="mb-0"><b>{{ puntosAUsar }} puntos aplicados</b>, descuento de {{ descuentoPuntos | currency:'USD' }}</p>
+                <button type="button" class="quitar" (click)="quitarPuntos()">Quitar</button>
+              </div>
+            }
+          </section>
+        }
+        <form (ngSubmit)="procesarPago()" #checkoutForm="ngForm" class="bloque" aria-labelledby="t-datos">
+          <h2 id="t-datos">Tus datos</h2>
+          <div class="campos">
+            <div>
+              <label class="form-label" for="nombre">Nombre completo</label>
+              <input id="nombre" type="text" class="form-control" [(ngModel)]="datosCheckout.nombre" name="nombre" required autocomplete="name">
+            </div>
+            <div>
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input id="email" type="email" class="form-control" [(ngModel)]="datosCheckout.email" name="email" required autocomplete="email" placeholder="nombre@correo.com">
+            </div>
+            <div>
+              <label class="form-label" for="telefono">Teléfono <small class="text-muted">(opcional)</small></label>
+              <input id="telefono" type="tel" class="form-control" [(ngModel)]="datosCheckout.telefono" name="telefono" autocomplete="tel">
+            </div>
+          </div>
+          <h2 class="t-pago" id="t-pago">Método de pago</h2>
+          <div class="metodos" role="radiogroup" aria-labelledby="t-pago">
+            <label class="metodo" [class.on]="datosCheckout.metodoPago === 'tarjeta'" for="tarjeta">
+              <input class="form-check-input" type="radio" name="metodoPago" id="tarjeta" value="tarjeta" [(ngModel)]="datosCheckout.metodoPago">
+              <span><i class="fas fa-credit-card" aria-hidden="true"></i> Tarjeta de crédito o débito</span>
+            </label>
+            <label class="metodo" [class.on]="datosCheckout.metodoPago === 'paypal'" for="paypal">
+              <input class="form-check-input" type="radio" name="metodoPago" id="paypal" value="paypal" [(ngModel)]="datosCheckout.metodoPago">
+              <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal</span>
+            </label>
+          </div>
+          @if (datosCheckout.metodoPago === 'tarjeta') {
+            <div class="tarjeta">
+              <div class="mb-3">
+                <label class="form-label" for="numeroTarjeta">Número de tarjeta</label>
+                <div class="input-group">
+                  <input id="numeroTarjeta" type="text" inputmode="numeric" class="form-control"
+                    [class.is-valid]="validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0"
+                    [class.is-invalid]="!validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0"
+                    [(ngModel)]="datosCheckout.numeroTarjeta" name="numeroTarjeta" placeholder="1234 5678 9012 3456" maxlength="19"
+                    autocomplete="cc-number" (input)="onNumeroTarjetaChange()" (keypress)="onlyNumbers($event)">
+                  @if (validacionTarjeta.tipo && datosCheckout.numeroTarjeta.length > 3) {
+                    <span class="input-group-text">{{ validacionTarjeta.tipo }}</span>
+                  }
+                </div>
+                @if (validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0) {
+                  <small class="text-success">{{ validacionTarjeta.message }}</small>
+                }
+                @if (!validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0) {
+                  <small class="text-danger">{{ validacionTarjeta.message }}</small>
+                }
+              </div>
+              <div class="campos campos-3">
+                <div>
+                  <label class="form-label" for="mes">Mes</label>
+                  <select id="mes" class="form-select"
+                    [class.is-valid]="validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
+                    [class.is-invalid]="!validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
+                    [(ngModel)]="datosCheckout.mesExpiracion" name="mesExpiracion" autocomplete="cc-exp-month" (change)="onFechaExpiracionChange()">
+                    <option value="">Mes</option>
+                    @for (m of ['01','02','03','04','05','06','07','08','09','10','11','12']; track m) {
+                      <option [value]="m">{{ m }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="anio">Año</label>
+                  <select id="anio" class="form-select"
+                    [class.is-valid]="validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
+                    [class.is-invalid]="!validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
+                    [(ngModel)]="datosCheckout.anioExpiracion" name="anioExpiracion" autocomplete="cc-exp-year" (change)="onFechaExpiracionChange()">
+                    <option value="">Año</option>
+                    @for (year of getYearsArray(); track year) {
+                      <option [value]="year">{{ year }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="cvv">Código de seguridad</label>
+                  <input id="cvv" type="text" inputmode="numeric" class="form-control"
+                    [class.is-valid]="validacionCVV.valid && datosCheckout.cvv.length > 0"
+                    [class.is-invalid]="!validacionCVV.valid && datosCheckout.cvv.length > 0"
+                    [(ngModel)]="datosCheckout.cvv" name="cvv" [placeholder]="getCVVPlaceholder()" [maxlength]="getCVVMaxLength()"
+                    autocomplete="cc-csc" (input)="onCVVChange()" (keypress)="onlyNumbers($event)">
+                </div>
+              </div>
+              <p class="mt-2 mb-0">
+                @if (validacionCVV.valid && datosCheckout.cvv.length > 0) {
+                  <small class="text-success">{{ validacionCVV.message }}</small>
+                }
+                @if (!validacionCVV.valid && datosCheckout.cvv.length > 0) {
+                  <small class="text-danger">{{ validacionCVV.message }}</small>
+                }
+              </p>
+              @if (datosCheckout.mesExpiracion && datosCheckout.anioExpiracion) {
+                <p class="mb-0">
+                  @if (validacionFecha.valid) {
+                    <small class="text-success">{{ validacionFecha.message }}</small>
+                  }
+                  @if (!validacionFecha.valid) {
+                    <small class="text-danger">{{ validacionFecha.message }}</small>
+                  }
+                </p>
+              }
+            </div>
+          }
+          @if (datosCheckout.metodoPago === 'paypal') {
+            <p class="aviso">Se abrirá una ventana de PayPal simulada. No se cobra dinero real.</p>
+          }
+          <label class="form-check terminos">
+            <input type="checkbox" class="form-check-input" [(ngModel)]="datosCheckout.aceptaTerminos" name="aceptaTerminos" required>
+            <span class="form-check-label">Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a> de Parky Films.</span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="!isFormValid() || procesandoPago">
+            {{ procesandoPago ? 'Procesando pago…' : 'Pagar ' + (total | currency:'USD') }}
           </button>
-        </div>
-        <p class="text-muted small mt-2 mb-0" *ngIf="!usandoPuntos && puntosAUsar > 0">
-          {{ puntosAUsar }} puntos = {{ calculatePointsDiscount(puntosAUsar) | currency:'USD' }} de descuento.
-        </p>
-
-        <div class="puntos-ok" *ngIf="usandoPuntos">
-          <p class="mb-0"><b>{{ puntosAUsar }} puntos aplicados</b>, descuento de {{ descuentoPuntos | currency:'USD' }}</p>
-          <button type="button" class="quitar" (click)="quitarPuntos()">Quitar</button>
-        </div>
-      </section>
-
-      <form (ngSubmit)="procesarPago()" #checkoutForm="ngForm" class="bloque" aria-labelledby="t-datos">
-        <h2 id="t-datos">Tus datos</h2>
-
-        <div class="campos">
-          <div>
-            <label class="form-label" for="nombre">Nombre completo</label>
-            <input id="nombre" type="text" class="form-control" [(ngModel)]="datosCheckout.nombre" name="nombre" required autocomplete="name">
-          </div>
-          <div>
-            <label class="form-label" for="email">Correo electrónico</label>
-            <input id="email" type="email" class="form-control" [(ngModel)]="datosCheckout.email" name="email" required autocomplete="email" placeholder="nombre@correo.com">
-          </div>
-          <div>
-            <label class="form-label" for="telefono">Teléfono <small class="text-muted">(opcional)</small></label>
-            <input id="telefono" type="tel" class="form-control" [(ngModel)]="datosCheckout.telefono" name="telefono" autocomplete="tel">
-          </div>
-        </div>
-
-        <h2 class="t-pago" id="t-pago">Método de pago</h2>
-        <div class="metodos" role="radiogroup" aria-labelledby="t-pago">
-          <label class="metodo" [class.on]="datosCheckout.metodoPago === 'tarjeta'" for="tarjeta">
-            <input class="form-check-input" type="radio" name="metodoPago" id="tarjeta" value="tarjeta" [(ngModel)]="datosCheckout.metodoPago">
-            <span><i class="fas fa-credit-card" aria-hidden="true"></i> Tarjeta de crédito o débito</span>
-          </label>
-          <label class="metodo" [class.on]="datosCheckout.metodoPago === 'paypal'" for="paypal">
-            <input class="form-check-input" type="radio" name="metodoPago" id="paypal" value="paypal" [(ngModel)]="datosCheckout.metodoPago">
-            <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal</span>
-          </label>
-        </div>
-
-        <div *ngIf="datosCheckout.metodoPago === 'tarjeta'" class="tarjeta">
-          <div class="mb-3">
-            <label class="form-label" for="numeroTarjeta">Número de tarjeta</label>
-            <div class="input-group">
-              <input id="numeroTarjeta" type="text" inputmode="numeric" class="form-control"
-                     [class.is-valid]="validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0"
-                     [class.is-invalid]="!validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0"
-                     [(ngModel)]="datosCheckout.numeroTarjeta" name="numeroTarjeta" placeholder="1234 5678 9012 3456" maxlength="19"
-                     autocomplete="cc-number" (input)="onNumeroTarjetaChange()" (keypress)="onlyNumbers($event)">
-              <span class="input-group-text" *ngIf="validacionTarjeta.tipo && datosCheckout.numeroTarjeta.length > 3">{{ validacionTarjeta.tipo }}</span>
-            </div>
-            <small class="text-success" *ngIf="validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0">{{ validacionTarjeta.message }}</small>
-            <small class="text-danger" *ngIf="!validacionTarjeta.valid && datosCheckout.numeroTarjeta.length > 0">{{ validacionTarjeta.message }}</small>
-          </div>
-
-          <div class="campos campos-3">
-            <div>
-              <label class="form-label" for="mes">Mes</label>
-              <select id="mes" class="form-select"
-                      [class.is-valid]="validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
-                      [class.is-invalid]="!validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
-                      [(ngModel)]="datosCheckout.mesExpiracion" name="mesExpiracion" autocomplete="cc-exp-month" (change)="onFechaExpiracionChange()">
-                <option value="">Mes</option>
-                <option *ngFor="let m of ['01','02','03','04','05','06','07','08','09','10','11','12']" [value]="m">{{ m }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-label" for="anio">Año</label>
-              <select id="anio" class="form-select"
-                      [class.is-valid]="validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
-                      [class.is-invalid]="!validacionFecha.valid && datosCheckout.mesExpiracion && datosCheckout.anioExpiracion"
-                      [(ngModel)]="datosCheckout.anioExpiracion" name="anioExpiracion" autocomplete="cc-exp-year" (change)="onFechaExpiracionChange()">
-                <option value="">Año</option>
-                <option *ngFor="let year of getYearsArray()" [value]="year">{{ year }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-label" for="cvv">Código de seguridad</label>
-              <input id="cvv" type="text" inputmode="numeric" class="form-control"
-                     [class.is-valid]="validacionCVV.valid && datosCheckout.cvv.length > 0"
-                     [class.is-invalid]="!validacionCVV.valid && datosCheckout.cvv.length > 0"
-                     [(ngModel)]="datosCheckout.cvv" name="cvv" [placeholder]="getCVVPlaceholder()" [maxlength]="getCVVMaxLength()"
-                     autocomplete="cc-csc" (input)="onCVVChange()" (keypress)="onlyNumbers($event)">
-            </div>
-          </div>
-          <p class="mt-2 mb-0">
-            <small class="text-success" *ngIf="validacionCVV.valid && datosCheckout.cvv.length > 0">{{ validacionCVV.message }}</small>
-            <small class="text-danger" *ngIf="!validacionCVV.valid && datosCheckout.cvv.length > 0">{{ validacionCVV.message }}</small>
-          </p>
-          <p class="mb-0" *ngIf="datosCheckout.mesExpiracion && datosCheckout.anioExpiracion">
-            <small class="text-success" *ngIf="validacionFecha.valid">{{ validacionFecha.message }}</small>
-            <small class="text-danger" *ngIf="!validacionFecha.valid">{{ validacionFecha.message }}</small>
-          </p>
-        </div>
-
-        <p class="aviso" *ngIf="datosCheckout.metodoPago === 'paypal'">Se abrirá una ventana de PayPal simulada. No se cobra dinero real.</p>
-
-        <label class="form-check terminos">
-          <input type="checkbox" class="form-check-input" [(ngModel)]="datosCheckout.aceptaTerminos" name="aceptaTerminos" required>
-          <span class="form-check-label">Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a> de Parky Films.</span>
-        </label>
-
-        <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="!isFormValid() || procesandoPago">
-          {{ procesandoPago ? 'Procesando pago…' : 'Pagar ' + (total | currency:'USD') }}
-        </button>
-      </form>
-    </div>
-
-    <!-- Resumen -->
-    <aside class="resumen sala" aria-label="Resumen del pedido">
-      <h2>Tu pedido</h2>
-
-      <ul class="items">
-        <li *ngFor="let cartItem of cartItems">
-          <div>
-            <ng-container *ngIf="cartItem.tipo === 'pelicula' && cartItem.pelicula">
-              <p class="it-nombre">{{ cartItem.pelicula.titulo }}</p>
-              <p class="it-datos">{{ (cartItem.funcion?.hora || '') | slice:0:5 }}, {{ cartItem.funcion?.sala || 'Sala' }}</p>
-              <p class="it-datos">{{ cartItem.cantidad }} entrada{{ cartItem.cantidad > 1 ? 's' : '' }}
-                <span *ngIf="cartItem.precio > (cartItem.funcion?.precio || 0)">, incluye VIP</span></p>
-            </ng-container>
-            <ng-container *ngIf="cartItem.tipo === 'bar' && cartItem.barProduct">
-              <p class="it-nombre">{{ getItemDisplayName(cartItem) }}</p>
-              <p class="it-datos" *ngIf="getItemDescription(cartItem)">{{ getItemDescription(cartItem) }}</p>
-              <p class="it-datos">Cantidad: {{ cartItem.cantidad }}<span *ngIf="cartItem.barProduct.es_combo">, combo</span></p>
-            </ng-container>
-            <ng-container *ngIf="!cartItem.tipo || (cartItem.tipo !== 'pelicula' && cartItem.tipo !== 'bar')">
-              <p class="it-nombre">Artículo</p>
-              <p class="it-datos">Cantidad: {{ cartItem.cantidad }}</p>
-            </ng-container>
-          </div>
-          <b>{{ cartItem.subtotal | currency:'USD' }}</b>
-        </li>
-      </ul>
-
-      <dl class="desglose">
-        <div><dt>Subtotal</dt><dd>{{ subtotal | currency:'USD' }}</dd></div>
-        <div><dt>Cargo por servicio</dt><dd>{{ serviceFee | currency:'USD' }}</dd></div>
-        <div><dt>Impuestos</dt><dd>{{ taxes | currency:'USD' }}</dd></div>
-        <div class="desc" *ngIf="usandoPuntos"><dt>Puntos ({{ puntosAUsar }})</dt><dd>−{{ descuentoPuntos | currency:'USD' }}</dd></div>
-      </dl>
-
-      <p class="total"><span>Total</span><b>{{ total | currency:'USD' }}</b></p>
-
-      <p class="gana" *ngIf="pointsToEarn > 0">Con esta compra sumas <b>{{ pointsToEarn }} puntos</b>.</p>
-      <p class="gana" *ngIf="usandoPuntos">Te quedarán {{ userPoints - puntosAUsar }} puntos.</p>
-      <button type="button" class="enlace" *ngIf="authService.isLoggedIn() && !usandoPuntos && userPoints > 0" (click)="showPointsUsageInfo()">¿Cómo funcionan los puntos?</button>
-    </aside>
-  </div>
-</section>
-
-<!-- Cómo usar los puntos -->
-<div class="modal fade" id="pointsUsageModal" tabindex="-1" aria-labelledby="puntosTitulo" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title h5" id="puntosTitulo">Cómo usar tus puntos</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </form>
       </div>
-      <div class="modal-body">
-        <p>Tienes <b>{{ userPoints }}</b> puntos. {{ getPointsValueText() }}</p>
-        <ul>
-          <li>100 puntos = $1.00 de descuento.</li>
-          <li>En esta compra puedes usar hasta {{ getMaxPointsToUse() }} puntos.</li>
-          <li>El descuento se aplica antes de impuestos.</li>
-          <li>500 puntos son $5.00 y 1000 puntos son $10.00.</li>
-        </ul>
+      <!-- Resumen -->
+      <aside class="resumen sala" aria-label="Resumen del pedido">
+        <h2>Tu pedido</h2>
+        <ul class="items">
+          @for (cartItem of cartItems; track cartItem) {
+            <li>
+              <div>
+                @if (cartItem.tipo === 'pelicula' && cartItem.pelicula) {
+                  <p class="it-nombre">{{ cartItem.pelicula.titulo }}</p>
+                  <p class="it-datos">{{ (cartItem.funcion?.hora || '') | slice:0:5 }}, {{ cartItem.funcion?.sala || 'Sala' }}</p>
+                  <p class="it-datos">{{ cartItem.cantidad }} entrada{{ cartItem.cantidad > 1 ? 's' : '' }}
+                    @if (cartItem.precio > (cartItem.funcion?.precio || 0)) {
+                      <span>, incluye VIP</span>
+                    }</p>
+                  }
+                  @if (cartItem.tipo === 'bar' && cartItem.barProduct) {
+                    <p class="it-nombre">{{ getItemDisplayName(cartItem) }}</p>
+                    @if (getItemDescription(cartItem)) {
+                      <p class="it-datos">{{ getItemDescription(cartItem) }}</p>
+                    }
+                    <p class="it-datos">Cantidad: {{ cartItem.cantidad }}@if (cartItem.barProduct.es_combo) {
+                      <span>, combo</span>
+                    }</p>
+                  }
+                  @if (!cartItem.tipo || (cartItem.tipo !== 'pelicula' && cartItem.tipo !== 'bar')) {
+                    <p class="it-nombre">Artículo</p>
+                    <p class="it-datos">Cantidad: {{ cartItem.cantidad }}</p>
+                  }
+                </div>
+                <b>{{ cartItem.subtotal | currency:'USD' }}</b>
+              </li>
+            }
+          </ul>
+          <dl class="desglose">
+            <div><dt>Subtotal</dt><dd>{{ subtotal | currency:'USD' }}</dd></div>
+            <div><dt>Cargo por servicio</dt><dd>{{ serviceFee | currency:'USD' }}</dd></div>
+            <div><dt>Impuestos</dt><dd>{{ taxes | currency:'USD' }}</dd></div>
+            @if (usandoPuntos) {
+              <div class="desc"><dt>Puntos ({{ puntosAUsar }})</dt><dd>−{{ descuentoPuntos | currency:'USD' }}</dd></div>
+            }
+          </dl>
+          <p class="total"><span>Total</span><b>{{ total | currency:'USD' }}</b></p>
+          @if (pointsToEarn > 0) {
+            <p class="gana">Con esta compra sumas <b>{{ pointsToEarn }} puntos</b>.</p>
+          }
+          @if (usandoPuntos) {
+            <p class="gana">Te quedarán {{ userPoints - puntosAUsar }} puntos.</p>
+          }
+          @if (authService.isLoggedIn() && !usandoPuntos && userPoints > 0) {
+            <button type="button" class="enlace" (click)="showPointsUsageInfo()">¿Cómo funcionan los puntos?</button>
+          }
+        </aside>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+    }
+  </section>
+
+  <!-- Cómo usar los puntos -->
+  <div class="modal fade" id="pointsUsageModal" tabindex="-1" aria-labelledby="puntosTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="puntosTitulo">Cómo usar tus puntos</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>Tienes <b>{{ userPoints }}</b> puntos. {{ getPointsValueText() }}</p>
+          <ul>
+            <li>100 puntos = $1.00 de descuento.</li>
+            <li>En esta compra puedes usar hasta {{ getMaxPointsToUse() }} puntos.</li>
+            <li>El descuento se aplica antes de impuestos.</li>
+            <li>500 puntos son $5.00 y 1000 puntos son $10.00.</li>
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+        </div>
       </div>
     </div>
   </div>
-</div>

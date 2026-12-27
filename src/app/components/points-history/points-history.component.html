@@ -15,43 +15,57 @@
 
   <!-- MOVIMIENTOS -->
   <div>
-    <div class="barra-c" *ngIf="!loading">
-      <div class="chips" role="group" aria-label="Filtrar por tipo">
-        <span class="chips-etiqueta">Tipo</span>
-        <button type="button" class="chip" [class.on]="filterType === 'all'" (click)="setFilterType('all')">Todos</button>
-        <button type="button" class="chip" [class.on]="filterType === 'ganancia'" (click)="setFilterType('ganancia')">Ganados</button>
-        <button type="button" class="chip" [class.on]="filterType === 'uso'" (click)="setFilterType('uso')">Usados</button>
-        <span class="chips-etiqueta ms-auto">{{ getFilteredTransactions().length }} movimiento{{ getFilteredTransactions().length === 1 ? '' : 's' }}</span>
-      </div>
-    </div>
-
-    <div class="vacio-c" *ngIf="loading">
-      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
-    </div>
-
-    <div class="lista-c" *ngIf="!loading && getFilteredTransactions().length > 0">
-      <div class="fila-c" *ngFor="let transaction of getFilteredTransactions(); trackBy: trackByTransactionId">
-        <div class="fila-c-cuerpo">
-          <h2 class="fila-c-titulo">{{ transaction.concepto }}</h2>
-          <p class="fila-c-meta">{{ formatDate(transaction.fecha) }}
-          </p>
-        </div>
-        <div class="fila-c-fin">
-          <span class="monto-c" [class.mas]="transaction.tipo === 'ganancia'" [class.menos]="transaction.tipo !== 'ganancia'">{{ transaction.tipo === 'ganancia' ? '+' : '−' }}{{ transaction.puntos }}</span>
-          <span class="saldo-final" *ngIf="transaction.puntosNuevos !== undefined && transaction.puntosNuevos !== null">saldo {{ transaction.puntosNuevos }}</span>
+    @if (!loading) {
+      <div class="barra-c">
+        <div class="chips" role="group" aria-label="Filtrar por tipo">
+          <span class="chips-etiqueta">Tipo</span>
+          <button type="button" class="chip" [class.on]="filterType === 'all'" (click)="setFilterType('all')">Todos</button>
+          <button type="button" class="chip" [class.on]="filterType === 'ganancia'" (click)="setFilterType('ganancia')">Ganados</button>
+          <button type="button" class="chip" [class.on]="filterType === 'uso'" (click)="setFilterType('uso')">Usados</button>
+          <span class="chips-etiqueta ms-auto">{{ getFilteredTransactions().length }} movimiento{{ getFilteredTransactions().length === 1 ? '' : 's' }}</span>
         </div>
       </div>
-    </div>
+    }
 
-    <div class="text-center mt-4" *ngIf="!loading && hasMoreTransactions">
-      <button class="btn btn-outline-secondary" (click)="loadMoreTransactions()" [disabled]="loading">Cargar más</button>
-    </div>
+    @if (loading) {
+      <div class="vacio-c">
+        <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+      </div>
+    }
 
-    <div class="vacio-c" *ngIf="!loading && getFilteredTransactions().length === 0">
-      <h2>Todavía no hay movimientos</h2>
-      <p>Cuando compres o canjees una recompensa, lo verás aquí.</p>
-      <button class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
-    </div>
+    @if (!loading && getFilteredTransactions().length > 0) {
+      <div class="lista-c">
+        @for (transaction of getFilteredTransactions(); track trackByTransactionId($index, transaction)) {
+          <div class="fila-c">
+            <div class="fila-c-cuerpo">
+              <h2 class="fila-c-titulo">{{ transaction.concepto }}</h2>
+              <p class="fila-c-meta">{{ formatDate(transaction.fecha) }}
+              </p>
+            </div>
+            <div class="fila-c-fin">
+              <span class="monto-c" [class.mas]="transaction.tipo === 'ganancia'" [class.menos]="transaction.tipo !== 'ganancia'">{{ transaction.tipo === 'ganancia' ? '+' : '−' }}{{ transaction.puntos }}</span>
+              @if (transaction.puntosNuevos !== undefined && transaction.puntosNuevos !== null) {
+                <span class="saldo-final">saldo {{ transaction.puntosNuevos }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (!loading && hasMoreTransactions) {
+      <div class="text-center mt-4">
+        <button class="btn btn-outline-secondary" (click)="loadMoreTransactions()" [disabled]="loading">Cargar más</button>
+      </div>
+    }
+
+    @if (!loading && getFilteredTransactions().length === 0) {
+      <div class="vacio-c">
+        <h2>Todavía no hay movimientos</h2>
+        <p>Cuando compres o canjees una recompensa, lo verás aquí.</p>
+        <button class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
+      </div>
+    }
   </div>
 
   <div class="acciones-c">

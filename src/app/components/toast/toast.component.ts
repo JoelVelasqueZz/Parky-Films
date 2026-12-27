@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { Subscription } from 'rxjs';
 import { ToastService, Toast } from '../../services/toast.service';
@@ -8,6 +8,7 @@ import { ToastService, Toast } from '../../services/toast.service';
   standalone: false,
   templateUrl: './toast.component.html',
   styleUrls: ['./toast.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [
     trigger('slideIn', [
       transition(':enter', [

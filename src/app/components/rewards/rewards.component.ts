@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
@@ -10,6 +10,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-rewards',
   standalone: false,
   templateUrl: './rewards.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./rewards.component.css']
 })
 export class RewardsComponent implements OnInit, OnDestroy {

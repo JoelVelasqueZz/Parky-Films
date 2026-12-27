@@ -1,92 +1,115 @@
 <!-- Error de carga -->
-<section class="pagina" *ngIf="error">
-  <h1>No pudimos cargar la cartelera</h1>
-  <p class="text-muted mt-3">Revisa tu conexión e inténtalo de nuevo.</p>
-  <button class="btn btn-primary" (click)="cargar()">Reintentar</button>
-</section>
+@if (error) {
+  <section class="pagina">
+    <h1>No pudimos cargar la cartelera</h1>
+    <p class="text-muted mt-3">Revisa tu conexión e inténtalo de nuevo.</p>
+    <button class="btn btn-primary" (click)="cargar()">Reintentar</button>
+  </section>
+}
 
-<ng-container *ngIf="!error">
-
+@if (!error) {
   <!-- Telón: cada franja es un póster; al elegirla se abre y tiñe la sala -->
-  <section class="telon" aria-label="Películas destacadas" *ngIf="destacada; else cargandoTelon">
-    <article class="hoja sala" *ngFor="let p of destacadas; let i = index"
-             [class.abierta]="p.id === destacada.id" [appTono]="p.poster" [style.--i]="i">
-      <img class="hoja-poster" [src]="p.poster" [alt]="p.id === destacada.id ? 'Póster de ' + p.titulo : ''">
-
-      <button type="button" class="hoja-abrir" *ngIf="p.id !== destacada.id" (click)="elegir(p)"
-              [attr.aria-label]="'Ver ' + p.titulo"></button>
-
-      <div class="hoja-cuerpo" *ngIf="p.id === destacada.id">
-        <p class="hoja-datos">
-          <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ p.rating | number:'1.1-1' }}</span>
-          <span>{{ p.genero }}</span>
-          <span>{{ p.duracion }}</span>
-        </p>
-        <h1 [class.largo]="p.titulo.length > 26">{{ p.titulo }}</h1>
-        <p class="hoja-sinopsis">{{ p.sinopsis }}</p>
-
-        <div class="hoja-horas" *ngIf="funcionesDestacada.length">
-          <p>{{ nombreDia(dia(funcionesDestacada[0])) }}</p>
-          <a class="hora" *ngFor="let f of funcionesDestacada"
-             [routerLink]="['/ticket-purchase', p.id]" [queryParams]="{ funcion: f.id }"
-             [attr.aria-label]="'Comprar para las ' + (f.hora | slice:0:5) + ', ' + f.formato + ', ' + f.sala">
-            {{ f.hora | slice:0:5 }} <small>{{ f.formato }}</small>
-          </a>
-        </div>
-
-        <div class="hoja-acciones">
-          <a class="btn btn-primary btn-lg" [routerLink]="['/ticket-purchase', p.id]" *ngIf="funcionesDestacada.length">Comprar entradas</a>
-          <a class="btn btn-outline-light btn-lg" [routerLink]="['/movie', p.id]">Ver la ficha</a>
-        </div>
+  @if (destacada) {
+    <section class="telon" aria-label="Películas destacadas">
+      @for (p of destacadas; track p; let i = $index) {
+        <article class="hoja sala"
+          [class.abierta]="p.id === destacada.id" [appTono]="p.poster" [style.--i]="i">
+          <img class="hoja-poster" [src]="p.poster" [alt]="p.id === destacada.id ? 'Póster de ' + p.titulo : ''">
+          @if (p.id !== destacada.id) {
+            <button type="button" class="hoja-abrir" (click)="elegir(p)"
+            [attr.aria-label]="'Ver ' + p.titulo"></button>
+          }
+          @if (p.id === destacada.id) {
+            <div class="hoja-cuerpo">
+              <p class="hoja-datos">
+                <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ p.rating | number:'1.1-1' }}</span>
+                <span>{{ p.genero }}</span>
+                <span>{{ p.duracion }}</span>
+              </p>
+              <h1 [class.largo]="p.titulo.length > 26">{{ p.titulo }}</h1>
+              <p class="hoja-sinopsis">{{ p.sinopsis }}</p>
+              @if (funcionesDestacada.length) {
+                <div class="hoja-horas">
+                  <p>{{ nombreDia(dia(funcionesDestacada[0])) }}</p>
+                  @for (f of funcionesDestacada; track f) {
+                    <a class="hora"
+                      [routerLink]="['/ticket-purchase', p.id]" [queryParams]="{ funcion: f.id }"
+                      [attr.aria-label]="'Comprar para las ' + (f.hora | slice:0:5) + ', ' + f.formato + ', ' + f.sala">
+                      {{ f.hora | slice:0:5 }} <small>{{ f.formato }}</small>
+                    </a>
+                  }
+                </div>
+              }
+              <div class="hoja-acciones">
+                @if (funcionesDestacada.length) {
+                  <a class="btn btn-primary btn-lg" [routerLink]="['/ticket-purchase', p.id]">Comprar entradas</a>
+                }
+                <a class="btn btn-outline-light btn-lg" [routerLink]="['/movie', p.id]">Ver la ficha</a>
+              </div>
+            </div>
+          }
+        </article>
+      }
+    </section>
+  } @else {
+    @if (cargando) {
+      <div class="telon" aria-busy="true" aria-label="Cargando cartelera">
+        <div class="hoja sala abierta"></div><div class="hoja sala"></div><div class="hoja sala"></div><div class="hoja sala"></div><div class="hoja sala"></div>
       </div>
-    </article>
-  </section>
-  <ng-template #cargandoTelon>
-    <div class="telon" aria-busy="true" aria-label="Cargando cartelera" *ngIf="cargando">
-      <div class="hoja sala abierta"></div><div class="hoja sala"></div><div class="hoja sala"></div><div class="hoja sala"></div><div class="hoja sala"></div>
-    </div>
-  </ng-template>
-
+    }
+  }
   <!-- Programa por día -->
-  <section class="pagina programa" *ngIf="programa.length">
-    <div class="pagina-titulo">
-      <h2>En cartelera</h2>
-      <a routerLink="/movies" class="btn btn-outline-secondary">Ver las {{ peliculas.length }} películas</a>
-    </div>
-
-    <div class="dias" role="group" aria-label="Elegir día" *ngIf="dias.length">
-      <button type="button" *ngFor="let d of dias" [class.on]="d === diaElegido" [attr.aria-pressed]="d === diaElegido" (click)="elegirDia(d)">
-        <b>{{ fechaCorta(d).dia }}</b><span>{{ nombreDia(d) }}</span>
-      </button>
-    </div>
-
-    <div class="rejilla-posters">
-      <article class="peli" *ngFor="let x of programa">
-        <a class="peli-marco" appViajaPoster [routerLink]="['/movie', x.pelicula.id]" tabindex="-1" aria-hidden="true">
-          <img class="poster" [src]="x.pelicula.poster" alt="" loading="lazy">
-        </a>
-        <h3 class="peli-titulo"><a [routerLink]="['/movie', x.pelicula.id]">{{ x.pelicula.titulo }}</a></h3>
-        <p class="peli-datos"><span>{{ x.pelicula.genero }}</span><span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ x.pelicula.rating | number:'1.1-1' }}</span></p>
-        <div class="horas" *ngIf="x.horas.length">
-          <a class="hora" *ngFor="let f of x.horas | slice:0:6" [routerLink]="['/ticket-purchase', x.pelicula.id]" [queryParams]="{ funcion: f.id }"
-             [attr.aria-label]="x.pelicula.titulo + ' a las ' + (f.hora | slice:0:5) + ', ' + f.formato">{{ f.hora | slice:0:5 }}</a>
+  @if (programa.length) {
+    <section class="pagina programa">
+      <div class="pagina-titulo">
+        <h2>En cartelera</h2>
+        <a routerLink="/movies" class="btn btn-outline-secondary">Ver las {{ peliculas.length }} películas</a>
+      </div>
+      @if (dias.length) {
+        <div class="dias" role="group" aria-label="Elegir día">
+          @for (d of dias; track d) {
+            <button type="button" [class.on]="d === diaElegido" [attr.aria-pressed]="d === diaElegido" (click)="elegirDia(d)">
+              <b>{{ fechaCorta(d).dia }}</b><span>{{ nombreDia(d) }}</span>
+            </button>
+          }
         </div>
-      </article>
-    </div>
-  </section>
-
+      }
+      <div class="rejilla-posters">
+        @for (x of programa; track x) {
+          <article class="peli">
+            <a class="peli-marco" appViajaPoster [routerLink]="['/movie', x.pelicula.id]" tabindex="-1" aria-hidden="true">
+              <img class="poster" [src]="x.pelicula.poster" alt="" loading="lazy">
+            </a>
+            <h3 class="peli-titulo"><a [routerLink]="['/movie', x.pelicula.id]">{{ x.pelicula.titulo }}</a></h3>
+            <p class="peli-datos"><span>{{ x.pelicula.genero }}</span><span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ x.pelicula.rating | number:'1.1-1' }}</span></p>
+            @if (x.horas.length) {
+              <div class="horas">
+                @for (f of x.horas | slice:0:6; track f) {
+                  <a class="hora" [routerLink]="['/ticket-purchase', x.pelicula.id]" [queryParams]="{ funcion: f.id }"
+                  [attr.aria-label]="x.pelicula.titulo + ' a las ' + (f.hora | slice:0:5) + ', ' + f.formato">{{ f.hora | slice:0:5 }}</a>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
   <!-- Recomendadas (solo con sesión) -->
-  <section class="pagina pegada" *ngIf="recomendadas.length">
-    <div class="pagina-titulo"><h2>Elegidas para ti</h2></div>
-    <div class="rejilla-posters">
-      <article class="peli" *ngFor="let p of recomendadas">
-        <a class="peli-marco" appViajaPoster [routerLink]="['/movie', p.id]" tabindex="-1" aria-hidden="true"><img class="poster" [src]="p.poster" alt="" loading="lazy"></a>
-        <h3 class="peli-titulo"><a [routerLink]="['/movie', p.id]">{{ p.titulo }}</a></h3>
-        <p class="peli-datos"><span>{{ p.genero }}, {{ p.anio }}</span></p>
-      </article>
-    </div>
-  </section>
-
+  @if (recomendadas.length) {
+    <section class="pagina pegada">
+      <div class="pagina-titulo"><h2>Elegidas para ti</h2></div>
+      <div class="rejilla-posters">
+        @for (p of recomendadas; track p) {
+          <article class="peli">
+            <a class="peli-marco" appViajaPoster [routerLink]="['/movie', p.id]" tabindex="-1" aria-hidden="true"><img class="poster" [src]="p.poster" alt="" loading="lazy"></a>
+            <h3 class="peli-titulo"><a [routerLink]="['/movie', p.id]">{{ p.titulo }}</a></h3>
+            <p class="peli-datos"><span>{{ p.genero }}, {{ p.anio }}</span></p>
+          </article>
+        }
+      </div>
+    </section>
+  }
   <!-- Bar y puntos -->
   <section class="pagina pegada duo">
     <a class="duo-item bar" routerLink="/bar" appAlVer="repetir">
@@ -96,7 +119,9 @@
         <span class="btn btn-dark">Ver el bar</span>
       </div>
       <span class="bol" aria-hidden="true">
-        <img class="grano" *ngFor="let g of [1, 2, 3, 4, 5, 6]" src="canguil.svg" alt="">
+        @for (g of [1, 2, 3, 4, 5, 6]; track g) {
+          <img class="grano" src="canguil.svg" alt="">
+        }
         <img class="bol-foto" src="assets/bar/palomitas-dulces.png" alt="" loading="lazy">
       </span>
     </a>
@@ -106,24 +131,29 @@
         <p>Cámbialos por descuentos, combos y funciones gratis.</p>
         <span class="btn btn-primary">{{ authService.isLoggedIn() ? 'Ver mis recompensas' : 'Crear cuenta' }}</span>
       </div>
-      <span class="monedas" aria-hidden="true"><i class="fas fa-star" *ngFor="let m of [1, 2, 3]"></i></span>
+      <span class="monedas" aria-hidden="true">@for (m of [1, 2, 3]; track m) {
+        <i class="fas fa-star"></i>
+      }</span>
     </a>
   </section>
-
   <!-- Próximamente -->
-  <section class="pagina pegada" *ngIf="proximos.length">
-    <div class="pagina-titulo">
-      <h2>Próximamente</h2>
-      <a routerLink="/coming-soon" class="btn btn-outline-secondary">Ver todos los estrenos</a>
-    </div>
-    <ul class="proximos">
-      <li *ngFor="let e of proximos">
-        <a [routerLink]="['/coming-soon', e.id]">
-          <img class="poster" [src]="e.poster" alt="" loading="lazy">
-          <span class="fecha"><b>{{ fechaCorta(e.fechaEstreno).dia }}</b>{{ fechaCorta(e.fechaEstreno).mes }}</span>
-          <span class="nombre">{{ e.titulo }}</span>
-        </a>
-      </li>
-    </ul>
-  </section>
-</ng-container>
+  @if (proximos.length) {
+    <section class="pagina pegada">
+      <div class="pagina-titulo">
+        <h2>Próximamente</h2>
+        <a routerLink="/coming-soon" class="btn btn-outline-secondary">Ver todos los estrenos</a>
+      </div>
+      <ul class="proximos">
+        @for (e of proximos; track e) {
+          <li>
+            <a [routerLink]="['/coming-soon', e.id]">
+              <img class="poster" [src]="e.poster" alt="" loading="lazy">
+              <span class="fecha"><b>{{ fechaCorta(e.fechaEstreno).dia }}</b>{{ fechaCorta(e.fechaEstreno).mes }}</span>
+              <span class="nombre">{{ e.titulo }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

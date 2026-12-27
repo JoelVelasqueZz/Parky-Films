@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { OrderService, Order, OrderDetails, OrderStats } from '../../services/order.service';
@@ -9,6 +9,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-order-history',
   standalone: false,
   templateUrl: './order-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./order-history.component.css']
 })
 export class OrderHistoryComponent implements OnInit, OnDestroy {

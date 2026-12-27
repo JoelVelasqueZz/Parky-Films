@@ -1,5 +1,5 @@
 // src/app/components/admin/admin-coming-soon/admin-coming-soon.component.ts
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -23,6 +23,7 @@ import { ToastService } from '../../../services/toast.service';
     RouterModule
   ],
   templateUrl: './admin-coming-soon.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-coming-soon.component.css']
 })
 export class AdminComingSoonComponent implements OnInit, OnDestroy {

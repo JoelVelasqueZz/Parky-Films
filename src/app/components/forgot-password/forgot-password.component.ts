@@ -1,10 +1,11 @@
-import { Component, isDevMode } from '@angular/core';
+import { Component, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { PasswordResetService } from '../../services/password-reset.service';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: false,
   templateUrl: './forgot-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./forgot-password.component.css']
 })
 export class ForgotPasswordComponent {

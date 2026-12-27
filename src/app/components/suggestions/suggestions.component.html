@@ -6,13 +6,15 @@
     </div>
   </div>
 
-  <div class="aviso" *ngIf="!isLoggedIn()">
-    <p><b>Inicia sesión para enviar una sugerencia.</b> Así podemos responderte y tú ves el estado de lo que envías.</p>
-    <div class="chips">
-      <a href="/login" class="btn btn-primary">Iniciar sesión</a>
-      <a href="/register" class="btn btn-outline-secondary">Crear cuenta</a>
+  @if (!isLoggedIn()) {
+    <div class="aviso">
+      <p><b>Inicia sesión para enviar una sugerencia.</b> Así podemos responderte y tú ves el estado de lo que envías.</p>
+      <div class="chips">
+        <a href="/login" class="btn btn-primary">Iniciar sesión</a>
+        <a href="/register" class="btn btn-outline-secondary">Crear cuenta</a>
+      </div>
     </div>
-  </div>
+  }
 
   <div class="tipos">
     <button type="button" class="tipo" (click)="showSuggestionTypes()">
@@ -26,8 +28,10 @@
     </button>
   </div>
 
-  <div class="panel-c" *ngIf="isLoggedIn()">
-    <h2 class="panel-c-titulo">Hola, {{ getCurrentUserName() }}. ¿Qué quieres contarnos?</h2>
-    <app-comments [tipo]="'sugerencia'" [showCreateForm]="true"></app-comments>
-  </div>
+  @if (isLoggedIn()) {
+    <div class="panel-c">
+      <h2 class="panel-c-titulo">Hola, {{ getCurrentUserName() }}. ¿Qué quieres contarnos?</h2>
+      <app-comments [tipo]="'sugerencia'" [showCreateForm]="true"></app-comments>
+    </div>
+  }
 </section>

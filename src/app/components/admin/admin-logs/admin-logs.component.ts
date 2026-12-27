@@ -1,5 +1,5 @@
 // src/app/components/admin/admin-logs/admin-logs.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { LogsService, ActivityLog, OrderLog, UserLog, ErrorLog, SystemStats } from '../../../services/logs.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
@@ -10,6 +10,7 @@ import jsPDF from 'jspdf';
   selector: 'app-admin-logs',
   standalone: false,
   templateUrl: './admin-logs.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-logs.component.css']
 })
 export class AdminLogsComponent implements OnInit {

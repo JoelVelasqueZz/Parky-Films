@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
@@ -13,7 +14,7 @@ describe('OAuthCallbackComponent', () => {
   let component: OAuthCallbackComponent;
   let fixture: ComponentFixture<OAuthCallbackComponent>;
   let peticion: TestRequest;
-  let navegar: jasmine.Spy;
+  let navegar: Mock;
   const texto = () => { fixture.detectChanges(); return fixture.nativeElement.textContent; };
 
   beforeEach(async () => {
@@ -21,7 +22,7 @@ describe('OAuthCallbackComponent', () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    navegar = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+    navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(OAuthCallbackComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -35,10 +36,11 @@ describe('OAuthCallbackComponent', () => {
 
   it('pide la sesión con la cookie y sigue a la página pedida', () => {
     localStorage.setItem('redirectUrl', '/order-history');
-    expect(peticion.request.withCredentials).toBeTrue();
+    expect(peticion.request.withCredentials).toBe(true);
     peticion.flush({ data: { token: 'uno', user, contrasenaAnulada: false } });
-    expect(TestBed.inject(AuthService).isLoggedIn()).toBeTrue();
-    expect(navegar).toHaveBeenCalledOnceWith('/order-history');
+    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(true);
+    expect(navegar).toHaveBeenCalledTimes(1);
+    expect(navegar).toHaveBeenCalledWith('/order-history');
   });
 
   it('si se anuló la contraseña, el aviso se queda hasta que la persona continúa', () => {
@@ -46,12 +48,13 @@ describe('OAuthCallbackComponent', () => {
     expect(texto()).toContain('Tu contraseña anterior dejó de servir');
     expect(navegar).not.toHaveBeenCalled();
     fixture.nativeElement.querySelector('button').click();
-    expect(navegar).toHaveBeenCalledOnceWith('/home');
+    expect(navegar).toHaveBeenCalledTimes(1);
+    expect(navegar).toHaveBeenCalledWith('/home');
   });
 
   it('si no se puede completar, lo explica y ofrece volver al login', () => {
     peticion.flush({ error: 'No se pudo completar' }, { status: 401, statusText: 'Unauthorized' });
     expect(texto()).toContain('No se pudo completar');
-    expect(TestBed.inject(AuthService).isLoggedIn()).toBeFalse();
+    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(false);
   });
 });

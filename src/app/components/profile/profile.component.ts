@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router'; // 🆕 AGREGAR ESTA IMPORTACIÓN
 import { AuthService, Usuario } from '../../services/auth.service';
 import { UserService, UpdateProfileData, UserStats } from '../../services/user.service';
@@ -12,6 +12,7 @@ import { PasswordResetService } from '../../services/password-reset.service';
   selector: 'app-profile',
   standalone: false,
   templateUrl: './profile.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {

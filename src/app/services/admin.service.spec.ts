@@ -17,7 +17,7 @@ describe('AdminService', () => {
   });
 
   it('avisa del error si la API falla, en lugar de inventar estadísticas', () => {
-    const recibido = jasmine.createSpy('next');
+    const recibido = vi.fn();
     let estado: number | undefined;
     service.getAdminStats().subscribe({ next: recibido, error: e => estado = e.status });
 
@@ -35,7 +35,7 @@ describe('AdminService', () => {
     http.expectOne(r => r.url.endsWith('/admin/bar-stats')).flush(null, { status: 500, statusText: 'Error' });
 
     expect(service.getBarStats().totalProductos).toBe(0);
-    expect(service.barStatsError).toBeTrue();
+    expect(service.barStatsError).toBe(true);
     http.expectNone(r => r.url.endsWith('/admin/bar-stats'));
   });
 });

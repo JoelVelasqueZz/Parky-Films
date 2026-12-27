@@ -1,9 +1,7 @@
-<ng-container *ngIf="pelicula?.titulo">
-
+@if (pelicula?.titulo) {
   <!-- Ficha: la sala toma el tono del póster -->
   <section class="ficha sala" [appTono]="pelicula.poster">
     <img class="poster ficha-poster" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo">
-
     <div class="ficha-info">
       <a class="volver" [routerLink]="['/movies']"><i class="fas fa-arrow-left" aria-hidden="true"></i> Cartelera</a>
       <h1 [class.largo]="pelicula.titulo.length > 26">{{ pelicula.titulo }}</h1>
@@ -14,49 +12,51 @@
         <span>{{ pelicula.anio }}</span>
       </p>
       <p class="ficha-sinopsis">{{ pelicula.sinopsis }}</p>
-
       <button class="btn btn-primary btn-lg" (click)="comprarEntradas()">Ver funciones y comprar</button>
-
       <dl class="ficha-datos">
         <div><dt>Dirección</dt><dd>{{ pelicula.director }}</dd></div>
         <div><dt>Estreno</dt><dd>{{ formatoEstreno() }}</dd></div>
-        <div *ngIf="pelicula.estudio" #estudio><dt>Estudio</dt><dd><img class="estudio" [src]="pelicula.estudio" alt="Logo del estudio" (error)="estudio.style.display='none'"></dd></div>
+        @if (pelicula.estudio) {
+          <div #estudio><dt>Estudio</dt><dd><img class="estudio" [src]="pelicula.estudio" alt="Logo del estudio" (error)="estudio.style.display='none'"></dd></div>
+        }
       </dl>
     </div>
   </section>
-
   <div class="pagina contenido">
-
     <!-- Administración (solo admin) -->
-    <section class="admin-caja" *ngIf="authService.isAdmin()">
-      <div class="admin-caja-cab">
-        <h2>Administración</h2>
-        <small class="text-muted">ID {{ peliculaId }}, {{ funcionesLoaded ? getFuncionesCount() : '…' }} funciones</small>
-      </div>
-      <div class="admin-caja-acciones">
-        <button class="btn btn-outline-secondary btn-sm" (click)="agregarFuncion()">Agregar función</button>
-        <button class="btn btn-outline-secondary btn-sm" (click)="verTodasLasFunciones()">Ver funciones</button>
-        <button class="btn btn-outline-secondary btn-sm" (click)="irAAdminMovie()">Editar película</button>
-      </div>
-      <div class="mt-3" *ngIf="showFunctionAdmin">
-        <app-function-admin [peliculaId]="peliculaId" (funcionesChanged)="refreshFuncionesCount()"></app-function-admin>
-      </div>
-    </section>
-
+    @if (authService.isAdmin()) {
+      <section class="admin-caja">
+        <div class="admin-caja-cab">
+          <h2>Administración</h2>
+          <small class="text-muted">ID {{ peliculaId }}, {{ funcionesLoaded ? getFuncionesCount() : '…' }} funciones</small>
+        </div>
+        <div class="admin-caja-acciones">
+          <button class="btn btn-outline-secondary btn-sm" (click)="agregarFuncion()">Agregar función</button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="verTodasLasFunciones()">Ver funciones</button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="irAAdminMovie()">Editar película</button>
+        </div>
+        @if (showFunctionAdmin) {
+          <div class="mt-3">
+            <app-function-admin [peliculaId]="peliculaId" (funcionesChanged)="refreshFuncionesCount()"></app-function-admin>
+          </div>
+        }
+      </section>
+    }
     <!-- Tráiler -->
-    <section class="bloque" *ngIf="tieneTrailer()">
-      <h2>Tráiler</h2>
-      <div class="ratio ratio-16x9 trailer">
-        <iframe [src]="trailerUrl" [title]="'Tráiler de ' + pelicula.titulo" frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </div>
-    </section>
-
+    @if (tieneTrailer()) {
+      <section class="bloque">
+        <h2>Tráiler</h2>
+        <div class="ratio ratio-16x9 trailer">
+          <iframe [src]="trailerUrl" [title]="'Tráiler de ' + pelicula.titulo" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      </section>
+    }
     <!-- Comentarios -->
     <section class="bloque">
       <h2>Reseñas</h2>
       <app-comments [peliculaId]="peliculaId" [tipo]="'pelicula'" [showCreateForm]="true"></app-comments>
     </section>
   </div>
-</ng-container>
+}

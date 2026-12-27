@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Pelicula, MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
@@ -11,6 +11,7 @@ import { diasHasta } from '../../utils/fechas';
   selector: 'app-movie-list',
   standalone: false,
   templateUrl: './movie-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './movie-list.component.css'
 })
 export class MovieListComponent implements OnInit {

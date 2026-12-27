@@ -1,5 +1,5 @@
 // src/app/components/admin/admin-layout/admin-layout.component.ts - CORREGIDO
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { MovieService } from '../../../services/movie.service';
@@ -15,6 +15,7 @@ import { FunctionService } from '../../../services/function.service';
   selector: 'app-admin-layout',
   standalone: false,
   templateUrl: './admin-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-layout.component.css']
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy {

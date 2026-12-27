@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MovieService, ProximoEstreno } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
@@ -9,6 +9,7 @@ import { diasHasta, soloDia } from '../../utils/fechas';
   selector: 'app-coming-soon',
   standalone: false,
   templateUrl: './coming-soon.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./coming-soon.component.css']
 })
 export class ComingSoonComponent implements OnInit {

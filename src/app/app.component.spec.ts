@@ -11,7 +11,7 @@ describe('AppComponent', () => {
 
     const page = fixture.nativeElement as HTMLElement;
     for (const selector of ['app-navbar', 'router-outlet', 'app-toast', 'app-footer']) {
-      expect(page.querySelector(selector)).withContext(selector).not.toBeNull();
+      expect(page.querySelector(selector), selector).not.toBeNull();
     }
   });
 });

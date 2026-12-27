@@ -1,5 +1,5 @@
 import { TarifasService } from '../../services/tarifas.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CartService, CartItem } from '../../services/cart.service';
@@ -16,6 +16,7 @@ import { environment } from '../../../environments/environment';
   selector: 'app-checkout', 
   standalone: false,
   templateUrl: './checkout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./checkout.component.css']
 })
 export class CheckoutComponent implements OnInit {

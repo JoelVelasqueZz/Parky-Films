@@ -1,5 +1,5 @@
 // frontend/src/app/components/suggestions/suggestions.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -7,6 +7,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-suggestions',
   standalone: false,
   templateUrl: './suggestions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./suggestions.component.css']
 })
 export class SuggestionsComponent implements OnInit {
