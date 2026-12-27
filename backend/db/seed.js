@@ -57,7 +57,7 @@ const REWARDS = [
   const q = (s, p) => pool.query(s, p);
   try {
     for (const u of USERS) {
-      const hash = await bcrypt.hash(u.password, 10);
+      const hash = await bcrypt.hash(u.password, 12);
       const r = await q(`INSERT INTO usuarios (nombre,email,password_hash,role) VALUES ($1,$2,$3,$4)
         ON CONFLICT (email) WHERE is_active DO UPDATE SET password_hash=EXCLUDED.password_hash RETURNING id`, [u.nombre, u.email, hash, u.role]);
       await q(`INSERT INTO puntos_usuario (usuario_id,puntos_actuales,total_ganados) VALUES ($1,500,500) ON CONFLICT (usuario_id) DO NOTHING`, [r.rows[0].id]);

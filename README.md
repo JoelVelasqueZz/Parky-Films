@@ -31,7 +31,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 
 ## Probarlo en tu computador
 
-Necesitas **Node.js 18.19 o superior** y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
+Necesitas **Node.js 20.11.1 o superior** y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
 
 ### 1. Descargar e instalar
 
@@ -87,6 +87,8 @@ npm start           # terminal 2: aplicación en http://localhost:4200
 
 Abre <http://localhost:4200>. Para detener la base sin perder los datos: `npm run db:down`.
 
+Si ya tenías el proyecto y descargas una versión nueva, ejecuta `npm ci`, `npm --prefix backend ci` y `npm run migrate`. La migración no borra datos.
+
 Más detalles de la base, las migraciones y los scripts en [`backend/db/README.md`](backend/db/README.md).
 
 ## Pruebas y compilación
@@ -94,6 +96,7 @@ Más detalles de la base, las migraciones y los scripts en [`backend/db/README.m
 ```bash
 npm run test:ci             # pruebas de Angular (necesita Chrome)
 npm --prefix backend test   # pruebas del backend
+npm run test:api            # pruebas de la API (necesita Docker; usa una base temporal)
 npm run build               # compilación optimizada
 ```
 
@@ -102,7 +105,7 @@ npm run build               # compilación optimizada
 El proyecto envía correos en dos lugares y **ninguno viene configurado en el repositorio**. Así, quien lo descargue no usa las cuentas de nadie más.
 
 **Recuperación de contraseña** (backend, Nodemailer)
-- Sin configurar: al pedir "Olvidé mi contraseña" la pantalla muestra el enlace de recuperación directamente. Todo el flujo se puede probar sin correo.
+- Sin configurar: al pedir "Olvidé mi contraseña" el enlace aparece en la terminal del backend (`npm run backend`), nunca en la pantalla. Solo ocurre con `NODE_ENV=development`. Todo el flujo se puede probar sin correo.
 - Para enviar correos reales con Gmail: activa la verificación en dos pasos, crea una *contraseña de aplicación* y añade en `backend/.env.localdb`:
   ```
   EMAIL_SERVICE=gmail
@@ -120,7 +123,11 @@ El proyecto envía correos en dos lugares y **ninguno viene configurado en el re
 
 ## Limitaciones
 
-- El inicio de sesión con Google necesita credenciales propias (`GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`). El registro y el login con correo funcionan sin configurar nada.
+- La sesión se cierra tras 2 horas sin actividad (12 como máximo). Con "Mantener la sesión iniciada" dura 30 días.
+- El inicio de sesión con Google es opcional: sin credenciales, el botón no aparece y todo lo demás funciona. Para activarlo:
+  1. En [Google Cloud](https://console.cloud.google.com), configura la pantalla de consentimiento y crea un ID de cliente OAuth de tipo *Aplicación web*.
+  2. Añade `http://localhost:3100/api/auth/google/callback` como URI de redireccionamiento autorizado.
+  3. Copia los valores en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` de `backend/.env.localdb` y reinicia el backend.
 - Los pagos no cobran dinero real: la tarjeta no se envía a ningún banco y PayPal abre una ventana simulada.
 
 ## Estructura

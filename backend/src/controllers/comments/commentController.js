@@ -1,6 +1,10 @@
 // backend/src/controllers/comments/commentController.js - CON RESPUESTAS
 const Comment = require('../../models/Comment');
-const { validationResult } = require('express-validator');
+
+// Un comentario oculto o en moderación solo lo ven su autor y los administradores
+const puedeVer = (comentario, usuario) =>
+    Boolean(comentario) &&
+    (comentario.estado === 'activo' || comentario.usuario_id === usuario.id || usuario.role === 'admin');
 
 class CommentController {
     // ==================== MÉTODOS PÚBLICOS ====================
@@ -19,15 +23,6 @@ class CommentController {
                 return res.status(401).json({
                     success: false,
                     message: 'Usuario no autenticado'
-                });
-            }
-
-            const errors = validationResult(req);
-            if (!errors.isEmpty()) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Datos inválidos',
-                    errors: errors.array()
                 });
             }
 
@@ -69,6 +64,9 @@ class CommentController {
             });
 
         } catch (error) {
+            if (error.code === '23503') {
+                return res.status(404).json({ success: false, message: 'Película no encontrada' });
+            }
             console.error('Error al crear comentario:', error);
             res.status(500).json({
                 success: false,
@@ -89,22 +87,13 @@ class CommentController {
                 });
             }
 
-            const errors = validationResult(req);
-            if (!errors.isEmpty()) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Datos inválidos',
-                    errors: errors.array()
-                });
-            }
-
             const { comentario_id } = req.params;
             const { contenido } = req.body;
             const usuario_id = req.user.id;
 
             // Verificar que el comentario padre existe
             const comentarioPadre = await Comment.findById(comentario_id);
-            if (!comentarioPadre) {
+            if (!puedeVer(comentarioPadre, req.user)) {
                 return res.status(404).json({
                     success: false,
                     message: 'Comentario no encontrado'
@@ -372,7 +361,7 @@ class CommentController {
             const { id } = req.params;
             const comentario = await Comment.findById(id);
 
-            if (!comentario) {
+            if (!puedeVer(comentario, req.user)) {
                 return res.status(404).json({
                     success: false,
                     message: 'Comentario no encontrado'
@@ -463,15 +452,6 @@ class CommentController {
             return res.status(401).json({
                 success: false,
                 message: 'Usuario no autenticado'
-            });
-        }
-
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({
-                success: false,
-                message: 'Datos inválidos',
-                errors: errors.array()
             });
         }
 
@@ -598,7 +578,7 @@ class CommentController {
             }
 
             const comentario = await Comment.findById(comentario_id);
-            if (!comentario) {
+            if (!puedeVer(comentario, req.user)) {
                 return res.status(404).json({
                     success: false,
                     message: 'Comentario no encontrado'

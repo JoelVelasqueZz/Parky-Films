@@ -49,7 +49,7 @@
         <label for="password" class="form-label">Contraseña</label>
         <div class="input-group">
           <input [type]="mostrarPassword ? 'text' : 'password'" class="form-control" id="password" name="password"
-                 [(ngModel)]="registerData.password" required minlength="6" #password="ngModel"
+                 [(ngModel)]="registerData.password" required minlength="8" #password="ngModel"
                  [class.is-invalid]="password.invalid && password.touched" autocomplete="new-password">
           <button type="button" class="btn btn-outline-secondary" (click)="togglePassword()"
                   [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
@@ -57,7 +57,7 @@
           </button>
           <div class="invalid-feedback" *ngIf="password.invalid && password.touched">
             <span *ngIf="password.errors?.['required']">Escribe una contraseña.</span>
-            <span *ngIf="password.errors?.['minlength']">Usa al menos 6 caracteres.</span>
+            <span *ngIf="password.errors?.['minlength']">Usa al menos 8 caracteres.</span>
           </div>
         </div>
       </div>

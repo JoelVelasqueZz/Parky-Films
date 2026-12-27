@@ -565,14 +565,6 @@ export interface PaymentData {
   metodo_pago: 'tarjeta' | 'paypal';
   cartItems: any[];
   
-  // Para tarjeta
-  tarjeta?: {
-    numero: string;
-    cvv: string;
-    mes_expiracion: string;
-    anio_expiracion: string;
-  };
-  
   // Para PayPal
   paypal?: {
     transaction_id: string;

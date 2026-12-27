@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { EMPTY, Observable, concat } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import { AuthService, Usuario } from '../../../services/auth.service';
 import { AdminService } from '../../../services/admin.service';
 import { UserService } from '../../../services/user.service';
@@ -19,6 +21,11 @@ export class AdminUsersComponent implements OnInit {
   allUsers: Usuario[] = [];
   filteredUsers: Usuario[] = [];
   selectedUserDetails: Usuario | null = null;
+
+  // Edición
+  editingUser: Usuario | null = null;
+  editForm: { nombre: string; email: string; role: 'admin' | 'cliente' } = { nombre: '', email: '', role: 'cliente' };
+  editError = '';
   
   // Estados de carga
   loading: boolean = true;
@@ -238,7 +245,7 @@ export class AdminUsersComponent implements OnInit {
   }
 
   getAdminUsers(): number {
-    return this.allUsers.filter(user => user.role === 'admin').length;
+    return this.allUsers.filter(user => user.role === 'admin' && user.isActive).length;
   }
 
   getRecentUsers(): number {
@@ -334,25 +341,29 @@ export class AdminUsersComponent implements OnInit {
     );
 
     if (confirmar) {
-      this.processing = true;
-      
-      this.userService.changeUserRole(user.id, nuevoRol).subscribe({
-        next: (success) => {
-          if (success) {
-            user.role = nuevoRol;
-            this.toastService.showSuccess(`Rol de ${user.nombre} cambiado a ${nuevoRol}`);
-          } else {
-            this.toastService.showError('Error al cambiar el rol del usuario');
-          }
-          this.processing = false;
-        },
-        error: (error) => {
-          console.error('❌ Error al cambiar rol:', error);
-          this.toastService.showError('Error al cambiar el rol del usuario');
-          this.processing = false;
-        }
-      });
+      this.guardarCambio(this.userService.updateUser(user.id, { role: nuevoRol }), `Rol de ${user.nombre} cambiado a ${nuevoRol}`);
     }
+  }
+
+  /** Aplica en la lista lo que devuelve el servidor, o muestra por qué lo rechazó */
+  private guardarCambio(peticion: Observable<Usuario>, mensaje: string): void {
+    this.processing = true;
+    peticion.subscribe({
+      next: (usuario) => {
+        this.reemplazarUsuario(usuario);
+        this.toastService.showSuccess(mensaje);
+        this.processing = false;
+      },
+      error: (error: Error) => {
+        this.toastService.showError(error.message);
+        this.processing = false;
+      }
+    });
+  }
+
+  private reemplazarUsuario(usuario: Usuario): void {
+    this.allUsers = this.allUsers.map(u => u.id === usuario.id ? usuario : u);
+    this.applyFilters();
   }
 
   toggleUserStatus(user: Usuario): void {
@@ -367,29 +378,45 @@ export class AdminUsersComponent implements OnInit {
     const accion = nuevoEstado ? 'activar' : 'desactivar';
     
     const confirmar = confirm(
-      `¿Estás seguro de ${accion} la cuenta de "${user.nombre}"?`
+      `¿Estás seguro de ${accion} la cuenta de "${user.nombre}"?\n\n` + (nuevoEstado
+        ? 'Podrá volver a iniciar sesión.'
+        : 'Se cerrarán sus sesiones y no podrá entrar. Sus datos y sus compras se conservan, y puedes activarla de nuevo.')
     );
 
     if (confirmar) {
-      this.processing = true;
-      
-      this.userService.toggleUserStatus(user.id).subscribe({
-        next: (success) => {
-          if (success) {
-            user.isActive = nuevoEstado;
-            this.toastService.showSuccess(`Usuario ${user.nombre} ${nuevoEstado ? 'activado' : 'desactivado'}`);
-          } else {
-            this.toastService.showError(`Error al ${accion} el usuario`);
-          }
-          this.processing = false;
-        },
-        error: (error) => {
-          console.error(`❌ Error al ${accion} usuario:`, error);
-          this.toastService.showError(`Error al ${accion} el usuario`);
-          this.processing = false;
-        }
-      });
+      this.guardarCambio(this.userService.setUserStatus(user.id, nuevoEstado), `Usuario ${user.nombre} ${nuevoEstado ? 'activado' : 'desactivado'}`);
     }
+  }
+
+  editUser(user: Usuario): void {
+    this.editingUser = user;
+    this.editForm = { nombre: user.nombre, email: user.email, role: user.role };
+    this.editError = '';
+    this.modalEdicion()?.show();
+  }
+
+  saveUser(): void {
+    if (!this.editingUser || this.processing) return;
+
+    this.processing = true;
+    this.editError = '';
+    this.userService.updateUser(this.editingUser.id, this.editForm).subscribe({
+      next: (usuario) => {
+        this.reemplazarUsuario(usuario);
+        this.toastService.showSuccess(`Datos de ${usuario.nombre} actualizados`);
+        this.processing = false;
+        this.modalEdicion()?.hide();
+      },
+      error: (error: Error) => {
+        this.editError = error.message;
+        this.processing = false;
+      }
+    });
+  }
+
+  private modalEdicion(): any {
+    const modal = document.getElementById('userEditModal');
+    return modal && (window as any).bootstrap?.Modal.getOrCreateInstance(modal);
   }
 
   viewUserDetails(user: Usuario): void {
@@ -404,57 +431,6 @@ export class AdminUsersComponent implements OnInit {
       const bootstrapModal = new (window as any).bootstrap.Modal(modal);
       bootstrapModal.show();
     }
-  }
-
-  confirmDeleteUser(user: Usuario): void {
-    if (user.id === this.currentUserId) {
-      this.toastService.showWarning('No puedes eliminar tu propia cuenta');
-      return;
-    }
-
-    const confirmar = confirm(
-      `¿Estás seguro de eliminar al usuario "${user.nombre}"?\n\n` +
-      `Esta acción no se puede deshacer y eliminará:\n` +
-      `- Todos sus datos personales\n` +
-      `- Su historial de favoritas\n` +
-      `- Su historial de compras\n\n` +
-      `¿Continuar?`
-    );
-
-    if (confirmar) {
-      this.deleteUser(user);
-    }
-  }
-
-  private deleteUser(user: Usuario): void {
-    this.processing = true;
-    this.toastService.showInfo(`Eliminando usuario ${user.nombre}...`);
-    
-    this.userService.deleteUser(user.id).subscribe({
-      next: (success) => {
-        if (success) {
-          // Remover de la lista local
-          const index = this.allUsers.findIndex(u => u.id === user.id);
-          if (index !== -1) {
-            this.allUsers.splice(index, 1);
-            this.applyFilters();
-          }
-          
-          // 🔥 Limpiar cache de estadísticas del usuario eliminado
-          delete this.userStats[user.id];
-          
-          this.toastService.showSuccess(`Usuario ${user.nombre} eliminado exitosamente`);
-        } else {
-          this.toastService.showError('Error al eliminar el usuario');
-        }
-        this.processing = false;
-      },
-      error: (error) => {
-        console.error('❌ Error al eliminar usuario:', error);
-        this.toastService.showError('Error al eliminar el usuario');
-        this.processing = false;
-      }
-    });
   }
 
   // ==================== SELECCIÓN MÚLTIPLE ====================
@@ -505,94 +481,45 @@ export class AdminUsersComponent implements OnInit {
     );
 
     if (confirmar) {
-      this.processing = true;
-      let successCount = 0;
-      let completedCount = 0;
-
-      this.selectedUsers.forEach(userId => {
-        this.userService.changeUserRole(userId, newRole).subscribe({
-          next: (success) => {
-            completedCount++;
-            if (success) {
-              const user = this.allUsers.find(u => u.id === userId);
-              if (user) {
-                user.role = newRole;
-                successCount++;
-              }
-            }
-
-            if (completedCount === this.selectedUsers.length) {
-              this.toastService.showSuccess(`${successCount} usuario(s) cambiados a ${newRole}`);
-              this.clearSelection();
-              this.processing = false;
-            }
-          },
-          error: (error) => {
-            completedCount++;
-            console.error('❌ Error en cambio masivo:', error);
-            
-            if (completedCount === this.selectedUsers.length) {
-              this.toastService.showSuccess(`${successCount} usuario(s) cambiados a ${newRole}`);
-              this.clearSelection();
-              this.processing = false;
-            }
-          }
-        });
-      });
+      this.cambiarVarios(this.selectedUsers.map(id => this.userService.updateUser(id, { role: newRole })), `cambiados a ${newRole}`);
     }
   }
 
   bulkActivate(activate: boolean): void {
-    if (this.selectedUsers.length === 0) return;
-
-    const action = activate ? 'activar' : 'desactivar';
-    const confirmar = confirm(
-      `¿Estás seguro de ${action} ${this.selectedUsers.length} usuario(s)?`
-    );
-
-    if (confirmar) {
-      this.processing = true;
-      let successCount = 0;
-      let completedCount = 0;
-
-      this.selectedUsers.forEach(userId => {
-        const user = this.allUsers.find(u => u.id === userId);
-        if (user && user.isActive !== activate) {
-          this.userService.toggleUserStatus(userId).subscribe({
-            next: (success) => {
-              completedCount++;
-              if (success) {
-                user.isActive = activate;
-                successCount++;
-              }
-
-              if (completedCount === this.selectedUsers.length) {
-                this.toastService.showSuccess(`${successCount} usuario(s) ${activate ? 'activados' : 'desactivados'}`);
-                this.clearSelection();
-                this.processing = false;
-              }
-            },
-            error: (error) => {
-              completedCount++;
-              console.error('❌ Error en cambio masivo de estado:', error);
-              
-              if (completedCount === this.selectedUsers.length) {
-                this.toastService.showSuccess(`${successCount} usuario(s) ${activate ? 'activados' : 'desactivados'}`);
-                this.clearSelection();
-                this.processing = false;
-              }
-            }
-          });
-        } else {
-          completedCount++;
-          if (completedCount === this.selectedUsers.length) {
-            this.toastService.showSuccess(`${successCount} usuario(s) ${activate ? 'activados' : 'desactivados'}`);
-            this.clearSelection();
-            this.processing = false;
-          }
-        }
-      });
+    const cambian = this.selectedUsers.filter(id => this.allUsers.find(u => u.id === id)?.isActive !== activate);
+    if (cambian.length === 0) {
+      this.toastService.showInfo(`Las cuentas seleccionadas ya están ${activate ? 'activas' : 'desactivadas'}`);
+      return;
     }
+
+    if (confirm(`¿Estás seguro de ${activate ? 'activar' : 'desactivar'} ${cambian.length} usuario(s)?`)) {
+      this.cambiarVarios(cambian.map(id => this.userService.setUserStatus(id, activate)), activate ? 'activados' : 'desactivados');
+    }
+  }
+
+  // Uno detrás de otro. Si alguno falla, los demás siguen y se muestra el motivo
+  private cambiarVarios(peticiones: Observable<Usuario>[], resultado: string): void {
+    this.processing = true;
+    let cambiados = 0;
+    const motivos = new Set<string>();
+
+    concat(...peticiones.map(peticion => peticion.pipe(
+      tap(usuario => {
+        cambiados++;
+        this.allUsers = this.allUsers.map(u => u.id === usuario.id ? usuario : u);
+      }),
+      catchError((error: Error) => {
+        motivos.add(error.message);
+        return EMPTY;
+      })
+    ))).subscribe({
+      complete: () => {
+        if (cambiados) this.toastService.showSuccess(`${cambiados} usuario(s) ${resultado}`);
+        motivos.forEach(motivo => this.toastService.showError(motivo));
+        this.applyFilters();
+        this.processing = false;
+      }
+    });
   }
 
   // ==================== 🆕 MÉTODOS PARA VER HISTORIAL DE USUARIO ====================

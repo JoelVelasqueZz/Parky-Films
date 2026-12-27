@@ -317,7 +317,7 @@
                      class="form-control" 
                      formControlName="precio"
                      step="0.50"
-                     min="0"
+                     min="0.50"
                      [class.is-invalid]="isFieldInvalid('precio')">
               <div class="invalid-feedback" *ngIf="isFieldInvalid('precio')">
                 {{ getFieldError('precio') }}

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, isDevMode } from '@angular/core';
 import { PasswordResetService } from '../../services/password-reset.service';
 
 @Component({
@@ -12,8 +12,8 @@ export class ForgotPasswordComponent {
   mensajeError = '';
   cargando = false;
   emailEnviado = false;
-  /** Solo aparece en desarrollo, cuando el servidor no tiene correo configurado */
-  enlaceDesarrollo = '';
+  /** En desarrollo, la pantalla explica dónde aparece el enlace si el servidor no tiene correo */
+  readonly modoDesarrollo = isDevMode();
 
   constructor(private passwordResetService: PasswordResetService) {}
 
@@ -35,7 +35,6 @@ export class ForgotPasswordComponent {
         this.cargando = false;
         if (response.success) {
           this.emailEnviado = true;
-          this.enlaceDesarrollo = response.devResetUrl || '';
         } else {
           this.mensajeError = response.message;
         }
@@ -49,7 +48,6 @@ export class ForgotPasswordComponent {
 
   usarOtroCorreo(): void {
     this.emailEnviado = false;
-    this.enlaceDesarrollo = '';
     this.mensajeError = '';
   }
 }

@@ -326,19 +326,10 @@ class Order {
       const result = await this.pool.query(query, values);
       
       if (result.rows.length === 0) {
-        if (userId !== null) {
-          // Verificar si la orden existe pero no pertenece al usuario
-          const orderCheck = await this.pool.query('SELECT estado, usuario_id FROM ordenes WHERE id = $1', [orderId]);
-          if (orderCheck.rows.length === 0) {
-            throw new Error('Orden no encontrada');
-          } else if (orderCheck.rows[0].estado !== 'pendiente') {
-            throw new Error('Solo se pueden cancelar órdenes pendientes');
-          } else {
-            throw new Error('No tienes permisos para cancelar esta orden');
-          }
-        } else {
-          throw new Error('Orden no encontrada o no se puede cancelar');
-        }
+        // Un pedido ajeno se trata como si no existiera
+        const orderCheck = await this.pool.query('SELECT usuario_id FROM ordenes WHERE id = $1', [orderId]);
+        const propia = orderCheck.rows.length > 0 && (userId === null || orderCheck.rows[0].usuario_id === userId);
+        throw new Error(propia ? 'Solo se pueden cancelar órdenes pendientes' : 'Orden no encontrada');
       }
       
       return { success: true, order: result.rows[0] };

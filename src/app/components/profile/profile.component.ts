@@ -6,6 +6,7 @@ import { PointsService, PointsStats } from '../../services/points.service';
 import { ToastService } from '../../services/toast.service';
 import { CommentService } from '../../services/comment.service';
 import { TarifasService } from '../../services/tarifas.service';
+import { PasswordResetService } from '../../services/password-reset.service';
 
 @Component({
   selector: 'app-profile',
@@ -36,6 +37,9 @@ export class ProfileComponent implements OnInit {
   
   // Control de estados
   loading: boolean = false;
+  cambioPassword = { actual: '', nueva: '', confirmar: '' };
+  errorPassword = '';
+  guardandoPassword = false;
   showAvatarOptions: boolean = false;
   
   // 🆕 NUEVAS PROPIEDADES PARA PUNTOS
@@ -58,7 +62,8 @@ export class ProfileComponent implements OnInit {
     private toastService: ToastService,
     private router: Router, // 🆕 AGREGAR ROUTER
     private commentService: CommentService, // 🆕 AGREGAR COMMENT SERVICE
-    private tarifasService: TarifasService
+    private tarifasService: TarifasService,
+    private passwordResetService: PasswordResetService
   ) {}
 
   ngOnInit(): void {
@@ -260,7 +265,8 @@ getCommentStatusText(estado: string): string {
       this.profileForm = {
         nombre: this.currentUser.nombre || '',
         email: this.currentUser.email || '',
-        avatar: this.currentUser.avatar || ''
+        avatar: this.currentUser.avatar || '',
+        passwordActual: ''
       };
     }
 
@@ -293,27 +299,56 @@ getCommentStatusText(estado: string): string {
       return;
     }
 
-    // 🔥 CORREGIDO: Usar Observable para actualizar perfil
-    this.userService.updateProfile(this.currentUser.id, this.profileForm).subscribe({
-      next: (success) => {
-        if (success) {
-          // Actualizar datos en AuthService
-          this.updateCurrentUser();
-          
-          this.toastService.showSuccess('Perfil actualizado correctamente');
-          this.editMode = false;
-          
-          // Recargar datos
-          this.loadUserData();
-        } else {
-          this.toastService.showError('Error al actualizar el perfil');
-        }
+    if (this.cambiaCorreo && !this.profileForm.passwordActual) {
+      this.toastService.showWarning('Escribe tu contraseña actual para cambiar el correo');
+      this.loading = false;
+      return;
+    }
+
+    const { passwordActual, ...datos } = this.profileForm;
+    this.userService.updateUser(this.currentUser.id, this.cambiaCorreo ? { ...datos, passwordActual } : datos).subscribe({
+      next: ({ nombre, email, avatar }) => {
+        this.authService.actualizarUsuario({ nombre, email, avatar });
+        this.toastService.showSuccess('Perfil actualizado correctamente');
+        this.editMode = false;
+        this.loadUserData();
         this.loading = false;
       },
-      error: (error) => {
-        console.error('❌ Error al actualizar perfil:', error);
-        this.toastService.showError('Error al actualizar el perfil');
+      error: (error: Error) => {
+        this.toastService.showError(error.message);
         this.loading = false;
+      }
+    });
+  }
+
+  /** Cambiar el correo pide la contraseña actual: con él se puede recuperar la cuenta */
+  get cambiaCorreo(): boolean {
+    return this.profileForm.email?.trim().toLowerCase() !== this.currentUser?.email.toLowerCase();
+  }
+
+  cambiarPassword(): void {
+    const { actual, nueva, confirmar } = this.cambioPassword;
+    this.errorPassword = '';
+
+    if (!actual) {
+      this.errorPassword = 'Escribe tu contraseña actual.';
+    } else if (!this.passwordResetService.validatePasswordStrength(nueva).valid) {
+      this.errorPassword = 'Usa una contraseña nueva de entre 8 y 72 caracteres.';
+    } else if (nueva !== confirmar) {
+      this.errorPassword = 'Las contraseñas nuevas no coinciden.';
+    }
+    if (this.errorPassword) return;
+
+    this.guardandoPassword = true;
+    this.authService.changePassword(actual, nueva, confirmar).subscribe({
+      next: (mensaje) => {
+        this.toastService.showSuccess(mensaje);
+        this.cambioPassword = { actual: '', nueva: '', confirmar: '' };
+        this.guardandoPassword = false;
+      },
+      error: (error: Error) => {
+        this.errorPassword = error.message;
+        this.guardandoPassword = false;
       }
     });
   }
@@ -327,18 +362,6 @@ getCommentStatusText(estado: string): string {
    */
   isStatsLoading(): boolean {
     return this.userStats === null;
-  }
-
-  private updateCurrentUser(): void {
-    // En un proyecto real, esto se haría automáticamente al recargar desde el backend
-    if (this.currentUser) {
-      this.currentUser.nombre = this.profileForm.nombre || this.currentUser.nombre;
-      this.currentUser.email = this.profileForm.email || this.currentUser.email;
-      this.currentUser.avatar = this.profileForm.avatar || this.currentUser.avatar;
-      
-      // Actualizar en localStorage
-      localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
-    }
   }
 
   isLoggedIn(): boolean {

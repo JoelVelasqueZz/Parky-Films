@@ -1,131 +1,87 @@
 // src/models/PasswordReset.js
-const { query } = require('../config/database');
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const { query, transaction } = require('../config/database');
+const Sesion = require('./Sesion');
+
+// En la base solo queda la huella del token: quien lea la tabla no puede usarla para entrar
+const huella = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
 class PasswordReset {
-    
+
     /**
-     * Crear un token de recuperación de contraseña
+     * Crear un enlace de un solo uso, válido durante 1 hora. Anula los anteriores.
+     * Devuelve null si no hay una cuenta activa con ese correo.
      */
     static async createToken(email, ipAddress = null, userAgent = null) {
-        try {
-            // Verificar que el usuario existe
-            const userResult = await query(
-                'SELECT id FROM usuarios WHERE email = $1 AND is_active = true',
-                [email]
-            );
+        const { rows } = await query(
+            `SELECT id, nombre, email FROM usuarios WHERE LOWER(email) = $2 AND is_active = true
+             ORDER BY email = $1 DESC, id LIMIT 1`,
+            [email, email.toLowerCase()]
+        );
+        const usuario = rows[0];
+        if (!usuario) return null;
 
-            if (userResult.rows.length === 0) {
-                throw new Error('Usuario no encontrado');
-            }
+        const token = crypto.randomBytes(32).toString('hex');
 
-            const usuario_id = userResult.rows[0].id;
-            
-            // Generar token único
-            const token = crypto.randomBytes(32).toString('hex');
-            
-            // Token expira en 1 hora
-            const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
-
-            // Invalidar tokens anteriores del usuario
-            await query(
+        await transaction(async (db) => {
+            await db.query(
                 'UPDATE password_reset_tokens SET used = true WHERE usuario_id = $1 AND used = false',
-                [usuario_id]
+                [usuario.id]
             );
-
-            // Crear nuevo token
-            const result = await query(`
-                INSERT INTO password_reset_tokens 
+            await db.query(`
+                INSERT INTO password_reset_tokens
                 (usuario_id, token, email, expires_at, ip_address, user_agent)
-                VALUES ($1, $2, $3, $4, $5, $6)
-                RETURNING *
-            `, [usuario_id, token, email, expiresAt, ipAddress, userAgent]);
+                VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL '1 hour', $4, $5)
+            `, [usuario.id, huella(token), usuario.email, ipAddress, userAgent]);
+        });
 
-            return result.rows[0];
-
-        } catch (error) {
-            console.error('Error creando token de recuperación:', error);
-            throw error;
-        }
+        return { token, email: usuario.email, nombre: usuario.nombre };
     }
 
     /**
-     * Validar token de recuperación
+     * Devuelve los datos de la cuenta si el token sigue vigente, o null
      */
     static async validateToken(token) {
-        try {
-            const result = await query(`
-                SELECT prt.*, u.email, u.nombre 
-                FROM password_reset_tokens prt
-                JOIN usuarios u ON prt.usuario_id = u.id
-                WHERE prt.token = $1 
-                AND prt.used = false 
-                AND prt.expires_at > CURRENT_TIMESTAMP
-                AND u.is_active = true
-            `, [token]);
+        const { rows } = await query(`
+            SELECT u.email, u.nombre
+            FROM password_reset_tokens prt
+            JOIN usuarios u ON prt.usuario_id = u.id
+            WHERE prt.token = $1
+            AND prt.used = false
+            AND prt.expires_at > CURRENT_TIMESTAMP
+            AND u.is_active = true
+        `, [huella(token)]);
 
-            return result.rows[0] || null;
-
-        } catch (error) {
-            console.error('Error validando token:', error);
-            throw error;
-        }
+        return rows[0] || null;
     }
 
     /**
-     * Marcar token como usado
+     * Gasta el token y cambia la contraseña en una sola operación: dos peticiones a la vez no pueden usar
+     * el mismo enlace, y si algo falla el enlace sigue sirviendo. Cierra todas las sesiones. Devuelve false si el token ya no vale.
      */
-    static async markTokenAsUsed(token, ipAddress = null) {
-        try {
-            const result = await query(`
-                UPDATE password_reset_tokens 
+    static async consumeToken(token, newPassword, ipAddress = null) {
+        return transaction(async (db) => {
+            const { rows } = await db.query(`
+                UPDATE password_reset_tokens prt
                 SET used = true, fecha_uso = CURRENT_TIMESTAMP, ip_address = $2
-                WHERE token = $1
-                RETURNING *
-            `, [token, ipAddress]);
+                FROM usuarios u
+                WHERE prt.token = $1
+                AND prt.used = false
+                AND prt.expires_at > CURRENT_TIMESTAMP
+                AND u.id = prt.usuario_id
+                AND u.is_active = true
+                RETURNING prt.usuario_id
+            `, [huella(token), ipAddress]);
+            if (rows.length === 0) return false;
 
-            return result.rows[0];
-
-        } catch (error) {
-            console.error('Error marcando token como usado:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * Limpiar tokens expirados
-     */
-    static async cleanExpiredTokens() {
-        try {
-            const result = await query('SELECT limpiar_tokens_expirados()');
-            return result.rows[0].limpiar_tokens_expirados;
-
-        } catch (error) {
-            console.error('Error limpiando tokens expirados:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * Obtener estadísticas de recuperación de contraseñas
-     */
-    static async getStats() {
-        try {
-            const result = await query(`
-                SELECT 
-                    COUNT(*) as total_tokens,
-                    COUNT(CASE WHEN used = true THEN 1 END) as tokens_usados,
-                    COUNT(CASE WHEN used = false AND expires_at > CURRENT_TIMESTAMP THEN 1 END) as tokens_activos,
-                    COUNT(CASE WHEN expires_at < CURRENT_TIMESTAMP THEN 1 END) as tokens_expirados
-                FROM password_reset_tokens
-            `);
-
-            return result.rows[0];
-
-        } catch (error) {
-            console.error('Error obteniendo estadísticas:', error);
-            throw error;
-        }
+            await db.query(
+                'UPDATE usuarios SET password_hash = $1, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id = $2',
+                [await bcrypt.hash(newPassword, 12), rows[0].usuario_id]
+            );
+            await Sesion.cerrarTodas(db, rows[0].usuario_id);
+            return true;
+        });
     }
 }
 

@@ -1,4 +1,16 @@
-const { Pool } = require('pg');
+const { inspect } = require('util');
+const { Pool, DatabaseError } = require('pg');
+
+// Un error de PostgreSQL trae los datos que lo causaron (correos, textos escritos por el usuario).
+// En los registros solo quedan el código, el mensaje sin esos valores y el lugar del error.
+const mensajeSinDatos = (error) =>
+  // Los errores de clase 22 (datos con formato inválido) citan el valor recibido entre comillas
+  error.code?.startsWith('22') ? error.message.replace(/"[\s\S]*"/, '"…"') : error.message;
+
+DatabaseError.prototype[inspect.custom] = function () {
+  const pila = (this.stack || '').split('\n').filter((linea) => linea.startsWith('    at ')).join('\n');
+  return `Error de PostgreSQL ${this.code}: ${mensajeSinDatos(this)}\n${pila}`;
+};
 
 // Configuración de la conexión a PostgreSQL
 const pool = new Pool({
@@ -30,7 +42,7 @@ const query = async (text, params) => {
     return await pool.query(text, params);
   } catch (error) {
     // Sin los parámetros: pueden llevar datos personales
-    console.error('Error en query:', error.message);
+    console.error('Error en query:', mensajeSinDatos(error));
     console.error('Query:', text);
     throw error;
   }

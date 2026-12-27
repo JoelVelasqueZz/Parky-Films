@@ -19,4 +19,9 @@ describe('RegisterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('acepta un correo de cualquier dominio y rechaza los mal escritos', () => {
+    expect(component.validarEmailAvanzado('ana@empresa.com.ec').valid).toBeTrue();
+    expect(component.validarEmailAvanzado('ana@empresa').valid).toBeFalse();
+  });
 });

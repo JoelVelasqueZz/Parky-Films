@@ -1,7 +1,7 @@
 // src/app/services/function.service.ts - VERSIÓN CORREGIDA
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -188,8 +188,7 @@ export class FunctionService {
       }),
       catchError(error => {
         console.error('❌ Error al crear función:', error);
-        console.error('❌ URL que falló:', url);
-        return of(false);
+        return throwError(() => error);
       })
     );
   }
@@ -214,8 +213,7 @@ export class FunctionService {
       }),
       catchError(error => {
         console.error('❌ Error al actualizar función:', error);
-        console.error('❌ URL que falló:', url);
-        return of(false);
+        return throwError(() => error);
       })
     );
   }

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -7,143 +7,63 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-oauth-callback',
   standalone: false,
   template: `
-    <div class="container mt-5">
-      <div class="row justify-content-center">
-        <div class="col-md-6">
-          <div class="card">
-            <div class="card-body text-center">
-              <div *ngIf="procesando" class="text-primary">
-                <div class="spinner-border mb-3" role="status">
-                  <span class="visually-hidden">Cargando...</span>
-                </div>
-                <h4>Procesando autenticación...</h4>
-                <p class="text-muted">Esto puede tomar unos momentos</p>
-              </div>
-              
-              <div *ngIf="!procesando && exito" class="text-success">
-                <i class="fas fa-check-circle fa-3x mb-3"></i>
-                <h4>¡Autenticación exitosa!</h4>
-                <p>Redirigiendo...</p>
-              </div>
-              
-              <div *ngIf="!procesando && !exito" class="text-danger">
-                <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
-                <h4>Error en la autenticación</h4>
-                <p>{{ mensajeError }}</p>
-                <button class="btn btn-primary" (click)="volverAlLogin()">
-                  Volver al Login
-                </button>
-              </div>
-            </div>
-          </div>
+    <main class="container py-5 aviso">
+      <ng-container *ngIf="procesando">
+        <h1>Entrando con Google…</h1>
+        <p aria-busy="true">Un momento.</p>
+      </ng-container>
+
+      <ng-container *ngIf="contrasenaAnulada">
+        <h1>Enlazamos tu cuenta con Google</h1>
+        <p>Ya tenías una cuenta con este correo. Tus compras y tus puntos siguen ahí.</p>
+        <div class="alert alert-warning" role="alert">
+          Tu contraseña anterior dejó de servir y cerramos las sesiones que tenías abiertas.
+          Desde ahora entras con Google. Si también quieres usar una contraseña, crea una nueva desde Mi perfil.
         </div>
-      </div>
-    </div>
+        <button type="button" class="btn btn-primary" (click)="continuar()">Entendido, continuar</button>
+      </ng-container>
+
+      <ng-container *ngIf="mensajeError">
+        <h1>No pudimos iniciar tu sesión</h1>
+        <div class="alert alert-danger" role="alert">{{ mensajeError }}</div>
+        <a class="btn btn-primary" [routerLink]="['/login']">Volver a iniciar sesión</a>
+      </ng-container>
+    </main>
   `,
-  styles: [`
-    .spinner-border {
-      width: 3rem;
-      height: 3rem;
-    }
-    
-    .fa-3x {
-      font-size: 3rem;
-    }
-    
-    .card {
-      border: none;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-  `]
+  styles: [`.aviso { max-width: 36rem; }`]
 })
 export class OAuthCallbackComponent implements OnInit {
   procesando = true;
-  exito = false;
+  contrasenaAnulada = false;
   mensajeError = '';
 
   constructor(
-    private route: ActivatedRoute,
     private router: Router,
     private authService: AuthService,
     private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
-    this.procesarCallback();
-  }
-
-  private procesarCallback(): void {
-    this.route.queryParams.subscribe(params => {
-      const token = params['token'];
-      const userData = params['user'];
-      const success = params['success'] === 'true';
-      const error = params['error'];
-
-      this.procesando = false;
-
-      if (error) {
-        this.manejarError(error);
-        return;
-      }
-
-      if (success && token) {
-        this.manejarExito(token, userData);
-      } else {
-        this.manejarError('No se recibió token de autenticación');
+    this.authService.completarGoogle().subscribe({
+      next: ({ contrasenaAnulada }) => {
+        this.procesando = false;
+        this.contrasenaAnulada = contrasenaAnulada;
+        // El aviso se queda hasta que la persona lo cierre
+        if (!contrasenaAnulada) {
+          this.toastService.showSuccess(`¡Hola, ${this.authService.getCurrentUserName()}!`);
+          this.continuar();
+        }
+      },
+      error: (error: Error) => {
+        this.procesando = false;
+        this.mensajeError = error.message;
       }
     });
   }
 
-  private manejarExito(token: string, userData?: string): void {
-    const callbackSuccess = this.authService.handleOAuthCallback(token, userData);
-    
-    if (callbackSuccess) {
-      this.exito = true;
-      this.toastService.showSuccess('¡Autenticación exitosa!');
-      
-      // Verificar si hay URL de redirección
-      const redirectUrl = localStorage.getItem('redirectUrl');
-      
-      setTimeout(() => {
-        if (redirectUrl) {
-          localStorage.removeItem('redirectUrl');
-          window.location.href = redirectUrl;
-        } else {
-          // Redirigir según el rol del usuario
-          const user = this.authService.getCurrentUser();
-          if (user?.role === 'admin') {
-            this.router.navigate(['/admin']);
-          } else {
-            this.router.navigate(['/home']);
-          }
-        }
-      }, 1500);
-    } else {
-      this.manejarError('Error procesando datos de autenticación');
-    }
-  }
-
-  private manejarError(error: string): void {
-    this.exito = false;
-    this.mensajeError = this.obtenerMensajeError(error);
-    this.toastService.showError(this.mensajeError);
-    console.error('❌ Error en OAuth callback:', error);
-  }
-
-  private obtenerMensajeError(error: string): string {
-    switch (error) {
-      case 'oauth_failed':
-        return 'La autenticación con el proveedor falló. Por favor, inténtalo de nuevo.';
-      case 'oauth_error':
-        return 'Ocurrió un error durante la autenticación. Inténtalo más tarde.';
-      case 'access_denied':
-        return 'Acceso denegado. Has cancelado la autenticación.';
-      default:
-        return 'Error desconocido en la autenticación. Inténtalo de nuevo.';
-    }
-  }
-
-  volverAlLogin(): void {
-    this.router.navigate(['/login']);
+  continuar(): void {
+    const destino = localStorage.getItem('redirectUrl') || (this.authService.isAdmin() ? '/admin' : '/home');
+    localStorage.removeItem('redirectUrl');
+    this.router.navigateByUrl(destino);
   }
 }

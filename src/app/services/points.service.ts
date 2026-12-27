@@ -65,13 +65,7 @@ export class PointsService {
       catchError(error => {
         console.error('❌ Error al obtener puntos del usuario:', error);
         
-        // Si es error 401, el token expiró
-        if (error.status === 401) {
-          this.authService.logout();
-          return of({ puntosActuales: 0, totalGanados: 0, totalUsados: 0 });
-        }
-        
-        // Para otros errores, usar fallback legacy
+        // Sin conexión, usar fallback legacy. Si la sesión terminó, ya no hay usuario
         const currentUser = this.authService.getCurrentUser();
         if (currentUser) {
           const puntosLegacy = this.getUserPoints_Legacy(currentUser.id);

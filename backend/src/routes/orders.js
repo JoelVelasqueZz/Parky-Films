@@ -1,11 +1,32 @@
 const express = require('express');
 const router = express.Router();
+require('../middleware/validadores').validarParametros(router);
 const orderController = require('../controllers/orders/orderController');
 const checkoutController = require('../controllers/orders/checkoutController');
 const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/admin');
 const { body, param, query } = require('express-validator');
 const validation = require('../middleware/validation');
+const { campo, esEntero, esDecimal, esTexto, esUUID, MAX_ENTERO } = require('../middleware/validadores');
+
+// Lo que necesita cada item para consultarse o venderse. El precio lo decidirá el servidor en la fase de compras
+const validarCarrito = [
+  campo('cartItems', (v) => Array.isArray(v) && v.length >= 1 && v.length <= 50, 'El carrito debe contener entre 1 y 50 items'),
+  campo('cartItems.*.tipo', (v) => ['pelicula', 'bar'].includes(v), 'Tipo de item inválido'),
+  campo('cartItems.*.cantidad', (v) => esEntero(v, 1, 20), 'Cantidad debe estar entre 1 y 20'),
+  campo('cartItems.*.precio', (v) => esDecimal(v), 'El precio no es válido'),
+  campo('cartItems.*', (item) => {
+    if (!item || item.tipo !== 'pelicula') return true;
+    const asientos = item.asientos_seleccionados ?? [];
+    return Boolean(item.pelicula) && esUUID(item.funcion?.id) && Array.isArray(asientos) && asientos.length <= 20 &&
+      asientos.every((a) => typeof a === 'string' && /^[A-Z]\d{1,3}$/.test(a));
+  }, 'La función o los asientos no son válidos'),
+  campo('cartItems.*', (item) => {
+    if (!item || item.tipo !== 'bar') return true;
+    return esEntero(item.barProduct?.id ?? item.producto_id) && esEntero(item.producto_id ?? item.barProduct?.id) &&
+      (item.barOptions?.notas == null || esTexto(item.barOptions.notas, 1000, 0));
+  }, 'El producto del bar no es válido')
+];
 
 // ==================== MIDDLEWARE GLOBAL ====================
 // Todas las rutas requieren autenticación
@@ -19,20 +40,7 @@ router.use(authenticateToken);
  * @access Private
  */
 router.post('/checkout/initialize',
-  [
-    body('cartItems')
-      .isArray({ min: 1 })
-      .withMessage('El carrito debe contener al menos un item'),
-    body('cartItems.*.tipo')
-      .isIn(['pelicula', 'bar'])
-      .withMessage('Tipo de item inválido'),
-    body('cartItems.*.cantidad')
-      .isInt({ min: 1, max: 20 })
-      .withMessage('Cantidad debe estar entre 1 y 20'),
-    body('cartItems.*.precio')
-      .isFloat({ min: 0.01 })
-      .withMessage('Precio debe ser mayor a 0')
-  ],
+  validarCarrito,
   validation,
   checkoutController.initializeCheckout
 );
@@ -43,11 +51,7 @@ router.post('/checkout/initialize',
  * @access Private
  */
 router.post('/checkout/validate',
-  [
-    body('cartItems')
-      .isArray({ min: 1 })
-      .withMessage('Items del carrito requeridos')
-  ],
+  validarCarrito,
   validation,
   checkoutController.validateAvailability
 );
@@ -59,12 +63,8 @@ router.post('/checkout/validate',
  */
 router.post('/checkout/apply-points',
   [
-    body('puntosAUsar')
-      .isInt({ min: 1 })
-      .withMessage('Cantidad de puntos debe ser mayor a 0'),
-    body('total')
-      .isFloat({ min: 0.01 })
-      .withMessage('Total requerido')
+    campo('puntosAUsar', (v) => esEntero(v), 'Cantidad de puntos debe ser mayor a 0'),
+    campo('total', (v) => esDecimal(v, 0.01, 10000000), 'Total requerido')
   ],
   validation,
   checkoutController.applyPoints
@@ -92,23 +92,13 @@ router.post('/checkout/process',
     body('metodo_pago')
       .isIn(['tarjeta', 'paypal'])
       .withMessage('Método de pago inválido'),
-    body('cartItems')
-      .isArray({ min: 1 })
-      .withMessage('Carrito no puede estar vacío'),
-    // Validaciones condicionales para tarjeta
-    body('tarjeta.numero')
-      .if(body('metodo_pago').equals('tarjeta'))
-      .notEmpty()
-      .withMessage('Número de tarjeta requerido'),
-    body('tarjeta.cvv')
-      .if(body('metodo_pago').equals('tarjeta'))
-      .isLength({ min: 3, max: 4 })
-      .withMessage('CVV inválido'),
-    // Validaciones condicionales para PayPal
+    ...validarCarrito,
     body('paypal.transaction_id')
       .if(body('metodo_pago').equals('paypal'))
-      .notEmpty()
-      .withMessage('ID de transacción de PayPal requerido')
+      .custom((v) => esTexto(v, 255))
+      .withMessage('ID de transacción de PayPal requerido'),
+    campo('paypal.payer_id', (v) => esTexto(v, 255, 0), 'Datos de PayPal inválidos', { opcional: true }),
+    campo('paypal.status', (v) => esTexto(v, 50, 0), 'Datos de PayPal inválidos', { opcional: true })
   ],
   validation,
   checkoutController.processPayment
@@ -118,10 +108,11 @@ router.post('/checkout/process',
 
 /**
  * @route POST /api/orders
- * @desc Crear nueva orden
- * @access Private
+ * @desc Crear nueva orden (ninguna pantalla la usa: los clientes compran con /checkout/process)
+ * @access Admin
  */
 router.post('/',
+  requireAdmin,
   [
     body('total')
       .isFloat({ min: 0.01 })
@@ -146,10 +137,11 @@ router.post('/',
 
 /**
  * @route POST /api/orders/purchase
- * @desc Procesar compra completa (crear orden + procesar puntos)
- * @access Private
+ * @desc Procesar compra completa (ninguna pantalla la usa: los clientes compran con /checkout/process)
+ * @access Admin
  */
 router.post('/purchase',
+  requireAdmin,
   [
     body('total')
       .isFloat({ min: 0.01 })
@@ -216,9 +208,10 @@ router.get('/:orderId',
 /**
  * @route PUT /api/orders/:orderId/status
  * @desc Actualizar estado de orden
- * @access Private (Admin para ciertos estados)
+ * @access Admin
  */
 router.put('/:orderId/status',
+  requireAdmin,
   [
     param('orderId')
       .isUUID()

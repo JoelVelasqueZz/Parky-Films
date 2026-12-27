@@ -1,6 +1,20 @@
 const User = require('../../models/User');
-const JWTUtils = require('../../utils/jwt');
+const Sesion = require('../../models/Sesion');
 const Points = require('../../models/Points');
+const { errorDeContrasena } = require('../../utils/password');
+const { esCorreo, esTexto } = require('../../middleware/validadores');
+
+// Lo que la app necesita saber de una cuenta
+const datosDeUsuario = (user) => ({
+  id: user.id,
+  nombre: user.nombre,
+  email: user.email,
+  role: user.role,
+  avatar: user.avatar,
+  fechaRegistro: user.fecha_registro,
+  oauthProvider: user.oauth_provider || null,
+  tienePassword: user.tiene_password ?? Boolean(user.password_hash)
+});
 
 // Registro de usuario
 const register = async (req, res) => {
@@ -22,16 +36,16 @@ const register = async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        error: 'La contraseña debe tener al menos 6 caracteres'
-      });
+    const errorPassword = errorDeContrasena(password);
+    if (errorPassword) {
+      return res.status(400).json({ success: false, error: errorPassword });
     }
 
-    // Validar email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!esTexto(nombre, 255)) {
+      return res.status(400).json({ success: false, error: 'Escribe un nombre de hasta 255 caracteres' });
+    }
+
+    if (!esCorreo(email)) {
       return res.status(400).json({
         success: false,
         error: 'Formato de email inválido'
@@ -43,7 +57,7 @@ const register = async (req, res) => {
     if (emailExists) {
       return res.status(409).json({
         success: false,
-        error: 'El email ya está registrado'
+        error: 'Ese correo no está disponible'
       });
     }
 
@@ -74,26 +88,22 @@ const register = async (req, res) => {
       console.error('No se pudieron otorgar los puntos de bienvenida:', errorPuntos.message);
     }
 
-    // Generar token
-    const token = JWTUtils.generateToken(newUser);
+    const token = await Sesion.abrir(newUser.id);
 
     res.status(201).json({
       success: true,
       message: 'Usuario registrado exitosamente',
       data: {
-        user: {
-          id: newUser.id,
-          nombre: newUser.nombre,
-          email: newUser.email,
-          role: newUser.role,
-          avatar: newUser.avatar,
-          fechaRegistro: newUser.fecha_registro
-        },
+        user: datosDeUsuario({ ...newUser, tiene_password: true }),
         token
       }
     });
 
   } catch (error) {
+    // Dos registros a la vez con el mismo correo
+    if (error.code === '23505') {
+      return res.status(409).json({ success: false, error: 'Ese correo no está disponible' });
+    }
     console.error('Error en registro:', error);
     res.status(500).json({
       success: false,
@@ -115,39 +125,23 @@ const login = async (req, res) => {
       });
     }
 
-    // Buscar usuario por email
-    const user = await User.findByEmail(email.toLowerCase());
-    if (!user) {
+    // Se verifica la contraseña aunque no haya cuenta: el tiempo de respuesta no revela si el correo existe
+    const user = await User.findByEmail(String(email));
+    const isValidPassword = await User.verifyPassword(password, user?.password_hash);
+    const token = user && isValidPassword &&
+      await Sesion.abrir(user.id, { recordar: req.body.recordar === true, passwordHash: user.password_hash });
+    if (!token) {
       return res.status(401).json({
         success: false,
         error: 'Credenciales incorrectas'
       });
     }
-
-    // Verificar contraseña
-    const isValidPassword = await User.verifyPassword(password, user.password_hash);
-    if (!isValidPassword) {
-      return res.status(401).json({
-        success: false,
-        error: 'Credenciales incorrectas'
-      });
-    }
-
-    // Generar token
-    const token = JWTUtils.generateToken(user);
 
     res.json({
       success: true,
       message: 'Login exitoso',
       data: {
-        user: {
-          id: user.id,
-          nombre: user.nombre,
-          email: user.email,
-          role: user.role,
-          avatar: user.avatar,
-          fechaRegistro: user.fecha_registro
-        },
+        user: datosDeUsuario(user),
         token
       }
     });
@@ -168,7 +162,7 @@ const verifyToken = async (req, res) => {
     res.json({
       success: true,
       data: {
-        user: req.user,
+        user: datosDeUsuario(req.user),
         tokenValid: true
       }
     });
@@ -181,57 +175,11 @@ const verifyToken = async (req, res) => {
   }
 };
 
-// Refrescar token
-const refreshToken = async (req, res) => {
-  try {
-    // El middleware ya verificó el token y agregó req.user
-    const user = req.user;
-
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        error: 'Usuario no autenticado'
-      });
-    }
-
-    // Generar nuevo token con la misma información
-    const newToken = JWTUtils.generateToken({
-      id: user.id,
-      email: user.email,
-      nombre: user.nombre,
-      role: user.role
-    });
-
-    res.json({
-      success: true,
-      message: 'Token refrescado exitosamente',
-      data: {
-        token: newToken,
-        user: {
-          id: user.id,
-          nombre: user.nombre,
-          email: user.email,
-          role: user.role,
-          avatar: user.avatar
-        }
-      }
-    });
-
-  } catch (error) {
-    console.error('Error al refrescar token:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Logout (en el lado del servidor, solo informativo)
+// Cerrar sesión: el token deja de servir
 const logout = async (req, res) => {
   try {
-    // En JWT, el logout real se maneja en el frontend eliminando el token
-    // Aquí podríamos agregar el token a una blacklist si fuera necesario
-    
+    await Sesion.cerrar(req.sesionId);
+
     res.json({
       success: true,
       message: 'Logout exitoso'
@@ -265,11 +213,9 @@ const changePassword = async (req, res) => {
       });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({
-        success: false,
-        error: 'La nueva contraseña debe tener al menos 6 caracteres'
-      });
+    const errorPassword = errorDeContrasena(newPassword);
+    if (errorPassword) {
+      return res.status(400).json({ success: false, error: errorPassword });
     }
 
     // Obtener usuario actual
@@ -290,12 +236,15 @@ const changePassword = async (req, res) => {
       });
     }
 
-    // Actualizar contraseña
-    await User.updatePassword(user.id, newPassword);
+    // Cierra las demás sesiones; esta sigue abierta
+    const cambiada = await User.updatePassword(user.id, newPassword, { passwordHash: user.password_hash, sesionActual: req.sesionId });
+    if (!cambiada) {
+      return res.status(401).json({ success: false, error: 'Contraseña actual incorrecta' });
+    }
 
     res.json({
       success: true,
-      message: 'Contraseña actualizada exitosamente'
+      message: 'Contraseña actualizada. Cerramos tus otras sesiones.'
     });
 
   } catch (error) {
@@ -308,10 +257,10 @@ const changePassword = async (req, res) => {
 };
 
 module.exports = {
+  datosDeUsuario,
   register,
   login,
   verifyToken,
-  refreshToken,
   logout,
   changePassword
 };

@@ -3,7 +3,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FunctionService, FuncionCine, CreateFunctionData } from '../../../services/function.service';
 import { MovieService, Pelicula } from '../../../services/movie.service';
-import { AuthService } from '../../../services/auth.service';
+import { AuthService, motivoDelRechazo } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 
 @Component({
@@ -67,7 +67,7 @@ export class FunctionAdminComponent implements OnInit {
       fecha: ['', [Validators.required]],
       hora: ['', [Validators.required]],
       sala: ['', [Validators.required]],
-      precio: ['', [Validators.required, Validators.min(0)]],
+      precio: ['', [Validators.required, Validators.min(0.5)]],
       formato: ['2D', [Validators.required]],
       asientosDisponibles: [50, [Validators.required, Validators.min(1), Validators.max(100)]]
     });
@@ -207,8 +207,7 @@ export class FunctionAdminComponent implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          console.error('❌ Error al actualizar función:', error);
-          this.toastService.showError('Error al actualizar la función');
+          this.toastService.showError(motivoDelRechazo(error, 'Error al actualizar la función'));
         }
       });
     } else {
@@ -227,8 +226,7 @@ export class FunctionAdminComponent implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          console.error('❌ Error al crear función:', error);
-          this.toastService.showError('Error al crear la función');
+          this.toastService.showError(motivoDelRechazo(error, 'Error al crear la función'));
         }
       });
     }
@@ -308,7 +306,7 @@ export class FunctionAdminComponent implements OnInit {
     const field = this.functionForm.get(fieldName);
     if (field?.errors && (field.dirty || field.touched)) {
       if (field.errors['required']) return `${fieldName} es requerido`;
-      if (field.errors['min']) return `${fieldName} debe ser mayor a ${field.errors['min'].min}`;
+      if (field.errors['min']) return `${fieldName} debe ser al menos ${field.errors['min'].min}`;
       if (field.errors['max']) return `${fieldName} debe ser menor a ${field.errors['max'].max}`;
     }
     return '';

@@ -243,8 +243,12 @@ class RewardsController {
         });
       }
 
-      const validation = await Redemption.validateCode(codigo.trim().toUpperCase());
-      
+      const validation = await Redemption.validateCode(codigo.trim().toUpperCase(), req.user);
+
+      if (!validation.exists) {
+        return res.status(404).json({ success: false, message: validation.message });
+      }
+
       res.json({
         success: true,
         data: validation
@@ -260,7 +264,7 @@ class RewardsController {
   }
 
   /**
-   * Marcar código como usado (para administradores o sistema)
+   * Marcar código como usado (su dueño o un administrador)
    */
   async markCodeAsUsed(req, res) {
     try {
@@ -273,7 +277,7 @@ class RewardsController {
         });
       }
 
-      const result = await Redemption.markAsUsed(codigo.trim().toUpperCase());
+      const result = await Redemption.markAsUsed(codigo.trim().toUpperCase(), req.user);
       
       res.json({
         success: true,
@@ -286,8 +290,9 @@ class RewardsController {
     } catch (error) {
       console.error('❌ Error al marcar código como usado:', error);
       
-      if (error.message.includes('no encontrado') || error.message.includes('utilizado')) {
-        return res.status(400).json({
+      const noEncontrado = error.message.includes('no encontrado');
+      if (noEncontrado || error.message.includes('utilizado') || error.message.includes('expirado')) {
+        return res.status(noEncontrado ? 404 : 400).json({
           success: false,
           message: error.message
         });

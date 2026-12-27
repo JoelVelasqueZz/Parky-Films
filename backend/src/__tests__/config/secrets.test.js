@@ -23,12 +23,12 @@ describe('Claves obligatorias', () => {
   });
 
   test('no firma ni acepta tokens sin JWT_SECRET', () => {
-    const user = { id: 1, email: 'a@b.c', nombre: 'A', role: 'cliente' };
-    const token = JWTUtils.generateToken(user);
-    expect(JWTUtils.verifyToken(token)).toMatchObject({ id: 1, role: 'cliente' });
+    const datos = { id: 1, sesion: 'una-sesion' };
+    const token = JWTUtils.generateToken(datos, 60);
+    expect(JWTUtils.verifyToken(token)).toMatchObject(datos);
 
     delete process.env.JWT_SECRET;
-    expect(() => JWTUtils.generateToken(user)).toThrow('JWT_SECRET');
+    expect(() => JWTUtils.generateToken(datos, 60)).toThrow('JWT_SECRET');
     expect(() => JWTUtils.verifyToken(token)).toThrow();
   });
 });

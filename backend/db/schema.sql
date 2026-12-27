@@ -1892,3 +1892,18 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
+
+-- Sesiones abiertas (migración 005)
+CREATE UNIQUE INDEX idx_usuarios_oauth ON usuarios (oauth_provider, oauth_provider_id)
+  WHERE oauth_provider IS NOT NULL AND oauth_provider_id IS NOT NULL;
+
+CREATE TABLE sesiones (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  recordar BOOLEAN NOT NULL DEFAULT false,
+  fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ultima_actividad TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expira TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX idx_sesiones_usuario ON sesiones (usuario_id);

@@ -234,9 +234,9 @@ class Redemption {
   // ==================== VALIDACIÓN Y USO DE CÓDIGOS ====================
 
   /**
-   * Validar código de canje
+   * Validar código de canje. Un código ajeno se trata como si no existiera, salvo para un administrador
    */
-  static async validateCode(codigo) {
+  static async validateCode(codigo, usuario) {
     try {
       const query = `
         SELECT 
@@ -249,10 +249,10 @@ class Redemption {
         FROM canjes_recompensas cr
         JOIN recompensas r ON cr.recompensa_id = r.id
         JOIN usuarios u ON cr.usuario_id = u.id
-        WHERE cr.codigo_canje = $1
+        WHERE cr.codigo_canje = $1 AND (cr.usuario_id = $2 OR $3)
       `;
 
-      const result = await db.query(query, [codigo]);
+      const result = await db.query(query, [codigo, usuario.id, usuario.role === 'admin']);
 
       if (result.rows.length === 0) {
         return {
@@ -324,10 +324,10 @@ class Redemption {
   /**
    * Marcar código como usado
    */
-  static async markAsUsed(codigo) {
+  static async markAsUsed(codigo, usuario) {
     try {
       // Primero validar que el código existe y es válido
-      const validation = await this.validateCode(codigo);
+      const validation = await this.validateCode(codigo, usuario);
       
       if (!validation.exists) {
         throw new Error('Código de canje no encontrado');
@@ -345,12 +345,15 @@ class Redemption {
       const query = `
         UPDATE canjes_recompensas 
         SET usado = true, fecha_uso = CURRENT_TIMESTAMP
-        WHERE codigo_canje = $1
+        WHERE codigo_canje = $1 AND usado = false
         RETURNING *
       `;
 
       const result = await db.query(query, [codigo]);
       const redemption = result.rows[0];
+      if (!redemption) {
+        throw new Error('Este código ya fue utilizado');
+      }
 
       return {
         codigo_canje: redemption.codigo_canje,

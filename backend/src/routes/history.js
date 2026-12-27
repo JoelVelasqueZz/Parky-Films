@@ -1,6 +1,7 @@
 // backend/src/routes/history.js
 const express = require('express');
 const router = express.Router();
+require('../middleware/validadores').validarParametros(router);
 const {
   getUserHistory,
   addToHistory,
@@ -13,6 +14,8 @@ const {
 } = require('../controllers/history/historyController');
 
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
+const { campo, esEntero } = require('../middleware/validadores');
+const validation = require('../middleware/validation');
 
 // Todas las rutas requieren autenticación
 router.use(authenticateToken);
@@ -42,6 +45,6 @@ router.delete('/:userId/clear', requireAdmin, clearUserHistoryById);
 router.get('/', getUserHistory);
 
 // POST /api/history - Agregar item al historial del usuario actual
-router.post('/', addToHistory);
+router.post('/', campo('peliculaId', (v) => esEntero(v), 'ID de película inválido'), validation, addToHistory);
 
 module.exports = router;

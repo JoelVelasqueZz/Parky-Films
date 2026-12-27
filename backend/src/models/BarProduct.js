@@ -204,7 +204,7 @@ class BarProduct {
       
       const productResult = await query(productQuery, productValues);
       if (productResult.rows.length === 0) {
-        throw new Error('Producto no encontrado o ya eliminado');
+        return null;
       }
       
       // Actualizar tamaños si se proporcionan
@@ -276,7 +276,7 @@ class BarProduct {
       const result = await query(queryText, [id]);
       
       if (result.rows.length === 0) {
-        throw new Error('Producto no encontrado o ya eliminado');
+        return null;
       }
       
       return result.rows[0];
@@ -298,7 +298,7 @@ class BarProduct {
       const result = await query(queryText, [id]);
       
       if (result.rows.length === 0) {
-        throw new Error('Producto no encontrado o ya eliminado');
+        return null;
       }
       
       return result.rows[0];

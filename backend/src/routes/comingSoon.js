@@ -1,6 +1,7 @@
 // backend/src/routes/comingSoon.js
 const express = require('express');
 const router = express.Router();
+require('../middleware/validadores').validarParametros(router);
 const {
   getAllComingSoon,
   getComingSoonById,
@@ -16,6 +17,19 @@ const {
 
 const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/admin');
+const { campo, esTexto, esFechaHora } = require('../middleware/validadores');
+const validation = require('../middleware/validation');
+
+// Largos y tipos de cada columna. Lo obligatorio lo comprueba ComingSoon.validateData
+const texto = (nombre, max) => campo(nombre, (v) => esTexto(v, max, 0), `"${nombre}" debe ser un texto de hasta ${max} caracteres`, { opcional: true });
+const validarEstreno = [
+  texto('titulo', 255), texto('sinopsis', 5000), texto('poster', 500), texto('estudio', 500), texto('genero', 100),
+  texto('director', 255), texto('trailer', 255), texto('duracion', 50),
+  campo('fecha_estreno', esFechaHora, 'La fecha de estreno no es válida', { opcional: true }),
+  campo('fechaEstreno', esFechaHora, 'La fecha de estreno no es válida', { opcional: true }),
+  campo('actores', (v) => Array.isArray(v) && v.length <= 50 && v.every((a) => esTexto(a, 255)), 'Los actores deben ser una lista de nombres', { opcional: true }),
+  validation
+];
 
 // ==================== RUTAS PÚBLICAS ====================
 
@@ -40,10 +54,10 @@ router.get('/:id', getComingSoonById);
 // ==================== RUTAS PROTEGIDAS (ADMIN) ====================
 
 // POST /api/coming-soon - Crear nuevo próximo estreno (solo admin)
-router.post('/', authenticateToken, requireAdmin, createComingSoon);
+router.post('/', authenticateToken, requireAdmin, validarEstreno, createComingSoon);
 
 // PUT /api/coming-soon/:id - Actualizar próximo estreno (solo admin)
-router.put('/:id', authenticateToken, requireAdmin, updateComingSoon);
+router.put('/:id', authenticateToken, requireAdmin, validarEstreno, updateComingSoon);
 
 // PATCH /api/coming-soon/:id/status - Cambiar estado (solo admin)
 router.patch('/:id/status', authenticateToken, requireAdmin, toggleComingSoonStatus);

@@ -118,6 +118,7 @@ class Comment {
             SELECT r.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar
             FROM ${this.repliesTableName} r
             LEFT JOIN usuarios u ON r.usuario_id = u.id
+            JOIN comentarios c ON c.id = r.comentario_id AND c.estado = 'activo'
             WHERE r.comentario_id = $1
             ORDER BY r.fecha_creacion ASC
             LIMIT $2 OFFSET $3
@@ -504,19 +505,19 @@ class Comment {
         let paramIndex = 1;
 
         if (filters.tipo) {
-            whereConditions.push(`c.tipo = ${paramIndex}`);
+            whereConditions.push(`c.tipo = $${paramIndex}`);
             params.push(filters.tipo);
             paramIndex++;
         }
 
         if (filters.estado) {
-            whereConditions.push(`c.estado = ${paramIndex}`);
+            whereConditions.push(`c.estado = $${paramIndex}`);
             params.push(filters.estado);
             paramIndex++;
         }
 
         if (filters.usuario_id) {
-            whereConditions.push(`c.usuario_id = ${paramIndex}`);
+            whereConditions.push(`c.usuario_id = $${paramIndex}`);
             params.push(filters.usuario_id);
             paramIndex++;
         }
@@ -533,7 +534,7 @@ class Comment {
             LEFT JOIN peliculas p ON c.pelicula_id = p.id
             ${whereClause}
             ORDER BY c.fecha_creacion DESC
-            LIMIT ${paramIndex} OFFSET ${paramIndex + 1}
+            LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
         `;
 
         params.push(limit, offset);

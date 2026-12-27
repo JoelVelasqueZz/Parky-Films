@@ -19,6 +19,7 @@ export class LoginComponent implements OnInit {
   mostrarPassword = false;
   recordarSesion = false;
   cargando = false;
+  googleDisponible = false;
 
   constructor(
     private authService: AuthService,
@@ -45,7 +46,7 @@ export class LoginComponent implements OnInit {
     }
 
     // Usar el método Observable
-    this.authService.login(this.loginData.email, this.loginData.password).subscribe({
+    this.authService.login(this.loginData.email, this.loginData.password, this.recordarSesion).subscribe({
       next: (response) => {
         if (response.success) {
           this.toastService.showSuccess(response.message || '¡Bienvenido de vuelta!');
@@ -97,10 +98,7 @@ export class LoginComponent implements OnInit {
     
     this.toastService.showInfo('Redirigiendo a Google...');
     
-    // Guardar URL de redirección si existe
-    
-    // Llamar al servicio
-    this.authService.loginWithGoogle();
+    this.authService.loginWithGoogle(this.recordarSesion);
   }
 
   // ==================== MÉTODOS AUXILIARES ====================
@@ -115,6 +113,8 @@ export class LoginComponent implements OnInit {
 
   // ==================== MÉTODOS DE CICLO DE VIDA ====================
   ngOnInit() {
+    this.authService.googleDisponible().subscribe(disponible => this.googleDisponible = disponible);
+
     // Verificar si hay parámetros de error en la URL
     const urlParams = new URLSearchParams(window.location.search);
     const error = urlParams.get('error');
@@ -132,16 +132,28 @@ export class LoginComponent implements OnInit {
     
     switch (error) {
       case 'oauth_failed':
-        mensaje = 'La autenticación falló. Por favor, inténtalo de nuevo.';
+        mensaje = 'No se pudo entrar con Google. Inténtalo de nuevo.';
         break;
       case 'oauth_error':
-        mensaje = 'Ocurrió un error durante la autenticación. Inténtalo más tarde.';
+        mensaje = 'Ocurrió un error al entrar con Google. Inténtalo más tarde.';
         break;
       case 'access_denied':
-        mensaje = 'Acceso denegado. Has cancelado la autenticación.';
+        mensaje = 'Cancelaste el acceso con Google.';
+        break;
+      case 'correo_sin_verificar':
+        mensaje = 'Google no confirma que ese correo sea tuyo. Entra con tu correo y contraseña.';
+        break;
+      case 'cuenta_inactiva':
+        mensaje = 'Esta cuenta está desactivada. Pide a un administrador que la active.';
+        break;
+      case 'otra_cuenta_google':
+        mensaje = 'Ese correo ya está enlazado con otra cuenta de Google.';
+        break;
+      case 'google_no_disponible':
+        mensaje = 'El acceso con Google no está configurado en este servidor.';
         break;
       default:
-        mensaje = 'Error desconocido en la autenticación.';
+        mensaje = 'No se pudo iniciar sesión. Inténtalo de nuevo.';
     }
     
     this.toastService.showError(mensaje);

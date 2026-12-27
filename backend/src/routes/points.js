@@ -1,10 +1,24 @@
 const express = require('express');
 const router = express.Router();
+require('../middleware/validadores').validarParametros(router);
 const pointsController = require('../controllers/points/pointsController');
 const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/admin');
 const { body, param, query } = require('express-validator');
 const validation = require('../middleware/validation');
+const { campo, esEntero, MAX_ENTERO } = require('../middleware/validadores');
+const { query: consultar } = require('../config/database');
+
+// Sin esta comprobación, consultar los puntos de un usuario que no existe intenta crearle un saldo
+const exigirUsuario = (leerId) => async (req, res, next) => {
+  try {
+    const { rowCount } = await consultar('SELECT 1 FROM usuarios WHERE id = $1', [leerId(req)]);
+    if (rowCount > 0) return next();
+    res.status(404).json({ success: false, message: 'Usuario no encontrado' });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // ==================== MIDDLEWARE GLOBAL ====================
 // Todas las rutas requieren autenticación
@@ -39,7 +53,7 @@ router.get('/history',
   [
     query('page')
       .optional()
-      .isInt({ min: 1 })
+      .isInt({ min: 1, max: MAX_ENTERO })
       .withMessage('Página debe ser un número mayor a 0'),
     query('limit')
       .optional()
@@ -79,9 +93,7 @@ router.post('/welcome', (req, res) => {
  */
 router.post('/use',
   [
-    body('puntos')
-      .isInt({ min: 1 })
-      .withMessage('Cantidad de puntos debe ser mayor a 0'),
+    campo('puntos', (v) => esEntero(v), 'Cantidad de puntos debe ser mayor a 0'),
     body('concepto')
       .trim()
       .isLength({ min: 3, max: 255 })
@@ -105,7 +117,7 @@ router.post('/use',
 router.get('/check',
   [
     query('puntos')
-      .isInt({ min: 1 })
+      .isInt({ min: 1, max: MAX_ENTERO })
       .withMessage('Cantidad de puntos requerida')
   ],
   validation,
@@ -124,12 +136,8 @@ router.get('/check',
 router.post('/admin/add',
   requireAdmin,
   [
-    body('userId')
-      .isInt({ min: 1 })
-      .withMessage('ID de usuario requerido'),
-    body('puntos')
-      .isInt({ min: 1 })
-      .withMessage('Cantidad de puntos debe ser mayor a 0'),
+    campo('userId', (v) => esEntero(v), 'ID de usuario requerido'),
+    campo('puntos', (v) => esEntero(v, 1, 1000000), 'Cantidad de puntos debe estar entre 1 y 1000000'),
     body('concepto')
       .trim()
       .isLength({ min: 3, max: 255 })
@@ -140,6 +148,7 @@ router.post('/admin/add',
       .withMessage('Metadata debe ser un objeto')
   ],
   validation,
+  exigirUsuario((req) => req.body.userId),
   (req, res) => {
     pointsController.addPointsManually(req, res);
   }
@@ -152,9 +161,10 @@ router.post('/admin/add',
  */
 router.get('/admin/user/:userId',
   requireAdmin,
+  exigirUsuario((req) => req.params.userId),
   [
     param('userId')
-      .isInt({ min: 1 })
+      .isInt({ min: 1, max: MAX_ENTERO })
       .withMessage('ID de usuario inválido')
   ],
   validation,
@@ -187,13 +197,14 @@ router.get('/admin/user/:userId',
  */
 router.get('/admin/user/:userId/history',
   requireAdmin,
+  exigirUsuario((req) => req.params.userId),
   [
     param('userId')
-      .isInt({ min: 1 })
+      .isInt({ min: 1, max: MAX_ENTERO })
       .withMessage('ID de usuario inválido'),
     query('page')
       .optional()
-      .isInt({ min: 1 })
+      .isInt({ min: 1, max: MAX_ENTERO })
       .withMessage('Página debe ser un número mayor a 0'),
     query('limit')
       .optional()

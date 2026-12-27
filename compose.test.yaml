@@ -1,0 +1,20 @@
+# Base temporal para las pruebas de la API (npm run test:api). Vive en memoria y desaparece al detenerla.
+# Es otro proyecto de Docker, con otro puerto: nunca toca la base de desarrollo.
+name: parkyfilms-test
+
+services:
+  db:
+    image: postgres:17-alpine
+    command: postgres -c timezone=America/Guayaquil -c fsync=off
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: prueba
+    ports:
+      - "127.0.0.1:5452:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 1s
+      timeout: 5s
+      retries: 60

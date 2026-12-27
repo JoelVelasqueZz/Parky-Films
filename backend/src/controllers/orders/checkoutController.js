@@ -140,7 +140,8 @@ class CheckoutController {
   async applyPoints(req, res) {
   try {
     const userId = req.user?.id;
-    const { puntosAUsar, total } = req.body;
+    const puntosAUsar = Number(req.body.puntosAUsar);
+    const total = Number(req.body.total);
     
     // 🔧 VALIDACIONES CORREGIDAS
     if (!puntosAUsar || puntosAUsar <= 0) {
@@ -262,6 +263,11 @@ class CheckoutController {
       });
 
     } catch (error) {
+      // La función o el producto ya no existe
+      if (error.code === '23503') {
+        return res.status(409).json({ success: false, message: 'Un item del carrito ya no está disponible' });
+      }
+
       console.error('❌ Error procesando pago:', error);
       res.status(500).json({
         success: false,
@@ -426,19 +432,6 @@ class CheckoutController {
     
     if (!paymentData.cartItems || !Array.isArray(paymentData.cartItems) || paymentData.cartItems.length === 0) {
       errors.push('Carrito vacío');
-    }
-    
-    // Validar datos específicos del método de pago
-    if (paymentData.metodo_pago === 'tarjeta') {
-      if (!paymentData.tarjeta?.numero?.replace(/\s/g, '')) {
-        errors.push('Número de tarjeta requerido');
-      }
-      if (!paymentData.tarjeta?.cvv) {
-        errors.push('CVV requerido');
-      }
-      if (!paymentData.tarjeta?.mes_expiracion || !paymentData.tarjeta?.anio_expiracion) {
-        errors.push('Fecha de expiración requerida');
-      }
     }
     
     if (paymentData.metodo_pago === 'paypal') {

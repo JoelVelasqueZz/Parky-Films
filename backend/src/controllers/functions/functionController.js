@@ -174,6 +174,12 @@ const createFunction = async (req, res) => {
       });
     }
     
+    // El reloj de la base está en la hora del cine
+    const { rows: [horario] } = await query('SELECT $1::date + $2::time <= LOCALTIMESTAMP AS pasada', [fecha, hora]);
+    if (horario.pasada) {
+      return res.status(400).json({ success: false, error: 'La función debe programarse en una fecha y hora futuras' });
+    }
+
     // Verificar que no existe otra función en la misma sala, fecha y hora
     const conflicto = await query(
       'SELECT id FROM funciones_cine WHERE sala = $1 AND fecha = $2 AND hora = $3 AND activo = true',
@@ -256,8 +262,11 @@ const updateFunction = async (req, res) => {
 
     // Verificar que la función existe
     const funcionExists = await query(
-      'SELECT id FROM funciones_cine WHERE id = $1',
-      [funcionId]
+      `SELECT activo, COALESCE($2, sala) AS sala, COALESCE($3::date, fecha)::text AS fecha, COALESCE($4::time, hora)::text AS hora,
+              COALESCE($3::date, fecha) + COALESCE($4::time, hora) <> fecha + hora AS cambia_horario,
+              COALESCE($3::date, fecha) + COALESCE($4::time, hora) <= LOCALTIMESTAMP AS pasada
+         FROM funciones_cine WHERE id = $1`,
+      [funcionId, sala, fecha, hora]
     );
     
     if (funcionExists.rows.length === 0) {
@@ -267,11 +276,17 @@ const updateFunction = async (req, res) => {
       });
     }
     
-    // Si se cambia sala, fecha u hora, verificar conflictos
-    if (sala && fecha && hora) {
+    // Una función que ya pasó se puede corregir, pero no mover a otra fecha pasada
+    const final = funcionExists.rows[0];
+    if (final.cambia_horario && final.pasada) {
+      return res.status(400).json({ success: false, error: 'La función debe moverse a una fecha y hora futuras' });
+    }
+
+    // Conflictos con otra función activa, aunque solo cambie uno de los tres datos
+    if (activo ?? final.activo) {
       const conflicto = await query(
         'SELECT id FROM funciones_cine WHERE sala = $1 AND fecha = $2 AND hora = $3 AND id != $4 AND activo = true',
-        [sala, fecha, hora, funcionId]
+        [final.sala, final.fecha, final.hora, funcionId]
       );
       
       if (conflicto.rows.length > 0) {

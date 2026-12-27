@@ -419,15 +419,6 @@ getPointsValueText(): string {
       cartItems: processedCartItems // 🔧 FIX: Usar cartItems procesados
     };
 
-    if (this.datosCheckout.metodoPago === 'tarjeta') {
-      paymentData.tarjeta = {
-        numero: this.datosCheckout.numeroTarjeta.replace(/\s/g, ''),
-        cvv: this.datosCheckout.cvv,
-        mes_expiracion: this.datosCheckout.mesExpiracion,
-        anio_expiracion: this.datosCheckout.anioExpiracion
-      };
-    }
-
     if (paypalData) {
       paymentData.paypal = {
         transaction_id: paypalData.transactionId,
