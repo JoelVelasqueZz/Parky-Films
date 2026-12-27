@@ -1,5 +1,3 @@
-// cart.service.ts - CORRECCIÓN DE PRECIOS VIP
-
 import { Injectable } from '@angular/core';
 import { BehaviorSubject,Observable,of } from 'rxjs';
 import { Pelicula,FuncionCine } from '../movies/movie-api';

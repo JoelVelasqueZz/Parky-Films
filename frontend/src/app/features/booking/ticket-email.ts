@@ -1,4 +1,3 @@
-// email.service.ts - Versión CDN actualizada
 import { Injectable } from '@angular/core';
 import { CartItem } from './cart-store';
 import { environment } from '../../../environments/environment';

@@ -1,5 +1,4 @@
 import { Pricing } from '../pricing';
-// seat-selection.component.ts - CORRECCIÓN DE PRECIOS VIP
 
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';

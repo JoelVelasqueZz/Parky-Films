@@ -7,7 +7,9 @@
     "build": "ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --browsers=ChromiumHeadless"
+    "test:ci": "ng test --watch=false --browsers=ChromiumHeadless",
+    "lint": "ng lint && prettier --check .",
+    "format": "prettier --write ."
   },
   "private": true,
   "engines": {
@@ -32,9 +34,15 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
+    "@eslint/js": "^10.0.1",
     "@vitest/browser-playwright": "^5.1.2",
+    "angular-eslint": "22.9.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3",
+    "typescript-eslint": "8.73.0",
     "vitest": "^5.1.2"
   }
 }
