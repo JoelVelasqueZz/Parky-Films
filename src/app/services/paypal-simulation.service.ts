@@ -109,6 +109,8 @@ export class PaypalSimulationService {
 
   // ✅ CREAR CONTENIDO HTML DE LA VENTANA PAYPAL - MEJORADO
   private createPayPalWindowContent(orderData: any): string {
+    // Dirección completa: la ventana se abre en about:blank
+    const logo = new URL('parky.svg', document.baseURI).href;
     return `
 <!DOCTYPE html>
 <html lang="es">
@@ -169,6 +171,7 @@ export class PaypalSimulationService {
             color: #003087;
             margin-bottom: 5px;
         }
+        .merchant-name img { vertical-align: middle; }
         .merchant-desc {
             color: #666;
             font-size: 0.9em;
@@ -311,7 +314,7 @@ export class PaypalSimulationService {
         
         <div class="payment-details" id="paymentForm">
             <div class="merchant-info">
-                <div class="merchant-name">🎬 Parky Films</div>
+                <div class="merchant-name"><img src="${logo}" alt="" width="28" height="28"> Parky Films</div>
                 <div class="merchant-desc">Sistema de compra de entradas de cine</div>
             </div>
             
