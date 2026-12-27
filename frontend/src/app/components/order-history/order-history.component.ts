@@ -1,16 +1,18 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { OrderService,Order,OrderDetails,OrderStats } from '../../services/order.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
 
 @Component({
-  selector: 'app-order-history',
-  standalone: false,
-  templateUrl: './order-history.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./order-history.component.css']
+    selector: 'app-order-history',
+    templateUrl: './order-history.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./order-history.component.css'],
+    imports: [RouterLink, ReactiveFormsModule, FormsModule, NgClass]
 })
 export class OrderHistoryComponent implements OnInit, OnDestroy {
   orders: Order[] = [];

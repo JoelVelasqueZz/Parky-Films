@@ -1,6 +1,6 @@
 import { TarifasService } from '../../services/tarifas.service';
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CartService,CartItem } from '../../services/cart.service';
 import { OrderService,CheckoutData,PaymentData } from '../../services/order.service';
@@ -10,13 +10,15 @@ import { EmailService } from '../../services/email.service';
 import { PaypalSimulationService,PayPalResult } from '../../services/paypal-simulation.service';
 import { AuthService } from '../../services/auth.service';
 import { environment } from '../../../environments/environment';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-checkout', 
-  standalone: false,
-  templateUrl: './checkout.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./checkout.component.css']
+    selector: 'app-checkout',
+    templateUrl: './checkout.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./checkout.component.css'],
+    imports: [RouterLink, ReactiveFormsModule, FormsModule, SlicePipe, CurrencyPipe]
 })
 export class CheckoutComponent implements OnInit {
   cartItems: CartItem[] = [];

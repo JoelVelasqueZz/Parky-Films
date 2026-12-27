@@ -1,13 +1,14 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
+import { CommentsComponent } from '../comments/comments.component';
 
 @Component({
-  selector: 'app-suggestions',
-  standalone: false,
-  templateUrl: './suggestions.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./suggestions.component.css']
+    selector: 'app-suggestions',
+    templateUrl: './suggestions.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./suggestions.component.css'],
+    imports: [CommentsComponent]
 })
 export class SuggestionsComponent implements OnInit {
   currentUser: any = null;

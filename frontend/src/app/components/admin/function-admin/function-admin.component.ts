@@ -1,17 +1,17 @@
 import { TarifasService } from '../../../services/tarifas.service';
 import { Component,OnInit,Input,Output,EventEmitter,ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder,FormGroup,Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FunctionService,FuncionCine,CreateFunctionData } from '../../../services/function.service';
 import { MovieService,Pelicula } from '../../../services/movie.service';
 import { AuthService,motivoDelRechazo } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 
 @Component({
-  selector: 'app-function-admin',
-  standalone: false,
-  templateUrl: './function-admin.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./function-admin.component.css']
+    selector: 'app-function-admin',
+    templateUrl: './function-admin.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./function-admin.component.css'],
+    imports: [ReactiveFormsModule, FormsModule]
 })
 export class FunctionAdminComponent implements OnInit {
 

@@ -1,12 +1,11 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
-  selector: 'app-oauth-callback',
-  standalone: false,
-  template: `
+    selector: 'app-oauth-callback',
+    template: `
     <main class="container py-5 aviso">
       @if (procesando) {
         <h1>Entrando con Google…</h1>
@@ -30,8 +29,9 @@ import { ToastService } from '../../services/toast.service';
       }
     </main>
     `,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styles: [`.aviso { max-width: 36rem; }`]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`.aviso { max-width: 36rem; }`],
+    imports: [RouterLink]
 })
 export class OAuthCallbackComponent implements OnInit {
   procesando = true;

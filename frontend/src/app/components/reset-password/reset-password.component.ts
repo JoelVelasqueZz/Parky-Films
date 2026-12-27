@@ -1,14 +1,15 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute,Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PasswordResetService,PasswordStrength } from '../../services/password-reset.service';
 import { ToastService } from '../../services/toast.service';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'app-reset-password',
-  standalone: false,
-  templateUrl: './reset-password.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./reset-password.component.css']
+    selector: 'app-reset-password',
+    templateUrl: './reset-password.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./reset-password.component.css'],
+    imports: [RouterLink, ReactiveFormsModule, FormsModule]
 })
 export class ResetPasswordComponent implements OnInit {
   token = '';

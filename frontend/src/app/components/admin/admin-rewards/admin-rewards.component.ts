@@ -2,15 +2,17 @@ import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { RewardsService,Reward,RewardsStats } from '../../../services/rewards.service';
 import { ToastService } from '../../../services/toast.service';
 import { AuthService } from '../../../services/auth.service';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { SlicePipe } from '@angular/common';
 
 declare var bootstrap: any;
 
 @Component({
-  selector: 'app-admin-rewards',
-  templateUrl: './admin-rewards.component.html',
-  styleUrls: ['./admin-rewards.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+    selector: 'app-admin-rewards',
+    templateUrl: './admin-rewards.component.html',
+    styleUrls: ['./admin-rewards.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ReactiveFormsModule, FormsModule, SlicePipe]
 })
 export class AdminRewardsComponent implements OnInit {
   // ==================== PROPIEDADES ====================

@@ -1,18 +1,20 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Pelicula,MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { PointsService } from '../../services/points.service';
 import { TarifasService } from '../../services/tarifas.service';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { SaltoDirective } from '../../directives/movimiento.directive';
 
 @Component({
-  selector: 'app-navbar',
-  standalone: false,
-  templateUrl: './navbar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './navbar.component.css'
+    selector: 'app-navbar',
+    templateUrl: './navbar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './navbar.component.css',
+    imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, FormsModule, SaltoDirective]
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   sugerencias: Pelicula[] = [];

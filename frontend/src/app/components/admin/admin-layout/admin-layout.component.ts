@@ -1,5 +1,5 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
-import { Router,NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { MovieService } from '../../../services/movie.service';
 import { ToastService } from '../../../services/toast.service';
@@ -11,11 +11,11 @@ import { filter,map } from 'rxjs/operators';
 import { FunctionService } from '../../../services/function.service';
 
 @Component({
-  selector: 'app-admin-layout',
-  standalone: false,
-  templateUrl: './admin-layout.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-layout.component.css']
+    selector: 'app-admin-layout',
+    templateUrl: './admin-layout.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./admin-layout.component.css'],
+    imports: [RouterLinkActive, RouterLink, RouterOutlet]
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy {
   currentSection: string = 'Dashboard';

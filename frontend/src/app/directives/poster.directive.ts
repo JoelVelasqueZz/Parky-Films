@@ -1,7 +1,7 @@
 import { Directive,ElementRef,HostListener } from '@angular/core';
 
 /** Si un póster o una foto no carga, muestra la marca en vez del icono de imagen rota. */
-@Directive({ selector: 'img.poster, img[appImagen]', standalone: false })
+@Directive({ selector: 'img.poster, img[appImagen]' })
 export class PosterDirective {
   constructor(private el: ElementRef<HTMLImageElement>) {}
 
@@ -24,7 +24,7 @@ export class PosterDirective {
  * Al pulsar una película, marca su póster para que viaje hasta la ficha
  * (la ficha usa el mismo view-transition-name). Sin soporte del navegador no pasa nada.
  */
-@Directive({ selector: '[appViajaPoster]', standalone: false })
+@Directive({ selector: '[appViajaPoster]' })
 export class ViajaPosterDirective {
   constructor(private el: ElementRef<HTMLElement>) {}
 

@@ -5,13 +5,17 @@ import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { CartService } from '../../services/cart.service';
 import { Subscription } from 'rxjs';
+import { TonoDirective } from '../../directives/tono.directive';
+import { PosterDirective } from '../../directives/poster.directive';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { AlCarritoDirective } from '../../directives/movimiento.directive';
 
 @Component({
-  selector: 'app-bar-detail',
-  standalone: false,
-  templateUrl: './bar-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './bar-detail.component.css'
+    selector: 'app-bar-detail',
+    templateUrl: './bar-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './bar-detail.component.css',
+    imports: [TonoDirective, PosterDirective, ReactiveFormsModule, FormsModule, AlCarritoDirective]
 })
 export class BarDetailComponent implements OnInit, OnDestroy {
 

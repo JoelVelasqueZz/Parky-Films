@@ -1,5 +1,5 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService,Usuario } from '../../services/auth.service';
 import { UserService,UpdateProfileData,UserStats } from '../../services/user.service';
 import { PointsService,PointsStats } from '../../services/points.service';
@@ -7,13 +7,14 @@ import { ToastService } from '../../services/toast.service';
 import { CommentService } from '../../services/comment.service';
 import { TarifasService } from '../../services/tarifas.service';
 import { PasswordResetService } from '../../services/password-reset.service';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'app-profile',
-  standalone: false,
-  templateUrl: './profile.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./profile.component.css']
+    selector: 'app-profile',
+    templateUrl: './profile.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./profile.component.css'],
+    imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class ProfileComponent implements OnInit {
   currentUser: Usuario | null = null;

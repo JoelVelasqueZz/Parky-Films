@@ -7,13 +7,15 @@ import autoTable from 'jspdf-autotable';
 import { ProductoBar,BarService,ProductoCreateRequest } from '../../../services/bar.service';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { NgClass, SlicePipe } from '@angular/common';
 
 @Component({
-  selector: 'app-admin-bar',
-  standalone: false,
-  templateUrl: './admin-bar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './admin-bar.component.css'
+    selector: 'app-admin-bar',
+    templateUrl: './admin-bar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './admin-bar.component.css',
+    imports: [ReactiveFormsModule, FormsModule, NgClass, SlicePipe]
 })
 export class AdminBarComponent implements OnInit, OnDestroy {
   // ==================== PROPIEDADES DE IMAGEN ====================

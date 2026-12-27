@@ -1,18 +1,22 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { Router,ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { Pelicula,MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
 import { ToastService } from '../../services/toast.service';
 import { FunctionService,FuncionCine } from '../../services/function.service';
 import { diasHasta } from '../../utils/fechas';
+import { TonoDirective } from '../../directives/tono.directive';
+import { ViajaPosterDirective, PosterDirective } from '../../directives/poster.directive';
+import { NgTemplateOutlet, SlicePipe, DecimalPipe } from '@angular/common';
+import { SaltoDirective } from '../../directives/movimiento.directive';
 
 @Component({
-  selector: 'app-movie-list',
-  standalone: false,
-  templateUrl: './movie-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './movie-list.component.css'
+    selector: 'app-movie-list',
+    templateUrl: './movie-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './movie-list.component.css',
+    imports: [TonoDirective, ViajaPosterDirective, PosterDirective, NgTemplateOutlet, SaltoDirective, RouterLink, SlicePipe, DecimalPipe]
 })
 export class MovieListComponent implements OnInit {
   peliculas: Pelicula[] = [];

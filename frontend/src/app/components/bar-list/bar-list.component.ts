@@ -5,6 +5,10 @@ import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { CartService } from '../../services/cart.service';
 import { Subscription } from 'rxjs';
+import { TonoDirective } from '../../directives/tono.directive';
+import { PosterDirective } from '../../directives/poster.directive';
+import { AlCarritoDirective, SaltoDirective } from '../../directives/movimiento.directive';
+import { CurrencyPipe } from '@angular/common';
 
 interface GrupoBar { titulo: string; combos: boolean; productos: ProductoBar[]; }
 
@@ -17,11 +21,11 @@ const SECCIONES: [string, string[]][] = [
 ];
 
 @Component({
-  selector: 'app-bar-list',
-  standalone: false,
-  templateUrl: './bar-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './bar-list.component.css'
+    selector: 'app-bar-list',
+    templateUrl: './bar-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './bar-list.component.css',
+    imports: [TonoDirective, PosterDirective, AlCarritoDirective, SaltoDirective, CurrencyPipe]
 })
 export class BarListComponent implements OnInit, OnDestroy {
   productos: ProductoBar[] = [];

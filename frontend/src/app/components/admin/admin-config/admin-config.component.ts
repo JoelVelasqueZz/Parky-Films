@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import jsPDF from 'jspdf';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { CurrencyPipe } from '@angular/common';
 
 export interface ConfiguracionSistema {
   id?: number;
@@ -55,11 +57,11 @@ export const META: { [clave: string]: AjusteMeta } = {
 };
 
 @Component({
-  selector: 'app-admin-config',
-  standalone: false,
-  templateUrl: './admin-config.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-config.component.css']
+    selector: 'app-admin-config',
+    templateUrl: './admin-config.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./admin-config.component.css'],
+    imports: [ReactiveFormsModule, FormsModule, CurrencyPipe]
 })
 export class AdminConfigComponent implements OnInit {
 

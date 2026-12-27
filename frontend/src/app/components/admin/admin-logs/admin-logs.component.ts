@@ -6,11 +6,10 @@ import { Router } from '@angular/router';
 import jsPDF from 'jspdf';
 
 @Component({
-  selector: 'app-admin-logs',
-  standalone: false,
-  templateUrl: './admin-logs.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-logs.component.css']
+    selector: 'app-admin-logs',
+    templateUrl: './admin-logs.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./admin-logs.component.css']
 })
 export class AdminLogsComponent implements OnInit {
 

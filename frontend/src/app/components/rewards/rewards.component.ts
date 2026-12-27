@@ -5,13 +5,16 @@ import { AuthService } from '../../services/auth.service';
 import { PointsService } from '../../services/points.service';
 import { RewardsService,Reward,RedemptionCode } from '../../services/rewards.service';
 import { ToastService } from '../../services/toast.service';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { AlVerDirective } from '../../directives/movimiento.directive';
+import { DecimalPipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-rewards',
-  standalone: false,
-  templateUrl: './rewards.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./rewards.component.css']
+    selector: 'app-rewards',
+    templateUrl: './rewards.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./rewards.component.css'],
+    imports: [ReactiveFormsModule, FormsModule, AlVerDirective, DecimalPipe, CurrencyPipe]
 })
 export class RewardsComponent implements OnInit, OnDestroy {
   // Estados del componente

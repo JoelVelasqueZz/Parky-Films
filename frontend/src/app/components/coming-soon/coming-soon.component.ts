@@ -1,16 +1,18 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MovieService,ProximoEstreno } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { diasHasta,soloDia } from '../../utils/fechas';
+import { TonoDirective } from '../../directives/tono.directive';
+import { ViajaPosterDirective, PosterDirective } from '../../directives/poster.directive';
 
 
 @Component({
-  selector: 'app-coming-soon',
-  standalone: false,
-  templateUrl: './coming-soon.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./coming-soon.component.css']
+    selector: 'app-coming-soon',
+    templateUrl: './coming-soon.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./coming-soon.component.css'],
+    imports: [TonoDirective, ViajaPosterDirective, PosterDirective, RouterLink]
 })
 export class ComingSoonComponent implements OnInit {
   

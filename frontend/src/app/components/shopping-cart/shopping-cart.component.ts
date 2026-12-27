@@ -1,16 +1,18 @@
 import { TarifasService } from '../../services/tarifas.service';
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CartService,CartItem } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
+import { PosterDirective } from '../../directives/poster.directive';
+import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-shopping-cart',
-  standalone: false,
-  templateUrl: './shopping-cart.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./shopping-cart.component.css']
+    selector: 'app-shopping-cart',
+    templateUrl: './shopping-cart.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./shopping-cart.component.css'],
+    imports: [RouterLink, PosterDirective, SlicePipe, CurrencyPipe]
 })
 export class ShoppingCartComponent implements OnInit, OnDestroy {
   cartItems: CartItem[] = [];

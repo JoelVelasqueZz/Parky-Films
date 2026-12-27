@@ -1,15 +1,17 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService,Usuario } from '../../services/auth.service';
 import { UserService,PeliculaFavorita } from '../../services/user.service';
 import { ToastService } from '../../services/toast.service';
+import { ViajaPosterDirective, PosterDirective } from '../../directives/poster.directive';
+import { DecimalPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-favorites',
-  standalone: false,
-  templateUrl: './favorites.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./favorites.component.css']
+    selector: 'app-favorites',
+    templateUrl: './favorites.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./favorites.component.css'],
+    imports: [RouterLink, ViajaPosterDirective, PosterDirective, DecimalPipe]
 })
 export class FavoritesComponent implements OnInit {
   currentUser: Usuario | null = null;

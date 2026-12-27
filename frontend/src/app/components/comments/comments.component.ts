@@ -2,13 +2,16 @@ import { Component,Input,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { CommentService,Comment,CommentStats,CreateCommentData,CommentReply,CreateReplyData } from '../../services/comment.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
+import { AlVerDirective } from '../../directives/movimiento.directive';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  selector: 'app-comments',
-  standalone: false,
-  templateUrl: './comments.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./comments.component.css']
+    selector: 'app-comments',
+    templateUrl: './comments.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./comments.component.css'],
+    imports: [AlVerDirective, ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class CommentsComponent implements OnInit {
   @Input() peliculaId?: number;

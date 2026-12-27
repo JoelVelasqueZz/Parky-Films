@@ -1,18 +1,21 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute,Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MovieService,Pelicula } from '../../services/movie.service';
 import { FunctionService,FuncionCine } from '../../services/function.service';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
+import { PosterDirective } from '../../directives/poster.directive';
+import { NgClass, SlicePipe } from '@angular/common';
+import { TonoDirective } from '../../directives/tono.directive';
 
 @Component({
-  selector: 'app-ticket-purchase',
-  standalone: false,
-  templateUrl: './ticket-purchase.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./ticket-purchase.component.css']
+    selector: 'app-ticket-purchase',
+    templateUrl: './ticket-purchase.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./ticket-purchase.component.css'],
+    imports: [RouterLink, PosterDirective, NgClass, TonoDirective, SlicePipe]
 })
 export class TicketPurchaseComponent implements OnInit {
   pelicula: Pelicula | null = null;

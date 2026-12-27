@@ -2,13 +2,15 @@ import { TarifasService } from '../../services/tarifas.service';
 // seat-selection.component.ts - CORRECCIÓN DE PRECIOS VIP
 
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute,Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MovieService,Pelicula } from '../../services/movie.service';
 import { FunctionService,FuncionCine } from '../../services/function.service';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
+import { TonoDirective } from '../../directives/tono.directive';
+import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 // Interface actualizada para asientos (coincide con la BD)
 interface Seat {
@@ -27,11 +29,11 @@ interface Seat {
 }
 
 @Component({
-  selector: 'app-seat-selection',
-  standalone: false,
-  templateUrl: './seat-selection.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./seat-selection.component.css']
+    selector: 'app-seat-selection',
+    templateUrl: './seat-selection.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./seat-selection.component.css'],
+    imports: [TonoDirective, RouterLink, SlicePipe, CurrencyPipe]
 })
 export class SeatSelectionComponent implements OnInit {
   pelicula: Pelicula | null = null;

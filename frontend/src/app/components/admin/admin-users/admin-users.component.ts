@@ -8,13 +8,15 @@ import { ToastService } from '../../../services/toast.service';
 // Importar jsPDF al inicio del archivo
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { PosterDirective } from '../../../directives/poster.directive';
 
 @Component({
-  selector: 'app-admin-users',
-  standalone: false,
-  templateUrl: './admin-users.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-users.component.css']
+    selector: 'app-admin-users',
+    templateUrl: './admin-users.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./admin-users.component.css'],
+    imports: [ReactiveFormsModule, FormsModule, PosterDirective]
 })
 export class AdminUsersComponent implements OnInit {
   // Datos de usuarios

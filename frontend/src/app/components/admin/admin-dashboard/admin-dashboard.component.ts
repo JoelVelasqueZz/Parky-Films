@@ -7,13 +7,14 @@ import { SystemService,SystemMetrics,SystemAlert,AlertSummary,TriggerTestResult 
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-admin-dashboard',
-  standalone: false,
-  templateUrl: './admin-dashboard.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-dashboard.component.css']
+    selector: 'app-admin-dashboard',
+    templateUrl: './admin-dashboard.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./admin-dashboard.component.css'],
+    imports: [SlicePipe, CurrencyPipe]
 })
 export class AdminDashboardComponent implements OnInit, OnDestroy {
   stats: AdminStats = {

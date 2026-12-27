@@ -1,14 +1,16 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
 import { Pelicula,MovieService } from '../../services/movie.service';
+import { ViajaPosterDirective, PosterDirective } from '../../directives/poster.directive';
+import { DecimalPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-search',
-  standalone: false,
-  templateUrl: './search.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './search.component.css'
+    selector: 'app-search',
+    templateUrl: './search.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './search.component.css',
+    imports: [RouterLink, ViajaPosterDirective, PosterDirective, DecimalPipe]
 })
 export class SearchComponent implements OnInit {
   peliculas: Pelicula[] = [];

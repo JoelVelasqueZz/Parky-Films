@@ -10,7 +10,7 @@ interface Tono { h: number; c: number; }
  *
  *   <section class="sala" [appTono]="pelicula.poster">
  */
-@Directive({ selector: '[appTono]', standalone: false })
+@Directive({ selector: '[appTono]' })
 export class TonoDirective implements OnChanges {
   @Input('appTono') poster: string | null | undefined;
 

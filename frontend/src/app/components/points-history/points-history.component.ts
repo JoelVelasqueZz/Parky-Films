@@ -5,11 +5,10 @@ import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
-  selector: 'app-points-history',
-  standalone: false, //  IMPORTANTE: Debe ser false para usar en app.module.ts
-  templateUrl: './points-history.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./points-history.component.css']
+    selector: 'app-points-history',
+    templateUrl: './points-history.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./points-history.component.css']
 })
 export class PointsHistoryComponent implements OnInit {
   transactions: PointsTransaction[] = [];

@@ -6,7 +6,7 @@ const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').match
  * Añade la clase `visto` la primera vez que el elemento entra en pantalla; el CSS decide qué se mueve.
  * Con `appAlVer="repetir"` la animación vuelve a empezar al pasar el ratón por encima.
  */
-@Directive({ selector: '[appAlVer]', standalone: false })
+@Directive({ selector: '[appAlVer]' })
 export class AlVerDirective implements AfterViewInit, OnDestroy {
   @Input('appAlVer') modo = '';
   private observador?: IntersectionObserver;
@@ -37,7 +37,7 @@ export class AlVerDirective implements AfterViewInit, OnDestroy {
 }
 
 /** Da un saltito cuando el valor sube: un producto más en el carrito, puntos ganados, una favorita nueva. */
-@Directive({ selector: '[appSalto]', standalone: false })
+@Directive({ selector: '[appSalto]' })
 export class SaltoDirective implements OnChanges {
   @Input('appSalto') valor: number | boolean = 0;
 
@@ -60,7 +60,7 @@ export class SaltoDirective implements OnChanges {
 }
 
 /** Al agregar un producto, su foto salta hasta el carrito. */
-@Directive({ selector: '[appAlCarrito]', standalone: false })
+@Directive({ selector: '[appAlCarrito]' })
 export class AlCarritoDirective {
   constructor(private el: ElementRef<HTMLElement>) {}
 

@@ -1,18 +1,23 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute,Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { DomSanitizer,SafeResourceUrl } from '@angular/platform-browser';
 import { FunctionService } from '../../services/function.service';
 import { UserService } from '../../services/user.service';
+import { TonoDirective } from '../../directives/tono.directive';
+import { PosterDirective } from '../../directives/poster.directive';
+import { FunctionAdminComponent } from '../admin/function-admin/function-admin.component';
+import { CommentsComponent } from '../comments/comments.component';
+import { DecimalPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-movie-detail',
-  standalone: false,
-  templateUrl: './movie-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './movie-detail.component.css'
+    selector: 'app-movie-detail',
+    templateUrl: './movie-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './movie-detail.component.css',
+    imports: [TonoDirective, PosterDirective, RouterLink, FunctionAdminComponent, CommentsComponent, DecimalPipe]
 })
 export class MovieDetailComponent implements OnInit {
   pelicula: any = {};

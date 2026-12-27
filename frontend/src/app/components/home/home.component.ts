@@ -4,13 +4,18 @@ import { catchError } from 'rxjs/operators';
 import { Pelicula,ProximoEstreno,MovieService } from '../../services/movie.service';
 import { FunctionService,FuncionCine } from '../../services/function.service';
 import { AuthService } from '../../services/auth.service';
+import { TonoDirective } from '../../directives/tono.directive';
+import { RouterLink } from '@angular/router';
+import { ViajaPosterDirective, PosterDirective } from '../../directives/poster.directive';
+import { AlVerDirective } from '../../directives/movimiento.directive';
+import { SlicePipe, DecimalPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-home',
-  standalone: false,
-  templateUrl: './home.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './home.component.css'
+    selector: 'app-home',
+    templateUrl: './home.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './home.component.css',
+    imports: [TonoDirective, RouterLink, ViajaPosterDirective, PosterDirective, AlVerDirective, SlicePipe, DecimalPipe]
 })
 export class HomeComponent implements OnInit, OnDestroy {
   peliculas: Pelicula[] = [];

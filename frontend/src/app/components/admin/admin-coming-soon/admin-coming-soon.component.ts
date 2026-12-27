@@ -13,7 +13,6 @@ import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-admin-coming-soon',
-  standalone: true,
   imports: [
     CommonModule,
     FormsModule,

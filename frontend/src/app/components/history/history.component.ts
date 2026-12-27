@@ -1,15 +1,15 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService,Usuario } from '../../services/auth.service';
 import { UserService,HistorialItem,HistoryOptions } from '../../services/user.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
-  selector: 'app-history',
-  standalone: false,
-  templateUrl: './history.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./history.component.css']
+    selector: 'app-history',
+    templateUrl: './history.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./history.component.css'],
+    imports: [RouterLink]
 })
 export class HistoryComponent implements OnInit {
   currentUser: Usuario | null = null;

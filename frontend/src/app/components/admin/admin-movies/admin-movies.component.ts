@@ -7,14 +7,16 @@ import { ToastService } from '../../../services/toast.service';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { NgClass } from '@angular/common';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 
 @Component({
-  selector: 'app-admin-movies',
-  standalone: false,
-  templateUrl: './admin-movies.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-movies.component.css']
+    selector: 'app-admin-movies',
+    templateUrl: './admin-movies.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./admin-movies.component.css'],
+    imports: [NgClass, ReactiveFormsModule, FormsModule]
 })
 export class AdminMoviesComponent implements OnInit, OnDestroy {
   peliculas: Pelicula[] = [];
