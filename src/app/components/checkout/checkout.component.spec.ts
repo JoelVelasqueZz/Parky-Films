@@ -27,7 +27,7 @@ describe('CheckoutComponent', () => {
       numeroTarjeta: '4111 1111 1111 1111', mesExpiracion: '12', anioExpiracion: '2099', cvv: '987'
     });
     component.onNumeroTarjetaChange();
-    expect(component.validacionTarjeta.valid).toBeTrue();
+    expect(component.validacionTarjeta.valid).toBe(true);
 
     component.finalizarPago();
 

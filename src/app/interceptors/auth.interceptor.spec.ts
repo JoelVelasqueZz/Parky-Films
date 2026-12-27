@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
@@ -15,12 +16,12 @@ describe('Sesión en el navegador', () => {
   let http: HttpClient;
   let servidor: HttpTestingController;
   let auth: AuthService;
-  let navegar: jasmine.Spy;
+  let navegar: Mock;
 
   const entrar = (token: string) => {
     auth.login('ana@cine.test', 'clave', true).subscribe();
     const peticion = servidor.expectOne(`${API}/auth/login`);
-    expect(peticion.request.body.recordar).toBeTrue();
+    expect(peticion.request.body.recordar).toBe(true);
     peticion.flush({ success: true, data: { token, user: usuario } });
   };
   const terminada = { status: 401, statusText: 'Unauthorized' };
@@ -31,7 +32,7 @@ describe('Sesión en el navegador', () => {
     http = TestBed.inject(HttpClient);
     servidor = TestBed.inject(HttpTestingController);
     auth = TestBed.inject(AuthService);
-    navegar = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     entrar('uno');
   });
   afterEach(() => localStorage.clear());
@@ -41,17 +42,18 @@ describe('Sesión en el navegador', () => {
     http.get('https://otro-sitio.test/datos').subscribe();
     http.get(`${API}.otro-sitio.test/datos`).subscribe();
     expect(servidor.expectOne(`${API}/orders`).request.headers.get('Authorization')).toBe('Bearer uno');
-    expect(servidor.expectOne('https://otro-sitio.test/datos').request.headers.has('Authorization')).toBeFalse();
-    expect(servidor.expectOne(`${API}.otro-sitio.test/datos`).request.headers.has('Authorization')).toBeFalse();
+    expect(servidor.expectOne('https://otro-sitio.test/datos').request.headers.has('Authorization')).toBe(false);
+    expect(servidor.expectOne(`${API}.otro-sitio.test/datos`).request.headers.has('Authorization')).toBe(false);
   });
 
   it('si el servidor cerró la sesión, sale y lleva al login', () => {
     http.get(`${API}/orders`).subscribe({ error: () => {} });
     servidor.expectOne(`${API}/orders`).flush({ code: 'SESSION_CLOSED' }, terminada);
-    expect(auth.isLoggedIn()).toBeFalse();
+    expect(auth.isLoggedIn()).toBe(false);
     expect(localStorage.getItem('auth_token')).toBeNull();
     expect(localStorage.getItem('redirectUrl')).toBe('/');
-    expect(navegar).toHaveBeenCalledOnceWith(['/login']);
+    expect(navegar).toHaveBeenCalledTimes(1);
+    expect(navegar).toHaveBeenCalledWith(['/login']);
   });
 
   it('al vencer la sesión recuerda la página, aunque fallen varias peticiones', () => {
@@ -60,7 +62,8 @@ describe('Sesión en el navegador', () => {
     servidor.match(`${API}/points`).forEach((p) => p.flush({ code: 'SESSION_CLOSED' }, terminada));
     servidor.expectOne(`${API}/rewards`).flush({ code: 'SESSION_CLOSED' }, terminada);
     expect(localStorage.getItem('redirectUrl')).toBe('/');
-    expect(navegar).toHaveBeenCalledOnceWith(['/login']);
+    expect(navegar).toHaveBeenCalledTimes(1);
+    expect(navegar).toHaveBeenCalledWith(['/login']);
   });
 
   it('una contraseña actual equivocada no cierra la sesión', () => {
@@ -70,7 +73,7 @@ describe('Sesión en el navegador', () => {
     expect(peticion.request.method).toBe('PUT');
     peticion.flush({ error: 'Contraseña actual incorrecta' }, terminada);
     expect(motivo).toBe('Contraseña actual incorrecta');
-    expect(auth.isLoggedIn()).toBeTrue();
+    expect(auth.isLoggedIn()).toBe(true);
   });
 
   it('una respuesta tardía de la sesión anterior no cierra la nueva', () => {
@@ -86,20 +89,21 @@ describe('Sesión en el navegador', () => {
   it('un fallo de conexión al verificar no cierra la sesión', () => {
     auth.verifyToken().subscribe();
     servidor.expectOne(`${API}/auth/verify`).error(new ProgressEvent('error'));
-    expect(auth.isLoggedIn()).toBeTrue();
+    expect(auth.isLoggedIn()).toBe(true);
   });
 
   it('si a un administrador le quitan el rol, el panel se cierra', () => {
     auth.actualizarUsuario({ role: 'admin' });
-    spyOnProperty(TestBed.inject(Router), 'url').and.returnValue('/admin/users');
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/admin/users');
     http.get(`${API}/users`).subscribe({ error: () => {} });
     http.get(`${API}/logs`).subscribe({ error: () => {} });
     const negada = { status: 403, statusText: 'Forbidden' };
     servidor.expectOne(`${API}/users`).flush({}, negada);
     servidor.expectOne(`${API}/logs`).flush({}, negada);
     servidor.expectOne(`${API}/auth/verify`).flush({ success: true, data: { user: usuario } });
-    expect(auth.isAdmin()).toBeFalse();
-    expect(auth.isLoggedIn()).toBeTrue();
-    expect(navegar).toHaveBeenCalledOnceWith(['/home']);
+    expect(auth.isAdmin()).toBe(false);
+    expect(auth.isLoggedIn()).toBe(true);
+    expect(navegar).toHaveBeenCalledTimes(1);
+    expect(navegar).toHaveBeenCalledWith(['/home']);
   });
 });

@@ -20,8 +20,8 @@ describe('AdminUsersComponent', () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    spyOn(TestBed.inject(AuthService), 'isAdmin').and.returnValue(true);
-    spyOn(window, 'confirm').and.returnValue(true);
+    vi.spyOn(TestBed.inject(AuthService), 'isAdmin').mockReturnValue(true);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
     servidor = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AdminUsersComponent);
     component = fixture.componentInstance;
@@ -29,6 +29,9 @@ describe('AdminUsersComponent', () => {
     servidor.expectOne(`${API}/users`).flush({ success: true, data: [ana, luis] });
     fixture.detectChanges();
   });
+
+  // Vitest no retira por su cuenta el reemplazo de window.confirm
+  afterEach(() => vi.restoreAllMocks());
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -43,7 +46,7 @@ describe('AdminUsersComponent', () => {
     const peticion = servidor.expectOne(`${API}/users/3/status`);
     expect(peticion.request.body).toEqual({ activo: true });
     peticion.flush({ success: true, data: { ...luis, is_active: true } });
-    expect(component.allUsers[1].isActive).toBeTrue();
+    expect(component.allUsers[1].isActive).toBe(true);
   });
 
   it('al editar, muestra el motivo si el servidor lo rechaza', () => {
@@ -59,14 +62,16 @@ describe('AdminUsersComponent', () => {
 
   it('en las acciones masivas cuenta solo los que cambiaron y dice por qué falló el resto', () => {
     const toast = TestBed.inject(ToastService);
-    const exito = spyOn(toast, 'showSuccess');
-    const error = spyOn(toast, 'showError');
+    const exito = vi.spyOn(toast, 'showSuccess').mockReturnValue(undefined);
+    const error = vi.spyOn(toast, 'showError').mockReturnValue(undefined);
     component.selectedUsers = [2, 3];
     component.bulkChangeRole('admin');
     servidor.expectOne(`${API}/users/2`).flush({ error: 'No se pudo' }, { status: 409, statusText: 'Conflict' });
     servidor.expectOne(`${API}/users/3`).flush({ success: true, data: { ...luis, role: 'admin' } });
-    expect(exito).toHaveBeenCalledOnceWith('1 usuario(s) cambiados a admin');
-    expect(error).toHaveBeenCalledOnceWith('No se pudo');
-    expect(component.processing).toBeFalse();
+    expect(exito).toHaveBeenCalledTimes(1);
+    expect(exito).toHaveBeenCalledWith('1 usuario(s) cambiados a admin');
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith('No se pudo');
+    expect(component.processing).toBe(false);
   });
 });

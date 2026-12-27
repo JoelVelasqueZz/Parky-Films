@@ -21,7 +21,7 @@ describe('RegisterComponent', () => {
   });
 
   it('acepta un correo de cualquier dominio y rechaza los mal escritos', () => {
-    expect(component.validarEmailAvanzado('ana@empresa.com.ec').valid).toBeTrue();
-    expect(component.validarEmailAvanzado('ana@empresa').valid).toBeFalse();
+    expect(component.validarEmailAvanzado('ana@empresa.com.ec').valid).toBe(true);
+    expect(component.validarEmailAvanzado('ana@empresa').valid).toBe(false);
   });
 });
