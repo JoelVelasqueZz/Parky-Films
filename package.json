@@ -1,47 +1,25 @@
 {
-  "name": "parkyfilms-frontend",
+  "name": "parkyfilms",
   "version": "1.0.0",
+  "private": true,
+  "description": "Comandos para trabajar con las dos partes del proyecto desde la raíz",
   "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
+    "install:all": "npm --prefix frontend ci && npm --prefix backend ci",
+    "start": "npm --prefix frontend start --",
     "backend": "npm --prefix backend start",
     "db:up": "docker compose --env-file backend/.env.localdb up -d --wait",
     "db:down": "docker compose --env-file backend/.env.localdb down",
     "db:setup": "npm --prefix backend run db:setup",
     "db:cartelera": "npm --prefix backend run db:cartelera",
     "migrate": "npm --prefix backend run migrate",
-    "build": "ng build --configuration=production",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "test:api": "npm --prefix backend run test:api --",
-    "test:ci": "ng test --watch=false --browsers=ChromiumHeadless"
+    "build": "npm --prefix frontend run build --",
+    "watch": "npm --prefix frontend run watch --",
+    "test": "npm --prefix frontend test --",
+    "test:ci": "npm --prefix frontend run test:ci --",
+    "test:api": "npm --prefix backend run test:api --"
   },
-  "private": true,
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
     "npm": ">=8.0.0"
-  },
-  "dependencies": {
-    "@angular/animations": "^22.3.4",
-    "@angular/common": "^22.3.4",
-    "@angular/compiler": "^22.3.4",
-    "@angular/core": "^22.3.4",
-    "@angular/forms": "^22.3.4",
-    "@angular/platform-browser": "^22.3.4",
-    "@angular/router": "^22.3.4",
-    "jspdf": "^4.2.1",
-    "jspdf-autotable": "^5.0.9",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^22.3.2",
-    "@angular/cli": "^22.3.2",
-    "@angular/compiler-cli": "^22.3.4",
-    "@vitest/browser-playwright": "^5.1.2",
-    "playwright": "^1.66.1",
-    "typescript": "~6.0.3",
-    "vitest": "^5.1.2"
   }
 }
