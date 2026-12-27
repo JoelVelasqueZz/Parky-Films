@@ -74,7 +74,7 @@
           <div class="dropdown">
             <button class="usuario-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
               <span class="inicial" aria-hidden="true">{{ (authService.getCurrentUser()?.nombre || '?').charAt(0) }}@if (authService.getCurrentUser()?.avatar) {
-                <img [src]="authService.getCurrentUser()?.avatar" alt="" (error)="$any($event.target).remove()">
+                <img [src]="$safeNavigationMigration(authService.getCurrentUser()?.avatar)" alt="" (error)="$any($event.target).remove()">
               }</span>
               <span>{{ authService.getCurrentUser()?.nombre }}</span>
             </button>

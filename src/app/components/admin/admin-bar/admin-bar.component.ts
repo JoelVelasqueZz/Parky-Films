@@ -1,5 +1,5 @@
 // src/app/components/admin/admin-bar/admin-bar.component.ts
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
@@ -13,6 +13,7 @@ import { ToastService } from '../../../services/toast.service';
   selector: 'app-admin-bar',
   standalone: false,
   templateUrl: './admin-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-bar.component.css'
 })
 export class AdminBarComponent implements OnInit, OnDestroy {

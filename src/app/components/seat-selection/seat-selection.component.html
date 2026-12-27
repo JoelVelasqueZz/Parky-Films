@@ -1,4 +1,4 @@
-<div class="sala-pagina sala" [appTono]="pelicula?.poster">
+<div class="sala-pagina sala" [appTono]="$safeNavigationMigration(pelicula?.poster)">
   <div class="sala-in">
 
     <nav class="ruta" aria-label="Ruta">

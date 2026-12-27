@@ -1,5 +1,5 @@
 import { TarifasService } from '../../../services/tarifas.service';
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FunctionService, FuncionCine, CreateFunctionData } from '../../../services/function.service';
 import { MovieService, Pelicula } from '../../../services/movie.service';
@@ -10,6 +10,7 @@ import { ToastService } from '../../../services/toast.service';
   selector: 'app-function-admin',
   standalone: false,
   templateUrl: './function-admin.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./function-admin.component.css']
 })
 export class FunctionAdminComponent implements OnInit {

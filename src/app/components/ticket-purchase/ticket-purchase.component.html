@@ -66,7 +66,7 @@
       </div>
       <!-- Resumen -->
       @if (funcionSeleccionada) {
-        <aside class="resumen sala boleto" [appTono]="pelicula?.poster" aria-label="Resumen de tu compra">
+        <aside class="resumen sala boleto" [appTono]="$safeNavigationMigration(pelicula?.poster)" aria-label="Resumen de tu compra">
           <h2 class="resumen-peli">{{ pelicula?.titulo }}</h2>
           <p class="resumen-hora">{{ funcionSeleccionada.hora | slice:0:5 }}</p>
           <p class="resumen-datos">{{ formatearFecha(funcionSeleccionada.fecha) }}<br>{{ funcionSeleccionada.sala }}, {{ funcionSeleccionada.formato }}</p>

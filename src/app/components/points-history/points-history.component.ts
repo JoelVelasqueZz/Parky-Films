@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { PointsService, PointsTransaction } from '../../services/points.service';
 import { AuthService } from '../../services/auth.service';
@@ -8,6 +8,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-points-history',
   standalone: false, // ✅ IMPORTANTE: Debe ser false para usar en app.module.ts
   templateUrl: './points-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./points-history.component.css']
 })
 export class PointsHistoryComponent implements OnInit {

@@ -1,5 +1,5 @@
 // src/app/components/admin/admin-dashboard/admin-dashboard.component.ts - SOLUCIÓN HÍBRIDA
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AdminService, AdminStats } from '../../../services/admin.service';
 import { AuthService } from '../../../services/auth.service';
@@ -14,6 +14,7 @@ import { environment } from '../../../../environments/environment';
   selector: 'app-admin-dashboard',
   standalone: false,
   templateUrl: './admin-dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-dashboard.component.css']
 })
 export class AdminDashboardComponent implements OnInit, OnDestroy {

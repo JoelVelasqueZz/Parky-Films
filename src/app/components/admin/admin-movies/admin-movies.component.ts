@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MovieService, Pelicula } from '../../../services/movie.service';
 import { AdminService } from '../../../services/admin.service';
@@ -13,6 +13,7 @@ import autoTable from 'jspdf-autotable';
   selector: 'app-admin-movies',
   standalone: false,
   templateUrl: './admin-movies.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-movies.component.css']
 })
 export class AdminMoviesComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
@@ -30,6 +30,7 @@ import { ToastService } from '../../services/toast.service';
       }
     </main>
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`.aviso { max-width: 36rem; }`]
 })
 export class OAuthCallbackComponent implements OnInit {

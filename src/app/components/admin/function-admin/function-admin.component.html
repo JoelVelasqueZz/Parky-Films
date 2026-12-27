@@ -179,7 +179,7 @@
                         <img [src]="funcion.pelicula?.poster || 'assets/no-image.png'"
                           class="rounded me-2"
                           style="width: 40px; height: 60px; object-fit: cover;"
-                          [alt]="funcion.pelicula?.titulo">
+                          [alt]="$safeNavigationMigration(funcion.pelicula?.titulo)">
                           <div>
                             <strong>{{ funcion.pelicula?.titulo || getPeliculaTitulo(funcion.peliculaId) }}</strong>
                             <br>

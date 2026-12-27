@@ -1,5 +1,5 @@
 import { TarifasService } from '../../services/tarifas.service';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CartService, CartItem } from '../../services/cart.service';
@@ -9,6 +9,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-shopping-cart',
   standalone: false,
   templateUrl: './shopping-cart.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./shopping-cart.component.css']
 })
 export class ShoppingCartComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RewardsService, Reward, RewardsStats } from '../../../services/rewards.service';
 import { AdminService } from '../../../services/admin.service';
 import { ToastService } from '../../../services/toast.service';
@@ -10,6 +10,7 @@ declare var bootstrap: any;
   selector: 'app-admin-rewards',
   templateUrl: './admin-rewards.component.html',
   styleUrls: ['./admin-rewards.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AdminRewardsComponent implements OnInit {

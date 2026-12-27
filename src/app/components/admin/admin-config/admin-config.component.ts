@@ -1,5 +1,5 @@
 // src/app/components/admin/admin-config/admin-config.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 import { Router } from '@angular/router';
@@ -59,6 +59,7 @@ export const META: { [clave: string]: AjusteMeta } = {
   selector: 'app-admin-config',
   standalone: false,
   templateUrl: './admin-config.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-config.component.css']
 })
 export class AdminConfigComponent implements OnInit {

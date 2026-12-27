@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ProductoBar, BarService } from '../../services/bar.service';
 import { AuthService } from '../../services/auth.service';
@@ -20,6 +20,7 @@ const SECCIONES: [string, string[]][] = [
   selector: 'app-bar-list',
   standalone: false,
   templateUrl: './bar-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bar-list.component.css'
 })
 export class BarListComponent implements OnInit, OnDestroy {

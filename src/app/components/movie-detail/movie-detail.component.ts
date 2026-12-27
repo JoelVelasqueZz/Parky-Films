@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MovieService, Pelicula } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
@@ -11,6 +11,7 @@ import { UserService } from '../../services/user.service';
   selector: 'app-movie-detail',
   standalone: false,
   templateUrl: './movie-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './movie-detail.component.css'
 })
 export class MovieDetailComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService, Usuario } from '../../services/auth.service';
 import { UserService, HistorialItem, HistoryOptions } from '../../services/user.service';
@@ -8,6 +8,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-history',
   standalone: false,
   templateUrl: './history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./history.component.css']
 })
 export class HistoryComponent implements OnInit {

@@ -1,5 +1,5 @@
 // src/app/components/reset-password/reset-password.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PasswordResetService, PasswordStrength } from '../../services/password-reset.service';
 import { ToastService } from '../../services/toast.service';
@@ -8,6 +8,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-reset-password',
   standalone: false,
   templateUrl: './reset-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./reset-password.component.css']
 })
 export class ResetPasswordComponent implements OnInit {

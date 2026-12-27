@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService, Usuario } from '../../services/auth.service';
 import { UserService, PeliculaFavorita } from '../../services/user.service';
@@ -9,6 +9,7 @@ import { ToastService } from '../../services/toast.service';
   selector: 'app-favorites',
   standalone: false,
   templateUrl: './favorites.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./favorites.component.css']
 })
 export class FavoritesComponent implements OnInit {

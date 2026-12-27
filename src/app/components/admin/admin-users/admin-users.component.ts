@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPTY, Observable, concat } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -14,6 +14,7 @@ import autoTable from 'jspdf-autotable';
   selector: 'app-admin-users',
   standalone: false,
   templateUrl: './admin-users.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-users.component.css']
 })
 export class AdminUsersComponent implements OnInit {

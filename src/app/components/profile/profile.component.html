@@ -1,7 +1,7 @@
 <div class="pagina pf">
   <header class="perfil-cab">
     <span class="perfil-avatar">{{ (currentUser?.nombre || '?').charAt(0) }}@if (currentUser?.avatar) {
-      <img [src]="currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
+      <img [src]="$safeNavigationMigration(currentUser?.avatar)" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
     }</span>
     <div class="perfil-quien">
       <h1>{{ currentUser?.nombre }}</h1>
@@ -42,7 +42,7 @@
             <dl class="ficha">
               <div><dt>Nombre</dt><dd>{{ currentUser?.nombre }}</dd></div>
               <div><dt>Correo</dt><dd>{{ currentUser?.email }}</dd></div>
-              <div><dt>Miembro desde</dt><dd>{{ fecha(currentUser?.fechaRegistro, false) }}</dd></div>
+              <div><dt>Miembro desde</dt><dd>{{ fecha($safeNavigationMigration(currentUser?.fechaRegistro), false) }}</dd></div>
               <div><dt>Tiempo en la plataforma</dt><dd>{{ getAccountAge() }}</dd></div>
               <div><dt>Estado</dt><dd><span class="estado-ok">Cuenta activa</span></dd></div>
             </dl>
@@ -296,7 +296,7 @@
                       <dl class="ficha">
                         <div><dt>Género favorito</dt><dd>{{ userStats.generoFavorito }}</dd></div>
                         @if (userStats?.ultimaActividad) {
-                          <div><dt>Última actividad</dt><dd>{{ fecha(userStats?.ultimaActividad, true) }}</dd></div>
+                          <div><dt>Última actividad</dt><dd>{{ fecha($safeNavigationMigration(userStats?.ultimaActividad), true) }}</dd></div>
                         }
                       </dl>
                     }

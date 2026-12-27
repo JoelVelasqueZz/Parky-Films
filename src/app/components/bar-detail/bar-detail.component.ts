@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductoBar, TamañoProducto, ExtraProducto, BarService, ProductoCreateRequest } from '../../services/bar.service';
 import { AuthService } from '../../services/auth.service';
@@ -10,6 +10,7 @@ import { Subscription } from 'rxjs';
   selector: 'app-bar-detail',
   standalone: false,
   templateUrl: './bar-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bar-detail.component.css'
 })
 export class BarDetailComponent implements OnInit, OnDestroy {

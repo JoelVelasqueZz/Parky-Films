@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MovieService, Pelicula } from '../../services/movie.service';
 import { FunctionService, FuncionCine } from '../../services/function.service';
@@ -11,6 +11,7 @@ import { UserService } from '../../services/user.service';
   selector: 'app-ticket-purchase',
   standalone: false,
   templateUrl: './ticket-purchase.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ticket-purchase.component.css']
 })
 export class TicketPurchaseComponent implements OnInit {
