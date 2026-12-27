@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { appTestingModule } from '../../testing/test-providers';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../services/auth.service';
+import { PointsService } from '../services/points.service';
 
 const API = environment.apiUrl;
 const usuario = { id: 1, nombre: 'Ana', email: 'ana@cine.test', role: 'cliente', avatar: '' };
@@ -49,6 +50,15 @@ describe('Sesión en el navegador', () => {
     servidor.expectOne(`${API}/orders`).flush({ code: 'SESSION_CLOSED' }, terminada);
     expect(auth.isLoggedIn()).toBeFalse();
     expect(localStorage.getItem('auth_token')).toBeNull();
+    expect(localStorage.getItem('redirectUrl')).toBe('/');
+    expect(navegar).toHaveBeenCalledOnceWith(['/login']);
+  });
+
+  it('al vencer la sesión recuerda la página, aunque fallen varias peticiones', () => {
+    TestBed.inject(PointsService).getUserPoints().subscribe();
+    http.get(`${API}/rewards`).subscribe({ error: () => {} });
+    servidor.match(`${API}/points`).forEach((p) => p.flush({ code: 'SESSION_CLOSED' }, terminada));
+    servidor.expectOne(`${API}/rewards`).flush({ code: 'SESSION_CLOSED' }, terminada);
     expect(localStorage.getItem('redirectUrl')).toBe('/');
     expect(navegar).toHaveBeenCalledOnceWith(['/login']);
   });
