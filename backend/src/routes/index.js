@@ -59,6 +59,6 @@ router.use('/logs', require('./logs'));
 
 // ==================== RUTA - SISTEMA DE COMENTARIOS ====================
 // Rutas de comentarios y feedback
-router.use('/comments', require('./comments'));
+router.use('/comments', require('../modules/comments/comments.routes'));
 
 module.exports = router;

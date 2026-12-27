@@ -1,4 +1,4 @@
-const Comment = require('../../models/Comment');
+const Comment = require('./comments.repository');
 
 // Un comentario oculto o en moderación solo lo ven su autor y los administradores
 const puedeVer = (comentario, usuario) =>

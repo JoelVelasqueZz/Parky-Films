@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
-require('../shared/middleware/validators').validarParametros(router);
+require('../../shared/middleware/validators').validarParametros(router);
 const { body, param } = require('express-validator');
-const validation = require('../shared/middleware/validation');
-const { campo, esEntero } = require('../shared/middleware/validators');
-const commentController = require('../controllers/comments/commentController');
+const validation = require('../../shared/middleware/validation');
+const { campo, esEntero } = require('../../shared/middleware/validators');
+const commentController = require('./comments.controller');
 
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken } = require('../../middleware/auth');
 
 // ==================== VALIDACIONES ====================
 
