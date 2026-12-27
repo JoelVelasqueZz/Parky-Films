@@ -69,19 +69,27 @@ export class AuthService {
     );
   }
 
-  loginWithGoogle(): void {
-    window.location.href = `${this.API_URL}/auth/google`;
+  /** El servidor solo ofrece Google si tiene sus credenciales */
+  googleDisponible(): Observable<boolean> {
+    return this.http.get<any>(`${this.API_URL}/auth/providers`).pipe(
+      map(response => response.data.google === true),
+      catchError(() => of(false))
+    );
   }
 
-  handleOAuthCallback(token: string, userData?: string): boolean {
-    try {
-      if (!token || !userData) return false;
-      this.guardarSesion(token, JSON.parse(userData));
-      return true;
-    } catch (error) {
-      console.error('❌ Error en OAuth callback:', error);
-      return false;
-    }
+  loginWithGoogle(recordar = false): void {
+    window.location.href = `${this.API_URL}/auth/google${recordar ? '?recordar=1' : ''}`;
+  }
+
+  /** Al volver de Google, pide la sesión con la cookie que dejó el servidor. Sirve una sola vez */
+  completarGoogle(): Observable<{ contrasenaAnulada: boolean }> {
+    return this.http.post<any>(`${this.API_URL}/auth/oauth/complete`, {}, { withCredentials: true }).pipe(
+      map(response => {
+        this.guardarSesion(response.data.token, response.data.user);
+        return { contrasenaAnulada: response.data.contrasenaAnulada === true };
+      }),
+      catchError(error => throwError(() => new Error(motivoDelRechazo(error, 'No se pudo completar el acceso con Google. Inténtalo de nuevo.'))))
+    );
   }
 
   /** Cierra la sesión también en el servidor: el token deja de servir */

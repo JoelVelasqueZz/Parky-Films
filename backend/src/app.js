@@ -2,9 +2,6 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const session = require('express-session');
-const passport = require('passport');
-
-require('./config/passport');
 
 const { getSecret } = require('./config/secrets');
 const routes = require('./routes');
@@ -37,18 +34,14 @@ function createApp() {
     maxAge: 86400
   }));
 
-  // Sesión para el inicio con Google
-  app.use(session({
+  // Cookie de paso para entrar con Google: guarda el state y entrega la sesión al volver. El resto de la API usa el token
+  app.use('/api/auth', session({
+    name: 'parkyfilms.google',
     secret: getSecret('SESSION_SECRET'),
     resave: false,
     saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000
-    }
+    cookie: { path: '/api/auth', httpOnly: true, sameSite: 'lax', secure: 'auto', maxAge: 10 * 60 * 1000 }
   }));
-  app.use(passport.initialize());
-  app.use(passport.session());
 
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));

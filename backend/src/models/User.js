@@ -40,53 +40,45 @@ class User {
     return result.rows[0];
   }
 
-  // 🆕 Crear usuario OAuth (sin contraseña)
-  static async createOAuth(userData) {
-    const {
-      nombre,
-      email,
-      avatar,
-      provider,
-      providerId,
-      role = 'cliente'
-    } = userData;
+  /**
+   * Cuenta que corresponde a un usuario de Google: { id, contrasenaAnulada } o { motivo } si no puede entrar.
+   * Si el correo ya tiene cuenta y Google lo da por verificado, la enlaza. Quien la creó pudo no ser el dueño del
+   * correo: por eso anula la contraseña, los enlaces de recuperación y las sesiones abiertas.
+   */
+  static async entrarConGoogle({ providerId, email, verificado, nombre, avatar }) {
+    return transaction(async (db) => {
+      const { rows: [enlazada] } = await db.query(
+        "SELECT id, is_active FROM usuarios WHERE oauth_provider = 'google' AND oauth_provider_id = $1", [providerId]);
+      if (enlazada) return enlazada.is_active ? { id: enlazada.id } : { motivo: 'cuenta_inactiva' };
 
-    const sql = `
-      INSERT INTO usuarios (
-        nombre, email, role, avatar, is_active, oauth_provider, oauth_provider_id
-      ) 
-      VALUES ($1, $2, $3, $4, true, $5, $6)
-      RETURNING id, nombre, email, role, avatar, is_active, fecha_registro, oauth_provider
-    `;
+      if (!email || !verificado) return { motivo: 'correo_sin_verificar' };
 
-    const values = [nombre, email, role, avatar, provider, providerId];
+      const { rows: [existente] } = await db.query(`
+        SELECT id, is_active, oauth_provider_id, password_hash IS NOT NULL AS tiene_password
+        FROM usuarios WHERE LOWER(email) = LOWER($1)
+        ORDER BY is_active DESC, email = $1 DESC, id LIMIT 1 FOR UPDATE
+      `, [email]);
 
-    const result = await query(sql, values);
-    return result.rows[0];
-  }
+      if (!existente) {
+        const { rows: [nueva] } = await db.query(`
+          INSERT INTO usuarios (nombre, email, role, avatar, is_active, oauth_provider, oauth_provider_id)
+          VALUES ($1, LOWER($2), 'cliente', $3, true, 'google', $4) RETURNING id
+        `, [(nombre || email.split('@')[0]).slice(0, 255), email, avatar || null, providerId]);
+        return { id: nueva.id };
+      }
 
-  // 🆕 Buscar usuario por OAuth provider
-  static async findByOAuth(provider, providerId) {
-    const sql = `
-      SELECT id, nombre, email, role, avatar, is_active, fecha_registro, oauth_provider, oauth_provider_id
-      FROM usuarios 
-      WHERE oauth_provider = $1 AND oauth_provider_id = $2 AND is_active = true
-    `;
+      if (!existente.is_active) return { motivo: 'cuenta_inactiva' };
+      if (existente.oauth_provider_id) return { motivo: 'otra_cuenta_google' };
 
-    const result = await query(sql, [provider, providerId]);
-    return result.rows[0];
-  }
-
-  // 🆕 Buscar usuario por email (incluyendo OAuth)
-  static async findByEmailAll(email) {
-    const sql = `
-      SELECT id, nombre, email, password_hash, role, avatar, is_active, fecha_registro, oauth_provider, oauth_provider_id
-      FROM usuarios 
-      WHERE email = $1 AND is_active = true
-    `;
-
-    const result = await query(sql, [email]);
-    return result.rows[0];
+      await db.query(`
+        UPDATE usuarios SET oauth_provider = 'google', oauth_provider_id = $1, password_hash = NULL,
+          fecha_actualizacion = CURRENT_TIMESTAMP
+        WHERE id = $2
+      `, [providerId, existente.id]);
+      await Sesion.cerrarTodas(db, existente.id);
+      await db.query('UPDATE password_reset_tokens SET used = true WHERE usuario_id = $1 AND used = false', [existente.id]);
+      return { id: existente.id, contrasenaAnulada: existente.tiene_password };
+    });
   }
 
   // Obtener todos los usuarios, también los desactivados

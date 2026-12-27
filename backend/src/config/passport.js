@@ -2,65 +2,38 @@ const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const User = require('../models/User');
 
-const getCallbackURL = (provider) => {
-  const baseUrl = process.env.BACKEND_URL || 'http://localhost:3100';
-  
-  return `${baseUrl}/api/auth/${provider}/callback`;
+const DE_RELLENO = 'local-disabled'; // el valor que traía la plantilla de configuración
+
+const configurada = (clave) => {
+  const valor = (process.env[clave] || '').trim();
+  return Boolean(valor) && valor !== DE_RELLENO;
 };
 
-// Configurar Google OAuth
-passport.use(new GoogleStrategy({
-    clientID: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: getCallbackURL('google')
-  },
-  async (accessToken, refreshToken, profile, done) => {
+// Sin las dos claves, la app funciona igual y no ofrece entrar con Google
+const googleDisponible = () => configurada('GOOGLE_CLIENT_ID') && configurada('GOOGLE_CLIENT_SECRET');
+
+if (googleDisponible()) {
+  passport.use(new GoogleStrategy({
+    clientID: process.env.GOOGLE_CLIENT_ID.trim(),
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET.trim(),
+    callbackURL: `${process.env.BACKEND_URL || 'http://localhost:3100'}/api/auth/google/callback`,
+    // La respuesta de Google solo vale en el navegador que la pidió
+    state: true
+  }, async (accessToken, refreshToken, profile, done) => {
     try {
-      // Buscar usuario existente por OAuth
-      let user = await User.findByOAuth('google', profile.id);
-      
-      if (user) {
-        return done(null, user);
-      }
-      
-      // Buscar usuario existente por email
-      const existingUser = await User.findByEmailAll(profile.emails[0].value);
-      
-      if (existingUser) {
-        return done(null, existingUser);
-      }
-      
-      // Crear nuevo usuario
-      const newUser = await User.createOAuth({
+      const correo = profile.emails?.[0];
+      const { motivo, ...cuenta } = await User.entrarConGoogle({
+        providerId: profile.id,
+        email: correo?.value,
+        verificado: correo?.verified === true || correo?.verified === 'true',
         nombre: profile.displayName,
-        email: profile.emails[0].value,
-        avatar: profile.photos[0].value,
-        provider: 'google',
-        providerId: profile.id
+        avatar: profile.photos?.[0]?.value
       });
-      
-      return done(null, newUser);
-      
+      done(null, motivo ? false : cuenta, { motivo });
     } catch (error) {
-      console.error('❌ Error en Google OAuth:', error);
-      return done(error, null);
+      done(error);
     }
-  }
-));
+  }));
+}
 
-// Serializar usuario para la sesión
-passport.serializeUser((user, done) => {
-  done(null, user.id);
-});
-
-// Deserializar usuario desde la sesión
-passport.deserializeUser(async (id, done) => {
-  try {
-    const user = await User.findById(id);
-    done(null, user);
-  } catch (error) {
-    done(error, null);
-  }
-});
-
-module.exports = passport;
+module.exports = { passport, googleDisponible };

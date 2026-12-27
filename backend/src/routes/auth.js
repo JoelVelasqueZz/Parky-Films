@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const { authenticateToken } = require('../middleware/auth');
-const passport = require('passport');
 const limites = require('../middleware/limites');
 const {
   register,
@@ -19,7 +18,7 @@ const {
 } = require('../controllers/auth/passwordResetController');
 
 // 🆕 IMPORTAR CONTROLADOR DE OAUTH
-const { handleOAuthSuccess } = require('../controllers/auth/oauthController');
+const { providers, iniciarGoogle, volverDeGoogle, completarGoogle } = require('../controllers/auth/oauthController');
 
 // ==================== RUTAS PÚBLICAS ====================
 
@@ -41,19 +40,17 @@ router.post('/reset-password', limites.enlace, resetPassword);
 
 // ==================== RUTAS OAUTH ====================
 
-// 🔗 GOOGLE OAUTH
-// GET /api/auth/google - Iniciar autenticación con Google
-router.get('/google', 
-  passport.authenticate('google', { 
-    scope: ['profile', 'email'] 
-  })
-);
+// GET /api/auth/providers - Formas de entrar disponibles
+router.get('/providers', providers);
 
-// GET /api/auth/google/callback - Callback de Google
-router.get('/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login' }),
-  handleOAuthSuccess
-);
+// GET /api/auth/google - Ir a Google
+router.get('/google', iniciarGoogle);
+
+// GET /api/auth/google/callback - Volver de Google
+router.get('/google/callback', volverDeGoogle);
+
+// POST /api/auth/oauth/complete - Entregar la sesión a la app, una sola vez
+router.post('/oauth/complete', completarGoogle);
 
 // ==================== RUTAS PROTEGIDAS ====================
 
