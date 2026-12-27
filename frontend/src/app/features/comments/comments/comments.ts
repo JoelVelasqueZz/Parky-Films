@@ -16,7 +16,7 @@ import { RouterLink } from '@angular/router';
 export class Comments implements OnInit {
   @Input() peliculaId?: number;
   @Input() tipo: 'pelicula' | 'sistema' | 'sugerencia' = 'pelicula';
-  @Input() showCreateForm: boolean = true;
+  @Input() showCreateForm = true;
 
   // Estado del componente
   comentarios: Comment[] = [];
@@ -38,15 +38,15 @@ export class Comments implements OnInit {
   editForm: any = {};
 
   //  ESTADO PARA RESPUESTAS
-  repliesVisible: { [commentId: number]: boolean } = {};
-  repliesData: { [commentId: number]: CommentReply[] } = {};
-  loadingReplies: { [commentId: number]: boolean } = {};
-  showReplyForm: { [commentId: number]: boolean } = {};
-  replyForm: { [commentId: number]: CreateReplyData } = {};
-  submittingReply: { [commentId: number]: boolean } = {};
+  repliesVisible: Record<number, boolean> = {};
+  repliesData: Record<number, CommentReply[]> = {};
+  loadingReplies: Record<number, boolean> = {};
+  showReplyForm: Record<number, boolean> = {};
+  replyForm: Record<number, CreateReplyData> = {};
+  submittingReply: Record<number, boolean> = {};
 
   //  ESTADO PARA TRACKING DE REACCIONES
-  reactionStates: { [commentId: number]: { isLiking: boolean; isDisliking: boolean } } = {};
+  reactionStates: Record<number, { isLiking: boolean; isDisliking: boolean }> = {};
 
   // Paginación
   currentPage = 1;

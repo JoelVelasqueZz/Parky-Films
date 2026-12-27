@@ -157,7 +157,7 @@ export class OrderApi {
   /**
    * Obtener órdenes del usuario
    */
-  getUserOrders(page: number = 1, limit: number = 20): Observable<Order[]> {
+  getUserOrders(page = 1, limit = 20): Observable<Order[]> {
     const params = { page: page.toString(), limit: limit.toString() };
 
     return this.http.get<ApiResponse<Order[]>>(`${this.API_URL}`, { params }).pipe(
@@ -212,7 +212,7 @@ export class OrderApi {
    * Obtener texto del estado formateado
    */
   getStatusText(estado: string): string {
-    const texts: { [key: string]: string } = {
+    const texts: Record<string, string> = {
       completada: 'Completada',
       pendiente: 'Pendiente',
       cancelada: 'Cancelada',

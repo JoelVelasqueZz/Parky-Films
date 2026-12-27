@@ -3,7 +3,7 @@ import { CartItem } from './cart-store';
 import { environment } from '../../../environments/environment';
 
 //  Declarar emailjs como variable global
-declare var emailjs: any;
+declare let emailjs: any;
 
 @Injectable({
   providedIn: 'root'

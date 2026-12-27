@@ -50,7 +50,7 @@ export const GRUPOS = [
   }
 ];
 
-export const META: { [clave: string]: AjusteMeta } = {
+export const META: Record<string, AjusteMeta> = {
   precio_entrada_base: {
     grupo: 'precios',
     etiqueta: 'Precio base de una entrada',
@@ -161,8 +161,8 @@ export class AdminConfig implements OnInit {
   cargando = true;
 
   // Valores que el administrador está editando (aún sin guardar), por clave
-  borrador: { [clave: string]: string } = {};
-  guardando: { [clave: string]: boolean } = {};
+  borrador: Record<string, string> = {};
+  guardando: Record<string, boolean> = {};
 
   // Simulador de compra
   simSubtotal = 20;
@@ -172,7 +172,7 @@ export class AdminConfig implements OnInit {
   // Estadísticas
   estadisticas = {
     total: 0,
-    porTipo: {} as { [key: string]: number },
+    porTipo: {} as Record<string, number>,
     ultimaActualizacion: ''
   };
 
@@ -597,7 +597,7 @@ export class AdminConfig implements OnInit {
       },
       {
         total: 0,
-        porTipo: {} as { [key: string]: number }
+        porTipo: {} as Record<string, number>
       }
     );
 

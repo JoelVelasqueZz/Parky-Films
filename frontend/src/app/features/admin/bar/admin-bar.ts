@@ -59,7 +59,7 @@ export class AdminBar implements OnInit, OnDestroy {
     disponibles: 0,
     noDisponibles: 0,
     combos: 0,
-    porCategoria: {} as { [key: string]: number }
+    porCategoria: {} as Record<string, number>
   };
 
   // ==================== CONSTANTES ====================
@@ -473,7 +473,7 @@ export class AdminBar implements OnInit, OnDestroy {
         disponibles: 0,
         noDisponibles: 0,
         combos: 0,
-        porCategoria: {} as { [key: string]: number }
+        porCategoria: {} as Record<string, number>
       }
     );
 
@@ -681,7 +681,7 @@ export class AdminBar implements OnInit, OnDestroy {
           `Lista de productos del bar - ${this.productosFiltrados.length} productos`
         );
 
-        let currentY = this.agregarFiltrosAlPDF(doc, 110);
+        const currentY = this.agregarFiltrosAlPDF(doc, 110);
         this.agregarTablaProductos(doc, currentY);
 
         this.setupPDFFooter(doc, 'Productos del Bar');

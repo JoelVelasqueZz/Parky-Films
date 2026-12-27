@@ -16,13 +16,13 @@ import { DecimalPipe } from '@angular/common';
 export class Favorites implements OnInit {
   currentUser: Usuario | null = null;
   favoritas: PeliculaFavorita[] = [];
-  loading: boolean = true;
-  filtroGenero: string = 'todos';
+  loading = true;
+  filtroGenero = 'todos';
   generos: string[] = ['todos'];
 
   // Para paginación
-  itemsPorPagina: number = 8;
-  paginaActual: number = 1;
+  itemsPorPagina = 8;
+  paginaActual = 1;
 
   // Vista de tarjetas o lista
   vistaActual: 'grid' | 'list' = 'grid';

@@ -119,15 +119,15 @@ export class CommentApi {
    */
   getReplies(
     commentId: number,
-    page: number = 1,
-    limit: number = 10
+    page = 1,
+    limit = 10
   ): Observable<
     ApiResponse<{
       respuestas: CommentReply[];
       pagination: any;
     }>
   > {
-    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
+    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
     // Público, no necesita token
     return this.http.get<ApiResponse<any>>(`${this.apiUrl}/${commentId}/replies`, { params });
@@ -189,23 +189,23 @@ export class CommentApi {
     return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${commentId}/reactions`, { tipo });
   }
 
-  getByMovieWithReactions(peliculaId: number, page: number = 1, limit: number = 20): Observable<ApiResponse<any>> {
-    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
+  getByMovieWithReactions(peliculaId: number, page = 1, limit = 20): Observable<ApiResponse<any>> {
+    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
     return this.http.get<ApiResponse<any>>(`${this.apiUrl}/movie/${peliculaId}/with-reactions`, {
       params
     });
   }
 
-  getMyCommentsWithReactions(page: number = 1, limit: number = 20): Observable<ApiResponse<any>> {
-    let params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
+  getMyCommentsWithReactions(page = 1, limit = 20): Observable<ApiResponse<any>> {
+    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
     return this.http.get<ApiResponse<any>>(`${this.apiUrl}/user/my-comments-with-reactions`, {
       params
     });
   }
 
-  getSystemFeedbackWithReactions(page: number = 1, limit: number = 10): Observable<any> {
+  getSystemFeedbackWithReactions(page = 1, limit = 10): Observable<any> {
     const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
 
     return this.http.get<any>(`${this.apiUrl}/suggestions-with-reactions`, {

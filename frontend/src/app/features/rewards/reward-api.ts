@@ -158,7 +158,7 @@ export class RewardApi {
   /**
    *   Obtener canjes del usuario
    */
-  getUserRedemptions(incluirUsados: boolean = true): Observable<RedemptionCode[]> {
+  getUserRedemptions(incluirUsados = true): Observable<RedemptionCode[]> {
     const params = { incluir_usados: incluirUsados.toString() };
     const url = `${this.API_URL}/my/redemptions`;
 

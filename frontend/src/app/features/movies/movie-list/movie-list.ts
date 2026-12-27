@@ -22,12 +22,12 @@ export class MovieList implements OnInit {
   peliculas: Pelicula[] = [];
   peliculasOriginales: Pelicula[] = [];
   peliculasFiltradas: Pelicula[] = [];
-  filtroActivo: string = 'ninguno';
+  filtroActivo = 'ninguno';
 
   /** Próximas horas de cada película en su primer día con funciones. */
-  horarios: { [peliculaId: number]: { dia: string; horas: FuncionCine[] } } = {};
+  horarios: Record<number, { dia: string; horas: FuncionCine[] }> = {};
 
-  generoSeleccionado: string = 'todos';
+  generoSeleccionado = 'todos';
   generosDisponibles: string[] = [];
 
   // Estados de carga
@@ -35,8 +35,8 @@ export class MovieList implements OnInit {
   errorConexion = false;
 
   //  Para manejar estado de favoritas
-  favoritasStatus: { [key: number]: boolean } = {};
-  favoritasLoading: { [key: number]: boolean } = {};
+  favoritasStatus: Record<number, boolean> = {};
+  favoritasLoading: Record<number, boolean> = {};
 
   constructor(
     private movieService: MovieApi,

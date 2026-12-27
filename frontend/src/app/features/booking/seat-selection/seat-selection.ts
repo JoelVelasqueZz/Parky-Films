@@ -36,17 +36,17 @@ interface Seat {
 })
 export class SeatSelection implements OnInit {
   pelicula: Pelicula | null = null;
-  peliculaId: number = -1;
+  peliculaId = -1;
   funcion: FuncionCine | null = null;
-  funcionId: string = '';
-  cantidad: number = 1;
+  funcionId = '';
+  cantidad = 1;
 
   seats: Seat[] = [];
   selectedSeats: Seat[] = [];
 
   // Estados de carga
-  cargando: boolean = true;
-  errorConexion: boolean = false;
+  cargando = true;
+  errorConexion = false;
 
   constructor(
     private route: ActivatedRoute,

@@ -36,14 +36,14 @@ export class BarList implements OnInit, OnDestroy {
   productosOriginales: ProductoBar[] = [];
   productosFiltrados: ProductoBar[] = [];
   grupos: GrupoBar[] = [];
-  filtroActivo: string = 'ninguno';
+  filtroActivo = 'ninguno';
 
-  categoriaSeleccionada: string = 'Todas';
+  categoriaSeleccionada = 'Todas';
   categoriasDisponibles: string[] = [];
 
   // Estados del componente
-  cargando: boolean = true;
-  mostrandoSoloDisponibles: boolean = true;
+  cargando = true;
+  mostrandoSoloDisponibles = true;
 
   private subscriptions = new Subscription();
 

@@ -18,18 +18,18 @@ import { ShowtimeApi } from '../../booking/showtime-api';
   imports: [RouterLinkActive, RouterLink, RouterOutlet]
 })
 export class AdminLayout implements OnInit, OnDestroy {
-  currentSection: string = 'Dashboard';
-  loading: boolean = false;
-  refreshing: boolean = false;
-  lastUpdate: string = '';
+  currentSection = 'Dashboard';
+  loading = false;
+  refreshing = false;
+  lastUpdate = '';
 
   //  PROPIEDADES PARA CACHE DE DATOS REALES
-  private totalMovies: number = 0;
-  private totalUsers: number = 0;
-  private totalBarProducts: number = 0;
-  private totalComingSoon: number = 0;
-  private totalFunctions: number = 0;
-  private totalRewards: number = 0;
+  private totalMovies = 0;
+  private totalUsers = 0;
+  private totalBarProducts = 0;
+  private totalComingSoon = 0;
+  private totalFunctions = 0;
+  private totalRewards = 0;
 
   private routerSubscription: Subscription = new Subscription();
 

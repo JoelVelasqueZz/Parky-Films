@@ -20,14 +20,14 @@ export class Profile implements OnInit {
   currentUser: Usuario | null = null;
   userStats: UserStats | null = null;
   pointsStats: PointsStats | null = null;
-  editMode: boolean = false;
+  editMode = false;
   userComments: any[] = [];
   loadingUserComments = false;
   userCommentsCurrentPage = 1;
   userCommentsTotalPages = 1;
   userCommentsLimit = 5;
 
-  realFavoritesCount: number = 0;
+  realFavoritesCount = 0;
 
   // Datos del formulario de edición
   profileForm: UpdateProfileData = {
@@ -37,14 +37,14 @@ export class Profile implements OnInit {
   };
 
   // Control de estados
-  loading: boolean = false;
+  loading = false;
   cambioPassword = { actual: '', nueva: '', confirmar: '' };
   errorPassword = '';
   guardandoPassword = false;
-  showAvatarOptions: boolean = false;
+  showAvatarOptions = false;
 
   //   PROPIEDADES PARA PUNTOS
-  userPoints: number = 0;
+  userPoints = 0;
 
   // Opciones de avatares predefinidos
   private static readonly COLORES_AVATAR = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
@@ -238,7 +238,7 @@ export class Profile implements OnInit {
   }
 
   getCommentStatusText(estado: string): string {
-    const statusMap: { [key: string]: string } = {
+    const statusMap: Record<string, string> = {
       activo: 'Publicado',
       moderacion: 'En Moderación',
       rechazado: 'Rechazado',

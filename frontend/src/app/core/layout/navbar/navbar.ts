@@ -18,13 +18,13 @@ import { Hop } from '../../../shared/motion';
 })
 export class Navbar implements OnInit, OnDestroy {
   sugerencias: Pelicula[] = [];
-  mostrarSugerencias: boolean = false;
-  sugerenciaSeleccionada: number = -1;
-  terminoBusqueda: string = '';
+  mostrarSugerencias = false;
+  sugerenciaSeleccionada = -1;
+  terminoBusqueda = '';
 
   //   PROPIEDADES PARA PUNTOS
-  userPoints: number = 0;
-  loadingPoints: boolean = false;
+  userPoints = 0;
+  loadingPoints = false;
   private pointsSubscription: Subscription = new Subscription();
 
   constructor(

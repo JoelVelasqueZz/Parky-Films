@@ -20,22 +20,22 @@ export class OrderHistory implements OnInit, OnDestroy {
   selectedOrder: OrderDetails | null = null;
 
   // Estados
-  loading: boolean = true;
-  loadingStats: boolean = true;
-  loadingOrderDetails: boolean = false;
-  loadingMore: boolean = false;
+  loading = true;
+  loadingStats = true;
+  loadingOrderDetails = false;
+  loadingMore = false;
 
   // Paginación
-  currentPage: number = 1;
-  itemsPerPage: number = 10;
-  hasMoreOrders: boolean = false;
-  totalOrders: number = 0;
+  currentPage = 1;
+  itemsPerPage = 10;
+  hasMoreOrders = false;
+  totalOrders = 0;
 
   // Filtros
-  filterStatus: string = 'all';
-  filterPaymentMethod: string = 'all';
-  filterDateRange: string = 'all';
-  showFilters: boolean = false;
+  filterStatus = 'all';
+  filterPaymentMethod = 'all';
+  filterDateRange = 'all';
+  showFilters = false;
 
   // Suscripciones
   private subscriptions = new Subscription();
@@ -72,7 +72,7 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   errorCarga = false;
 
-  loadOrders(page: number = 1): void {
+  loadOrders(page = 1): void {
     this.errorCarga = false;
     if (page === 1) {
       this.loading = true;
@@ -226,7 +226,7 @@ export class OrderHistory implements OnInit, OnDestroy {
     // Filtro por rango de fechas
     if (this.filterDateRange !== 'all') {
       const now = new Date();
-      let startDate = new Date();
+      const startDate = new Date();
 
       switch (this.filterDateRange) {
         case 'today':

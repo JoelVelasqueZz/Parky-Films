@@ -14,14 +14,14 @@ import { Toaster } from '../../../shared/toast/toaster';
 export class ActivityHistory implements OnInit {
   currentUser: Usuario | null = null;
   historial: HistorialItem[] = [];
-  loading: boolean = true;
-  filtroTipo: string = 'todas';
-  filtroFecha: string = 'todas';
+  loading = true;
+  filtroTipo = 'todas';
+  filtroFecha = 'todas';
 
   // Para paginación
-  itemsPorPagina: number = 10;
-  paginaActual: number = 1;
-  hasMore: boolean = false;
+  itemsPorPagina = 10;
+  paginaActual = 1;
+  hasMore = false;
 
   constructor(
     public authService: AuthSession,

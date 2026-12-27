@@ -16,8 +16,8 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
 })
 export class ShoppingCart implements OnInit, OnDestroy {
   cartItems: CartItem[] = [];
-  cargando: boolean = true;
-  procesandoPago: boolean = false;
+  cargando = true;
+  procesandoPago = false;
   private cartSubscription: Subscription = new Subscription();
 
   constructor(

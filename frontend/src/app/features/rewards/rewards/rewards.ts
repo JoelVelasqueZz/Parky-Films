@@ -18,11 +18,11 @@ import { DecimalPipe, CurrencyPipe } from '@angular/common';
 })
 export class Rewards implements OnInit, OnDestroy {
   // Estados del componente
-  cargando: boolean = true;
-  canjeando: boolean = false;
+  cargando = true;
+  canjeando = false;
 
   // Datos del usuario
-  userPoints: number = 0;
+  userPoints = 0;
 
   // Recompensas
   allRewards: Reward[] = [];
@@ -30,10 +30,10 @@ export class Rewards implements OnInit, OnDestroy {
   categories: string[] = [];
 
   // Filtros
-  selectedCategory: string = 'todas';
-  sortBy: string = 'puntos-asc';
-  searchTerm: string = '';
-  showOnlyAffordable: boolean = false;
+  selectedCategory = 'todas';
+  sortBy = 'puntos-asc';
+  searchTerm = '';
+  showOnlyAffordable = false;
 
   // Canjes del usuario
   userRedemptions: RedemptionCode[] = [];
@@ -157,7 +157,7 @@ export class Rewards implements OnInit, OnDestroy {
   }
 
   //   Asegurar que un valor sea número
-  private ensureNumber(value: any, defaultValue: number = 0): number {
+  private ensureNumber(value: any, defaultValue = 0): number {
     if (value === null || value === undefined) {
       return defaultValue;
     }
@@ -421,7 +421,7 @@ export class Rewards implements OnInit, OnDestroy {
   }
 
   getCategoryName(category: string): string {
-    const names: { [key: string]: string } = {
+    const names: Record<string, string> = {
       peliculas: 'Películas',
       bar: 'Bar & Snacks',
       especial: 'Especiales',

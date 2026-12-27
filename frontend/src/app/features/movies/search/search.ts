@@ -14,7 +14,7 @@ import { DecimalPipe } from '@angular/common';
 })
 export class Search implements OnInit {
   peliculas: Pelicula[] = [];
-  termino: string = '';
+  termino = '';
 
   // Propiedades para estado
   buscando = false;

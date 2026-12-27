@@ -170,7 +170,7 @@ export class UserApi {
    */
   getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
     // Construir parámetros de query
-    let params = new URLSearchParams();
+    const params = new URLSearchParams();
     if (options?.limit) params.append('limit', options.limit.toString());
     if (options?.offset) params.append('offset', options.offset.toString());
     if (options?.tipoAccion && options.tipoAccion !== 'todas') params.append('tipoAccion', options.tipoAccion);
@@ -261,7 +261,7 @@ export class UserApi {
    */
   getUserHistoryById(userId: number, options?: HistoryOptions): Observable<HistorialItem[]> {
     // Construir parámetros de query
-    let params = new URLSearchParams();
+    const params = new URLSearchParams();
     if (options?.limit) params.append('limit', options.limit.toString());
     if (options?.offset) params.append('offset', options.offset.toString());
 
@@ -440,7 +440,7 @@ export class UserApi {
     const history = this.getUserHistoryLocal(userId);
 
     // Contar géneros favoritos
-    const generos: { [key: string]: number } = {};
+    const generos: Record<string, number> = {};
     [...favorites, ...history].forEach((item) => {
       if (item.genero) {
         generos[item.genero] = (generos[item.genero] || 0) + 1;
@@ -571,8 +571,8 @@ export interface HistoryStats {
   generosDiferentes: number;
   generoMasVisto: string;
   ultimaActividad: string | null;
-  actividadUltimos7Dias: Array<{
+  actividadUltimos7Dias: {
     fecha: string;
     actividades: number;
-  }>;
+  }[];
 }

@@ -47,7 +47,7 @@ export class AdminMovies implements OnInit, OnDestroy {
 
   estadisticas = {
     total: 0,
-    porGenero: {} as { [key: string]: number },
+    porGenero: {} as Record<string, number>,
     ratingPromedio: 0,
     anioMasReciente: 0
   };
@@ -483,7 +483,7 @@ export class AdminMovies implements OnInit, OnDestroy {
         total: 0,
         sumaRatings: 0,
         anioMasReciente: 0,
-        porGenero: {} as { [key: string]: number }
+        porGenero: {} as Record<string, number>
       }
     );
 

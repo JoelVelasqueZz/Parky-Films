@@ -32,7 +32,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   estrenoForm: Partial<ProximoEstreno> = {};
   estrenoEditandoIndex = -1;
   erroresValidacion: string[] = [];
-  actoresTexto: string = '';
+  actoresTexto = '';
 
   // ==================== ESTADOS DE IMAGEN ====================
   imageLoaded = false;
@@ -55,7 +55,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   // ==================== ESTADÍSTICAS ====================
   estadisticas = {
     total: 0,
-    porGenero: {} as { [key: string]: number },
+    porGenero: {} as Record<string, number>,
     proximoEstreno: '',
     anioMasReciente: 0
   };
@@ -422,7 +422,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
       {
         total: 0,
         anioMasReciente: 0,
-        porGenero: {} as { [key: string]: number }
+        porGenero: {} as Record<string, number>
       }
     );
 

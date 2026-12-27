@@ -54,7 +54,7 @@ export class CartStore {
   private addMovieToCartValidated(
     pelicula: Pelicula,
     funcion: FuncionCine,
-    cantidad: number = 1,
+    cantidad = 1,
     asientosSeleccionados?: string[],
     asientosInfo?: any[],
     precioTotalReal?: number

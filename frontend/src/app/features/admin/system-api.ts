@@ -84,12 +84,12 @@ export class SystemApi {
    * Obtener alertas del sistema con paginación
    */
   getSystemAlerts(
-    page: number = 1,
-    limit: number = 20,
+    page = 1,
+    limit = 20,
     severidad?: string,
     revisada?: boolean
   ): Observable<{ data: SystemAlert[]; pagination: any }> {
-    let params: any = { page: page.toString(), limit: limit.toString() };
+    const params: any = { page: page.toString(), limit: limit.toString() };
 
     if (severidad) params.severidad = severidad;
     if (revisada !== undefined) params.revisada = revisada.toString();

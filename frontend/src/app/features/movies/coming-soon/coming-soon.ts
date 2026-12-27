@@ -16,7 +16,7 @@ import { PosterTransition, ImageFallback } from '../../../shared/poster';
 export class ComingSoon implements OnInit {
   estrenos: ProximoEstreno[] = [];
   proximo: ProximoEstreno | null = null;
-  estrenosPorMes: { [mes: string]: ProximoEstreno[] } = {};
+  estrenosPorMes: Record<string, ProximoEstreno[]> = {};
   mesesOrdenados: string[] = [];
 
   constructor(

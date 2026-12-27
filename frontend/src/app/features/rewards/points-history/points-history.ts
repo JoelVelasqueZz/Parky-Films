@@ -12,18 +12,18 @@ import { Toaster } from '../../../shared/toast/toaster';
 })
 export class PointsHistory implements OnInit {
   transactions: PointsTransaction[] = [];
-  currentUserPoints: number = 0;
+  currentUserPoints = 0;
 
   // Estados
-  loading: boolean = true;
+  loading = true;
 
   // Paginación
-  currentPage: number = 1;
-  itemsPerPage: number = 20;
-  hasMoreTransactions: boolean = false;
+  currentPage = 1;
+  itemsPerPage = 20;
+  hasMoreTransactions = false;
 
   // Filtros
-  filterType: string = 'all'; // 'all', 'ganancia', 'uso'
+  filterType = 'all'; // 'all', 'ganancia', 'uso'
 
   constructor(
     private pointsService: PointsApi,
@@ -60,7 +60,7 @@ export class PointsHistory implements OnInit {
     });
   }
 
-  loadTransactions(page: number = 1): void {
+  loadTransactions(page = 1): void {
     this.loading = true;
 
     this.pointsService.getPointsHistory(page, this.itemsPerPage).subscribe({

@@ -9,7 +9,7 @@ export class Toaster {
   public toasts$ = this.toastsSubject.asObservable();
 
   // MOSTRAR TOAST DE ÉXITO
-  showSuccess(message: string, duration: number = 4000): void {
+  showSuccess(message: string, duration = 4000): void {
     this.showToast({
       id: this.generateId(),
       message: message,
@@ -20,7 +20,7 @@ export class Toaster {
   }
 
   // MOSTRAR TOAST DE ERROR
-  showError(message: string, duration: number = 5000): void {
+  showError(message: string, duration = 5000): void {
     this.showToast({
       id: this.generateId(),
       message: message,
@@ -31,7 +31,7 @@ export class Toaster {
   }
 
   // MOSTRAR TOAST DE ADVERTENCIA
-  showWarning(message: string, duration: number = 4000): void {
+  showWarning(message: string, duration = 4000): void {
     this.showToast({
       id: this.generateId(),
       message: message,
@@ -42,7 +42,7 @@ export class Toaster {
   }
 
   // MOSTRAR TOAST DE INFORMACIÓN
-  showInfo(message: string, duration: number = 4000): void {
+  showInfo(message: string, duration = 4000): void {
     this.showToast({
       id: this.generateId(),
       message: message,

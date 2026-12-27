@@ -30,31 +30,32 @@ export class AdminUsers implements OnInit {
   editError = '';
 
   // Estados de carga
-  loading: boolean = true;
-  processing: boolean = false;
+  loading = true;
+  processing = false;
 
   // Filtros
-  searchTerm: string = '';
-  roleFilter: string = '';
-  statusFilter: string = '';
-  sortBy: string = 'nombre';
+  searchTerm = '';
+  roleFilter = '';
+  statusFilter = '';
+  sortBy = 'nombre';
 
   // Selección múltiple
   selectedUsers: number[] = [];
-  selectAll: boolean = false;
+  selectAll = false;
 
   // Usuario actual (no puede modificarse a sí mismo)
   currentUserId: number;
 
   //  Cache para favoritas y historial POR USUARIO ESPECÍFICO
-  userStats: {
-    [userId: number]: {
+  userStats: Record<
+    number,
+    {
       favoritas: number;
       historial: number;
       loading: boolean;
       lastUpdated: number; // timestamp para cache
-    };
-  } = {};
+    }
+  > = {};
 
   constructor(
     private authService: AuthSession,

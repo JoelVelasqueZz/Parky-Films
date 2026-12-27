@@ -19,7 +19,7 @@ import { FlyToCart } from '../../../shared/motion';
 })
 export class BarDetail implements OnInit, OnDestroy {
   producto: ProductoBar | null = null;
-  productoId: number = -1;
+  productoId = -1;
   productoEditando: ProductoBar | null = null;
 
   // Estados booleanos

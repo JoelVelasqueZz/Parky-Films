@@ -30,17 +30,17 @@ export class AdminDashboard implements OnInit, OnDestroy {
   };
 
   // Estados de carga y error
-  cargando: boolean = true;
-  refreshingActivity: boolean = false;
-  generatingReport: boolean = false;
-  errorCargaDatos: boolean = false;
+  cargando = true;
+  refreshingActivity = false;
+  generatingReport = false;
+  errorCargaDatos = false;
 
   // Estado de datos y diagnóstico
-  datosRealesDisponibles: boolean = false;
-  usoFallback: boolean = false;
-  ultimaActualizacion: string = '';
-  mensajeEstado: string = '';
-  tipoError: string = '';
+  datosRealesDisponibles = false;
+  usoFallback = false;
+  ultimaActualizacion = '';
+  mensajeEstado = '';
+  tipoError = '';
 
   // Sistema de auditoría
   systemMetrics: SystemMetrics = {
@@ -55,8 +55,8 @@ export class AdminDashboard implements OnInit, OnDestroy {
   triggerTestResult: TriggerTestResult | null = null;
 
   // Estados de carga
-  loadingSystemMetrics: boolean = false;
-  loadingAlerts: boolean = false;
+  loadingSystemMetrics = false;
+  loadingAlerts = false;
 
   // Timers
   private updateTimer: any;
@@ -65,13 +65,13 @@ export class AdminDashboard implements OnInit, OnDestroy {
   //   Cache optimizado para evitar bucles pero permitir carga inicial
   private actividadCache: any[] = [];
   private barStatsCache: any = null;
-  private lastActivityUpdate: number = 0;
-  private lastBarStatsUpdate: number = 0;
+  private lastActivityUpdate = 0;
+  private lastBarStatsUpdate = 0;
   private readonly ACTIVITY_CACHE_DURATION = 10000; // 10 segundos (más corto)
   private readonly BAR_CACHE_DURATION = 15000; // 15 segundos (más corto)
 
   //  Flag para permitir primera carga sin restricciones
-  private initialLoadCompleted: boolean = false;
+  private initialLoadCompleted = false;
 
   constructor(
     public adminService: AdminApi,
@@ -117,7 +117,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   // ==================== MÉTODOS PARA EL SISTEMA DE AUDITORÍA ====================
 
-  cargarMetricasSistema(silencioso: boolean = false): void {
+  cargarMetricasSistema(silencioso = false): void {
     if (!silencioso) {
       this.loadingSystemMetrics = true;
     }
@@ -217,7 +217,7 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   // ==================== MÉTODOS EXISTENTES ====================
 
-  cargarEstadisticasConDiagnostico(silencioso: boolean = false): void {
+  cargarEstadisticasConDiagnostico(silencioso = false): void {
     if (!silencioso) {
       this.cargando = true;
       this.errorCargaDatos = false;

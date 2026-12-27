@@ -60,21 +60,21 @@ export class LogApi {
   constructor(private http: HttpClient) {}
 
   //   Obtener actividad reciente con mejor manejo de errores
-  getRecentActivity(limit: number = 50, offset: number = 0): Observable<any> {
+  getRecentActivity(limit = 50, offset = 0): Observable<any> {
     const url = `${this.apiUrl}/activity?limit=${limit}&offset=${offset}`;
 
     return this.http.get(url);
   }
 
   //   Obtener logs de órdenes
-  getOrderLogs(limit: number = 20): Observable<any> {
+  getOrderLogs(limit = 20): Observable<any> {
     const url = `${this.apiUrl}/orders?limit=${limit}`;
 
     return this.http.get(url);
   }
 
   //   Obtener logs de usuarios
-  getUserLogs(limit: number = 20): Observable<any> {
+  getUserLogs(limit = 20): Observable<any> {
     const url = `${this.apiUrl}/users?limit=${limit}`;
 
     return this.http.get(url);

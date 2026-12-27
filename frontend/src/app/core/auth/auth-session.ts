@@ -22,7 +22,7 @@ export function motivoDelRechazo(error: any, porDefecto: string): string {
 export class AuthSession {
   private readonly API_URL = environment.apiUrl;
 
-  public isAuthenticated: boolean = false;
+  public isAuthenticated = false;
   private currentUser: Usuario | null = null;
   private authToken: string | null = null;
 

@@ -18,8 +18,8 @@ import { ImageFallback } from '../../../shared/poster';
 export class ComingSoonDetail implements OnInit {
   estreno: ProximoEstreno | null = null;
   trailerUrl: SafeResourceUrl = '';
-  showTrailer: boolean = true;
-  diasRestantes: number = 0;
+  showTrailer = true;
+  diasRestantes = 0;
 
   constructor(
     private route: ActivatedRoute,

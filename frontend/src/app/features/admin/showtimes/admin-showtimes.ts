@@ -26,15 +26,15 @@ export class AdminShowtimes implements OnInit {
   funcionesFiltradas: FuncionCine[] = [];
 
   // Estados
-  loading: boolean = false;
-  submitting: boolean = false;
-  showForm: boolean = false;
-  editMode: boolean = false;
+  loading = false;
+  submitting = false;
+  showForm = false;
+  editMode = false;
   funcionEditando: FuncionCine | null = null;
 
   // Filtros
-  filtroFecha: string = '';
-  filtroSala: string = '';
+  filtroFecha = '';
+  filtroSala = '';
   salas: string[] = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala VIP', 'Sala IMAX', 'Sala Premium'];
   formatos: string[] = ['2D', '3D', 'IMAX', '4DX', 'ScreenX'];
 

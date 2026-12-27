@@ -19,15 +19,15 @@ import { PosterTint } from '../../../shared/poster-tint';
 })
 export class TicketPurchase implements OnInit {
   pelicula: Pelicula | null = null;
-  peliculaId: number = -1;
+  peliculaId = -1;
   funciones: FuncionCine[] = [];
   funcionesFuturas: FuncionCine[] = [];
   funcionSeleccionada: FuncionCine | null = null;
-  cantidadEntradas: number = 1;
-  cargando: boolean = true;
-  cargandoFunciones: boolean = false;
-  agregandoCarrito: boolean = false;
-  errorConexion: boolean = false;
+  cantidadEntradas = 1;
+  cargando = true;
+  cargandoFunciones = false;
+  agregandoCarrito = false;
+  errorConexion = false;
 
   constructor(
     private route: ActivatedRoute,

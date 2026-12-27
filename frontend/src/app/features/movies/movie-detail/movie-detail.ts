@@ -21,7 +21,7 @@ import { DecimalPipe } from '@angular/common';
 })
 export class MovieDetail implements OnInit {
   pelicula: any = {};
-  peliculaId: number = -1;
+  peliculaId = -1;
   trailerUrl: SafeResourceUrl = '';
 
   // Estados de carga
@@ -30,7 +30,7 @@ export class MovieDetail implements OnInit {
   peliculaNoEncontrada = false;
 
   //  PROPIEDADES PARA ADMINISTRACIÓN DE FUNCIONES
-  showFunctionAdmin: boolean = false;
+  showFunctionAdmin = false;
 
   constructor(
     private functionService: ShowtimeApi,
@@ -165,8 +165,8 @@ export class MovieDetail implements OnInit {
     }
     this.showFunctionAdmin = true;
   }
-  funcionesCount: number = 0;
-  funcionesLoaded: boolean = false;
+  funcionesCount = 0;
+  funcionesLoaded = false;
 
   getFuncionesCount(): number {
     return this.funcionesCount;

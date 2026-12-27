@@ -141,10 +141,10 @@ export class AdminApi {
   // Cache para estadísticas
   private statsCache: AdminStats | null = null;
   private barStatsCache: BarStats | null = null;
-  private lastStatsUpdate: number = 0;
+  private lastStatsUpdate = 0;
   private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
-  private updatingBarStats: boolean = false;
-  public barStatsError: boolean = false;
+  private updatingBarStats = false;
+  public barStatsError = false;
 
   constructor(
     private http: HttpClient,

@@ -22,8 +22,8 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
 })
 export class Checkout implements OnInit {
   cartItems: CartItem[] = [];
-  procesandoPago: boolean = false;
-  inicializandoCheckout: boolean = true;
+  procesandoPago = false;
+  inicializandoCheckout = true;
 
   datosCheckout = {
     nombre: '',
@@ -46,19 +46,19 @@ export class Checkout implements OnInit {
   checkoutData: CheckoutData | null = null;
 
   // Cálculos
-  subtotal: number = 0;
-  serviceFee: number = 0;
-  taxes: number = 0;
-  total: number = 0;
+  subtotal = 0;
+  serviceFee = 0;
+  taxes = 0;
+  total = 0;
 
   // Sistema de puntos
-  userPoints: number = 0;
-  pointsToEarn: number = 0;
-  userId: number = 0;
-  usandoPuntos: boolean = false;
-  puntosAUsar: number = 0;
-  descuentoPuntos: number = 0;
-  aplicandoPuntos: boolean = false;
+  userPoints = 0;
+  pointsToEarn = 0;
+  userId = 0;
+  usandoPuntos = false;
+  puntosAUsar = 0;
+  descuentoPuntos = 0;
+  aplicandoPuntos = false;
 
   constructor(
     private cartService: CartStore,

@@ -82,7 +82,7 @@ export class PointsApi {
   /**
    * Obtener historial de transacciones de puntos
    */
-  getPointsHistory(page: number = 1, limit: number = 20): Observable<PointsTransaction[]> {
+  getPointsHistory(page = 1, limit = 20): Observable<PointsTransaction[]> {
     if (!this.authService.isLoggedIn()) {
       return of([]);
     }

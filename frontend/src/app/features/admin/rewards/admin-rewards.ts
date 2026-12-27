@@ -5,7 +5,7 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SlicePipe } from '@angular/common';
 
-declare var bootstrap: any;
+declare let bootstrap: any;
 
 @Component({
   selector: 'app-admin-rewards',
@@ -61,7 +61,7 @@ export class AdminRewards implements OnInit {
   };
 
   // Validación
-  formErrors: { [key: string]: string } = {};
+  formErrors: Record<string, string> = {};
 
   // Configuraciones
   readonly CATEGORIAS = [
@@ -240,7 +240,7 @@ export class AdminRewards implements OnInit {
     const pages: number[] = [];
     const maxVisible = 5;
     let start = Math.max(1, this.currentPage - Math.floor(maxVisible / 2));
-    let end = Math.min(this.totalPages, start + maxVisible - 1);
+    const end = Math.min(this.totalPages, start + maxVisible - 1);
 
     if (end - start + 1 < maxVisible) {
       start = Math.max(1, end - maxVisible + 1);
