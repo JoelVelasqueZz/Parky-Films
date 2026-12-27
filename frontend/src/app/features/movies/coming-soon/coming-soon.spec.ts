@@ -1,17 +1,17 @@
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
-import { ComingSoonComponent } from './coming-soon';
+import { ComingSoon } from './coming-soon';
 
-describe('ComingSoonComponent', () => {
-  let component: ComingSoonComponent;
-  let fixture: ComponentFixture<ComingSoonComponent>;
+describe('ComingSoon', () => {
+  let component: ComingSoon;
+  let fixture: ComponentFixture<ComingSoon>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(ComingSoonComponent);
+    fixture = TestBed.createComponent(ComingSoon);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

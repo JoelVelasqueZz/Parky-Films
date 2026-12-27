@@ -3,17 +3,17 @@ import { HttpTestingController } from '@angular/common/http/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
 import { environment } from '../../../../environments/environment';
-import { LoginComponent } from './login';
+import { Login } from './login';
 
-describe('LoginComponent', () => {
-  let component: LoginComponent;
-  let fixture: ComponentFixture<LoginComponent>;
+describe('Login', () => {
+  let component: Login;
+  let fixture: ComponentFixture<Login>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(LoginComponent);
+    fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

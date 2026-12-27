@@ -7,9 +7,9 @@ import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { MovieService,ProximoEstreno } from '../../movies/movie-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { MovieApi,ProximoEstreno } from '../../movies/movie-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
   selector: 'app-admin-coming-soon',
@@ -23,7 +23,7 @@ import { ToastService } from '../../../shared/toast/toaster';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-coming-soon.css']
 })
-export class AdminComingSoonComponent implements OnInit, OnDestroy {
+export class AdminComingSoon implements OnInit, OnDestroy {
   // ==================== DATOS PRINCIPALES ====================
   estrenos: ProximoEstreno[] = [];
   estrenosFiltrados: ProximoEstreno[] = [];
@@ -81,9 +81,9 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   constructor(
-    private movieService: MovieService,
-    private authService: AuthService,
-    private toastService: ToastService,
+    private movieService: MovieApi,
+    private authService: AuthSession,
+    private toastService: Toaster,
     private router: Router,
     private route: ActivatedRoute
   ) {}

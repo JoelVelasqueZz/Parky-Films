@@ -2,23 +2,23 @@ import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPTY,Observable,concat } from 'rxjs';
 import { catchError,tap } from 'rxjs/operators';
-import { AuthService,Usuario } from '../../../core/auth/auth-session';
-import { UserService } from '../../account/user-api';
-import { ToastService } from '../../../shared/toast/toaster';
+import { AuthSession,Usuario } from '../../../core/auth/auth-session';
+import { UserApi } from '../../account/user-api';
+import { Toaster } from '../../../shared/toast/toaster';
 // Importar jsPDF al inicio del archivo
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { PosterDirective } from '../../../shared/poster';
+import { ImageFallback } from '../../../shared/poster';
 
 @Component({
     selector: 'app-admin-users',
     templateUrl: './admin-users.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./admin-users.css'],
-    imports: [ReactiveFormsModule, FormsModule, PosterDirective]
+    imports: [ReactiveFormsModule, FormsModule, ImageFallback]
 })
-export class AdminUsersComponent implements OnInit {
+export class AdminUsers implements OnInit {
   // Datos de usuarios
   allUsers: Usuario[] = [];
   filteredUsers: Usuario[] = [];
@@ -57,9 +57,9 @@ export class AdminUsersComponent implements OnInit {
   } = {};
 
   constructor(
-    private authService: AuthService,
-    private userService: UserService,
-    private toastService: ToastService,
+    private authService: AuthSession,
+    private userService: UserApi,
+    private toastService: Toaster,
     private router: Router
   ) {
     this.currentUserId = this.authService.getCurrentUser()?.id || 0;

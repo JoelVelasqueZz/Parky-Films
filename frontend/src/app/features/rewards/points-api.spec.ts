@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { PointsService } from './points-api';
+import { PointsApi } from './points-api';
 
-describe('PointsService', () => {
-  let service: PointsService;
+describe('PointsApi', () => {
+  let service: PointsApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(PointsService);
+    service = TestBed.inject(PointsApi);
   });
 
   it('should be created', () => {

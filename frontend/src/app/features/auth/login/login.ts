@@ -1,7 +1,7 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { AuthService } from '../../../core/auth/auth-session';
+import { AuthSession } from '../../../core/auth/auth-session';
 import { Router, RouterLink } from '@angular/router';
-import { ToastService } from '../../../shared/toast/toaster';
+import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
@@ -11,7 +11,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
     styleUrls: ['./login.css'],
     imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
-export class LoginComponent implements OnInit {
+export class Login implements OnInit {
   loginData = { 
     email: '', 
     password: '' 
@@ -24,9 +24,9 @@ export class LoginComponent implements OnInit {
   googleDisponible = false;
 
   constructor(
-    private authService: AuthService,
+    private authService: AuthSession,
     private router: Router,
-    private toastService: ToastService
+    private toastService: Toaster
   ) {}
 
   // ==================== MÉTODOS DE AUTENTICACIÓN TRADICIONAL ====================

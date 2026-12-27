@@ -1,17 +1,17 @@
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
-import { FavoritesComponent } from './favorites';
+import { Favorites } from './favorites';
 
-describe('FavoritesComponent', () => {
-  let component: FavoritesComponent;
-  let fixture: ComponentFixture<FavoritesComponent>;
+describe('Favorites', () => {
+  let component: Favorites;
+  let fixture: ComponentFixture<Favorites>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(FavoritesComponent);
+    fixture = TestBed.createComponent(Favorites);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable,of,throwError } from 'rxjs';
 import { map,catchError,tap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
-import { MovieService,Pelicula } from '../movies/movie-api';
+import { MovieApi,Pelicula } from '../movies/movie-api';
 import { environment } from '../../../environments/environment';
 
 // Interfaces (mantener todas las existentes)
@@ -135,7 +135,7 @@ const SIN_DATOS_BAR: BarStats = {
 @Injectable({
   providedIn: 'root'
 })
-export class AdminService {
+export class AdminApi {
   private readonly API_URL = environment.apiUrl;
   
   // Cache para estadísticas
@@ -149,7 +149,7 @@ export class AdminService {
 
   constructor(
     private http: HttpClient,
-    private movieService: MovieService
+    private movieService: MovieApi
   ) {
   }
 

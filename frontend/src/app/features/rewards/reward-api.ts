@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable,of } from 'rxjs';
 import { catchError,map } from 'rxjs/operators';
-import { AuthService } from '../../core/auth/auth-session';
+import { AuthSession } from '../../core/auth/auth-session';
 import { environment } from '../../../environments/environment';
 
 // ==================== INTERFACES ====================
@@ -51,13 +51,13 @@ export interface ApiResponse<T> {
 @Injectable({
   providedIn: 'root'
 })
-export class RewardsService {
+export class RewardApi {
   //   URL fija y validada
   private readonly API_URL: string;
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService
+    private authService: AuthSession
   ) {
     //  CONSTRUCCIÓN SEGURA DE URL
     this.API_URL = this.buildApiUrl();

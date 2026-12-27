@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { UserService } from './user-api';
+import { UserApi } from './user-api';
 
-describe('UserService', () => {
-  let service: UserService;
+describe('UserApi', () => {
+  let service: UserApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(UserService);
+    service = TestBed.inject(UserApi);
   });
 
   it('should be created', () => {

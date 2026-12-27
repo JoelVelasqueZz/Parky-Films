@@ -1,8 +1,8 @@
 import { Component,ChangeDetectionStrategy } from '@angular/core';
-import { AuthService,RegistroUsuario } from '../../../core/auth/auth-session';
+import { AuthSession,RegistroUsuario } from '../../../core/auth/auth-session';
 import { Router, RouterLink } from '@angular/router';
-import { ToastService } from '../../../shared/toast/toaster';
-import { PasswordResetService } from '../password-reset-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { PasswordResetApi } from '../password-reset-api';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
@@ -12,7 +12,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
     styleUrls: ['./register.css'],
     imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
-export class RegisterComponent {
+export class Register {
   registerData: RegistroUsuario = {
     nombre: '', 
     email: '', 
@@ -27,10 +27,10 @@ export class RegisterComponent {
   cargando = false;
 
   constructor(
-    private authService: AuthService,
+    private authService: AuthSession,
     private router: Router,
-    private toastService: ToastService,
-    private passwordResetService: PasswordResetService
+    private toastService: Toaster,
+    private passwordResetService: PasswordResetApi
   ) {}
 
   // VALIDACIÓN DE EMAIL

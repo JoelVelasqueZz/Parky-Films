@@ -1,12 +1,12 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService,Usuario } from '../../../core/auth/auth-session';
-import { UserService,UpdateProfileData,UserStats } from '../user-api';
-import { PointsService,PointsStats } from '../../rewards/points-api';
-import { ToastService } from '../../../shared/toast/toaster';
-import { CommentService } from '../../comments/comment-api';
-import { TarifasService } from '../../booking/pricing';
-import { PasswordResetService } from '../../auth/password-reset-api';
+import { AuthSession,Usuario } from '../../../core/auth/auth-session';
+import { UserApi,UpdateProfileData,UserStats } from '../user-api';
+import { PointsApi,PointsStats } from '../../rewards/points-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { CommentApi } from '../../comments/comment-api';
+import { Pricing } from '../../booking/pricing';
+import { PasswordResetApi } from '../../auth/password-reset-api';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
@@ -16,7 +16,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
     styleUrls: ['./profile.css'],
     imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
-export class ProfileComponent implements OnInit {
+export class Profile implements OnInit {
   currentUser: Usuario | null = null;
   userStats: UserStats | null = null;
   pointsStats: PointsStats | null = null;
@@ -52,19 +52,19 @@ export class ProfileComponent implements OnInit {
   // Avatares predefinidos con las iniciales del usuario
   get avatarOptions(): string[] {
     const nombre = encodeURIComponent(this.currentUser?.nombre || 'Usuario');
-    return ProfileComponent.COLORES_AVATAR.map(c =>
+    return Profile.COLORES_AVATAR.map(c =>
       `https://ui-avatars.com/api/?name=${nombre}&background=${c}&color=fff&size=128`);
   }
 
   constructor(
-    public authService: AuthService,
-    private userService: UserService,
-    private pointsService: PointsService,
-    private toastService: ToastService,
+    public authService: AuthSession,
+    private userService: UserApi,
+    private pointsService: PointsApi,
+    private toastService: Toaster,
     private router: Router,
-    private commentService: CommentService,
-    private tarifasService: TarifasService,
-    private passwordResetService: PasswordResetService
+    private commentService: CommentApi,
+    private tarifasService: Pricing,
+    private passwordResetService: PasswordResetApi
   ) {}
 
   ngOnInit(): void {
@@ -425,7 +425,7 @@ getCommentStatusText(estado: string): string {
    * Obtener puntos necesarios para la próxima recompensa
    */
   getNextRewardPoints(): number {
-    // Esto podría integrarse con RewardsService en el futuro
+    // Esto podría integrarse con RewardApi en el futuro
     const commonRewards = [200, 300, 450, 650, 850];
     const nextReward = commonRewards.find(points => points > this.userPoints);
     return nextReward || 1000;

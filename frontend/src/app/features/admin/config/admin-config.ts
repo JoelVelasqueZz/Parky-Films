@@ -1,6 +1,6 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
@@ -63,7 +63,7 @@ export const META: { [clave: string]: AjusteMeta } = {
     styleUrls: ['./admin-config.css'],
     imports: [ReactiveFormsModule, FormsModule, CurrencyPipe]
 })
-export class AdminConfigComponent implements OnInit {
+export class AdminConfig implements OnInit {
 
   // Datos de configuración
   configuraciones: ConfiguracionSistema[] = [];
@@ -88,8 +88,8 @@ export class AdminConfigComponent implements OnInit {
   };
 
   constructor(
-    private authService: AuthService,
-    private toastService: ToastService,
+    private authService: AuthSession,
+    private toastService: Toaster,
     private router: Router,
     private http: HttpClient
   ) {}

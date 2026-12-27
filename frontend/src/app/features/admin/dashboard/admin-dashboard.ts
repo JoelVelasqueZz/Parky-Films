@@ -1,9 +1,9 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { AdminService,AdminStats } from '../admin-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
-import { SystemService,SystemMetrics,SystemAlert,AlertSummary,TriggerTestResult } from '../system-api';
+import { AdminApi,AdminStats } from '../admin-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
+import { SystemApi,SystemMetrics,SystemAlert,AlertSummary,TriggerTestResult } from '../system-api';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -16,7 +16,7 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
     styleUrls: ['./admin-dashboard.css'],
     imports: [SlicePipe, CurrencyPipe]
 })
-export class AdminDashboardComponent implements OnInit, OnDestroy {
+export class AdminDashboard implements OnInit, OnDestroy {
   stats: AdminStats = {
     totalPeliculas: 0,
     totalUsuarios: 0,
@@ -74,12 +74,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   private initialLoadCompleted: boolean = false;
 
   constructor(
-    public adminService: AdminService,
-    private authService: AuthService,
-    private toastService: ToastService,
+    public adminService: AdminApi,
+    private authService: AuthSession,
+    private toastService: Toaster,
     private router: Router,
     private http: HttpClient,
-    private systemService: SystemService
+    private systemService: SystemApi
   ) { }
 
   ngOnInit(): void {
@@ -369,7 +369,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   //  Método auxiliar para obtener actividad
   private fetchActivityFromService(): any[] {
-    // Usar actividad real del AdminService
+    // Usar actividad real del AdminApi
     const actividadReal = this.stats.actividadReciente || [];
     
     // Complementar con actividad del bar si existe

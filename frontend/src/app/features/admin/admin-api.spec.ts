@@ -2,14 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { AdminService } from './admin-api';
+import { AdminApi } from './admin-api';
 
-describe('AdminService', () => {
-  let service: AdminService;
+describe('AdminApi', () => {
+  let service: AdminApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(AdminService);
+    service = TestBed.inject(AdminApi);
   });
 
   it('should be created', () => {

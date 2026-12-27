@@ -7,7 +7,7 @@ const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').match
  * Con `appAlVer="repetir"` la animación vuelve a empezar al pasar el ratón por encima.
  */
 @Directive({ selector: '[appAlVer]' })
-export class AlVerDirective implements AfterViewInit, OnDestroy {
+export class RevealOnView implements AfterViewInit, OnDestroy {
   @Input('appAlVer') modo = '';
   private observador?: IntersectionObserver;
 
@@ -38,7 +38,7 @@ export class AlVerDirective implements AfterViewInit, OnDestroy {
 
 /** Da un saltito cuando el valor sube: un producto más en el carrito, puntos ganados, una favorita nueva. */
 @Directive({ selector: '[appSalto]' })
-export class SaltoDirective implements OnChanges {
+export class Hop implements OnChanges {
   @Input('appSalto') valor: number | boolean = 0;
 
   constructor(private el: ElementRef<HTMLElement>) {}
@@ -61,7 +61,7 @@ export class SaltoDirective implements OnChanges {
 
 /** Al agregar un producto, su foto salta hasta el carrito. */
 @Directive({ selector: '[appAlCarrito]' })
-export class AlCarritoDirective {
+export class FlyToCart {
   constructor(private el: ElementRef<HTMLElement>) {}
 
   @HostListener('click')

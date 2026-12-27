@@ -7,7 +7,7 @@ import { environment } from '../../../environments/environment';
 @Injectable({
   providedIn: 'root'
 })
-export class FunctionService {
+export class ShowtimeApi {
   //   URL construida de forma segura
   private readonly API_URL: string;
 

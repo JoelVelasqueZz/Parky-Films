@@ -1,19 +1,19 @@
-import { TarifasService } from '../../booking/pricing';
+import { Pricing } from '../../booking/pricing';
 import { Component,OnInit,Input,Output,EventEmitter,ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { FunctionService,FuncionCine,CreateFunctionData } from '../../booking/showtime-api';
-import { MovieService,Pelicula } from '../../movies/movie-api';
-import { AuthService,motivoDelRechazo } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { ShowtimeApi,FuncionCine,CreateFunctionData } from '../../booking/showtime-api';
+import { MovieApi,Pelicula } from '../../movies/movie-api';
+import { AuthSession,motivoDelRechazo } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
-    selector: 'app-function-admin',
+    selector: 'app-admin-showtimes',
     templateUrl: './admin-showtimes.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./admin-showtimes.css'],
     imports: [ReactiveFormsModule, FormsModule]
 })
-export class FunctionAdminComponent implements OnInit {
+export class AdminShowtimes implements OnInit {
 
   @Input() peliculaId: number | null = null; // Si se usa desde movie-detail
   @Output() funcionesChanged = new EventEmitter<void>(); //  EVENTO PARA NOTIFICAR CAMBIOS
@@ -41,11 +41,11 @@ export class FunctionAdminComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private functionService: FunctionService,
-    private movieService: MovieService,
-    private authService: AuthService,
-    private toastService: ToastService,
-    private tarifasService: TarifasService
+    private functionService: ShowtimeApi,
+    private movieService: MovieApi,
+    private authService: AuthSession,
+    private toastService: Toaster,
+    private tarifasService: Pricing
   ) {
     this.initForm();
   }

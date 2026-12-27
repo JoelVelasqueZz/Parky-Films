@@ -1,23 +1,23 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute,Router } from '@angular/router';
-import { ProductoBar,TamañoProducto,ExtraProducto,BarService,ProductoCreateRequest } from '../bar-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
-import { CartService } from '../../booking/cart-store';
+import { ProductoBar,TamañoProducto,ExtraProducto,BarApi,ProductoCreateRequest } from '../bar-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
+import { CartStore } from '../../booking/cart-store';
 import { Subscription } from 'rxjs';
-import { TonoDirective } from '../../../shared/poster-tint';
-import { PosterDirective } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
+import { ImageFallback } from '../../../shared/poster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { AlCarritoDirective } from '../../../shared/motion';
+import { FlyToCart } from '../../../shared/motion';
 
 @Component({
     selector: 'app-bar-detail',
     templateUrl: './bar-detail.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './bar-detail.css',
-    imports: [TonoDirective, PosterDirective, ReactiveFormsModule, FormsModule, AlCarritoDirective]
+    imports: [PosterTint, ImageFallback, ReactiveFormsModule, FormsModule, FlyToCart]
 })
-export class BarDetailComponent implements OnInit, OnDestroy {
+export class BarDetail implements OnInit, OnDestroy {
 
   producto: ProductoBar | null = null;
   productoId: number = -1;
@@ -42,11 +42,11 @@ export class BarDetailComponent implements OnInit, OnDestroy {
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    private barService: BarService,
+    private barService: BarApi,
     private router: Router,
-    public authService: AuthService,
-    private toastService: ToastService,
-    private cartService: CartService
+    public authService: AuthSession,
+    private toastService: Toaster,
+    private cartService: CartStore
   ) {
     this.activatedRoute.params.subscribe(params => {
       this.productoId = +params['id'];

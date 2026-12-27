@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
     styleUrl: './footer.css',
     imports: [RouterLink]
 })
-export class FooterComponent {
+export class Footer {
   readonly anio = new Date().getFullYear();
 
 }

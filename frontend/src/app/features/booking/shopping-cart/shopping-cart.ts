@@ -1,10 +1,10 @@
-import { TarifasService } from '../pricing';
+import { Pricing } from '../pricing';
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CartService,CartItem } from '../cart-store';
-import { ToastService } from '../../../shared/toast/toaster';
-import { PosterDirective } from '../../../shared/poster';
+import { CartStore,CartItem } from '../cart-store';
+import { Toaster } from '../../../shared/toast/toaster';
+import { ImageFallback } from '../../../shared/poster';
 import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 @Component({
@@ -12,19 +12,19 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
     templateUrl: './shopping-cart.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./shopping-cart.css'],
-    imports: [RouterLink, PosterDirective, SlicePipe, CurrencyPipe]
+    imports: [RouterLink, ImageFallback, SlicePipe, CurrencyPipe]
 })
-export class ShoppingCartComponent implements OnInit, OnDestroy {
+export class ShoppingCart implements OnInit, OnDestroy {
   cartItems: CartItem[] = [];
   cargando: boolean = true;
   procesandoPago: boolean = false;
   private cartSubscription: Subscription = new Subscription();
 
   constructor(
-    private cartService: CartService,
+    private cartService: CartStore,
     private router: Router,
-    private toastService: ToastService,
-    private tarifasService: TarifasService
+    private toastService: Toaster,
+    private tarifasService: Pricing
   ) {}
 
   ngOnInit(): void {

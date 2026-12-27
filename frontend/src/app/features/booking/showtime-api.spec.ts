@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { FunctionService } from './showtime-api';
+import { ShowtimeApi } from './showtime-api';
 
-describe('FunctionService', () => {
-  let service: FunctionService;
+describe('ShowtimeApi', () => {
+  let service: ShowtimeApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(FunctionService);
+    service = TestBed.inject(ShowtimeApi);
   });
 
   it('should be created', () => {

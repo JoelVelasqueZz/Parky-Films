@@ -1,8 +1,8 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { PointsService,PointsTransaction } from '../points-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { PointsApi,PointsTransaction } from '../points-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
     selector: 'app-points-history',
@@ -10,7 +10,7 @@ import { ToastService } from '../../../shared/toast/toaster';
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./points-history.css']
 })
-export class PointsHistoryComponent implements OnInit {
+export class PointsHistory implements OnInit {
   transactions: PointsTransaction[] = [];
   currentUserPoints: number = 0;
   
@@ -26,9 +26,9 @@ export class PointsHistoryComponent implements OnInit {
   filterType: string = 'all'; // 'all', 'ganancia', 'uso'
   
   constructor(
-    private pointsService: PointsService,
-    private authService: AuthService,
-    private toastService: ToastService,
+    private pointsService: PointsApi,
+    private authService: AuthSession,
+    private toastService: Toaster,
     private router: Router
   ) {}
 

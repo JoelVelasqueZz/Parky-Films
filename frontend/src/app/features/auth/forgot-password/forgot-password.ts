@@ -1,5 +1,5 @@
 import { Component,isDevMode,ChangeDetectionStrategy } from '@angular/core';
-import { PasswordResetService } from '../password-reset-api';
+import { PasswordResetApi } from '../password-reset-api';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
     styleUrls: ['./forgot-password.css'],
     imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
-export class ForgotPasswordComponent {
+export class ForgotPassword {
   email = '';
   mensajeError = '';
   cargando = false;
@@ -18,7 +18,7 @@ export class ForgotPasswordComponent {
   /** En desarrollo, la pantalla explica dónde aparece el enlace si el servidor no tiene correo */
   readonly modoDesarrollo = isDevMode();
 
-  constructor(private passwordResetService: PasswordResetService) {}
+  constructor(private passwordResetService: PasswordResetApi) {}
 
   onSubmit(): void {
     this.mensajeError = '';

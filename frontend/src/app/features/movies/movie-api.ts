@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
 @Injectable({
   providedIn: 'root'
 })
-export class MovieService {
+export class MovieApi {
   //  API Configuration
   private readonly API_URL = environment.apiUrl;
 

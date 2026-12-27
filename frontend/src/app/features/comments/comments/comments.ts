@@ -1,8 +1,8 @@
 import { Component,Input,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { CommentService,Comment,CommentStats,CreateCommentData,CommentReply,CreateReplyData } from '../comment-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
-import { AlVerDirective } from '../../../shared/motion';
+import { CommentApi,Comment,CommentStats,CreateCommentData,CommentReply,CreateReplyData } from '../comment-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
+import { RevealOnView } from '../../../shared/motion';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -11,9 +11,9 @@ import { RouterLink } from '@angular/router';
     templateUrl: './comments.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./comments.css'],
-    imports: [AlVerDirective, ReactiveFormsModule, FormsModule, RouterLink]
+    imports: [RevealOnView, ReactiveFormsModule, FormsModule, RouterLink]
 })
-export class CommentsComponent implements OnInit {
+export class Comments implements OnInit {
   @Input() peliculaId?: number;
   @Input() tipo: 'pelicula' | 'sistema' | 'sugerencia' = 'pelicula';
   @Input() showCreateForm: boolean = true;
@@ -58,9 +58,9 @@ export class CommentsComponent implements OnInit {
   get currentUser(): any { return this.authService.getCurrentUser(); }
 
   constructor(
-    private commentService: CommentService,
-    private authService: AuthService,
-    private toastService: ToastService
+    private commentService: CommentApi,
+    private authService: AuthSession,
+    private toastService: Toaster
   ) {}
 
   ngOnInit() {

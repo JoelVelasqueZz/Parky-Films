@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { ToastService } from './toaster';
+import { Toaster } from './toaster';
 
-describe('ToastService', () => {
-  let service: ToastService;
+describe('Toaster', () => {
+  let service: Toaster;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(ToastService);
+    service = TestBed.inject(Toaster);
   });
 
   it('should be created', () => {

@@ -54,7 +54,7 @@ export interface SystemStats {
 @Injectable({
   providedIn: 'root'
 })
-export class LogsService {
+export class LogApi {
   private apiUrl = `${environment.apiUrl}/logs`;
 
   constructor(private http: HttpClient) {

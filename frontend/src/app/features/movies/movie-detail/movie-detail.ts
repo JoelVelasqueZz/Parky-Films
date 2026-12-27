@@ -1,15 +1,15 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieService } from '../movie-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { MovieApi } from '../movie-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 import { DomSanitizer,SafeResourceUrl } from '@angular/platform-browser';
-import { FunctionService } from '../../booking/showtime-api';
-import { UserService } from '../../account/user-api';
-import { TonoDirective } from '../../../shared/poster-tint';
-import { PosterDirective } from '../../../shared/poster';
-import { FunctionAdminComponent } from '../../admin/showtimes/admin-showtimes';
-import { CommentsComponent } from '../../comments/comments/comments';
+import { ShowtimeApi } from '../../booking/showtime-api';
+import { UserApi } from '../../account/user-api';
+import { PosterTint } from '../../../shared/poster-tint';
+import { ImageFallback } from '../../../shared/poster';
+import { AdminShowtimes } from '../../admin/showtimes/admin-showtimes';
+import { Comments } from '../../comments/comments/comments';
 import { DecimalPipe } from '@angular/common';
 
 @Component({
@@ -17,9 +17,9 @@ import { DecimalPipe } from '@angular/common';
     templateUrl: './movie-detail.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './movie-detail.css',
-    imports: [TonoDirective, PosterDirective, RouterLink, FunctionAdminComponent, CommentsComponent, DecimalPipe]
+    imports: [PosterTint, ImageFallback, RouterLink, AdminShowtimes, Comments, DecimalPipe]
 })
-export class MovieDetailComponent implements OnInit {
+export class MovieDetail implements OnInit {
   pelicula: any = {};
   peliculaId: number = -1;
   trailerUrl: SafeResourceUrl = '';
@@ -33,14 +33,14 @@ export class MovieDetailComponent implements OnInit {
   showFunctionAdmin: boolean = false;
 
   constructor(
-    private functionService: FunctionService,
+    private functionService: ShowtimeApi,
     private activatedRoute: ActivatedRoute, 
-    private movieService: MovieService, //  Solo MovieService
+    private movieService: MovieApi, //  Solo MovieApi
     private router: Router,
     private sanitizer: DomSanitizer,
-    public authService: AuthService,
-    private toastService: ToastService,
-    private userService: UserService
+    public authService: AuthSession,
+    private toastService: Toaster,
+    private userService: UserApi
   ) {}
 
   ngOnInit(): void {
@@ -66,7 +66,7 @@ private cargarConteoFunciones(): void {
   });
 }
 
-  //  Usar solo MovieService
+  //  Usar solo MovieApi
   cargarPelicula(): void {
   this.cargando = true;
   this.errorConexion = false;

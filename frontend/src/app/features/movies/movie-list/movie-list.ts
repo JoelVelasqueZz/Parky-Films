@@ -1,24 +1,24 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
-import { Pelicula,MovieService } from '../movie-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { UserService } from '../../account/user-api';
-import { ToastService } from '../../../shared/toast/toaster';
-import { FunctionService,FuncionCine } from '../../booking/showtime-api';
+import { Pelicula,MovieApi } from '../movie-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { UserApi } from '../../account/user-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { ShowtimeApi,FuncionCine } from '../../booking/showtime-api';
 import { diasHasta } from '../../../shared/dates';
-import { TonoDirective } from '../../../shared/poster-tint';
-import { ViajaPosterDirective, PosterDirective } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
+import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { NgTemplateOutlet, SlicePipe, DecimalPipe } from '@angular/common';
-import { SaltoDirective } from '../../../shared/motion';
+import { Hop } from '../../../shared/motion';
 
 @Component({
     selector: 'app-movie-list',
     templateUrl: './movie-list.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './movie-list.css',
-    imports: [TonoDirective, ViajaPosterDirective, PosterDirective, NgTemplateOutlet, SaltoDirective, RouterLink, SlicePipe, DecimalPipe]
+    imports: [PosterTint, PosterTransition, ImageFallback, NgTemplateOutlet, Hop, RouterLink, SlicePipe, DecimalPipe]
 })
-export class MovieListComponent implements OnInit {
+export class MovieList implements OnInit {
   peliculas: Pelicula[] = [];
   peliculasOriginales: Pelicula[] = [];
   peliculasFiltradas: Pelicula[] = [];
@@ -39,13 +39,13 @@ export class MovieListComponent implements OnInit {
   favoritasLoading: { [key: number]: boolean } = {};
 
   constructor(
-    private movieService: MovieService,
+    private movieService: MovieApi,
     private router: Router,
     private route: ActivatedRoute,
-    public authService: AuthService,
-    private userService: UserService,
-    private toastService: ToastService,
-    private functionService: FunctionService
+    public authService: AuthSession,
+    private userService: UserApi,
+    private toastService: Toaster,
+    private functionService: ShowtimeApi
   ) {}
 
   ngOnInit(): void {

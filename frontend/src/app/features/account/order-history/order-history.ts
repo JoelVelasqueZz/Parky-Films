@@ -1,9 +1,9 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { OrderService,Order,OrderDetails,OrderStats } from '../../booking/order-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { OrderApi,Order,OrderDetails,OrderStats } from '../../booking/order-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 
@@ -14,7 +14,7 @@ import { NgClass } from '@angular/common';
     styleUrls: ['./order-history.css'],
     imports: [RouterLink, ReactiveFormsModule, FormsModule, NgClass]
 })
-export class OrderHistoryComponent implements OnInit, OnDestroy {
+export class OrderHistory implements OnInit, OnDestroy {
   orders: Order[] = [];
   stats: OrderStats | null = null;
   selectedOrder: OrderDetails | null = null;
@@ -41,9 +41,9 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   constructor(
-    private orderService: OrderService,
-    private authService: AuthService,
-    private toastService: ToastService,
+    private orderService: OrderApi,
+    private authService: AuthSession,
+    private toastService: Toaster,
     private router: Router
   ) {}
 

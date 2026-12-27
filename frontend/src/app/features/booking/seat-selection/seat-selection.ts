@@ -1,15 +1,15 @@
-import { TarifasService } from '../pricing';
+import { Pricing } from '../pricing';
 // seat-selection.component.ts - CORRECCIÓN DE PRECIOS VIP
 
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieService,Pelicula } from '../../movies/movie-api';
-import { FunctionService,FuncionCine } from '../showtime-api';
-import { CartService } from '../cart-store';
-import { ToastService } from '../../../shared/toast/toaster';
-import { AuthService } from '../../../core/auth/auth-session';
-import { UserService } from '../../account/user-api';
-import { TonoDirective } from '../../../shared/poster-tint';
+import { MovieApi,Pelicula } from '../../movies/movie-api';
+import { ShowtimeApi,FuncionCine } from '../showtime-api';
+import { CartStore } from '../cart-store';
+import { Toaster } from '../../../shared/toast/toaster';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { UserApi } from '../../account/user-api';
+import { PosterTint } from '../../../shared/poster-tint';
 import { SlicePipe, CurrencyPipe } from '@angular/common';
 
 // Interface actualizada para asientos (coincide con la BD)
@@ -33,9 +33,9 @@ interface Seat {
     templateUrl: './seat-selection.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./seat-selection.css'],
-    imports: [TonoDirective, RouterLink, SlicePipe, CurrencyPipe]
+    imports: [PosterTint, RouterLink, SlicePipe, CurrencyPipe]
 })
-export class SeatSelectionComponent implements OnInit {
+export class SeatSelection implements OnInit {
   pelicula: Pelicula | null = null;
   peliculaId: number = -1;
   funcion: FuncionCine | null = null;
@@ -52,13 +52,13 @@ export class SeatSelectionComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private movieService: MovieService,
-    private functionService: FunctionService,
-    private cartService: CartService,
-    private toastService: ToastService,
-    public authService: AuthService,
-    private userService: UserService,
-    private tarifasService: TarifasService
+    private movieService: MovieApi,
+    private functionService: ShowtimeApi,
+    private cartService: CartStore,
+    private toastService: Toaster,
+    public authService: AuthSession,
+    private userService: UserApi,
+    private tarifasService: Pricing
   ) {}
 
   ngOnInit(): void {

@@ -1,8 +1,8 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
-import { Pelicula,MovieService } from '../movie-api';
-import { ViajaPosterDirective, PosterDirective } from '../../../shared/poster';
+import { Pelicula,MovieApi } from '../movie-api';
+import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { DecimalPipe } from '@angular/common';
 
 @Component({
@@ -10,9 +10,9 @@ import { DecimalPipe } from '@angular/common';
     templateUrl: './search.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './search.css',
-    imports: [RouterLink, ViajaPosterDirective, PosterDirective, DecimalPipe]
+    imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
-export class SearchComponent implements OnInit {
+export class Search implements OnInit {
   peliculas: Pelicula[] = [];
   termino: string = '';
   
@@ -24,7 +24,7 @@ export class SearchComponent implements OnInit {
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    private movieService: MovieService //  Solo usar MovieService
+    private movieService: MovieApi //  Solo usar MovieApi
   ) {}
 
   ngOnInit(): void {
@@ -36,7 +36,7 @@ export class SearchComponent implements OnInit {
   }
 
   /**
-   * Buscar películas usando MovieService (que ya maneja la API)
+   * Buscar películas usando MovieApi (que ya maneja la API)
    */
   buscarPeliculas(): void {
   if (!this.termino.trim()) {
@@ -47,7 +47,7 @@ export class SearchComponent implements OnInit {
   this.buscando = true;
   this.errorBusqueda = false;
 
-  // Usar el método actualizado de MovieService que ya maneja la API
+  // Usar el método actualizado de MovieApi que ya maneja la API
   this.movieService.buscarPeliculas(this.termino).subscribe({
     next: (peliculas) => {
       this.peliculas = peliculas;

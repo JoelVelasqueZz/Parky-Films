@@ -1,7 +1,7 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { LogsService,ActivityLog,OrderLog,UserLog,ErrorLog,SystemStats } from '../log-api';
-import { ToastService } from '../../../shared/toast/toaster';
-import { AuthService } from '../../../core/auth/auth-session';
+import { LogApi,ActivityLog,OrderLog,UserLog,ErrorLog,SystemStats } from '../log-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { AuthSession } from '../../../core/auth/auth-session';
 import { Router } from '@angular/router';
 import jsPDF from 'jspdf';
 
@@ -11,7 +11,7 @@ import jsPDF from 'jspdf';
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./admin-logs.css']
 })
-export class AdminLogsComponent implements OnInit {
+export class AdminLogs implements OnInit {
 
   // Datos
   actividadReciente: ActivityLog[] = [];
@@ -29,9 +29,9 @@ export class AdminLogsComponent implements OnInit {
   offset = 0;
 
   constructor(
-    private logsService: LogsService,
-    private toastService: ToastService,
-    private authService: AuthService,
+    private logsService: LogApi,
+    private toastService: Toaster,
+    private authService: AuthSession,
     private router: Router
   ) {}
 

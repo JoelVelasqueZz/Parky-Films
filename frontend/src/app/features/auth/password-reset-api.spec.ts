@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { PasswordResetService } from './password-reset-api';
+import { PasswordResetApi } from './password-reset-api';
 
-describe('PasswordResetService', () => {
-  let service: PasswordResetService;
+describe('PasswordResetApi', () => {
+  let service: PasswordResetApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(PasswordResetService);
+    service = TestBed.inject(PasswordResetApi);
   });
 
   it('should be created', () => {

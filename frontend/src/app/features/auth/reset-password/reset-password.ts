@@ -1,7 +1,7 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PasswordResetService,PasswordStrength } from '../password-reset-api';
-import { ToastService } from '../../../shared/toast/toaster';
+import { PasswordResetApi,PasswordStrength } from '../password-reset-api';
+import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
@@ -11,7 +11,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
     styleUrls: ['./reset-password.css'],
     imports: [RouterLink, ReactiveFormsModule, FormsModule]
 })
-export class ResetPasswordComponent implements OnInit {
+export class ResetPassword implements OnInit {
   token = '';
   newPassword = '';
   confirmPassword = '';
@@ -32,8 +32,8 @@ export class ResetPasswordComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private passwordResetService: PasswordResetService,
-    private toastService: ToastService
+    private passwordResetService: PasswordResetApi,
+    private toastService: Toaster
   ) {}
 
   ngOnInit() {

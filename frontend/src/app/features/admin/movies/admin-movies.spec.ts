@@ -1,17 +1,17 @@
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
-import { AdminMoviesComponent } from './admin-movies';
+import { AdminMovies } from './admin-movies';
 
-describe('AdminMoviesComponent', () => {
-  let component: AdminMoviesComponent;
-  let fixture: ComponentFixture<AdminMoviesComponent>;
+describe('AdminMovies', () => {
+  let component: AdminMovies;
+  let fixture: ComponentFixture<AdminMovies>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(AdminMoviesComponent);
+    fixture = TestBed.createComponent(AdminMovies);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

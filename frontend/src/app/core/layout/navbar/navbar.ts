@@ -1,22 +1,22 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Pelicula,MovieService } from '../../../features/movies/movie-api';
-import { AuthService } from '../../auth/auth-session';
-import { CartService } from '../../../features/booking/cart-store';
-import { PointsService } from '../../../features/rewards/points-api';
-import { TarifasService } from '../../../features/booking/pricing';
+import { Pelicula,MovieApi } from '../../../features/movies/movie-api';
+import { AuthSession } from '../../auth/auth-session';
+import { CartStore } from '../../../features/booking/cart-store';
+import { PointsApi } from '../../../features/rewards/points-api';
+import { Pricing } from '../../../features/booking/pricing';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { SaltoDirective } from '../../../shared/motion';
+import { Hop } from '../../../shared/motion';
 
 @Component({
     selector: 'app-navbar',
     templateUrl: './navbar.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './navbar.css',
-    imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, FormsModule, SaltoDirective]
+    imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, FormsModule, Hop]
 })
-export class NavbarComponent implements OnInit, OnDestroy {
+export class Navbar implements OnInit, OnDestroy {
   sugerencias: Pelicula[] = [];
   mostrarSugerencias: boolean = false;
   sugerenciaSeleccionada: number = -1;
@@ -29,11 +29,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
-    private movieService: MovieService,
-    public authService: AuthService,
-    public cartService: CartService,
-    private pointsService: PointsService,
-    public tarifasService: TarifasService
+    private movieService: MovieApi,
+    public authService: AuthSession,
+    public cartService: CartStore,
+    private pointsService: PointsApi,
+    public tarifasService: Pricing
   ) {}
 
   ngOnInit(): void {

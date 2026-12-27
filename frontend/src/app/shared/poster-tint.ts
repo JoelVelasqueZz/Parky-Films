@@ -11,7 +11,7 @@ interface Tono { h: number; c: number; }
  *   <section class="sala" [appTono]="pelicula.poster">
  */
 @Directive({ selector: '[appTono]' })
-export class TonoDirective implements OnChanges {
+export class PosterTint implements OnChanges {
   @Input('appTono') poster: string | null | undefined;
 
   private static cache = new Map<string, Promise<Tono | null>>();
@@ -21,10 +21,10 @@ export class TonoDirective implements OnChanges {
   ngOnChanges(): void {
     const url = this.poster;
     if (!url) { this.aplicar(null); return; }
-    let tono = TonoDirective.cache.get(url);
+    let tono = PosterTint.cache.get(url);
     if (!tono) {
       tono = leerTono(url);
-      TonoDirective.cache.set(url, tono);
+      PosterTint.cache.set(url, tono);
     }
     tono.then(t => { if (this.poster === url) this.aplicar(t); });
   }

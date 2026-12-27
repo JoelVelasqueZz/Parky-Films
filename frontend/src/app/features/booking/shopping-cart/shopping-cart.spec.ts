@@ -1,17 +1,17 @@
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
-import { ShoppingCartComponent } from './shopping-cart';
+import { ShoppingCart } from './shopping-cart';
 
-describe('ShoppingCartComponent', () => {
-  let component: ShoppingCartComponent;
-  let fixture: ComponentFixture<ShoppingCartComponent>;
+describe('ShoppingCart', () => {
+  let component: ShoppingCart;
+  let fixture: ComponentFixture<ShoppingCart>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(ShoppingCartComponent);
+    fixture = TestBed.createComponent(ShoppingCart);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

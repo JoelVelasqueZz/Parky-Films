@@ -1,10 +1,10 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { MovieService,ProximoEstreno } from '../movie-api';
-import { AuthService } from '../../../core/auth/auth-session';
+import { MovieApi,ProximoEstreno } from '../movie-api';
+import { AuthSession } from '../../../core/auth/auth-session';
 import { diasHasta,soloDia } from '../../../shared/dates';
-import { TonoDirective } from '../../../shared/poster-tint';
-import { ViajaPosterDirective, PosterDirective } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
+import { PosterTransition, ImageFallback } from '../../../shared/poster';
 
 
 @Component({
@@ -12,9 +12,9 @@ import { ViajaPosterDirective, PosterDirective } from '../../../shared/poster';
     templateUrl: './coming-soon.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./coming-soon.css'],
-    imports: [TonoDirective, ViajaPosterDirective, PosterDirective, RouterLink]
+    imports: [PosterTint, PosterTransition, ImageFallback, RouterLink]
 })
-export class ComingSoonComponent implements OnInit {
+export class ComingSoon implements OnInit {
   
   estrenos: ProximoEstreno[] = [];
   proximo: ProximoEstreno | null = null;
@@ -22,9 +22,9 @@ export class ComingSoonComponent implements OnInit {
   mesesOrdenados: string[] = [];
 
   constructor(
-    private movieService: MovieService,
+    private movieService: MovieApi,
     private router: Router,
-    public authService: AuthService
+    public authService: AuthSession
   ) {}
 
   ngOnInit(): void {

@@ -1,7 +1,7 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { RewardsService,Reward,RewardsStats } from '../../rewards/reward-api';
-import { ToastService } from '../../../shared/toast/toaster';
-import { AuthService } from '../../../core/auth/auth-session';
+import { RewardApi,Reward,RewardsStats } from '../../rewards/reward-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { AuthSession } from '../../../core/auth/auth-session';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SlicePipe } from '@angular/common';
 
@@ -14,7 +14,7 @@ declare var bootstrap: any;
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, FormsModule, SlicePipe]
 })
-export class AdminRewardsComponent implements OnInit {
+export class AdminRewards implements OnInit {
   // ==================== PROPIEDADES ====================
   rewards: Reward[] = [];
   filteredRewards: Reward[] = [];
@@ -81,9 +81,9 @@ export class AdminRewardsComponent implements OnInit {
   ];
 
   constructor(
-    private rewardsService: RewardsService,
-    private toastService: ToastService,
-    private authService: AuthService
+    private rewardsService: RewardApi,
+    private toastService: Toaster,
+    private authService: AuthSession
   ) {}
 
   ngOnInit(): void {

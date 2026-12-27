@@ -1,14 +1,14 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router, NavigationEnd, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth-session';
-import { MovieService } from '../../movies/movie-api';
-import { ToastService } from '../../../shared/toast/toaster';
-import { BarService } from '../../bar/bar-api';
-import { UserService } from '../../account/user-api';
-import { RewardsService } from '../../rewards/reward-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { MovieApi } from '../../movies/movie-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { BarApi } from '../../bar/bar-api';
+import { UserApi } from '../../account/user-api';
+import { RewardApi } from '../../rewards/reward-api';
 import { Observable,Subscription } from 'rxjs';
 import { filter,map } from 'rxjs/operators';
-import { FunctionService } from '../../booking/showtime-api';
+import { ShowtimeApi } from '../../booking/showtime-api';
 
 @Component({
     selector: 'app-admin-layout',
@@ -17,7 +17,7 @@ import { FunctionService } from '../../booking/showtime-api';
     styleUrls: ['./admin-layout.css'],
     imports: [RouterLinkActive, RouterLink, RouterOutlet]
 })
-export class AdminLayoutComponent implements OnInit, OnDestroy {
+export class AdminLayout implements OnInit, OnDestroy {
   currentSection: string = 'Dashboard';
   loading: boolean = false;
   refreshing: boolean = false;
@@ -34,14 +34,14 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   private routerSubscription: Subscription = new Subscription();
 
   constructor(
-    public authService: AuthService,
+    public authService: AuthSession,
     private router: Router,
-    private movieService: MovieService,
-    private toastService: ToastService,
-    private barService: BarService,
-    private userService: UserService,
-    private rewardsService: RewardsService,
-    private functionService: FunctionService
+    private movieService: MovieApi,
+    private toastService: Toaster,
+    private barService: BarApi,
+    private userService: UserApi,
+    private rewardsService: RewardApi,
+    private functionService: ShowtimeApi
   ) {}
 
   ngOnInit(): void {

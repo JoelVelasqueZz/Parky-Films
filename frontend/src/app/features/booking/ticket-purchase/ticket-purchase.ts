@@ -1,23 +1,23 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieService,Pelicula } from '../../movies/movie-api';
-import { FunctionService,FuncionCine } from '../showtime-api';
-import { CartService } from '../cart-store';
-import { ToastService } from '../../../shared/toast/toaster';
-import { AuthService } from '../../../core/auth/auth-session';
-import { UserService } from '../../account/user-api';
-import { PosterDirective } from '../../../shared/poster';
+import { MovieApi,Pelicula } from '../../movies/movie-api';
+import { ShowtimeApi,FuncionCine } from '../showtime-api';
+import { CartStore } from '../cart-store';
+import { Toaster } from '../../../shared/toast/toaster';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { UserApi } from '../../account/user-api';
+import { ImageFallback } from '../../../shared/poster';
 import { NgClass, SlicePipe } from '@angular/common';
-import { TonoDirective } from '../../../shared/poster-tint';
+import { PosterTint } from '../../../shared/poster-tint';
 
 @Component({
     selector: 'app-ticket-purchase',
     templateUrl: './ticket-purchase.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./ticket-purchase.css'],
-    imports: [RouterLink, PosterDirective, NgClass, TonoDirective, SlicePipe]
+    imports: [RouterLink, ImageFallback, NgClass, PosterTint, SlicePipe]
 })
-export class TicketPurchaseComponent implements OnInit {
+export class TicketPurchase implements OnInit {
   pelicula: Pelicula | null = null;
   peliculaId: number = -1; 
   funciones: FuncionCine[] = [];
@@ -32,12 +32,12 @@ export class TicketPurchaseComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private movieService: MovieService,    
-    private functionService: FunctionService,
-    private cartService: CartService,
-    private toastService: ToastService,
-    public authService: AuthService,
-    private userService: UserService
+    private movieService: MovieApi,    
+    private functionService: ShowtimeApi,
+    private cartService: CartStore,
+    private toastService: Toaster,
+    public authService: AuthSession,
+    private userService: UserApi
   ) {}
 
   ngOnInit(): void {

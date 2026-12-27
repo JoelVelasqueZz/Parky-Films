@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { EmailService } from './ticket-email';
+import { TicketEmail } from './ticket-email';
 
-describe('EmailService', () => {
-  let service: EmailService;
+describe('TicketEmail', () => {
+  let service: TicketEmail;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(EmailService);
+    service = TestBed.inject(TicketEmail);
   });
 
   it('should be created', () => {

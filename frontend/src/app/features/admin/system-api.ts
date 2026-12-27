@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable,of } from 'rxjs';
 import { catchError,map } from 'rxjs/operators';
-import { ToastService } from '../../shared/toast/toaster';
+import { Toaster } from '../../shared/toast/toaster';
 import { environment } from '../../../environments/environment';
 
 // ==================== INTERFACES ====================
@@ -45,12 +45,12 @@ export interface TriggerTestResult {
 @Injectable({
   providedIn: 'root'
 })
-export class SystemService {
+export class SystemApi {
   private readonly API_URL = environment.apiUrl;
 
   constructor(
     private http: HttpClient,
-    private toastService: ToastService
+    private toastService: Toaster
   ) { 
   }
 

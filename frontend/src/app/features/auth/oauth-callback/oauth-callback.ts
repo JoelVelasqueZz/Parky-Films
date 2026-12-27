@@ -1,7 +1,7 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
     selector: 'app-oauth-callback',
@@ -33,15 +33,15 @@ import { ToastService } from '../../../shared/toast/toaster';
     styles: [`.aviso { max-width: 36rem; }`],
     imports: [RouterLink]
 })
-export class OAuthCallbackComponent implements OnInit {
+export class OAuthCallback implements OnInit {
   procesando = true;
   contrasenaAnulada = false;
   mensajeError = '';
 
   constructor(
     private router: Router,
-    private authService: AuthService,
-    private toastService: ToastService
+    private authService: AuthSession,
+    private toastService: Toaster
   ) {}
 
   ngOnInit(): void {

@@ -1,13 +1,13 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Subscription,forkJoin,of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Pelicula,ProximoEstreno,MovieService } from '../movies/movie-api';
-import { FunctionService,FuncionCine } from '../booking/showtime-api';
-import { AuthService } from '../../core/auth/auth-session';
-import { TonoDirective } from '../../shared/poster-tint';
+import { Pelicula,ProximoEstreno,MovieApi } from '../movies/movie-api';
+import { ShowtimeApi,FuncionCine } from '../booking/showtime-api';
+import { AuthSession } from '../../core/auth/auth-session';
+import { PosterTint } from '../../shared/poster-tint';
 import { RouterLink } from '@angular/router';
-import { ViajaPosterDirective, PosterDirective } from '../../shared/poster';
-import { AlVerDirective } from '../../shared/motion';
+import { PosterTransition, ImageFallback } from '../../shared/poster';
+import { RevealOnView } from '../../shared/motion';
 import { SlicePipe, DecimalPipe } from '@angular/common';
 
 @Component({
@@ -15,9 +15,9 @@ import { SlicePipe, DecimalPipe } from '@angular/common';
     templateUrl: './home.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './home.css',
-    imports: [TonoDirective, RouterLink, ViajaPosterDirective, PosterDirective, AlVerDirective, SlicePipe, DecimalPipe]
+    imports: [PosterTint, RouterLink, PosterTransition, ImageFallback, RevealOnView, SlicePipe, DecimalPipe]
 })
-export class HomeComponent implements OnInit, OnDestroy {
+export class Home implements OnInit, OnDestroy {
   peliculas: Pelicula[] = [];
   destacadas: Pelicula[] = [];
   destacada: Pelicula | null = null;
@@ -34,9 +34,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   private subs: Subscription[] = [];
 
   constructor(
-    private movieService: MovieService,
-    private functionService: FunctionService,
-    public authService: AuthService
+    private movieService: MovieApi,
+    private functionService: ShowtimeApi,
+    public authService: AuthSession
   ) {}
 
   ngOnInit(): void {

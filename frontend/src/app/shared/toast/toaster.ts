@@ -4,9 +4,9 @@ import { BehaviorSubject } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class ToastService {
+export class Toaster {
 
-  private toastsSubject = new BehaviorSubject<Toast[]>([]);
+  private toastsSubject = new BehaviorSubject<ToastMessage[]>([]);
   public toasts$ = this.toastsSubject.asObservable();
 
   // MOSTRAR TOAST DE ÉXITO
@@ -54,7 +54,7 @@ export class ToastService {
   }
 
   // MOSTRAR TOAST PERSONALIZADO
-  private showToast(toast: Toast): void {
+  private showToast(toast: ToastMessage): void {
     const currentToasts = this.toastsSubject.value;
     const newToasts = [...currentToasts, toast];
     this.toastsSubject.next(newToasts);
@@ -77,7 +77,7 @@ export class ToastService {
   }
 }
 
-export interface Toast {
+export interface ToastMessage {
   id: string;
   message: string;
   type: 'success' | 'error' | 'warning' | 'info';

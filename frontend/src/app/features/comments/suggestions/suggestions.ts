@@ -1,21 +1,21 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
-import { CommentsComponent } from '../comments/comments';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
+import { Comments } from '../comments/comments';
 
 @Component({
     selector: 'app-suggestions',
     templateUrl: './suggestions.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./suggestions.css'],
-    imports: [CommentsComponent]
+    imports: [Comments]
 })
-export class SuggestionsComponent implements OnInit {
+export class Suggestions implements OnInit {
   currentUser: any = null;
 
   constructor(
-    private authService: AuthService,
-    private toastService: ToastService
+    private authService: AuthSession,
+    private toastService: Toaster
   ) {}
 
   ngOnInit(): void {

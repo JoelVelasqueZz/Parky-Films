@@ -4,7 +4,7 @@ import { ActivatedRouteSnapshot,Router } from '@angular/router';
 import { Observable,BehaviorSubject,of,throwError } from 'rxjs';
 import { map,catchError,tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { ToastService } from '../../shared/toast/toaster';
+import { Toaster } from '../../shared/toast/toaster';
 
 /** Motivo que dio el servidor al rechazar una petición */
 export function motivoDelRechazo(error: any, porDefecto: string): string {
@@ -19,7 +19,7 @@ export function motivoDelRechazo(error: any, porDefecto: string): string {
 @Injectable({
   providedIn: 'root'
 })
-export class AuthService {
+export class AuthSession {
   private readonly API_URL = environment.apiUrl;
 
   public isAuthenticated: boolean = false;
@@ -34,7 +34,7 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private toastService: ToastService
+    private toastService: Toaster
   ) {
     this.loadAuthFromStorage();
     // Los datos guardados pueden haber cambiado: se confirman con el servidor al abrir la app

@@ -1,9 +1,9 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService,Usuario } from '../../../core/auth/auth-session';
-import { UserService,PeliculaFavorita } from '../user-api';
-import { ToastService } from '../../../shared/toast/toaster';
-import { ViajaPosterDirective, PosterDirective } from '../../../shared/poster';
+import { AuthSession,Usuario } from '../../../core/auth/auth-session';
+import { UserApi,PeliculaFavorita } from '../user-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { DecimalPipe } from '@angular/common';
 
 @Component({
@@ -11,9 +11,9 @@ import { DecimalPipe } from '@angular/common';
     templateUrl: './favorites.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./favorites.css'],
-    imports: [RouterLink, ViajaPosterDirective, PosterDirective, DecimalPipe]
+    imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
-export class FavoritesComponent implements OnInit {
+export class Favorites implements OnInit {
   currentUser: Usuario | null = null;
   favoritas: PeliculaFavorita[] = [];
   loading: boolean = true;
@@ -28,10 +28,10 @@ export class FavoritesComponent implements OnInit {
   vistaActual: 'grid' | 'list' = 'grid';
 
   constructor(
-    public authService: AuthService,
-    private userService: UserService,
+    public authService: AuthSession,
+    private userService: UserApi,
     private router: Router,
-    private toastService: ToastService
+    private toastService: Toaster
   ) {}
 
   ngOnInit(): void {

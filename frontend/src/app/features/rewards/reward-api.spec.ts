@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { RewardsService } from './reward-api';
+import { RewardApi } from './reward-api';
 
-describe('RewardsService', () => {
-  let service: RewardsService;
+describe('RewardApi', () => {
+  let service: RewardApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(RewardsService);
+    service = TestBed.inject(RewardApi);
   });
 
   it('should be created', () => {

@@ -1,14 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { AuthService } from './auth-session';
-import { ToastService } from '../../shared/toast/toaster';
+import { AuthSession } from './auth-session';
+import { Toaster } from '../../shared/toast/toaster';
 
 /** Deja pasar solo con sesión. Sin ella, recuerda la página pedida y lleva al login */
 export const authGuard: CanActivateFn = (_route, state) => {
-  const auth = inject(AuthService);
+  const auth = inject(AuthSession);
   const router = inject(Router);
-  const toast = inject(ToastService);
+  const toast = inject(Toaster);
 
   auth.restoreSessionIfNeeded();
   if (auth.isLoggedIn()) return true;

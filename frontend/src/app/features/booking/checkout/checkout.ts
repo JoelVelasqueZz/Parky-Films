@@ -1,14 +1,14 @@
-import { TarifasService } from '../pricing';
+import { Pricing } from '../pricing';
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { CartService,CartItem } from '../cart-store';
-import { OrderService,CheckoutData,PaymentData } from '../order-api';
-import { PointsService } from '../../rewards/points-api';
-import { ToastService } from '../../../shared/toast/toaster';
-import { EmailService } from '../ticket-email';
-import { PaypalSimulationService,PayPalResult } from '../paypal-simulator';
-import { AuthService } from '../../../core/auth/auth-session';
+import { CartStore,CartItem } from '../cart-store';
+import { OrderApi,CheckoutData,PaymentData } from '../order-api';
+import { PointsApi } from '../../rewards/points-api';
+import { Toaster } from '../../../shared/toast/toaster';
+import { TicketEmail } from '../ticket-email';
+import { PaypalSimulator,PayPalResult } from '../paypal-simulator';
+import { AuthSession } from '../../../core/auth/auth-session';
 import { environment } from '../../../../environments/environment';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SlicePipe, CurrencyPipe } from '@angular/common';
@@ -20,7 +20,7 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
     styleUrls: ['./checkout.css'],
     imports: [RouterLink, ReactiveFormsModule, FormsModule, SlicePipe, CurrencyPipe]
 })
-export class CheckoutComponent implements OnInit {
+export class Checkout implements OnInit {
   cartItems: CartItem[] = [];
   procesandoPago: boolean = false;
   inicializandoCheckout: boolean = true;
@@ -61,16 +61,16 @@ export class CheckoutComponent implements OnInit {
   aplicandoPuntos: boolean = false;
 
   constructor(
-    private cartService: CartService,
-    private orderService: OrderService,
-    private pointsService: PointsService,
+    private cartService: CartStore,
+    private orderService: OrderApi,
+    private pointsService: PointsApi,
     private router: Router,
-    private toastService: ToastService,
-    private emailService: EmailService,
-    private paypalService: PaypalSimulationService,
-    public authService: AuthService,
+    private toastService: Toaster,
+    private emailService: TicketEmail,
+    private paypalService: PaypalSimulator,
+    public authService: AuthSession,
     private http: HttpClient,
-    private tarifasService: TarifasService
+    private tarifasService: Pricing
   ) {}
 
   ngOnInit(): void {

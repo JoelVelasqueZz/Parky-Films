@@ -1,17 +1,17 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService,Usuario } from '../../../core/auth/auth-session';
-import { UserService,HistorialItem,HistoryOptions } from '../user-api';
-import { ToastService } from '../../../shared/toast/toaster';
+import { AuthSession,Usuario } from '../../../core/auth/auth-session';
+import { UserApi,HistorialItem,HistoryOptions } from '../user-api';
+import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
-    selector: 'app-history',
+    selector: 'app-activity-history',
     templateUrl: './activity-history.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./activity-history.css'],
     imports: [RouterLink]
 })
-export class HistoryComponent implements OnInit {
+export class ActivityHistory implements OnInit {
   currentUser: Usuario | null = null;
   historial: HistorialItem[] = [];
   loading: boolean = true;
@@ -24,10 +24,10 @@ export class HistoryComponent implements OnInit {
   hasMore: boolean = false;
 
   constructor(
-    public authService: AuthService,
-    private userService: UserService,
+    public authService: AuthSession,
+    private userService: UserApi,
     private router: Router,
-    private toastService: ToastService
+    private toastService: Toaster
   ) {}
 
   ngOnInit(): void {

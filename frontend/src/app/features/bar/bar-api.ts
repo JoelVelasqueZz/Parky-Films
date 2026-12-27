@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject,Observable,throwError } from 'rxjs';
 import { map,catchError } from 'rxjs/operators';
-import { AuthService } from '../../core/auth/auth-session';
-import { ToastService } from '../../shared/toast/toaster';
+import { AuthSession } from '../../core/auth/auth-session';
+import { Toaster } from '../../shared/toast/toaster';
 import { environment } from '../../../environments/environment';
 
 // ==================== INTERFACES (mantener todas las existentes) ====================
@@ -71,7 +71,7 @@ export interface ProductoCreateRequest {
 @Injectable({
   providedIn: 'root'
 })
-export class BarService {
+export class BarApi {
   private readonly API_URL = `${environment.apiUrl}/bar`;
   
   // Cache local
@@ -85,8 +85,8 @@ export class BarService {
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService,
-    private toastService: ToastService
+    private authService: AuthSession,
+    private toastService: Toaster
   ) {
     this.cargarProductosIniciales();
   }

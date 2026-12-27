@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../testing/test-providers';
-import { MovieService } from './movie-api';
+import { MovieApi } from './movie-api';
 
-describe('MovieService', () => {
-  let service: MovieService;
+describe('MovieApi', () => {
+  let service: MovieApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule(appTestingModule);
-    service = TestBed.inject(MovieService);
+    service = TestBed.inject(MovieApi);
   });
 
   it('should be created', () => {

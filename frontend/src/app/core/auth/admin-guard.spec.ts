@@ -4,12 +4,12 @@ import { ActivatedRouteSnapshot,Router,RouterStateSnapshot } from '@angular/rout
 
 import { Observable,firstValueFrom,of } from 'rxjs';
 
-import { AuthService } from './auth-session';
-import { ToastService } from '../../shared/toast/toaster';
+import { AuthSession } from './auth-session';
+import { Toaster } from '../../shared/toast/toaster';
 import { adminGuard } from './admin-guard';
 
 describe('adminGuard', () => {
-  let auth: Record<keyof Pick<AuthService, 'restoreSessionIfNeeded' | 'isLoggedIn' | 'isAdmin' | 'verifyToken'>, Mock>;
+  let auth: Record<keyof Pick<AuthSession, 'restoreSessionIfNeeded' | 'isLoggedIn' | 'isAdmin' | 'verifyToken'>, Mock>;
   let router: Record<keyof Pick<Router, 'navigate'>, Mock>;
   const enter = () =>
     TestBed.runInInjectionContext(() => adminGuard({} as ActivatedRouteSnapshot, { url: '/admin' } as RouterStateSnapshot));
@@ -20,9 +20,9 @@ describe('adminGuard', () => {
     router = { navigate: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: auth },
+        { provide: AuthSession, useValue: auth },
         { provide: Router, useValue: router },
-        { provide: ToastService, useValue: { showWarning: vi.fn(), showError: vi.fn() } }
+        { provide: Toaster, useValue: { showWarning: vi.fn(), showError: vi.fn() } }
       ]
     });
   });

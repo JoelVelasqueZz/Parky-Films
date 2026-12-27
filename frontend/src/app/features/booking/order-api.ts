@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
 @Injectable({
   providedIn: 'root'
 })
-export class OrderService {
+export class OrderApi {
   private readonly API_URL = `${environment.apiUrl}/orders`;
 
   constructor(

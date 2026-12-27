@@ -23,7 +23,7 @@ export interface TotalesCalculados {
  * Se muestran valores por defecto hasta que responde el servidor; después el cliente usa los reales.
  */
 @Injectable({ providedIn: 'root' })
-export class TarifasService {
+export class Pricing {
   private _tarifas: Tarifas = {
     impuesto_porcentaje: 8,
     cargo_servicio_porcentaje: 5,

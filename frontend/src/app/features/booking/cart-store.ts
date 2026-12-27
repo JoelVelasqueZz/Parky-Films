@@ -8,7 +8,7 @@ import { ProductoBar,TamañoProducto,ExtraProducto } from '../bar/bar-api';
 @Injectable({
   providedIn: 'root'
 })
-export class CartService {
+export class CartStore {
   private cartItems: CartItem[] = [];
   private cartSubject = new BehaviorSubject<CartItem[]>([]);
   public cart$ = this.cartSubject.asObservable();

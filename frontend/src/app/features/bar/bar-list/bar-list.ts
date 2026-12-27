@@ -1,13 +1,13 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router,ActivatedRoute } from '@angular/router';
-import { ProductoBar,BarService } from '../bar-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
-import { CartService } from '../../booking/cart-store';
+import { ProductoBar,BarApi } from '../bar-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
+import { CartStore } from '../../booking/cart-store';
 import { Subscription } from 'rxjs';
-import { TonoDirective } from '../../../shared/poster-tint';
-import { PosterDirective } from '../../../shared/poster';
-import { AlCarritoDirective, SaltoDirective } from '../../../shared/motion';
+import { PosterTint } from '../../../shared/poster-tint';
+import { ImageFallback } from '../../../shared/poster';
+import { FlyToCart, Hop } from '../../../shared/motion';
 import { CurrencyPipe } from '@angular/common';
 
 interface GrupoBar { titulo: string; combos: boolean; productos: ProductoBar[]; }
@@ -25,9 +25,9 @@ const SECCIONES: [string, string[]][] = [
     templateUrl: './bar-list.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './bar-list.css',
-    imports: [TonoDirective, PosterDirective, AlCarritoDirective, SaltoDirective, CurrencyPipe]
+    imports: [PosterTint, ImageFallback, FlyToCart, Hop, CurrencyPipe]
 })
-export class BarListComponent implements OnInit, OnDestroy {
+export class BarList implements OnInit, OnDestroy {
   productos: ProductoBar[] = [];
   productosOriginales: ProductoBar[] = [];
   productosFiltrados: ProductoBar[] = [];
@@ -44,12 +44,12 @@ export class BarListComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   constructor(
-    private barService: BarService,
+    private barService: BarApi,
     private router: Router,
     private route: ActivatedRoute,
-    public authService: AuthService,
-    private toastService: ToastService,
-    public cartService: CartService
+    public authService: AuthSession,
+    private toastService: Toaster,
+    public cartService: CartStore
   ) {}
 
   ngOnInit(): void {

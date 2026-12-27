@@ -1,21 +1,21 @@
 import { Component,OnInit,ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieService,ProximoEstreno } from '../movie-api';
+import { MovieApi,ProximoEstreno } from '../movie-api';
 import { DomSanitizer,SafeResourceUrl } from '@angular/platform-browser';
-import { AuthService } from '../../../core/auth/auth-session';
+import { AuthSession } from '../../../core/auth/auth-session';
 import { diasHasta,soloDia } from '../../../shared/dates';
-import { ToastService } from '../../../shared/toast/toaster';
-import { TonoDirective } from '../../../shared/poster-tint';
-import { PosterDirective } from '../../../shared/poster';
+import { Toaster } from '../../../shared/toast/toaster';
+import { PosterTint } from '../../../shared/poster-tint';
+import { ImageFallback } from '../../../shared/poster';
 
 @Component({
     selector: 'app-coming-soon-detail',
     templateUrl: './coming-soon-detail.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./coming-soon-detail.css'],
-    imports: [TonoDirective, PosterDirective, RouterLink]
+    imports: [PosterTint, ImageFallback, RouterLink]
 })
-export class ComingSoonDetailComponent implements OnInit {
+export class ComingSoonDetail implements OnInit {
   
   estreno: ProximoEstreno | null = null;
   trailerUrl: SafeResourceUrl = '';
@@ -25,10 +25,10 @@ export class ComingSoonDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private movieService: MovieService,
+    private movieService: MovieApi,
     private sanitizer: DomSanitizer,
-    public authService: AuthService,
-    private toastService: ToastService
+    public authService: AuthSession,
+    private toastService: Toaster
   ) {}
 
   ngOnInit(): void {

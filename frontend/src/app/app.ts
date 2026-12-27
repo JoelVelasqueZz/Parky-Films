@@ -1,15 +1,15 @@
 import { Component,ChangeDetectionStrategy } from '@angular/core';
-import { NavbarComponent } from './core/layout/navbar/navbar';
+import { Navbar } from './core/layout/navbar/navbar';
 import { RouterOutlet } from '@angular/router';
-import { ToastComponent } from './shared/toast/toast';
-import { FooterComponent } from './core/layout/footer/footer';
+import { Toast } from './shared/toast/toast';
+import { Footer } from './core/layout/footer/footer';
 
 @Component({
     selector: 'app-root',
     templateUrl: './app.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './app.css',
-    imports: [NavbarComponent, RouterOutlet, ToastComponent, FooterComponent]
+    imports: [Navbar, RouterOutlet, Toast, Footer]
 })
-export class AppComponent {
+export class App {
 }

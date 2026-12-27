@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 @Injectable({
   providedIn: 'root'
 })
-export class PaypalSimulationService {
+export class PaypalSimulator {
   //  MÉTODO PRINCIPAL - simulatePayPalRedirect
   simulatePayPalRedirect(orderData: any): Promise<PayPalResult> {
     return new Promise((resolve, reject) => {

@@ -3,27 +3,27 @@ import { HttpTestingController } from '@angular/common/http/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
 import { environment } from '../../../../environments/environment';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
-import { AdminUsersComponent } from './admin-users';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
+import { AdminUsers } from './admin-users';
 
 const API = environment.apiUrl;
 const ana = { id: 2, nombre: 'Ana', email: 'ana@cine.test', role: 'cliente', avatar: '', is_active: true };
 const luis = { id: 3, nombre: 'Luis', email: 'luis@cine.test', role: 'cliente', avatar: '', is_active: false };
 
-describe('AdminUsersComponent', () => {
-  let component: AdminUsersComponent;
-  let fixture: ComponentFixture<AdminUsersComponent>;
+describe('AdminUsers', () => {
+  let component: AdminUsers;
+  let fixture: ComponentFixture<AdminUsers>;
   let servidor: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    vi.spyOn(TestBed.inject(AuthService), 'isAdmin').mockReturnValue(true);
+    vi.spyOn(TestBed.inject(AuthSession), 'isAdmin').mockReturnValue(true);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     servidor = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(AdminUsersComponent);
+    fixture = TestBed.createComponent(AdminUsers);
     component = fixture.componentInstance;
     fixture.detectChanges();
     servidor.expectOne(`${API}/users`).flush({ success: true, data: [ana, luis] });
@@ -61,7 +61,7 @@ describe('AdminUsersComponent', () => {
   });
 
   it('en las acciones masivas cuenta solo los que cambiaron y dice por qué falló el resto', () => {
-    const toast = TestBed.inject(ToastService);
+    const toast = TestBed.inject(Toaster);
     const exito = vi.spyOn(toast, 'showSuccess').mockReturnValue(undefined);
     const error = vi.spyOn(toast, 'showError').mockReturnValue(undefined);
     component.selectedUsers = [2, 3];

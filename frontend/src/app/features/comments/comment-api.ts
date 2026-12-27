@@ -77,7 +77,7 @@ export interface ApiResponse<T> {
 @Injectable({
   providedIn: 'root'
 })
-export class CommentService {
+export class CommentApi {
   private apiUrl = `${environment.apiUrl}/comments`;
 
   constructor(private http: HttpClient) {}

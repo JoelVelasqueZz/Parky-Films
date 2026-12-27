@@ -1,9 +1,9 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router,ActivatedRoute } from '@angular/router';
 import { Pelicula } from '../../movies/movie-api';
-import { AdminService } from '../admin-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { AdminApi } from '../admin-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -18,7 +18,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
     styleUrls: ['./admin-movies.css'],
     imports: [NgClass, ReactiveFormsModule, FormsModule]
 })
-export class AdminMoviesComponent implements OnInit, OnDestroy {
+export class AdminMovies implements OnInit, OnDestroy {
   peliculas: Pelicula[] = [];
   peliculasFiltradas: Pelicula[] = [];
   maxAnio = new Date().getFullYear() + 5;
@@ -69,9 +69,9 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   constructor(
-    private adminService: AdminService,
-    private authService: AuthService,
-    private toastService: ToastService,
+    private adminService: AdminApi,
+    private authService: AuthSession,
+    private toastService: Toaster,
     private router: Router,
     private route: ActivatedRoute
   ) {}
@@ -105,7 +105,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
     this.cargando = true;
     this.connectionStatus = 'connected';
     
-    //   Usar AdminService con Observables
+    //   Usar AdminApi con Observables
     this.adminService.getAllPeliculas().subscribe(
       peliculas => {
         this.peliculas = peliculas.map((pelicula, index) => ({ 
@@ -231,7 +231,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
   }
 
   private crearPelicula(): void {
-    //   Usar AdminService Observable
+    //   Usar AdminApi Observable
     this.adminService.createPelicula(this.peliculaForm as Omit<Pelicula, 'idx' | 'id'>).subscribe(
       success => {
         this.procesando = false;
@@ -269,7 +269,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
       return;
     }
     
-    //   Usar AdminService Observable
+    //   Usar AdminApi Observable
     this.adminService.updatePelicula(peliculaId, this.peliculaForm).subscribe(
       success => {
         this.procesando = false;
@@ -323,7 +323,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
         return;
       }
       
-      //   Usar AdminService Observable
+      //   Usar AdminApi Observable
       this.adminService.deletePelicula(peliculaId).subscribe(
         success => {
           this.procesando = false;

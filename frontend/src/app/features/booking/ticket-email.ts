@@ -9,7 +9,7 @@ declare var emailjs: any;
 @Injectable({
   providedIn: 'root'
 })
-export class EmailService {
+export class TicketEmail {
   // Claves de EmailJS: se definen en src/environments (vacías en el repositorio)
   private readonly SERVICE_ID = environment.emailjs.serviceId;
   private readonly TEMPLATE_ID = environment.emailjs.templateId;

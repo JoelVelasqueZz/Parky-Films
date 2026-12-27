@@ -2,7 +2,7 @@ import { Directive,ElementRef,HostListener } from '@angular/core';
 
 /** Si un póster o una foto no carga, muestra la marca en vez del icono de imagen rota. */
 @Directive({ selector: 'img.poster, img[appImagen]' })
-export class PosterDirective {
+export class ImageFallback {
   constructor(private el: ElementRef<HTMLImageElement>) {}
 
   @HostListener('error')
@@ -25,7 +25,7 @@ export class PosterDirective {
  * (la ficha usa el mismo view-transition-name). Sin soporte del navegador no pasa nada.
  */
 @Directive({ selector: '[appViajaPoster]' })
-export class ViajaPosterDirective {
+export class PosterTransition {
   constructor(private el: ElementRef<HTMLElement>) {}
 
   @HostListener('click')

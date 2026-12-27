@@ -3,14 +3,14 @@ import { inject } from '@angular/core';
 import { tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { AuthService } from './auth-session';
+import { AuthSession } from './auth-session';
 
 /** Respuestas 401 que significan que la sesión ya no vale. Una contraseña equivocada también es 401, pero no lleva código */
 const SESION_TERMINADA = ['INVALID_TOKEN', 'SESSION_CLOSED'];
 
 /** Añade el token a las peticiones de la API, y solo a ellas */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const auth = inject(AuthService);
+  const auth = inject(AuthSession);
   const token = auth.getToken();
   if (!token || !req.url.startsWith(`${environment.apiUrl}/`)) return next(req);
 

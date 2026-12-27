@@ -1,17 +1,17 @@
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
-import { HistoryComponent } from './activity-history';
+import { ActivityHistory } from './activity-history';
 
-describe('HistoryComponent', () => {
-  let component: HistoryComponent;
-  let fixture: ComponentFixture<HistoryComponent>;
+describe('ActivityHistory', () => {
+  let component: ActivityHistory;
+  let fixture: ComponentFixture<ActivityHistory>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(HistoryComponent);
+    fixture = TestBed.createComponent(ActivityHistory);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

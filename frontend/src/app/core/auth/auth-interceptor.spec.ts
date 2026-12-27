@@ -6,8 +6,8 @@ import { Router } from '@angular/router';
 
 import { appTestingModule } from '../../../testing/test-providers';
 import { environment } from '../../../environments/environment';
-import { AuthService } from './auth-session';
-import { PointsService } from '../../features/rewards/points-api';
+import { AuthSession } from './auth-session';
+import { PointsApi } from '../../features/rewards/points-api';
 
 const API = environment.apiUrl;
 const usuario = { id: 1, nombre: 'Ana', email: 'ana@cine.test', role: 'cliente', avatar: '' };
@@ -15,7 +15,7 @@ const usuario = { id: 1, nombre: 'Ana', email: 'ana@cine.test', role: 'cliente',
 describe('Sesión en el navegador', () => {
   let http: HttpClient;
   let servidor: HttpTestingController;
-  let auth: AuthService;
+  let auth: AuthSession;
   let navegar: Mock;
 
   const entrar = (token: string) => {
@@ -31,7 +31,7 @@ describe('Sesión en el navegador', () => {
     TestBed.configureTestingModule(appTestingModule);
     http = TestBed.inject(HttpClient);
     servidor = TestBed.inject(HttpTestingController);
-    auth = TestBed.inject(AuthService);
+    auth = TestBed.inject(AuthSession);
     navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     entrar('uno');
   });
@@ -57,7 +57,7 @@ describe('Sesión en el navegador', () => {
   });
 
   it('al vencer la sesión recuerda la página, aunque fallen varias peticiones', () => {
-    TestBed.inject(PointsService).getUserPoints().subscribe();
+    TestBed.inject(PointsApi).getUserPoints().subscribe();
     http.get(`${API}/rewards`).subscribe({ error: () => {} });
     servidor.match(`${API}/points`).forEach((p) => p.flush({ code: 'SESSION_CLOSED' }, terminada));
     servidor.expectOne(`${API}/rewards`).flush({ code: 'SESSION_CLOSED' }, terminada);

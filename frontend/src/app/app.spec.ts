@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../testing/test-providers';
-import { AppComponent } from './app';
+import { App } from './app';
 
-describe('AppComponent', () => {
+describe('App', () => {
   it('muestra el menú, el contenido, los avisos y el pie', async () => {
     await TestBed.configureTestingModule(appTestingModule).compileComponents();
-    const fixture = TestBed.createComponent(AppComponent);
+    const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
     const page = fixture.nativeElement as HTMLElement;

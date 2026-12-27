@@ -37,7 +37,7 @@
         </div>
         @if (showFunctionAdmin) {
           <div class="mt-3">
-            <app-function-admin [peliculaId]="peliculaId" (funcionesChanged)="refreshFuncionesCount()"></app-function-admin>
+            <app-admin-showtimes [peliculaId]="peliculaId" (funcionesChanged)="refreshFuncionesCount()"></app-admin-showtimes>
           </div>
         }
       </section>

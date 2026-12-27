@@ -1,12 +1,12 @@
 import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { AuthService } from '../../../core/auth/auth-session';
-import { PointsService } from '../points-api';
-import { RewardsService,Reward,RedemptionCode } from '../reward-api';
-import { ToastService } from '../../../shared/toast/toaster';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { PointsApi } from '../points-api';
+import { RewardApi,Reward,RedemptionCode } from '../reward-api';
+import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { AlVerDirective } from '../../../shared/motion';
+import { RevealOnView } from '../../../shared/motion';
 import { DecimalPipe, CurrencyPipe } from '@angular/common';
 
 @Component({
@@ -14,9 +14,9 @@ import { DecimalPipe, CurrencyPipe } from '@angular/common';
     templateUrl: './rewards.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./rewards.css'],
-    imports: [ReactiveFormsModule, FormsModule, AlVerDirective, DecimalPipe, CurrencyPipe]
+    imports: [ReactiveFormsModule, FormsModule, RevealOnView, DecimalPipe, CurrencyPipe]
 })
-export class RewardsComponent implements OnInit, OnDestroy {
+export class Rewards implements OnInit, OnDestroy {
   // Estados del componente
   cargando: boolean = true;
   canjeando: boolean = false;
@@ -49,10 +49,10 @@ export class RewardsComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   constructor(
-    public authService: AuthService,
-    private pointsService: PointsService,
-    private rewardsService: RewardsService,
-    private toastService: ToastService,
+    public authService: AuthSession,
+    private pointsService: PointsApi,
+    private rewardsService: RewardApi,
+    private toastService: Toaster,
     private router: Router
   ) {}
 

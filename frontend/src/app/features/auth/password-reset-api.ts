@@ -7,7 +7,7 @@ import { environment } from '../../../environments/environment';
 @Injectable({
   providedIn: 'root'
 })
-export class PasswordResetService {
+export class PasswordResetApi {
   //  API Configuration
   private readonly API_URL = environment.apiUrl;
 

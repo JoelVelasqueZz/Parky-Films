@@ -4,9 +4,9 @@ import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { ProductoBar,BarService,ProductoCreateRequest } from '../../bar/bar-api';
-import { AuthService } from '../../../core/auth/auth-session';
-import { ToastService } from '../../../shared/toast/toaster';
+import { ProductoBar,BarApi,ProductoCreateRequest } from '../../bar/bar-api';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass, SlicePipe } from '@angular/common';
 
@@ -17,7 +17,7 @@ import { NgClass, SlicePipe } from '@angular/common';
     styleUrl: './admin-bar.css',
     imports: [ReactiveFormsModule, FormsModule, NgClass, SlicePipe]
 })
-export class AdminBarComponent implements OnInit, OnDestroy {
+export class AdminBar implements OnInit, OnDestroy {
   // ==================== PROPIEDADES DE IMAGEN ====================
   imageLoaded = false;
   imageError = false;
@@ -68,9 +68,9 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   ];
 
   constructor(
-    private barService: BarService,
-    private authService: AuthService,
-    private toastService: ToastService,
+    private barService: BarApi,
+    private authService: AuthSession,
+    private toastService: Toaster,
     private router: Router,
     private route: ActivatedRoute
   ) {}

@@ -1,17 +1,17 @@
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
-import { SeatSelectionComponent } from './seat-selection';
+import { SeatSelection } from './seat-selection';
 
-describe('SeatSelectionComponent', () => {
-  let component: SeatSelectionComponent;
-  let fixture: ComponentFixture<SeatSelectionComponent>;
+describe('SeatSelection', () => {
+  let component: SeatSelection;
+  let fixture: ComponentFixture<SeatSelection>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(SeatSelectionComponent);
+    fixture = TestBed.createComponent(SeatSelection);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

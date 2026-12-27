@@ -5,14 +5,14 @@ import { Router } from '@angular/router';
 
 import { appTestingModule } from '../../../../testing/test-providers';
 import { environment } from '../../../../environments/environment';
-import { AuthService } from '../../../core/auth/auth-session';
-import { OAuthCallbackComponent } from './oauth-callback';
+import { AuthSession } from '../../../core/auth/auth-session';
+import { OAuthCallback } from './oauth-callback';
 
 const user = { id: 1, nombre: 'Ana', email: 'ana@gmail.com', role: 'cliente', avatar: '' };
 
-describe('OAuthCallbackComponent', () => {
-  let component: OAuthCallbackComponent;
-  let fixture: ComponentFixture<OAuthCallbackComponent>;
+describe('OAuthCallback', () => {
+  let component: OAuthCallback;
+  let fixture: ComponentFixture<OAuthCallback>;
   let peticion: TestRequest;
   let navegar: Mock;
   const texto = () => { fixture.detectChanges(); return fixture.nativeElement.textContent; };
@@ -23,7 +23,7 @@ describe('OAuthCallbackComponent', () => {
     .compileComponents();
 
     navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    fixture = TestBed.createComponent(OAuthCallbackComponent);
+    fixture = TestBed.createComponent(OAuthCallback);
     component = fixture.componentInstance;
     fixture.detectChanges();
     peticion = TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/auth/oauth/complete`);
@@ -38,7 +38,7 @@ describe('OAuthCallbackComponent', () => {
     localStorage.setItem('redirectUrl', '/order-history');
     expect(peticion.request.withCredentials).toBe(true);
     peticion.flush({ data: { token: 'uno', user, contrasenaAnulada: false } });
-    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(true);
+    expect(TestBed.inject(AuthSession).isLoggedIn()).toBe(true);
     expect(navegar).toHaveBeenCalledTimes(1);
     expect(navegar).toHaveBeenCalledWith('/order-history');
   });
@@ -55,6 +55,6 @@ describe('OAuthCallbackComponent', () => {
   it('si no se puede completar, lo explica y ofrece volver al login', () => {
     peticion.flush({ error: 'No se pudo completar' }, { status: 401, statusText: 'Unauthorized' });
     expect(texto()).toContain('No se pudo completar');
-    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(false);
+    expect(TestBed.inject(AuthSession).isLoggedIn()).toBe(false);
   });
 });
