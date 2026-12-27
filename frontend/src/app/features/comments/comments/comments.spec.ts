@@ -21,15 +21,9 @@ describe('Comments', () => {
 
   it('pinta cinco estrellas en el promedio, sin repetirlas', () => {
     component.estadisticas = {
-      total_comentarios: 1,
-      puntuacion_promedio: 4,
-      distribucion_puntuaciones: {
-        '5_estrellas': 0,
-        '4_estrellas': 1,
-        '3_estrellas': 0,
-        '2_estrellas': 0,
-        '1_estrella': 0
-      }
+      totalComentarios: 1,
+      puntuacionPromedio: 4,
+      distribucionPuntuaciones: { estrellas5: 0, estrellas4: 1, estrellas3: 0, estrellas2: 0, estrellas1: 0 }
     } as any;
     fixture.detectChanges();
     fixture.detectChanges();
@@ -43,9 +37,9 @@ describe('Comments', () => {
         id: 1,
         titulo: '',
         contenido: 'Buena',
-        usuario_nombre: 'Ana',
-        fecha_creacion: '2026-01-01T10:00:00Z',
-        fecha_actualizacion: '2026-01-02T10:00:00Z'
+        usuarioNombre: 'Ana',
+        fechaCreacion: '2026-01-01T10:00:00Z',
+        fechaActualizacion: '2026-01-02T10:00:00Z'
       }
     ] as any;
     fixture.detectChanges();

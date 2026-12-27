@@ -1,26 +1,26 @@
 <div class="comentarios">
   <!-- Resumen de valoraciones (solo películas) -->
-  @if (tipo === 'pelicula' && estadisticas && estadisticas.total_comentarios > 0) {
+  @if (tipo === 'pelicula' && estadisticas && estadisticas.totalComentarios > 0) {
     <div class="resumen">
       <div>
-        <p class="nota-media">{{ estadisticas.puntuacion_promedio || 0 }}</p>
+        <p class="nota-media">{{ estadisticas.puntuacionPromedio || 0 }}</p>
         <p class="estrellas" aria-hidden="true">
-          @for (star of getStars(estadisticas.puntuacion_promedio || 0); track $index) {
+          @for (star of getStars(estadisticas.puntuacionPromedio || 0); track $index) {
             <i class="fas fa-star" [class.on]="star.filled"></i>
           }
         </p>
         <p class="tenue">
-          {{ estadisticas.total_comentarios }} {{ estadisticas.total_comentarios === 1 ? 'reseña' : 'reseñas' }}
+          {{ estadisticas.totalComentarios }} {{ estadisticas.totalComentarios === 1 ? 'reseña' : 'reseñas' }}
         </p>
       </div>
       <div class="reparto">
         @for (
           item of [
-            { stars: 5, count: estadisticas.distribucion_puntuaciones['5_estrellas'] },
-            { stars: 4, count: estadisticas.distribucion_puntuaciones['4_estrellas'] },
-            { stars: 3, count: estadisticas.distribucion_puntuaciones['3_estrellas'] },
-            { stars: 2, count: estadisticas.distribucion_puntuaciones['2_estrellas'] },
-            { stars: 1, count: estadisticas.distribucion_puntuaciones['1_estrella'] }
+            { stars: 5, count: estadisticas.distribucionPuntuaciones.estrellas5 },
+            { stars: 4, count: estadisticas.distribucionPuntuaciones.estrellas4 },
+            { stars: 3, count: estadisticas.distribucionPuntuaciones.estrellas3 },
+            { stars: 2, count: estadisticas.distribucionPuntuaciones.estrellas2 },
+            { stars: 1, count: estadisticas.distribucionPuntuaciones.estrellas1 }
           ];
           track item
         ) {
@@ -29,7 +29,7 @@
             <div class="pista" appAlVer>
               <i
                 [style.width.%]="
-                  estadisticas.total_comentarios > 0 ? (item.count / estadisticas.total_comentarios) * 100 : 0
+                  estadisticas.totalComentarios > 0 ? (item.count / estadisticas.totalComentarios) * 100 : 0
                 "
               ></i>
             </div>
@@ -148,17 +148,17 @@
     <article class="comentario">
       @if (editingComment?.id !== comentario.id) {
         <header>
-          @if (comentario.usuario_avatar) {
-            <img class="avatar" [src]="comentario.usuario_avatar" alt="" />
+          @if (comentario.usuarioAvatar) {
+            <img class="avatar" [src]="comentario.usuarioAvatar" alt="" />
           }
-          @if (!comentario.usuario_avatar) {
-            <span class="avatar" aria-hidden="true">{{ (comentario.usuario_nombre || '?').charAt(0) }}</span>
+          @if (!comentario.usuarioAvatar) {
+            <span class="avatar" aria-hidden="true">{{ (comentario.usuarioNombre || '?').charAt(0) }}</span>
           }
           <div>
-            <b>{{ comentario.usuario_nombre }}</b>
+            <b>{{ comentario.usuarioNombre }}</b>
             <small class="tenue"
-              >{{ formatDate(comentario.fecha_creacion)
-              }}{{ comentario.fecha_creacion !== comentario.fecha_actualizacion ? ', editado' : '' }}</small
+              >{{ formatDate(comentario.fechaCreacion)
+              }}{{ comentario.fechaCreacion !== comentario.fechaActualizacion ? ', editado' : '' }}</small
             >
           </div>
           @if (comentario.puntuacion) {
@@ -171,8 +171,8 @@
         </header>
         <h4>{{ comentario.titulo }}</h4>
         <p class="texto">{{ comentario.contenido }}</p>
-        @if (comentario.pelicula_titulo && tipo !== 'pelicula') {
-          <p class="tenue">Sobre {{ comentario.pelicula_titulo }}</p>
+        @if (comentario.peliculaTitulo && tipo !== 'pelicula') {
+          <p class="tenue">Sobre {{ comentario.peliculaTitulo }}</p>
         }
         <div class="acciones">
           <button
@@ -184,7 +184,7 @@
             [attr.aria-pressed]="isReactionActive(comentario, 'like')"
             aria-label="Me gusta"
           >
-            <i class="fas fa-thumbs-up" aria-hidden="true"></i> {{ comentario.total_likes || 0 }}
+            <i class="fas fa-thumbs-up" aria-hidden="true"></i> {{ comentario.totalLikes || 0 }}
           </button>
           <button
             type="button"
@@ -195,12 +195,12 @@
             [attr.aria-pressed]="isReactionActive(comentario, 'dislike')"
             aria-label="No me gusta"
           >
-            <i class="fas fa-thumbs-down" aria-hidden="true"></i> {{ comentario.total_dislikes || 0 }}
+            <i class="fas fa-thumbs-down" aria-hidden="true"></i> {{ comentario.totalDislikes || 0 }}
           </button>
           @if (isAuthenticated()) {
             <button type="button" class="accion" (click)="toggleReplyForm(comentario.id)">Responder</button>
           }
-          @if ((comentario.total_replies || 0) > 0) {
+          @if ((comentario.totalReplies || 0) > 0) {
             <button
               type="button"
               class="accion"
@@ -208,7 +208,7 @@
               [disabled]="loadingReplies[comentario.id]"
               [attr.aria-expanded]="!!repliesVisible[comentario.id]"
             >
-              {{ repliesVisible[comentario.id] ? 'Ocultar' : 'Ver' }} respuestas ({{ comentario.total_replies }})
+              {{ repliesVisible[comentario.id] ? 'Ocultar' : 'Ver' }} respuestas ({{ comentario.totalReplies }})
             </button>
           }
           @if (canEditComment(comentario)) {
@@ -222,7 +222,7 @@
         @if (showReplyForm[comentario.id]) {
           <form class="caja" (ngSubmit)="createReply(comentario.id)" #replyFormRef="ngForm">
             <label class="form-label" [for]="'respuesta-' + comentario.id"
-              >Responder a {{ comentario.usuario_nombre }}</label
+              >Responder a {{ comentario.usuarioNombre }}</label
             >
             <textarea
               class="form-control mb-3"
@@ -260,15 +260,15 @@
             @for (respuesta of repliesData[comentario.id]; track trackByReplyId($index, respuesta)) {
               <div class="respuesta">
                 <header>
-                  @if (respuesta.usuario_avatar) {
-                    <img class="avatar" [src]="respuesta.usuario_avatar" alt="" />
+                  @if (respuesta.usuarioAvatar) {
+                    <img class="avatar" [src]="respuesta.usuarioAvatar" alt="" />
                   }
-                  @if (!respuesta.usuario_avatar) {
-                    <span class="avatar" aria-hidden="true">{{ (respuesta.usuario_nombre || '?').charAt(0) }}</span>
+                  @if (!respuesta.usuarioAvatar) {
+                    <span class="avatar" aria-hidden="true">{{ (respuesta.usuarioNombre || '?').charAt(0) }}</span>
                   }
                   <div>
-                    <b>{{ respuesta.usuario_nombre }}</b><small class="tenue">{{
-                      formatDate(respuesta.fecha_creacion)
+                    <b>{{ respuesta.usuarioNombre }}</b><small class="tenue">{{
+                      formatDate(respuesta.fechaCreacion)
                     }}</small>
                   </div>
                   @if (canEditReply(respuesta)) {

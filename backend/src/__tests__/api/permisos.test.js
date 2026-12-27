@@ -90,7 +90,7 @@ describe('Permisos de la API', () => {
     test('comentario oculto: sus respuestas no se muestran', async () => {
       const id = await e.crearComentario('cliente', 'oculto');
       await e.query("INSERT INTO respuestas_comentarios (comentario_id, usuario_id, contenido) VALUES ($1, $2, 'Respuesta')", [id, e.usuarios.otro.id]);
-      expect((await e.pedir('get', `/comments/${id}/replies`)).body.data.respuestas).toEqual([]);
+      expect((await e.pedir('get', `/comments/${id}/replies`)).body.data).toEqual([]);
     });
   });
 

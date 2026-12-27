@@ -1,382 +1,184 @@
-const db = require('../../shared/db');
+const { one, many } = require('../../shared/db');
 
-class Comment {
-    constructor() {
-        this.tableName = 'comentarios';
-        this.repliesTableName = 'respuestas_comentarios';
-    }
+const AUTHOR = 'u.nombre AS usuario_nombre, u.avatar AS usuario_avatar';
 
-    // ==================== CRUD BÁSICO ====================
-    
-    async create(comentarioData) {
-        const {
-            usuario_id,
-            tipo,
-            pelicula_id,
-            titulo,
-            contenido,
-            puntuacion
-        } = comentarioData;
+const countReactions = (tipo) =>
+  `(SELECT COUNT(*) FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.tipo = '${tipo}')`;
 
-        const query = `
-            INSERT INTO ${this.tableName} 
-            (usuario_id, tipo, pelicula_id, titulo, contenido, puntuacion)
-            VALUES ($1, $2, $3, $4, $5, $6)
-            RETURNING *
-        `;
+const COUNTERS = `${countReactions('like')} AS total_likes, ${countReactions('dislike')} AS total_dislikes,
+  (SELECT COUNT(*) FROM respuestas_comentarios r WHERE r.comentario_id = c.id) AS total_replies`;
 
-        const values = [usuario_id, tipo, pelicula_id, titulo, contenido, puntuacion];
-        const result = await db.query(query, values);
-        return result.rows[0];
-    }
+/** La reacción de quien consulta; `$n` es su id, o null si no hay sesión */
+const userReaction = (n) =>
+  `(SELECT tipo FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.usuario_id = $${n}::int LIMIT 1) AS user_reaction`;
 
-    async findById(id) {
-        const query = `
-            SELECT c.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar,
-                   p.titulo as pelicula_titulo
-            FROM ${this.tableName} c
-            JOIN usuarios u ON c.usuario_id = u.id
-            LEFT JOIN peliculas p ON c.pelicula_id = p.id
-            WHERE c.id = $1
-        `;
-        
-        const result = await db.query(query, [id]);
-        return result.rows[0];
-    }
+const insert = ({ userId, tipo, peliculaId, titulo, contenido, puntuacion }) =>
+  one(
+    `INSERT INTO comentarios (usuario_id, tipo, pelicula_id, titulo, contenido, puntuacion)
+   VALUES ($1, $2, $3, $4, $5, $6)
+   RETURNING *`,
+    [userId, tipo, peliculaId, titulo, contenido, puntuacion]
+  );
 
-    async update(id, usuario_id, updateData) {
-        const { titulo, contenido, puntuacion } = updateData;
-        
-        const query = `
-            UPDATE ${this.tableName} 
-            SET titulo = $1, contenido = $2, puntuacion = $3, 
-                fecha_actualizacion = CURRENT_TIMESTAMP
-            WHERE id = $4 AND usuario_id = $5
-            RETURNING *
-        `;
+const findById = (id) =>
+  one(
+    `SELECT c.*, ${AUTHOR}, p.titulo AS pelicula_titulo
+   FROM comentarios c
+   JOIN usuarios u ON c.usuario_id = u.id
+   LEFT JOIN peliculas p ON c.pelicula_id = p.id
+   WHERE c.id = $1`,
+    [id]
+  );
 
-        const values = [titulo, contenido, puntuacion, id, usuario_id];
-        const result = await db.query(query, values);
-        return result.rows[0];
-    }
+const update = (id, userId, { titulo, contenido, puntuacion }) =>
+  one(
+    `UPDATE comentarios SET titulo = $1, contenido = $2, puntuacion = $3, fecha_actualizacion = CURRENT_TIMESTAMP
+   WHERE id = $4 AND usuario_id = $5
+   RETURNING *`,
+    [titulo, contenido, puntuacion, id, userId]
+  );
 
-    async delete(id, usuario_id) {
-        const query = `
-            DELETE FROM ${this.tableName} 
-            WHERE id = $1 AND usuario_id = $2
-            RETURNING *
-        `;
-        
-        const result = await db.query(query, [id, usuario_id]);
-        return result.rows[0];
-    }
+const remove = (id, userId) =>
+  one('DELETE FROM comentarios WHERE id = $1 AND usuario_id = $2 RETURNING id', [id, userId]);
 
-    // ==================== MÉTODOS DE RESPUESTAS ====================
+const hasReviewed = async (userId, peliculaId) =>
+  Boolean(
+    await one("SELECT 1 FROM comentarios WHERE usuario_id = $1 AND pelicula_id = $2 AND tipo = 'pelicula' LIMIT 1", [
+      userId,
+      peliculaId
+    ])
+  );
 
-    /**
-     *  CREAR RESPUESTA A COMENTARIO
-     */
-    async createReply(replyData) {
-        const { comentario_id, usuario_id, contenido } = replyData;
+const findByMovie = (peliculaId, userId, limit, offset) =>
+  many(
+    `SELECT c.*, ${AUTHOR}, p.titulo AS pelicula_titulo, p.poster AS pelicula_poster, ${COUNTERS}, ${userReaction(4)}
+   FROM comentarios c
+   LEFT JOIN usuarios u ON c.usuario_id = u.id
+   LEFT JOIN peliculas p ON c.pelicula_id = p.id
+   WHERE c.pelicula_id = $1 AND c.estado = 'activo'
+   ORDER BY c.fecha_creacion DESC
+   LIMIT $2 OFFSET $3`,
+    [peliculaId, limit, offset, userId]
+  );
 
-        const query = `
-            INSERT INTO ${this.repliesTableName} 
-            (comentario_id, usuario_id, contenido)
-            VALUES ($1, $2, $3)
-            RETURNING *
-        `;
+const findByUser = (userId, limit, offset) =>
+  many(
+    `SELECT c.*, ${AUTHOR}, p.titulo AS pelicula_titulo, p.poster AS pelicula_poster, ${COUNTERS}, ${userReaction(1)}
+   FROM comentarios c
+   LEFT JOIN usuarios u ON c.usuario_id = u.id
+   LEFT JOIN peliculas p ON c.pelicula_id = p.id
+   WHERE c.usuario_id = $1 AND c.estado = 'activo'
+   ORDER BY c.fecha_creacion DESC
+   LIMIT $2 OFFSET $3`,
+    [userId, limit, offset]
+  );
 
-        const values = [comentario_id, usuario_id, contenido];
-        const result = await db.query(query, values);
-        
-        // Obtener la respuesta con información del usuario
-        const fullReply = await this.getReplyById(result.rows[0].id);
-        return fullReply;
-    }
+/** Sugerencias y comentarios sobre el cine */
+const findFeedback = (userId, limit, offset) =>
+  many(
+    `SELECT c.*, ${AUTHOR}, ${COUNTERS}, ${userReaction(3)}
+   FROM comentarios c
+   LEFT JOIN usuarios u ON c.usuario_id = u.id
+   WHERE c.tipo IN ('sistema', 'sugerencia') AND c.estado = 'activo'
+   ORDER BY c.fecha_creacion DESC
+   LIMIT $1 OFFSET $2`,
+    [limit, offset, userId]
+  );
 
-    /**
-     *  OBTENER RESPUESTA POR ID CON INFORMACIÓN DEL USUARIO
-     */
-    async getReplyById(replyId) {
-        const query = `
-            SELECT r.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar
-            FROM ${this.repliesTableName} r
-            LEFT JOIN usuarios u ON r.usuario_id = u.id
-            WHERE r.id = $1
-        `;
-        
-        const result = await db.query(query, [replyId]);
-        return result.rows[0];
-    }
+/** Número de reseñas, nota media y cuántas hay de cada puntuación */
+const movieStats = (peliculaId) =>
+  one(
+    `SELECT
+     COUNT(*) AS total,
+     COALESCE(ROUND(AVG(puntuacion), 1), 0) AS promedio,
+     ${[5, 4, 3, 2, 1].map((n) => `COUNT(*) FILTER (WHERE puntuacion = ${n}) AS estrellas${n}`).join(', ')}
+   FROM comentarios
+   WHERE pelicula_id = $1 AND estado = 'activo' AND tipo = 'pelicula'`,
+    [peliculaId]
+  );
 
-    /**
-     *  OBTENER RESPUESTAS DE UN COMENTARIO
-     */
-    async getReplies(comentario_id, limit = 10, offset = 0) {
-        const query = `
-            SELECT r.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar
-            FROM ${this.repliesTableName} r
-            LEFT JOIN usuarios u ON r.usuario_id = u.id
-            JOIN comentarios c ON c.id = r.comentario_id AND c.estado = 'activo'
-            WHERE r.comentario_id = $1
-            ORDER BY r.fecha_creacion ASC
-            LIMIT $2 OFFSET $3
-        `;
-        
-        const result = await db.query(query, [comentario_id, limit, offset]);
-        return result.rows;
-    }
+// ==================== RESPUESTAS ====================
 
-    /**
-     *  ELIMINAR RESPUESTA
-     */
-    async deleteReply(replyId, usuario_id) {
-        const query = `
-            DELETE FROM ${this.repliesTableName} 
-            WHERE id = $1 AND usuario_id = $2
-            RETURNING *
-        `;
-        
-        const result = await db.query(query, [replyId, usuario_id]);
-        return result.rows[0];
-    }
+const insertReply = async (comentarioId, userId, contenido) => {
+  const { id } = await one(
+    'INSERT INTO respuestas_comentarios (comentario_id, usuario_id, contenido) VALUES ($1, $2, $3) RETURNING id',
+    [comentarioId, userId, contenido]
+  );
+  return one(
+    `SELECT r.*, ${AUTHOR} FROM respuestas_comentarios r LEFT JOIN usuarios u ON r.usuario_id = u.id WHERE r.id = $1`,
+    [id]
+  );
+};
 
-    /**
-     *  Obtener comentarios de película con reacciones Y respuestas
-     */
-    async getByMovieWithReactionsAndReplies(pelicula_id, usuario_id = null, limit = 20, offset = 0) {
-    //  CONSULTA SQL - CONTEO EXACTO
-    const query = `
-        SELECT 
-            c.*, 
-            u.nombre as usuario_nombre,
-            u.avatar as usuario_avatar,
-            p.titulo as pelicula_titulo, 
-            p.poster as pelicula_poster,
-            -- 🔥 SUBCONSULTAS CORREGIDAS - CAST A INTEGER
-            COALESCE((SELECT COUNT(*)::INTEGER FROM comentarios_reacciones cr 
-                     WHERE cr.comentario_id = c.id AND cr.tipo = 'like'), 0) as total_likes,
-            COALESCE((SELECT COUNT(*)::INTEGER FROM comentarios_reacciones cr 
-                     WHERE cr.comentario_id = c.id AND cr.tipo = 'dislike'), 0) as total_dislikes,
-            COALESCE((SELECT COUNT(*)::INTEGER FROM ${this.repliesTableName} r 
-                     WHERE r.comentario_id = c.id), 0) as total_replies,
-            ${usuario_id ? 
-                `(SELECT tipo FROM comentarios_reacciones cr 
-                  WHERE cr.comentario_id = c.id AND cr.usuario_id = $4 LIMIT 1) as user_reaction` : 
-                'NULL as user_reaction'
-            }
-        FROM ${this.tableName} c
-        LEFT JOIN usuarios u ON c.usuario_id = u.id
-        LEFT JOIN peliculas p ON c.pelicula_id = p.id
-        WHERE c.pelicula_id = $1 AND c.estado = 'activo'
-        ORDER BY c.fecha_creacion DESC
-        LIMIT $2 OFFSET $3
-    `;
-    
-    const params = usuario_id ? [pelicula_id, limit, offset, usuario_id] : [pelicula_id, limit, offset];
-    const result = await db.query(query, params);
-    
-    //  PROCESAR RESULTADOS - ASEGURAR TIPOS CORRECTOS
-    const processedRows = result.rows.map(row => ({
-        ...row,
-        total_likes: parseInt(row.total_likes) || 0,
-        total_dislikes: parseInt(row.total_dislikes) || 0,
-        total_replies: parseInt(row.total_replies) || 0,
-        user_reaction: row.user_reaction || null
-    }));
+/** Solo se ven las respuestas de comentarios activos */
+const findReplies = (comentarioId, limit, offset) =>
+  many(
+    `SELECT r.*, ${AUTHOR}
+   FROM respuestas_comentarios r
+   LEFT JOIN usuarios u ON r.usuario_id = u.id
+   JOIN comentarios c ON c.id = r.comentario_id AND c.estado = 'activo'
+   WHERE r.comentario_id = $1
+   ORDER BY r.fecha_creacion
+   LIMIT $2 OFFSET $3`,
+    [comentarioId, limit, offset]
+  );
 
-    return processedRows;
-}
+const removeReply = (id, userId) =>
+  one('DELETE FROM respuestas_comentarios WHERE id = $1 AND usuario_id = $2 RETURNING id', [id, userId]);
 
-    async getByUserWithReactions(usuario_id, limit = 20, offset = 0) {
-        const query = `
-            SELECT 
-                c.*, 
-                u.nombre as usuario_nombre,
-                u.avatar as usuario_avatar,
-                p.titulo as pelicula_titulo, 
-                p.poster as pelicula_poster,
-                (SELECT COUNT(*) FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.tipo = 'like') as total_likes,
-                (SELECT COUNT(*) FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.tipo = 'dislike') as total_dislikes,
-                (SELECT COUNT(*) FROM ${this.repliesTableName} r WHERE r.comentario_id = c.id) as total_replies,
-                (SELECT tipo FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.usuario_id = $1) as user_reaction
-            FROM ${this.tableName} c
-            LEFT JOIN usuarios u ON c.usuario_id = u.id
-            LEFT JOIN peliculas p ON c.pelicula_id = p.id
-            WHERE c.usuario_id = $1 AND c.estado = 'activo'
-            ORDER BY c.fecha_creacion DESC
-            LIMIT $2 OFFSET $3
-        `;
-        
-        const result = await db.query(query, [usuario_id, limit, offset]);
-        return result.rows;
-    }
+// ==================== REACCIONES ====================
 
-    async getSystemFeedbackWithReactions(usuario_id = null, limit = 50, offset = 0) {
-    const query = `
-        SELECT 
-            c.*, 
-            u.nombre as usuario_nombre,
-            u.avatar as usuario_avatar,
-            -- 🔥 CONTEO EXACTO CON CAST A INTEGER
-            COALESCE((SELECT COUNT(*)::INTEGER FROM comentarios_reacciones cr 
-                     WHERE cr.comentario_id = c.id AND cr.tipo = 'like'), 0) as total_likes,
-            COALESCE((SELECT COUNT(*)::INTEGER FROM comentarios_reacciones cr 
-                     WHERE cr.comentario_id = c.id AND cr.tipo = 'dislike'), 0) as total_dislikes,
-            COALESCE((SELECT COUNT(*)::INTEGER FROM ${this.repliesTableName} r 
-                     WHERE r.comentario_id = c.id), 0) as total_replies,
-            ${usuario_id ? 
-                `(SELECT tipo FROM comentarios_reacciones cr 
-                  WHERE cr.comentario_id = c.id AND cr.usuario_id = $3 LIMIT 1) as user_reaction` : 
-                'NULL as user_reaction'
-            }
-        FROM ${this.tableName} c
-        LEFT JOIN usuarios u ON c.usuario_id = u.id
-        WHERE c.tipo IN ('sistema', 'sugerencia') AND c.estado = 'activo'
-        ORDER BY c.fecha_creacion DESC
-        LIMIT $1 OFFSET $2
-    `;
-    
-    const params = usuario_id ? [limit, offset, usuario_id] : [limit, offset];
-    const result = await db.query(query, params);
-    
-    //  PROCESAR RESULTADOS
-    const processedRows = result.rows.map(row => ({
-        ...row,
-        total_likes: parseInt(row.total_likes) || 0,
-        total_dislikes: parseInt(row.total_dislikes) || 0,
-        total_replies: parseInt(row.total_replies) || 0,
-        user_reaction: row.user_reaction || null
-    }));
-    
-    return processedRows;
-}
+const findReaction = (comentarioId, userId) =>
+  one('SELECT tipo FROM comentarios_reacciones WHERE comentario_id = $1 AND usuario_id = $2', [comentarioId, userId]);
 
-    async hasUserCommented(usuario_id, pelicula_id) {
-        const query = `
-            SELECT COUNT(*) as count
-            FROM ${this.tableName}
-            WHERE usuario_id = $1 AND pelicula_id = $2 AND tipo = 'pelicula'
-        `;
-        
-        const result = await db.query(query, [usuario_id, pelicula_id]);
-        return parseInt(result.rows[0].count) > 0;
-    }
+const insertReaction = (comentarioId, userId, tipo) =>
+  one('INSERT INTO comentarios_reacciones (comentario_id, usuario_id, tipo) VALUES ($1, $2, $3) RETURNING *', [
+    comentarioId,
+    userId,
+    tipo
+  ]);
 
-    async getSimpleMovieStats(pelicula_id) {
-        try {
-            const query = `
-                SELECT 
-                    COUNT(*) as total_comentarios,
-                    COALESCE(ROUND(AVG(puntuacion), 1), 0) as puntuacion_promedio,
-                    COUNT(CASE WHEN puntuacion = 5 THEN 1 END) as estrellas_5,
-                    COUNT(CASE WHEN puntuacion = 4 THEN 1 END) as estrellas_4,
-                    COUNT(CASE WHEN puntuacion = 3 THEN 1 END) as estrellas_3,
-                    COUNT(CASE WHEN puntuacion = 2 THEN 1 END) as estrellas_2,
-                    COUNT(CASE WHEN puntuacion = 1 THEN 1 END) as estrellas_1
-                FROM ${this.tableName}
-                WHERE pelicula_id = $1 AND estado = 'activo' AND tipo = 'pelicula'
-            `;
-            
-            const result = await db.query(query, [pelicula_id]);
-            const stats = result.rows[0];
-            
-            return {
-                pelicula_id: parseInt(pelicula_id),
-                total_comentarios: parseInt(stats.total_comentarios) || 0,
-                puntuacion_promedio: parseFloat(stats.puntuacion_promedio) || 0,
-                distribucion_puntuaciones: {
-                    '5_estrellas': parseInt(stats.estrellas_5) || 0,
-                    '4_estrellas': parseInt(stats.estrellas_4) || 0,
-                    '3_estrellas': parseInt(stats.estrellas_3) || 0,
-                    '2_estrellas': parseInt(stats.estrellas_2) || 0,
-                    '1_estrella': parseInt(stats.estrellas_1) || 0
-                }
-            };
-        } catch (error) {
-            console.error('Error en getSimpleMovieStats:', error);
-            return {
-                pelicula_id: parseInt(pelicula_id),
-                total_comentarios: 0,
-                puntuacion_promedio: 0,
-                distribucion_puntuaciones: {
-                    '5_estrellas': 0,
-                    '4_estrellas': 0,
-                    '3_estrellas': 0,
-                    '2_estrellas': 0,
-                    '1_estrella': 0
-                }
-            };
-        }
-    }
+const changeReaction = (comentarioId, userId, tipo) =>
+  one(
+    `UPDATE comentarios_reacciones SET tipo = $3, fecha_creacion = CURRENT_TIMESTAMP
+   WHERE comentario_id = $1 AND usuario_id = $2
+   RETURNING *`,
+    [comentarioId, userId, tipo]
+  );
 
-    // ==================== MÉTODOS DE REACCIONES ====================
+const removeReaction = (comentarioId, userId) =>
+  one('DELETE FROM comentarios_reacciones WHERE comentario_id = $1 AND usuario_id = $2 RETURNING *', [
+    comentarioId,
+    userId
+  ]);
 
-    async addReaction(comentario_id, usuario_id, tipo) {
-    //  VERIFICAR REACCIÓN EXISTENTE
-    const checkQuery = `
-        SELECT * FROM comentarios_reacciones 
-        WHERE comentario_id = $1 AND usuario_id = $2
-    `;
-    
-    const existingReaction = await db.query(checkQuery, [comentario_id, usuario_id]);
-    
-    if (existingReaction.rows.length > 0) {
-        const currentReaction = existingReaction.rows[0];
-        
-        if (currentReaction.tipo === tipo) {
-            //  ELIMINAR REACCIÓN EXISTENTE (toggle off)
-            const deleteQuery = `
-                DELETE FROM comentarios_reacciones 
-                WHERE comentario_id = $1 AND usuario_id = $2
-                RETURNING *
-            `;
-            const result = await db.query(deleteQuery, [comentario_id, usuario_id]);
-            return { action: 'removed', reaction: result.rows[0] };
-        } else {
-            //  CAMBIAR TIPO DE REACCIÓN (like <-> dislike)
-            const updateQuery = `
-                UPDATE comentarios_reacciones 
-                SET tipo = $1, fecha_creacion = CURRENT_TIMESTAMP
-                WHERE comentario_id = $2 AND usuario_id = $3
-                RETURNING *
-            `;
-            const result = await db.query(updateQuery, [tipo, comentario_id, usuario_id]);
-            return { action: 'updated', reaction: result.rows[0] };
-        }
-    } else {
-        //  CREAR REACCIÓN
-        const insertQuery = `
-            INSERT INTO comentarios_reacciones (comentario_id, usuario_id, tipo)
-            VALUES ($1, $2, $3)
-            RETURNING *
-        `;
-        const result = await db.query(insertQuery, [comentario_id, usuario_id, tipo]);
-        return { action: 'created', reaction: result.rows[0] };
-    }
-}
+const reactionStats = (comentarioId) =>
+  one(
+    `SELECT
+     COUNT(*) FILTER (WHERE tipo = 'like') AS total_likes,
+     COUNT(*) FILTER (WHERE tipo = 'dislike') AS total_dislikes,
+     COUNT(*) AS total_reactions
+   FROM comentarios_reacciones
+   WHERE comentario_id = $1`,
+    [comentarioId]
+  );
 
-    async getReactionStats(comentario_id) {
-    const query = `
-        SELECT 
-            COALESCE(COUNT(CASE WHEN tipo = 'like' THEN 1 END)::INTEGER, 0) as totalLikes,
-            COALESCE(COUNT(CASE WHEN tipo = 'dislike' THEN 1 END)::INTEGER, 0) as totalDislikes,
-            COALESCE(COUNT(*)::INTEGER, 0) as totalReactions
-        FROM comentarios_reacciones 
-        WHERE comentario_id = $1
-    `;
-    
-    const result = await db.query(query, [comentario_id]);
-    const stats = result.rows[0];
-    
-    const finalStats = {
-        totalLikes: parseInt(stats.totallikes) || 0,
-        totalDislikes: parseInt(stats.totaldislikes) || 0,
-        totalReactions: parseInt(stats.totalreactions) || 0
-    };
-    
-    return finalStats;
-}
-}
-
-module.exports = new Comment();
+module.exports = {
+  insert,
+  findById,
+  update,
+  remove,
+  hasReviewed,
+  findByMovie,
+  findByUser,
+  findFeedback,
+  movieStats,
+  insertReply,
+  findReplies,
+  removeReply,
+  findReaction,
+  insertReaction,
+  changeReaction,
+  removeReaction,
+  reactionStats
+};

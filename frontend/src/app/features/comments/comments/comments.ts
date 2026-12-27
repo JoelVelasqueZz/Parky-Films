@@ -68,7 +68,7 @@ export class Comments implements OnInit {
 
   ngOnInit() {
     this.nuevoComentario.tipo = this.tipo;
-    this.nuevoComentario.pelicula_id = this.peliculaId;
+    this.nuevoComentario.peliculaId = this.peliculaId;
 
     this.loadComments();
   }
@@ -86,20 +86,9 @@ export class Comments implements OnInit {
     this.loading = true;
     this.commentService.getByMovieWithReactions(this.peliculaId!, this.currentPage, this.limit).subscribe({
       next: (response: any) => {
-        if (response.success && response.data) {
-          this.comentarios = response.data.comentarios || [];
-          this.estadisticas = response.data.estadisticas;
-          this.totalPages = response.data.pagination?.totalPages || 1;
-
-          //  PROCESAR COMENTARIOS PARA ASEGURAR TIPOS CORRECTOS
-          this.comentarios = this.comentarios.map((comment) => ({
-            ...comment,
-            total_likes: parseInt(comment.total_likes as any) || 0,
-            total_dislikes: parseInt(comment.total_dislikes as any) || 0,
-            total_replies: parseInt(comment.total_replies as any) || 0,
-            user_reaction: comment.user_reaction || null
-          }));
-        }
+        this.comentarios = response.data.comentarios;
+        this.estadisticas = response.data.estadisticas;
+        this.totalPages = response.pagination?.totalPages || 1;
         this.loading = false;
       },
       error: (error: any) => {
@@ -112,10 +101,8 @@ export class Comments implements OnInit {
     this.loading = true;
     this.commentService.getSystemFeedbackWithReactions(this.currentPage, this.limit).subscribe({
       next: (response: any) => {
-        if (response.success && response.data) {
-          this.comentarios = response.data.sugerencias || [];
-          this.totalPages = response.data.pagination?.totalPages || 1;
-        }
+        this.comentarios = response.data;
+        this.totalPages = response.pagination?.totalPages || 1;
         this.loading = false;
       },
       error: (error: any) => {
@@ -156,22 +143,20 @@ export class Comments implements OnInit {
     //  ENVIAR AL SERVIDOR (SIN ACTUALIZACIÓN OPTIMISTA)
     this.commentService.addReaction(commentId, tipo).subscribe({
       next: (response) => {
-        if (response.success && response.data) {
-          //  ACTUALIZAR CON DATOS REALES DEL SERVIDOR
-          comment.total_likes = parseInt(response.data.stats.totalLikes) || 0;
-          comment.total_dislikes = parseInt(response.data.stats.totalDislikes) || 0;
+        //  ACTUALIZAR CON DATOS REALES DEL SERVIDOR
+        comment.totalLikes = response.data.stats.totalLikes;
+        comment.totalDislikes = response.data.stats.totalDislikes;
 
-          //  DETERMINAR REACCIÓN
-          if (response.data.action === 'removed') {
-            comment.user_reaction = null;
-            this.toastService.showInfo('Reacción eliminada');
-          } else if (response.data.action === 'created') {
-            comment.user_reaction = tipo;
-            this.toastService.showSuccess(`¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`);
-          } else if (response.data.action === 'updated') {
-            comment.user_reaction = tipo;
-            this.toastService.showInfo(`Cambiado a ${tipo === 'like' ? 'me gusta' : 'no me gusta'}`);
-          }
+        //  DETERMINAR REACCIÓN
+        if (response.data.action === 'removed') {
+          comment.userReaction = null;
+          this.toastService.showInfo('Reacción eliminada');
+        } else if (response.data.action === 'created') {
+          comment.userReaction = tipo;
+          this.toastService.showSuccess(`¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`);
+        } else if (response.data.action === 'updated') {
+          comment.userReaction = tipo;
+          this.toastService.showInfo(`Cambiado a ${tipo === 'like' ? 'me gusta' : 'no me gusta'}`);
         }
         this.resetReactionState(commentId, tipo);
       },
@@ -194,7 +179,7 @@ export class Comments implements OnInit {
     }
   }
   isReactionActive(comment: Comment, tipo: 'like' | 'dislike'): boolean {
-    return comment.user_reaction === tipo && !this.isReactionProcessing(comment.id);
+    return comment.userReaction === tipo && !this.isReactionProcessing(comment.id);
   }
 
   //  MÉTODO PARA VERIFICAR SI UNA REACCIÓN ESTÁ EN PROGRESO
@@ -229,9 +214,7 @@ export class Comments implements OnInit {
 
     this.commentService.getReplies(commentId, 1, 10).subscribe({
       next: (response) => {
-        if (response.success && response.data) {
-          this.repliesData[commentId] = response.data.respuestas || [];
-        }
+        this.repliesData[commentId] = response.data;
         this.loadingReplies[commentId] = false;
       },
       error: (error) => {
@@ -288,26 +271,22 @@ export class Comments implements OnInit {
 
     this.commentService.createReply(commentId, replyData).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.toastService.showSuccess('Respuesta enviada exitosamente');
+        this.toastService.showSuccess('Respuesta enviada exitosamente');
 
-          // Actualizar contador de respuestas
-          const comment = this.comentarios.find((c) => c.id === commentId);
-          if (comment) {
-            comment.total_replies = (comment.total_replies || 0) + 1;
-          }
-
-          // Recargar respuestas
-          delete this.repliesData[commentId];
-          this.loadReplies(commentId);
-          this.repliesVisible[commentId] = true;
-
-          // Ocultar formulario
-          this.showReplyForm[commentId] = false;
-          delete this.replyForm[commentId];
-        } else {
-          this.toastService.showError(response.message || 'Error al enviar respuesta');
+        // Actualizar contador de respuestas
+        const comment = this.comentarios.find((c) => c.id === commentId);
+        if (comment) {
+          comment.totalReplies = (comment.totalReplies || 0) + 1;
         }
+
+        // Recargar respuestas
+        delete this.repliesData[commentId];
+        this.loadReplies(commentId);
+        this.repliesVisible[commentId] = true;
+
+        // Ocultar formulario
+        this.showReplyForm[commentId] = false;
+        delete this.replyForm[commentId];
         this.submittingReply[commentId] = false;
       },
       error: (error) => {
@@ -328,21 +307,17 @@ export class Comments implements OnInit {
 
     this.commentService.deleteReply(replyId).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.toastService.showSuccess('Respuesta eliminada exitosamente');
+        this.toastService.showSuccess('Respuesta eliminada exitosamente');
 
-          // Actualizar contador de respuestas
-          const comment = this.comentarios.find((c) => c.id === commentId);
-          if (comment && comment.total_replies) {
-            comment.total_replies = comment.total_replies - 1;
-          }
-
-          // Recargar respuestas
-          delete this.repliesData[commentId];
-          this.loadReplies(commentId);
-        } else {
-          this.toastService.showError(response.message || 'Error al eliminar respuesta');
+        // Actualizar contador de respuestas
+        const comment = this.comentarios.find((c) => c.id === commentId);
+        if (comment && comment.totalReplies) {
+          comment.totalReplies = comment.totalReplies - 1;
         }
+
+        // Recargar respuestas
+        delete this.repliesData[commentId];
+        this.loadReplies(commentId);
       },
       error: (error) => {
         console.error('Error eliminando respuesta:', error);
@@ -355,7 +330,7 @@ export class Comments implements OnInit {
    *  Verificar si el usuario puede editar una respuesta
    */
   canEditReply(reply: CommentReply): boolean {
-    return this.currentUser && this.currentUser.id === reply.usuario_id;
+    return this.currentUser && this.currentUser.id === reply.usuarioId;
   }
 
   // ==================== MÉTODOS EXISTENTES (MANTENIDOS) ====================
@@ -374,14 +349,10 @@ export class Comments implements OnInit {
 
     this.commentService.create(this.nuevoComentario).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.toastService.showSuccess('Comentario creado exitosamente');
-          this.resetForm();
-          this.showForm = false;
-          this.loadComments();
-        } else {
-          this.toastService.showError(response.message || 'Error al crear comentario');
-        }
+        this.toastService.showSuccess('Comentario creado exitosamente');
+        this.resetForm();
+        this.showForm = false;
+        this.loadComments();
         this.submitting = false;
       },
       error: (error) => {
@@ -427,7 +398,7 @@ export class Comments implements OnInit {
   resetForm() {
     this.nuevoComentario = {
       tipo: this.tipo,
-      pelicula_id: this.peliculaId,
+      peliculaId: this.peliculaId,
       titulo: '',
       contenido: '',
       puntuacion: 5
@@ -471,13 +442,9 @@ export class Comments implements OnInit {
 
     this.commentService.update(this.editingComment.id, this.editForm).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.toastService.showSuccess('Comentario actualizado exitosamente');
-          this.cancelEdit();
-          this.loadComments();
-        } else {
-          this.toastService.showError(response.message || 'Error al actualizar comentario');
-        }
+        this.toastService.showSuccess('Comentario actualizado exitosamente');
+        this.cancelEdit();
+        this.loadComments();
         this.submitting = false;
       },
       error: (error) => {
@@ -500,12 +467,8 @@ export class Comments implements OnInit {
 
     this.commentService.delete(comment.id).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.toastService.showSuccess('Comentario eliminado exitosamente');
-          this.loadComments();
-        } else {
-          this.toastService.showError(response.message || 'Error al eliminar comentario');
-        }
+        this.toastService.showSuccess('Comentario eliminado exitosamente');
+        this.loadComments();
       },
       error: (error) => {
         console.error('Error deleting comment:', error);
@@ -522,7 +485,7 @@ export class Comments implements OnInit {
   }
 
   canEditComment(comment: Comment): boolean {
-    return this.currentUser && this.currentUser.id === comment.usuario_id;
+    return this.currentUser && this.currentUser.id === comment.usuarioId;
   }
 
   isAuthenticated(): boolean {

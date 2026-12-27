@@ -133,10 +133,8 @@ export class Profile implements OnInit {
 
     this.commentService.getMyCommentsWithReactions(this.userCommentsCurrentPage, this.userCommentsLimit).subscribe({
       next: (response: any) => {
-        if (response.success && response.data) {
-          this.userComments = response.data.comentarios || [];
-          this.userCommentsTotalPages = response.data.pagination?.totalPages || 1;
-        }
+        this.userComments = response.data;
+        this.userCommentsTotalPages = response.pagination?.totalPages || 1;
         this.loadingUserComments = false;
       },
       error: (error: any) => {
@@ -158,55 +156,53 @@ export class Profile implements OnInit {
     if (!comment) return;
 
     // Optimistic update
-    const wasUserReaction = comment.user_reaction === tipo;
-    const previousReaction = comment.user_reaction;
+    const wasUserReaction = comment.userReaction === tipo;
+    const previousReaction = comment.userReaction;
 
     if (wasUserReaction) {
-      comment.user_reaction = null;
+      comment.userReaction = null;
       if (tipo === 'like') {
-        comment.total_likes = (comment.total_likes || 0) - 1;
+        comment.totalLikes = (comment.totalLikes || 0) - 1;
       } else {
-        comment.total_dislikes = (comment.total_dislikes || 0) - 1;
+        comment.totalDislikes = (comment.totalDislikes || 0) - 1;
       }
     } else {
-      comment.user_reaction = tipo;
+      comment.userReaction = tipo;
 
       if (previousReaction) {
         if (previousReaction === 'like') {
-          comment.total_likes = (comment.total_likes || 0) - 1;
+          comment.totalLikes = (comment.totalLikes || 0) - 1;
         } else {
-          comment.total_dislikes = (comment.total_dislikes || 0) - 1;
+          comment.totalDislikes = (comment.totalDislikes || 0) - 1;
         }
       }
 
       if (tipo === 'like') {
-        comment.total_likes = (comment.total_likes || 0) + 1;
+        comment.totalLikes = (comment.totalLikes || 0) + 1;
       } else {
-        comment.total_dislikes = (comment.total_dislikes || 0) + 1;
+        comment.totalDislikes = (comment.totalDislikes || 0) + 1;
       }
     }
 
     // Llamar al servicio
     this.commentService.addReaction(commentId, tipo).subscribe({
       next: (response) => {
-        if (response.success) {
-          comment.total_likes = response.data.stats.totalLikes;
-          comment.total_dislikes = response.data.stats.totalDislikes;
+        comment.totalLikes = response.data.stats.totalLikes;
+        comment.totalDislikes = response.data.stats.totalDislikes;
 
-          this.toastService.showSuccess(
-            response.data.action === 'removed'
-              ? 'Reacción eliminada'
-              : `¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`
-          );
-        }
+        this.toastService.showSuccess(
+          response.data.action === 'removed'
+            ? 'Reacción eliminada'
+            : `¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`
+        );
       },
       error: (error) => {
         // Revertir cambios optimistas
-        comment.user_reaction = previousReaction;
+        comment.userReaction = previousReaction;
         if (previousReaction === 'like') {
-          comment.total_likes = (comment.total_likes || 0) + 1;
+          comment.totalLikes = (comment.totalLikes || 0) + 1;
         } else if (previousReaction === 'dislike') {
-          comment.total_dislikes = (comment.total_dislikes || 0) + 1;
+          comment.totalDislikes = (comment.totalDislikes || 0) + 1;
         }
 
         console.error('Error al reaccionar:', error);
@@ -215,7 +211,7 @@ export class Profile implements OnInit {
     });
   }
   getReactionButtonClass(comment: any, tipo: 'like' | 'dislike'): string {
-    const isActive = comment.user_reaction === tipo;
+    const isActive = comment.userReaction === tipo;
 
     if (tipo === 'like') {
       return isActive ? 'btn-success' : 'btn-outline-success';

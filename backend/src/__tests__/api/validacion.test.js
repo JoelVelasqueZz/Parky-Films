@@ -133,7 +133,7 @@ describe('Datos inválidos', () => {
         'post /comments',
         {
           tipo: 'pelicula',
-          pelicula_id: e.ids.pelicula,
+          peliculaId: e.ids.pelicula,
           titulo: 'Título',
           contenido: 'Un contenido largo',
           puntuacion: 4
@@ -202,7 +202,7 @@ describe('Datos inválidos', () => {
       [
         'post',
         '/comments',
-        { tipo: 'pelicula', pelicula_id: 999999, titulo: 'Título', contenido: 'Un contenido largo', puntuacion: 4 },
+        { tipo: 'pelicula', peliculaId: 999999, titulo: 'Título', contenido: 'Un contenido largo', puntuacion: 4 },
         404
       ],
       [

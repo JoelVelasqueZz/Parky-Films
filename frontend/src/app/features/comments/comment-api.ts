@@ -5,52 +5,52 @@ import { environment } from '../../../environments/environment';
 
 export interface Comment {
   id: number;
-  usuario_id: number;
+  usuarioId: number;
   tipo: 'pelicula' | 'sistema' | 'sugerencia';
-  pelicula_id?: number;
+  peliculaId?: number;
   titulo: string;
   contenido: string;
   puntuacion?: number;
   estado: 'activo' | 'oculto' | 'moderacion' | 'rechazado';
-  es_destacado: boolean;
-  fecha_creacion: string;
-  fecha_actualizacion: string;
-  usuario_nombre?: string;
-  usuario_avatar?: string;
-  pelicula_titulo?: string;
-  pelicula_poster?: string;
-  total_likes?: number;
-  total_dislikes?: number;
-  total_replies?: number; //  CONTADOR DE RESPUESTAS
-  user_reaction?: 'like' | 'dislike' | null;
+  esDestacado: boolean;
+  fechaCreacion: string;
+  fechaActualizacion: string;
+  usuarioNombre?: string;
+  usuarioAvatar?: string;
+  peliculaTitulo?: string;
+  peliculaPoster?: string;
+  totalLikes?: number;
+  totalDislikes?: number;
+  totalReplies?: number; //  CONTADOR DE RESPUESTAS
+  userReaction?: 'like' | 'dislike' | null;
 }
 
 //  INTERFAZ PARA RESPUESTAS
 export interface CommentReply {
   id: number;
-  comentario_id: number;
-  usuario_id: number;
+  comentarioId: number;
+  usuarioId: number;
   contenido: string;
-  fecha_creacion: string;
-  usuario_nombre: string;
-  usuario_avatar?: string;
+  fechaCreacion: string;
+  usuarioNombre: string;
+  usuarioAvatar?: string;
 }
 
 export interface CommentStats {
-  total_comentarios: number;
-  puntuacion_promedio: number;
-  distribucion_puntuaciones: {
-    '5_estrellas': number;
-    '4_estrellas': number;
-    '3_estrellas': number;
-    '2_estrellas': number;
-    '1_estrella': number;
+  totalComentarios: number;
+  puntuacionPromedio: number;
+  distribucionPuntuaciones: {
+    estrellas5: number;
+    estrellas4: number;
+    estrellas3: number;
+    estrellas2: number;
+    estrellas1: number;
   };
 }
 
 export interface CreateCommentData {
   tipo: 'pelicula' | 'sistema' | 'sugerencia';
-  pelicula_id?: number;
+  peliculaId?: number;
   titulo: string;
   contenido: string;
   puntuacion?: number;
@@ -68,10 +68,8 @@ export interface UpdateCommentData {
 }
 
 export interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data?: T;
-  errors?: any[];
+  data: T;
+  pagination?: { page: number; limit: number; total: number; totalPages?: number };
 }
 
 @Injectable({
@@ -117,20 +115,9 @@ export class CommentApi {
   /**
    *  OBTENER RESPUESTAS DE UN COMENTARIO
    */
-  getReplies(
-    commentId: number,
-    page = 1,
-    limit = 10
-  ): Observable<
-    ApiResponse<{
-      respuestas: CommentReply[];
-      pagination: any;
-    }>
-  > {
+  getReplies(commentId: number, page = 1, limit = 10): Observable<ApiResponse<CommentReply[]>> {
     const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
-
-    // Público, no necesita token
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/${commentId}/replies`, { params });
+    return this.http.get<ApiResponse<CommentReply[]>>(`${this.apiUrl}/${commentId}/replies`, { params });
   }
 
   /**
