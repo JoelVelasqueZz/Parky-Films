@@ -1,7 +1,7 @@
-jest.mock('../../config/database', () => ({ query: jest.fn() }));
+jest.mock('../../shared/db', () => ({ query: jest.fn() }));
 jest.mock('../../config/ajustes', () => ({ obtenerAjustes: jest.fn() }));
 
-const { query } = require('../../config/database');
+const { query } = require('../../shared/db');
 const { obtenerAjustes } = require('../../config/ajustes');
 const Points = require('../../models/Points');
 

@@ -1,6 +1,6 @@
 const Order = require('../../models/Order');
 const Points = require('../../models/Points');
-const { query } = require('../../config/database');
+const { query } = require('../../shared/db');
 const { calcularTotales } = require('../../config/ajustes');
 
 class CheckoutController {

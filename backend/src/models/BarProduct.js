@@ -1,4 +1,4 @@
-const { query } = require('../config/database');
+const { query } = require('../shared/db');
 
 class BarProduct {
   //  Obtener todos los productos (solo los no eliminados)

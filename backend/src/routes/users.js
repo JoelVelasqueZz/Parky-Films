@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const { campo, validarParametros, esCorreo, esTexto } = require('../middleware/validadores');
-const validation = require('../middleware/validation');
-const limites = require('../middleware/limites');
+const { campo, validarParametros, esCorreo, esTexto } = require('../shared/middleware/validators');
+const validation = require('../shared/middleware/validation');
+const limites = require('../shared/middleware/limits');
 validarParametros(router);
 const {
   getAllUsers,

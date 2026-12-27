@@ -70,7 +70,7 @@ describe('Límites, cabeceras y registros', () => {
   test('los errores de validación no devuelven lo que se escribió', async () => {
     const res = await e.pedir('post', '/orders/checkout/process', 'cliente', { nombre_cliente: 'x', email_cliente: 'secreto-escrito', metodo_pago: 'secreto-escrito' });
     expect(res.status).toBe(400);
-    expect(res.body.errors.length).toBeGreaterThan(0);
+    expect(res.body.fields.length).toBeGreaterThan(0);
     expect(JSON.stringify(res.body)).not.toContain('secreto-escrito');
   });
 

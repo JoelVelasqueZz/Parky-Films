@@ -1,4 +1,4 @@
-const { query } = require('../../config/database');
+const { query } = require('../../shared/db');
 const { generateSeatsData } = require('./seatController');
 
 // Obtener todas las funciones

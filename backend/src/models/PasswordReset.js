@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { query, transaction } = require('../config/database');
+const { query, transaction } = require('../shared/db');
 const Sesion = require('./Sesion');
 
 // En la base solo queda la huella del token: quien lea la tabla no puede usarla para entrar

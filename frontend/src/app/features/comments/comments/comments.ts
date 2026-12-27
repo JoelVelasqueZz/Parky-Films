@@ -5,6 +5,7 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { RevealOnView } from '../../../shared/motion';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { errorMessage } from '../../../core/http/api-error';
 
 @Component({
   selector: 'app-comments',
@@ -385,11 +386,7 @@ export class Comments implements OnInit {
       },
       error: (error) => {
         console.error('Error creating comment:', error);
-        if (error.error?.message) {
-          this.toastService.showError(error.error.message);
-        } else {
-          this.toastService.showError('Error al crear comentario');
-        }
+        this.toastService.showError(errorMessage(error, 'Error al crear comentario'));
         this.submitting = false;
       }
     });

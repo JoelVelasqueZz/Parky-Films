@@ -1,7 +1,7 @@
 // La configuración sale siempre de backend/.env.localdb y se carga antes que el resto
 require('dotenv').config({ path: require('path').join(__dirname, '.env.localdb') });
 
-const { checkSecrets } = require('./src/config/secrets');
+const { checkSecrets } = require('./src/shared/config/secrets');
 
 try {
   checkSecrets();
@@ -11,7 +11,7 @@ try {
 }
 
 const { createApp } = require('./src/app');
-const { connectDB, query } = require('./src/config/database');
+const { connectDB, query } = require('./src/shared/db');
 
 const PORT = process.env.PORT || 3100;
 

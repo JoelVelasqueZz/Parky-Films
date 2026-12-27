@@ -1,4 +1,4 @@
-const db = require('../config/database');
+const db = require('../shared/db');
 
 class Comment {
     constructor() {

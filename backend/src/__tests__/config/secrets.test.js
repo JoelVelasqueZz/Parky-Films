@@ -1,4 +1,4 @@
-const { getSecret, checkSecrets } = require('../../config/secrets');
+const { getSecret, checkSecrets } = require('../../shared/config/secrets');
 const JWTUtils = require('../../utils/jwt');
 
 describe('Claves obligatorias', () => {

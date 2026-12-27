@@ -9,6 +9,7 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass, SlicePipe } from '@angular/common';
+import { apiError, errorMessage } from '../../../core/http/api-error';
 
 @Component({
   selector: 'app-admin-bar',
@@ -305,18 +306,11 @@ export class AdminBar implements OnInit, OnDestroy {
     return mensajePorDefecto;
   }
 
-  private procesarErrorBadRequest(error: any): string {
-    if (error.error && error.error.errors) {
-      if (Array.isArray(error.error.errors)) {
-        this.erroresValidacion = error.error.errors.map((err: any) => err.msg || err.message || err);
-      } else {
-        this.erroresValidacion = [error.error.errors];
-      }
-      return 'Datos del formulario inválidos';
-    } else if (error.error && error.error.message) {
-      return error.error.message;
-    }
+  private procesarErrorBadRequest(error: unknown): string {
+    const { fields } = apiError(error);
+    if (!fields) return errorMessage(error, 'Datos del formulario inválidos');
 
+    this.erroresValidacion = fields.map((field) => field.message);
     return 'Datos del formulario inválidos';
   }
 

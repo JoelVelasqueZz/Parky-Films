@@ -1,6 +1,6 @@
 const Reports = require('../../models/Reports');
 const pdfService = require('../../services/pdfService');
-const { query } = require('../../config/database');
+const { query } = require('../../shared/db');
 
 /**
  * Obtener reporte de ventas

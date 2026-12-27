@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
-require('../middleware/validadores').validarParametros(router);
+require('../shared/middleware/validators').validarParametros(router);
 const orderController = require('../controllers/orders/orderController');
 const checkoutController = require('../controllers/orders/checkoutController');
 const { authenticateToken } = require('../middleware/auth');
 const { body, param, query } = require('express-validator');
-const validation = require('../middleware/validation');
-const { campo, esEntero, esDecimal, esTexto, esUUID } = require('../middleware/validadores');
+const validation = require('../shared/middleware/validation');
+const { campo, esEntero, esDecimal, esTexto, esUUID } = require('../shared/middleware/validators');
 
 // Lo que necesita cada item para consultarse o venderse. El precio lo decidirá el servidor en la fase de compras
 const validarCarrito = [
@@ -165,14 +165,4 @@ router.post('/:orderId/cancel',
 // ==================== MANEJO DE ERRORES ====================
 
 // Middleware para capturar errores no manejados en las rutas
-router.use((error, req, res, next) => {
-  console.error('Error en rutas de órdenes:', error);
-  
-  res.status(500).json({
-    success: false,
-    message: 'Error interno del servidor',
-    error: process.env.NODE_ENV === 'development' ? error.message : 'Error en el procesamiento de órdenes'
-  });
-});
-
 module.exports = router;

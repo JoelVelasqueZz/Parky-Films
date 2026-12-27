@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-require('../middleware/validadores').validarParametros(router);
+require('../shared/middleware/validators').validarParametros(router);
 
 // Importar controladores de funciones
 const {
@@ -20,9 +20,9 @@ const {
 
 // Importar middleware
 const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/admin');
-const { campo, esEntero, esDecimal, esFecha, esHora, SALAS, FORMATOS } = require('../middleware/validadores');
-const validation = require('../middleware/validation');
+const { requireAdmin } = require('../middleware/auth');
+const { campo, esEntero, esDecimal, esFecha, esHora, SALAS, FORMATOS } = require('../shared/middleware/validators');
+const validation = require('../shared/middleware/validation');
 
 const ASIENTOS = 'Los asientos deben estar entre 1 y 100';
 const validarNuevaFuncion = [

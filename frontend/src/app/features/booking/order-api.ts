@@ -4,6 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CartItem } from './cart-store';
 import { environment } from '../../../environments/environment';
+import { errorMessage } from '../../core/http/api-error';
 
 @Injectable({
   providedIn: 'root'
@@ -41,7 +42,7 @@ export class OrderApi {
         return of({
           success: false,
           data: null,
-          message: error.error?.message || 'Error de conexión'
+          message: errorMessage(error, 'Error de conexión')
         });
       })
     );
@@ -104,7 +105,7 @@ export class OrderApi {
           puntosAplicados: 0,
           descuento: 0,
           nuevoTotal: total,
-          message: error.error?.message || 'Error al aplicar puntos'
+          message: errorMessage(error, 'Error al aplicar puntos')
         });
       })
     );
@@ -146,7 +147,7 @@ export class OrderApi {
           fecha: '',
           puntos: null,
           confirmacion: null,
-          message: error.error?.message || 'Error al procesar pago'
+          message: errorMessage(error, 'Error al procesar pago')
         });
       })
     );

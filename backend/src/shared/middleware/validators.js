@@ -1,5 +1,6 @@
 /** Comprobaciones comunes: lo que no cumple recibe 400 y no llega a la base de datos */
 const { body } = require('express-validator');
+const { badRequest } = require('../errors');
 
 const MAX_ENTERO = 2147483647; // integer de PostgreSQL
 const MAX_PRECIO = 9999.99;
@@ -61,8 +62,7 @@ const validarParametros = (router) => {
   Object.entries(PARAMETROS).forEach(([nombre, prueba]) => {
     router.param(nombre, (req, res, next, valor) => {
       if (prueba(valor)) return next();
-      const mensaje = `El valor de "${nombre}" no es válido`;
-      res.status(400).json({ success: false, error: mensaje, message: mensaje });
+      next(badRequest(`El valor de "${nombre}" no es válido`, 'INVALID_PARAMETER'));
     });
   });
 };
@@ -87,14 +87,14 @@ const tieneNulo = (v) => {
 
 /** Comprueba la consulta de cualquier ruta. Un valor vacío equivale a no enviarlo */
 const validarConsulta = (req, res, next) => {
-  const rechazar = (mensaje) => res.status(400).json({ success: false, error: mensaje, message: mensaje });
+  const rechazar = (mensaje, code) => next(badRequest(mensaje, code));
 
-  if (/%00/.test(req.originalUrl) || tieneNulo(req.body)) return rechazar('La petición tiene caracteres no permitidos');
+  if (/%00/.test(req.originalUrl) || tieneNulo(req.body)) return rechazar('La petición tiene caracteres no permitidos', 'INVALID_CHARACTERS');
 
   for (const [nombre, valor] of Object.entries(req.query)) {
     if (valor === '') delete req.query[nombre];
     else if (typeof valor !== 'string' || (Object.hasOwn(CONSULTA, nombre) && !CONSULTA[nombre](valor))) {
-      return rechazar('Un filtro de la consulta no es válido');
+      return rechazar('Un filtro de la consulta no es válido', 'INVALID_QUERY');
     }
   }
   next();

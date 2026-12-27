@@ -29,7 +29,7 @@ async function crearEntorno(variables = {}) {
 
   const request = require('supertest');
   const { createApp } = require('../../app');
-  const { query, closeDB } = require('../../config/database');
+  const { query, closeDB } = require('../../shared/db');
   const Sesion = require('../../models/Sesion');
   const app = createApp();
 

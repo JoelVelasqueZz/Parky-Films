@@ -5,11 +5,11 @@ import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
 import { map, catchError, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Toaster } from '../../shared/toast/toaster';
+import { apiError, errorMessage } from '../../core/http/api-error';
 
 /** Motivo que dio el servidor al rechazar una petición */
 export function motivoDelRechazo(error: any, porDefecto: string): string {
-  const cuerpo = error?.error;
-  return cuerpo?.errors?.[0]?.message || cuerpo?.error || cuerpo?.message || porDefecto;
+  return apiError(error).fields?.[0]?.message || errorMessage(error, porDefecto);
 }
 
 /**

@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
-require('../middleware/validadores').validarParametros(router);
+require('../shared/middleware/validators').validarParametros(router);
 const pointsController = require('../controllers/points/pointsController');
 const { authenticateToken } = require('../middleware/auth');
 const { param, query } = require('express-validator');
-const validation = require('../middleware/validation');
-const { MAX_ENTERO } = require('../middleware/validadores');
+const validation = require('../shared/middleware/validation');
+const { MAX_ENTERO } = require('../shared/middleware/validators');
 
 // ==================== MIDDLEWARE GLOBAL ====================
 // Todas las rutas requieren autenticación
@@ -98,14 +98,4 @@ router.get('/value/:puntos',
 // ==================== MANEJO DE ERRORES ====================
 
 // Middleware para capturar errores no manejados en las rutas
-router.use((error, req, res, next) => {
-  console.error('Error en rutas de puntos:', error);
-  
-  res.status(500).json({
-    success: false,
-    message: 'Error interno del servidor',
-    error: process.env.NODE_ENV === 'development' ? error.message : 'Error en el sistema de puntos'
-  });
-});
-
 module.exports = router;

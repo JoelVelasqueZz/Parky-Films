@@ -11,7 +11,7 @@ const limite = (minutos, max, opciones = {}) => rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: {
-    success: false,
+    code: 'TOO_MANY_REQUESTS',
     error: `Demasiados intentos. Vuelve a probar en ${minutos === 60 ? '1 hora' : `${minutos} minutos`}.`
   },
   ...opciones

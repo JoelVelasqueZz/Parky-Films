@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
-require('../middleware/validadores').validarParametros(router);
+require('../shared/middleware/validators').validarParametros(router);
 const BarController = require('../controllers/bar/barController');
-const validation = require('../middleware/validation');
+const validation = require('../shared/middleware/validation');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
-const { campo, esDecimal, esTexto } = require('../middleware/validadores');
+const { campo, esDecimal, esTexto } = require('../shared/middleware/validators');
 
 const precio = (nombre, mensaje) => campo(nombre, (v) => esDecimal(v), mensaje);
 const lista = (nombre, mensaje) => campo(nombre, (v) => Array.isArray(v) && v.length <= 50, mensaje, { opcional: true });

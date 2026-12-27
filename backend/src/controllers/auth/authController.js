@@ -2,7 +2,7 @@ const User = require('../../models/User');
 const Sesion = require('../../models/Sesion');
 const Points = require('../../models/Points');
 const { errorDeContrasena } = require('../../utils/password');
-const { esCorreo, esTexto } = require('../../middleware/validadores');
+const { esCorreo, esTexto } = require('../../shared/middleware/validators');
 
 // Lo que la app necesita saber de una cuenta
 const datosDeUsuario = (user) => ({

@@ -4,6 +4,7 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SlicePipe } from '@angular/common';
+import { apiError, errorMessage } from '../../../core/http/api-error';
 
 declare let bootstrap: any;
 
@@ -488,9 +489,7 @@ export class AdminRewards implements OnInit {
           error: (error: any) => {
             console.error('Error actualizando recompensa:', error);
             console.error('Error details:', error.error);
-            this.toastService.showError(
-              'Error al actualizar la recompensa: ' + (error.error?.message || error.message)
-            );
+            this.toastService.showError('Error al actualizar la recompensa: ' + errorMessage(error, error.message));
           },
           complete: () => {
             this.loading = false;
@@ -513,11 +512,12 @@ export class AdminRewards implements OnInit {
             console.error('Error details:', error.error);
 
             //  Mostrar errores de validación específicos
-            if (error.error?.errors && Array.isArray(error.error.errors)) {
-              const errorMessages = error.error.errors.map((err: any) => `${err.field}: ${err.message}`).join(', ');
+            const { fields } = apiError(error);
+            if (fields) {
+              const errorMessages = fields.map((field) => `${field.field}: ${field.message}`).join(', ');
               this.toastService.showError('Errores de validación: ' + errorMessages);
             } else {
-              this.toastService.showError('Error al crear la recompensa: ' + (error.error?.message || error.message));
+              this.toastService.showError('Error al crear la recompensa: ' + errorMessage(error, error.message));
             }
           },
           complete: () => {

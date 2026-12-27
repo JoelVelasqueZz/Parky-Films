@@ -1,5 +1,9 @@
 const { inspect } = require('util');
-const { Pool, DatabaseError } = require('pg');
+const { Pool, DatabaseError, types } = require('pg');
+
+// Los tipos se convierten aquí, una sola vez: PostgreSQL entrega importes (numeric) y conteos (bigint) como texto
+types.setTypeParser(types.builtins.NUMERIC, Number);
+types.setTypeParser(types.builtins.INT8, Number);
 
 // Un error de PostgreSQL trae los datos que lo causaron (correos, textos escritos por el usuario).
 // En los registros solo quedan el código, el mensaje sin esos valores y el lugar del error.
@@ -48,6 +52,24 @@ const query = async (text, params) => {
   }
 };
 
+// Los nombres de columna salen en camelCase, también dentro de lo que arma json_build_object
+const camelName = (name) => name.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase());
+
+const camelCase = (value) => {
+  if (Array.isArray(value)) return value.map(camelCase);
+  if (value === null || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [camelName(key), camelCase(item)]));
+};
+
+/** Todas las filas, en camelCase. `db` permite usar la conexión de una transacción */
+const many = async (text, params, db) => {
+  const { rows } = db ? await db.query(text, params) : await query(text, params);
+  return rows.map(camelCase);
+};
+
+/** La primera fila, o undefined */
+const one = async (text, params, db) => (await many(text, params, db))[0];
+
 // Función para transacciones
 const transaction = async (callback) => {
   const client = await pool.connect();
@@ -78,6 +100,9 @@ pool.on('error', (err) => {
 module.exports = {
   pool,
   query,
+  one,
+  many,
+  camelCase,
   connectDB,
   transaction,
   closeDB

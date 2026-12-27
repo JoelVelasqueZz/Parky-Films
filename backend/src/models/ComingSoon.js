@@ -1,4 +1,4 @@
-const { query } = require('../config/database');
+const { query } = require('../shared/db');
 
 class ComingSoon {
   // ==================== CREAR PRÓXIMO ESTRENO ====================

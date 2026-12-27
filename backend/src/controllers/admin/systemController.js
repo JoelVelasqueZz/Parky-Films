@@ -1,6 +1,6 @@
-const { query } = require('../../config/database');
+const { query } = require('../../shared/db');
 const { invalidarAjustes } = require('../../config/ajustes');
-const { esEntero, esDecimal } = require('../../middleware/validadores');
+const { esEntero, esDecimal } = require('../../shared/middleware/validators');
 
 class SystemController {
   // ==================== MÉTRICAS DEL DASHBOARD ====================

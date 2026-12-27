@@ -1,4 +1,4 @@
-const { query, transaction } = require('../config/database');
+const { query, transaction } = require('../shared/db');
 const bcrypt = require('bcryptjs');
 const Sesion = require('./Sesion');
 

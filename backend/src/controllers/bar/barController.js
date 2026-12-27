@@ -1,5 +1,5 @@
 const BarProduct = require('../../models/BarProduct');
-const { asyncHandler } = require('../../middleware/errorHandler');
+const { asyncHandler } = require('../../shared/middleware/error-handler');
 
 const productoNoEncontrado = (res) => res.status(404).json({ success: false, message: 'Producto no encontrado' });
 
@@ -252,7 +252,7 @@ class BarController {
     
     query += ` GROUP BY pb.id ORDER BY pb.nombre`;
     
-    const { query: dbQuery } = require('../../config/database');
+    const { query: dbQuery } = require('../../shared/db');
     const result = await dbQuery(query, params);
 
     res.status(200).json({

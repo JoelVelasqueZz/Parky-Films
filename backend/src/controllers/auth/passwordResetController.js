@@ -1,6 +1,6 @@
 const PasswordReset = require('../../models/PasswordReset');
 const { errorDeContrasena } = require('../../utils/password');
-const { esCorreo } = require('../../middleware/validadores');
+const { esCorreo } = require('../../shared/middleware/validators');
 const nodemailer = require('nodemailer');
 
 const MENSAJE_GENERICO = 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.';

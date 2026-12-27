@@ -1,11 +1,11 @@
 // routes/movies.js - ORDEN
 const express = require('express');
 const router = express.Router();
-require('../middleware/validadores').validarParametros(router);
+require('../shared/middleware/validators').validarParametros(router);
 const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/admin');
-const { campo, esEntero, esDecimal, esTexto, esFechaHora } = require('../middleware/validadores');
-const validation = require('../middleware/validation');
+const { requireAdmin } = require('../middleware/auth');
+const { campo, esEntero, esDecimal, esTexto, esFechaHora } = require('../shared/middleware/validators');
+const validation = require('../shared/middleware/validation');
 const recommendationsController = require('../controllers/movies/recommendationsController');
 const {
   getAllMovies,

@@ -4,6 +4,7 @@ import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthSession } from '../../core/auth/auth-session';
 import { environment } from '../../../environments/environment';
+import { errorMessage } from '../../core/http/api-error';
 
 // ==================== INTERFACES ====================
 export interface Reward {
@@ -201,7 +202,7 @@ export class RewardApi {
         console.error('Error al canjear recompensa:', error);
         return of({
           success: false,
-          message: error.error?.message || 'Error al canjear recompensa'
+          message: errorMessage(error, 'Error al canjear recompensa')
         });
       })
     );
@@ -220,7 +221,7 @@ export class RewardApi {
         console.error('Error al marcar código como usado:', error);
         return of({
           success: false,
-          message: error.error?.message || 'Error al usar código'
+          message: errorMessage(error, 'Error al usar código')
         });
       })
     );

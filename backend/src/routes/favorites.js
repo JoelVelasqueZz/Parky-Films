@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-require('../middleware/validadores').validarParametros(router);
+require('../shared/middleware/validators').validarParametros(router);
 const {
   getUserFavorites,
   addToFavorites,
@@ -12,8 +12,8 @@ const {
 } = require('../controllers/favorites/favoritesController');
 
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
-const { campo, esEntero } = require('../middleware/validadores');
-const validation = require('../middleware/validation');
+const { campo, esEntero } = require('../shared/middleware/validators');
+const validation = require('../shared/middleware/validation');
 
 // Todas las rutas requieren autenticación
 router.use(authenticateToken);

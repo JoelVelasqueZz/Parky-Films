@@ -5,6 +5,7 @@ import { map, catchError } from 'rxjs/operators';
 import { AuthSession } from '../../core/auth/auth-session';
 import { Toaster } from '../../shared/toast/toaster';
 import { environment } from '../../../environments/environment';
+import { errorMessage } from '../../core/http/api-error';
 
 // ==================== INTERFACES (mantener todas las existentes) ====================
 export interface ProductoBar {
@@ -377,14 +378,7 @@ export class BarApi {
 
   private handleError(mensaje: string) {
     return (error: any): Observable<never> => {
-      let errorMessage = mensaje;
-      if (error.error?.message) {
-        errorMessage = error.error.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-
-      this.toastService.showError(errorMessage);
+      this.toastService.showError(errorMessage(error, error.message || mensaje));
       return throwError(() => error);
     };
   }

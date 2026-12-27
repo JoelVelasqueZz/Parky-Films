@@ -77,33 +77,4 @@ router.use('/logs', require('./logs'));
 // Rutas de comentarios y feedback
 router.use('/comments', require('./comments'));
 
-// ==================== MANEJO DE RUTAS NO ENCONTRADAS ====================
-// Middleware para rutas no encontradas
-router.use('*', (req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Endpoint no encontrado',
-    requested_url: req.originalUrl,
-    method: req.method,
-    available_endpoints: [
-      '/api',
-      '/api/health',
-      '/api/auth',
-      '/api/users',
-      '/api/movies',
-      '/api/functions',
-      '/api/favorites',
-      '/api/history',
-      '/api/coming-soon',
-      '/api/bar',
-      '/api/orders',
-      '/api/points',
-      '/api/rewards',
-      '/api/admin',
-      '/api/comments'
-    ],
-    suggestion: 'Verifica la URL y el método HTTP'
-  });
-});
-
 module.exports = router;

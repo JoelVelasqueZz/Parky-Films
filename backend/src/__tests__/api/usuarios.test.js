@@ -76,7 +76,7 @@ describe('Usuarios', () => {
   ])('rechaza %s', async (_, datos) => {
     const res = await editar('otro', datos);
     expect(res.status).toBe(400);
-    expect(res.body.errors[0].message).toBeTruthy();
+    expect(res.body.fields[0].message).toBeTruthy();
   });
 
   test('un correo de otra cuenta no está disponible, aunque cambien las mayúsculas', async () => {

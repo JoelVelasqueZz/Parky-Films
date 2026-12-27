@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { authenticateToken } = require('../middleware/auth');
-const limites = require('../middleware/limites');
+const limites = require('../shared/middleware/limits');
 const {
   register,
   login,

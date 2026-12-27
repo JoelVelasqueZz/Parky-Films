@@ -10,7 +10,7 @@ const {
 } = require('../controllers/admin/reportsController');
 
 const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/admin');
+const { requireAdmin } = require('../middleware/auth');
 
 // Todas las rutas requieren autenticación y permisos de admin
 router.use(authenticateToken);
