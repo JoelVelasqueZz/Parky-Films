@@ -1,4 +1,4 @@
-const ComingSoon = require('../../models/ComingSoon');
+const ComingSoon = require('./coming-soon.repository');
 
 // ==================== OBTENER TODOS LOS PRÓXIMOS ESTRENOS ====================
 const getAllComingSoon = async (req, res) => {

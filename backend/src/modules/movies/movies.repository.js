@@ -1,4 +1,4 @@
-const { query } = require('../shared/db');
+const { query } = require('../../shared/db');
 
 class Movie {
   // Crear una nueva película

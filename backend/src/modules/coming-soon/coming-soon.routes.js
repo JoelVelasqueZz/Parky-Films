@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-require('../shared/middleware/validators').validarParametros(router);
+require('../../shared/middleware/validators').validarParametros(router);
 const {
   getAllComingSoon,
   getComingSoonById,
@@ -8,12 +8,12 @@ const {
   updateComingSoon,
   deleteComingSoon,
   searchComingSoon,
-} = require('../controllers/comingSoon/comingSoonController');
+} = require('./coming-soon.controller');
 
-const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/auth');
-const { campo, esTexto, esFechaHora } = require('../shared/middleware/validators');
-const validation = require('../shared/middleware/validation');
+const { authenticateToken } = require('../../middleware/auth');
+const { requireAdmin } = require('../../middleware/auth');
+const { campo, esTexto, esFechaHora } = require('../../shared/middleware/validators');
+const validation = require('../../shared/middleware/validation');
 
 // Largos y tipos de cada columna. Lo obligatorio lo comprueba ComingSoon.validateData
 const texto = (nombre, max) => campo(nombre, (v) => esTexto(v, max, 0), `"${nombre}" debe ser un texto de hasta ${max} caracteres`, { opcional: true });

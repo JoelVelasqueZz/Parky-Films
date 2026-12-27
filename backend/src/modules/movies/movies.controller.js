@@ -1,4 +1,4 @@
-const Movie = require('../../models/Movie');
+const Movie = require('./movies.repository');
 
 // Obtener todas las películas
 const getAllMovies = async (req, res) => {

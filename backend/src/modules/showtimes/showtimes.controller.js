@@ -1,5 +1,5 @@
 const { query } = require('../../shared/db');
-const { generateSeatsData } = require('./seatController');
+const { generateSeatsData } = require('./seats.service');
 
 // Obtener todas las funciones
 const getAllFunctions = async (req, res) => {

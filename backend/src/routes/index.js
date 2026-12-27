@@ -39,19 +39,19 @@ router.use('/auth', require('./auth'));
 router.use('/users', require('./users'));
 
 // Rutas de películas
-router.use('/movies', require('./movies'));
+router.use('/movies', require('../modules/movies/movies.routes'));
 
 // Rutas de funciones de cine
-router.use('/functions', require('./functions'));
+router.use('/functions', require('../modules/showtimes/showtimes.routes'));
 
 // Rutas de favoritas
-router.use('/favorites', require('./favorites'));
+router.use('/favorites', require('../modules/favorites/favorites.routes'));
 
 // Rutas de historial
-router.use('/history', require('./history'));
+router.use('/history', require('../modules/history/history.routes'));
 
 // Rutas de próximos estrenos
-router.use('/coming-soon', require('./comingSoon'));
+router.use('/coming-soon', require('../modules/coming-soon/coming-soon.routes'));
 
 // Rutas de productos del bar
 router.use('/bar', require('./bar'));

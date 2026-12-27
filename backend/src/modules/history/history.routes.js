@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-require('../shared/middleware/validators').validarParametros(router);
+require('../../shared/middleware/validators').validarParametros(router);
 const {
   getUserHistory,
   addToHistory,
@@ -8,11 +8,11 @@ const {
   getUserHistoryStats,
   // Métodos para admin
   getUserHistoryById,
-} = require('../controllers/history/historyController');
+} = require('./history.controller');
 
-const { authenticateToken, requireAdmin } = require('../middleware/auth');
-const { campo, esEntero } = require('../shared/middleware/validators');
-const validation = require('../shared/middleware/validation');
+const { authenticateToken, requireAdmin } = require('../../middleware/auth');
+const { campo, esEntero } = require('../../shared/middleware/validators');
+const validation = require('../../shared/middleware/validation');
 
 // Todas las rutas requieren autenticación
 router.use(authenticateToken);

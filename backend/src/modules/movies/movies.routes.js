@@ -1,12 +1,12 @@
 // routes/movies.js - ORDEN
 const express = require('express');
 const router = express.Router();
-require('../shared/middleware/validators').validarParametros(router);
-const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/auth');
-const { campo, esEntero, esDecimal, esTexto, esFechaHora } = require('../shared/middleware/validators');
-const validation = require('../shared/middleware/validation');
-const recommendationsController = require('../controllers/movies/recommendationsController');
+require('../../shared/middleware/validators').validarParametros(router);
+const { authenticateToken } = require('../../middleware/auth');
+const { requireAdmin } = require('../../middleware/auth');
+const { campo, esEntero, esDecimal, esTexto, esFechaHora } = require('../../shared/middleware/validators');
+const validation = require('../../shared/middleware/validation');
+const recommendationsController = require('./recommendations.service');
 const {
   getAllMovies,
   getMovieById,
@@ -15,7 +15,7 @@ const {
   deleteMovie,
   getGenres,
   searchMovies
-} = require('../controllers/movies/movieController');
+} = require('./movies.controller');
 
 // Los largos son los de cada columna
 const validarPelicula = [
