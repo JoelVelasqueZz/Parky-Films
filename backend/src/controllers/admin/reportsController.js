@@ -1,4 +1,3 @@
-// src/controllers/admin/reportsController.js - VERSIÓN CORREGIDA
 const Reports = require('../../models/Reports');
 const pdfService = require('../../services/pdfService');
 const { query } = require('../../config/database');
@@ -149,33 +148,6 @@ const getUsuariosReport = async (req, res) => {
 };
 
 /**
- * Obtener actividad reciente
- */
-const getActividadReciente = async (req, res) => {
-    try {
-        const { limit } = req.query;
-
-        const actividad = await Reports.getActividadReciente(parseInt(limit) || 20);
-
-        res.json({
-            success: true,
-            data: actividad,
-            meta: {
-                generadoEn: new Date().toISOString(),
-                totalActividades: actividad.total
-            }
-        });
-
-    } catch (error) {
-        console.error('Error en getActividadReciente:', error);
-        res.status(500).json({
-            success: false,
-            error: 'Error al obtener actividad reciente'
-        });
-    }
-};
-
-/**
  * Generar reporte ejecutivo completo
  */
 const getReporteEjecutivo = async (req, res) => {
@@ -213,7 +185,7 @@ const getReporteEjecutivo = async (req, res) => {
 };
 
 /**
- * 🔧 CORREGIDO: Endpoint para generar reporte combinado (Cine + Bar)
+ *   Endpoint para generar reporte combinado (Cine + Bar)
  */
 const getReporteCombinado = async (req, res) => {
     try {
@@ -225,7 +197,7 @@ const getReporteCombinado = async (req, res) => {
             Reports.getBarReport(10)
         ]);
 
-        // 🔧 OBTENER INGRESOS REALES SEPARADOS POR CATEGORÍA
+        //  OBTENER INGRESOS REALES SEPARADOS POR CATEGORÍA
         const ingresosQuery = await query(`
             WITH ingresos_peliculas AS (
                 SELECT COALESCE(SUM(oip.subtotal), 0) as total_peliculas
@@ -261,13 +233,13 @@ const getReporteCombinado = async (req, res) => {
             peliculas: peliculasData,
             bar: barData,
             resumenCombinado: {
-                totalIngresosPeliculas: totalIngresosPeliculas, // 🔧 Ingresos reales de películas
-                totalIngresosBar: totalIngresosBar, // 🔧 Ingresos reales del bar
-                ingresosTotales: totalIngresosReales, // 🔧 Total real de ingresos
+                totalIngresosPeliculas: totalIngresosPeliculas, //  Ingresos reales de películas
+                totalIngresosBar: totalIngresosBar, //  Ingresos reales del bar
+                ingresosTotales: totalIngresosReales, //  Total real de ingresos
                 entradasVendidas: peliculasData.estadisticas.totalEntradas,
                 productosVendidos: barData.estadisticas.totalVentas,
-                peliculasActivas: peliculasData.estadisticas.totalPeliculas, // 🔧 Ya incluye todas las películas
-                productosActivos: barData.estadisticas.totalProductos // 🔧 Ya incluye todos los productos
+                peliculasActivas: peliculasData.estadisticas.totalPeliculas, //  Ya incluye todas las películas
+                productosActivos: barData.estadisticas.totalProductos //  Ya incluye todos los productos
             }
         };
 
@@ -309,7 +281,6 @@ module.exports = {
     getPeliculasReport,
     getBarReport,
     getUsuariosReport,
-    getActividadReciente,
     getReporteEjecutivo,
     getReporteCombinado
 };

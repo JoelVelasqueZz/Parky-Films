@@ -50,8 +50,7 @@ const PARAMETROS = {
   fecha: esFecha,
   funcionId: esUUID,
   orderId: esUUID,
-  puntos: (v) => esEntero(v, 0),
-  points: (v) => esEntero(v, 0)
+  puntos: (v) => esEntero(v, 0)
 };
 ['id', 'peliculaId', 'pelicula_id', 'userId', 'comentario_id', 'reply_id'].forEach((nombre) => {
   PARAMETROS[nombre] = (v) => esEntero(v);
@@ -74,13 +73,9 @@ const CONSULTA = {
   page: (v) => esEntero(v, 1, 1000000),
   limit: (v) => esEntero(v, 1, 500),
   offset: (v) => esEntero(v, 0),
-  days: (v) => esEntero(v, 1, 3650),
-  anio: (v) => esEntero(v),
-  puntos: (v) => esEntero(v),
-  usuario_id: (v) => esEntero(v),
-  recompensa_id: (v) => esEntero(v)
+  anio: (v) => esEntero(v)
 };
-['fechaInicio', 'fechaFin', 'fechaDesde', 'fechaHasta', 'fecha_desde', 'fecha_hasta', 'start_date', 'end_date'].forEach((nombre) => {
+['fechaInicio', 'fechaFin', 'fechaDesde', 'fechaHasta'].forEach((nombre) => {
   CONSULTA[nombre] = esFechaHora;
 });
 

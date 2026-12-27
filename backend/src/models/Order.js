@@ -1,12 +1,12 @@
 // models/Order.js
-const { pool } = require('../config/database'); // 🔧 CORRECCIÓN: Destructuring del pool
+const { pool } = require('../config/database');
 
 class Order {
   constructor() {
     this.pool = pool;
   }
 
-  // ==================== CREAR NUEVA ORDEN ====================
+  // ==================== CREAR ORDEN ====================
   
   async createOrder(orderData) {
     const client = await this.pool.connect();
@@ -141,7 +141,7 @@ class Order {
   
   async getOrderById(orderId) {
   try {
-    // 🔧 CORRECCIÓN: Query mejorada con mejor estructura de JOINs
+    //   Query mejorada con mejor estructura de JOINs
     const orderQuery = `
       SELECT 
         o.*,
@@ -202,7 +202,7 @@ class Order {
     
     const order = result.rows[0];
     
-    // 🔧 CORRECCIÓN: Validar y limpiar los datos
+    //   Validar y limpiar los datos
     if (order.items_peliculas && order.items_peliculas.length > 0) {
       order.items_peliculas = order.items_peliculas.filter(item => item.id !== null).map(item => ({
         ...item,
@@ -227,7 +227,7 @@ class Order {
       }));
     }
     
-    // 🔧 CORRECCIÓN: Asegurar que los totales sean números
+    //   Asegurar que los totales sean números
     order.total = parseFloat(order.total) || 0;
     order.subtotal = parseFloat(order.subtotal) || 0;
     order.impuestos = parseFloat(order.impuestos) || 0;
@@ -235,7 +235,7 @@ class Order {
 
     return order;
   } catch (error) {
-    console.error('❌ Error al obtener orden detallada:', error);
+    console.error('Error al obtener orden detallada:', error);
     throw error;
   }
 }
@@ -263,7 +263,7 @@ class Order {
     
     const result = await this.pool.query(query, [userId, limit, offset]);
     
-    // 🔧 CORRECCIÓN: Convertir a números enteros y asegurar que no sean null
+    //   Convertir a números enteros y asegurar que no sean null
     const orders = result.rows.map(order => ({
       ...order,
       total_entradas: parseInt(order.total_entradas) || 0,
@@ -276,33 +276,6 @@ class Order {
     throw error;
   }
 }
-  // ==================== ACTUALIZAR ORDEN ====================
-  
-  async updateOrderStatus(orderId, estado, paypal_data = null) {
-    try {
-      let query = `
-        UPDATE ordenes 
-        SET estado = $1, fecha_actualizacion = CURRENT_TIMESTAMP
-      `;
-      
-      let values = [estado];
-      let paramCount = 2;
-      
-      if (paypal_data) {
-        query += `, paypal_transaction_id = $${paramCount++}, paypal_payer_id = $${paramCount++}, paypal_status = $${paramCount++}`;
-        values.push(paypal_data.transaction_id, paypal_data.payer_id, paypal_data.status);
-      }
-      
-      query += ` WHERE id = $${paramCount} RETURNING *`;
-      values.push(orderId);
-      
-      const result = await this.pool.query(query, values);
-      return result.rows[0];
-    } catch (error) {
-      console.error('Error al actualizar estado de orden:', error);
-      throw error;
-    }
-  }
 
   // ==================== CANCELAR ORDEN ====================
   
@@ -364,7 +337,7 @@ class Order {
     const result = await this.pool.query(query, values);
     const stats = result.rows[0];
     
-    // 🔧 CORRECCIÓN: Mapear a los nombres que espera el frontend
+    //   Mapear a los nombres que espera el frontend
     return {
       totalOrdenes: parseInt(stats.total_ordenes) || 0,
       ordenesCompletadas: parseInt(stats.ordenes_completadas) || 0,
@@ -375,7 +348,7 @@ class Order {
     };
   } catch (error) {
     console.error('Error al obtener estadísticas de órdenes:', error);
-    // 🔧 CORRECCIÓN: Devolver estructura correcta en caso de error
+    //   Devolver estructura correcta en caso de error
     return {
       totalOrdenes: 0,
       ordenesCompletadas: 0,
@@ -386,32 +359,6 @@ class Order {
     };
   }
 }
-
-  // ==================== VALIDACIONES ====================
-  
-  async validateOrderData(orderData) {
-    const errors = [];
-    
-    // Validar datos básicos
-    if (!orderData.usuario_id) errors.push('ID de usuario requerido');
-    if (!orderData.email_cliente) errors.push('Email del cliente requerido');
-    if (!orderData.nombre_cliente) errors.push('Nombre del cliente requerido');
-    if (!orderData.total || orderData.total <= 0) errors.push('Total debe ser mayor a 0');
-    if (!orderData.metodo_pago) errors.push('Método de pago requerido');
-    
-    // Validar que tenga al menos un item
-    const hasMovieItems = orderData.items_peliculas && orderData.items_peliculas.length > 0;
-    const hasBarItems = orderData.items_bar && orderData.items_bar.length > 0;
-    
-    if (!hasMovieItems && !hasBarItems) { 
-      errors.push('La orden debe contener al menos un item');
-    }
-    
-    return {
-      valid: errors.length === 0,
-      errors
-    };
-  }
 }
 
 module.exports = Order;

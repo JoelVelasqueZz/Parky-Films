@@ -36,10 +36,7 @@ const validarProducto = [
 // ============================================
 
 router.get('/', BarController.getAllProducts);
-router.get('/search', BarController.searchProducts);
 router.get('/categories', BarController.getCategories);
-router.get('/combos', BarController.getCombos);
-router.get('/category/:categoria', BarController.getProductsByCategory);
 router.get('/:id', BarController.getProductById);
 
 // ============================================
@@ -69,7 +66,7 @@ router.patch('/:id/toggle-disponibilidad',
   BarController.toggleDisponibilidad
 );
 
-// ✅ SIMPLIFICADO: Solo eliminar (soft delete directo)
+//   Solo eliminar (soft delete directo)
 router.delete('/:id', 
   authenticateToken, 
   requireAdmin, 

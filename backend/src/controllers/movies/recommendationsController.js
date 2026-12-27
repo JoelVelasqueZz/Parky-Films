@@ -1,5 +1,3 @@
-// controllers/movies/recommendationsController.js - CORREGIDO
-const Movie = require('../../models/Movie');
 const { query } = require('../../config/database');
 
 const recommendationsController = {
@@ -17,7 +15,7 @@ const recommendationsController = {
         });
       }
 
-      // ✅ CORREGIDO: Sin 'this.'
+      //   Sin 'this.'
       const purchasedMovies = await getUserPurchasedMovies(userId);
       
       let recommendations = [];
@@ -30,9 +28,9 @@ const recommendationsController = {
         recommendations = await getPopularMovies();
       }
       
-      // 🔧 MEJORA: Si no hay recomendaciones, usar todas las películas activas
+      //   Si no hay recomendaciones, usar todas las películas activas
       if (recommendations.length === 0) {
-        // ✅ CORREGIDO: Sin 'this.'
+        //   Sin 'this.'
         recommendations = await getAllActiveMovies();
       }
       
@@ -51,11 +49,11 @@ const recommendationsController = {
       });
       
     } catch (error) {
-      console.error('❌ Error generando recomendaciones:', error);
+      console.error('Error generando recomendaciones:', error);
       
-      // 🔧 MEJORA: En caso de error, intentar devolver al menos algunas películas
+      //   En caso de error, intentar devolver al menos algunas películas
       try {
-        // ✅ CORREGIDO: Sin 'this.'
+        //   Sin 'this.'
         const fallbackMovies = await getAllActiveMovies();
         const limitedFallback = fallbackMovies.slice(0, 8);
         
@@ -71,7 +69,7 @@ const recommendationsController = {
           }
         });
       } catch (fallbackError) {
-        console.error('❌ Error en fallback:', fallbackError);
+        console.error('Error en fallback:', fallbackError);
         res.status(500).json({
           success: false,
           message: 'Error al generar recomendaciones',
@@ -86,7 +84,7 @@ const recommendationsController = {
 // ==================== FUNCIONES AUXILIARES ====================
 
 /**
- * 🆕 NUEVO: Obtener todas las películas activas como fallback final
+ *   Obtener todas las películas activas como fallback final
  */
 async function getAllActiveMovies() {
   try {
@@ -332,7 +330,7 @@ async function getHighRatedRecommendations(userId) {
 }
 
 /**
- * Obtener películas populares (para usuarios nuevos) - MEJORADO
+ * Obtener películas populares (para usuarios nuevos)
  */
 async function getPopularMovies() {
   try {

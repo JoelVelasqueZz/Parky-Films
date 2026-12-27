@@ -1,5 +1,4 @@
-// backend/src/controllers/admin/logsController.js - VERSIÓN CORREGIDA
-const { query } = require('../../config/database'); // 🔧 FIX: Usar la función query consistente
+const { query } = require('../../config/database');
 
 const logsController = {
   // Obtener actividad reciente usando la vista
@@ -19,7 +18,6 @@ const logsController = {
         LIMIT $1 OFFSET $2
       `;
 
-      // 🔧 FIX: Usar la función query importada en lugar de pool.query
       const result = await query(queryText, [limit, offset]);
 
       res.json({
@@ -33,7 +31,7 @@ const logsController = {
       });
       
     } catch (error) {
-      console.error('❌ Error al obtener actividad reciente:', error);
+      console.error('Error al obtener actividad reciente:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener los logs del sistema',
@@ -68,7 +66,6 @@ const logsController = {
         LIMIT $1
       `;
       
-      // 🔧 FIX: Usar la función query importada
       const result = await query(queryText, [limit]);
 
       res.json({
@@ -78,7 +75,7 @@ const logsController = {
       });
       
     } catch (error) {
-      console.error('❌ Error al obtener logs de órdenes:', error);
+      console.error('Error al obtener logs de órdenes:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener logs de órdenes',
@@ -109,7 +106,6 @@ const logsController = {
         LIMIT $1
       `;
       
-      // 🔧 FIX: Usar la función query importada
       const result = await query(queryText, [limit]);
 
       res.json({
@@ -119,7 +115,7 @@ const logsController = {
       });
       
     } catch (error) {
-      console.error('❌ Error al obtener logs de usuarios:', error);
+      console.error('Error al obtener logs de usuarios:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener logs de usuarios',
@@ -141,7 +137,6 @@ const logsController = {
           (SELECT COUNT(*) FROM funciones_cine WHERE activo = true AND fecha >= CURRENT_DATE) as funciones_activas
       `;
       
-      // 🔧 FIX: Usar la función query importada
       const result = await query(statsQuery);
       const stats = result.rows[0];
 
@@ -158,7 +153,7 @@ const logsController = {
       });
       
     } catch (error) {
-      console.error('❌ Error al obtener estadísticas del sistema:', error);
+      console.error('Error al obtener estadísticas del sistema:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener estadísticas del sistema',
@@ -191,7 +186,7 @@ const logsController = {
       res.json({ success: true, data, total: data.length });
       
     } catch (error) {
-      console.error('❌ Error al obtener logs de errores:', error);
+      console.error('Error al obtener logs de errores:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener logs de errores',

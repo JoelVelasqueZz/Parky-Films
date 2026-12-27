@@ -1,4 +1,3 @@
-// backend/src/controllers/history/historyController.js - VERSIÓN CORREGIDA
 const { query } = require('../../config/database');
 
 // ==================== MÉTODOS PARA USUARIO ACTUAL ====================
@@ -94,7 +93,7 @@ const getUserHistory = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener historial:', error);
+    console.error('Error al obtener historial:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -102,7 +101,7 @@ const getUserHistory = async (req, res) => {
   }
 };
 
-// 🔧 MÉTODO CORREGIDO: Agregar item al historial
+//  Agregar item al historial
 const addToHistory = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -136,7 +135,7 @@ const addToHistory = async (req, res) => {
       });
     }
     
-    // 🔧 LÓGICA CORREGIDA: Solo evitar duplicados muy recientes (última hora)
+    //   Solo evitar duplicados muy recientes (última hora)
     const unaHoraAtras = new Date();
     unaHoraAtras.setHours(unaHoraAtras.getHours() - 1);
     
@@ -152,7 +151,7 @@ const addToHistory = async (req, res) => {
       const ultimaActividad = new Date(existingRecent.rows[0].fecha_vista);
       const segundosPasados = Math.floor((Date.now() - ultimaActividad.getTime()) / 1000);
       
-      // 🔧 CAMBIO: Solo bloquear primeros 30 segundos
+      //   Solo bloquear primeros 30 segundos
       if (segundosPasados < 30) {
         return res.status(409).json({
           success: false,
@@ -184,9 +183,9 @@ const addToHistory = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al agregar al historial:', error);
+    console.error('Error al agregar al historial:', error);
     
-    // 🔧 MANEJO ESPECÍFICO DE ERRORES DE CONSTRAINT
+    //  MANEJO ESPECÍFICO DE ERRORES DE CONSTRAINT
     if (error.code === '23505') { // Unique violation en PostgreSQL
       return res.status(409).json({
         success: false,
@@ -222,7 +221,7 @@ const clearUserHistory = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al limpiar historial:', error);
+    console.error('Error al limpiar historial:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -290,7 +289,7 @@ const getUserHistoryStats = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener estadísticas de historial:', error);
+    console.error('Error al obtener estadísticas de historial:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -363,122 +362,7 @@ const getUserHistoryById = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ [ADMIN] Error al obtener historial por ID:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Limpiar historial de usuario específico (solo admin)
-const clearUserHistoryById = async (req, res) => {
-  try {
-    const { userId } = req.params;
-    
-    // Validar userId
-    if (!userId || isNaN(userId)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de usuario inválido'
-      });
-    }
-
-    const deleteSql = `
-      DELETE FROM historial 
-      WHERE usuario_id = $1
-    `;
-    
-    const result = await query(deleteSql, [userId]);
-
-    res.json({
-      success: true,
-      message: `Historial eliminado correctamente. ${result.rowCount} elementos eliminados`,
-      data: {
-        deletedCount: result.rowCount || 0,
-        userId: parseInt(userId)
-      }
-    });
-
-  } catch (error) {
-    console.error('❌ [ADMIN] Error al limpiar historial por ID:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Obtener estadísticas generales de historial de todos los usuarios (solo admin)
-const getAllUsersHistoryStats = async (req, res) => {
-  try {
-    // Estadísticas generales
-    const generalSql = `
-      SELECT 
-        COUNT(*) as total_actividades,
-        COUNT(DISTINCT usuario_id) as usuarios_con_historial,
-        COUNT(CASE WHEN tipo_accion = 'vista' THEN 1 END) as total_vistas,
-        COUNT(CASE WHEN tipo_accion = 'comprada' THEN 1 END) as total_compradas,
-        AVG(CASE WHEN tipo_accion = 'vista' THEN 1 ELSE 0 END) * 100 as porcentaje_vistas
-      FROM historial h
-      JOIN peliculas p ON h.pelicula_id = p.id
-      WHERE p.activo = true
-    `;
-    
-    const generalResult = await query(generalSql);
-    
-    // Top películas más vistas
-    const topPeliculasSql = `
-      SELECT 
-        p.titulo,
-        p.genero,
-        COUNT(*) as total_actividades,
-        COUNT(CASE WHEN h.tipo_accion = 'vista' THEN 1 END) as vistas,
-        COUNT(CASE WHEN h.tipo_accion = 'comprada' THEN 1 END) as compradas
-      FROM historial h
-      JOIN peliculas p ON h.pelicula_id = p.id
-      WHERE p.activo = true
-      GROUP BY p.id, p.titulo, p.genero
-      ORDER BY total_actividades DESC
-      LIMIT 10
-    `;
-    
-    const topPeliculasResult = await query(topPeliculasSql);
-    
-    // Actividad por día de los últimos 30 días
-    const actividadSql = `
-      SELECT 
-        DATE(fecha_vista) as fecha,
-        COUNT(*) as actividades,
-        COUNT(CASE WHEN tipo_accion = 'vista' THEN 1 END) as vistas,
-        COUNT(CASE WHEN tipo_accion = 'comprada' THEN 1 END) as compradas
-      FROM historial
-      WHERE fecha_vista >= CURRENT_DATE - INTERVAL '30 days'
-      GROUP BY DATE(fecha_vista)
-      ORDER BY fecha DESC
-    `;
-    
-    const actividadResult = await query(actividadSql);
-    
-    const stats = generalResult.rows[0];
-    
-    res.json({
-      success: true,
-      data: {
-        general: {
-          totalActividades: parseInt(stats.total_actividades || 0),
-          usuariosConHistorial: parseInt(stats.usuarios_con_historial || 0),
-          totalVistas: parseInt(stats.total_vistas || 0),
-          totalCompradas: parseInt(stats.total_compradas || 0),
-          porcentajeVistas: parseFloat(stats.porcentaje_vistas || 0).toFixed(1)
-        },
-        topPeliculas: topPeliculasResult.rows,
-        actividadUltimos30Dias: actividadResult.rows
-      }
-    });
-
-  } catch (error) {
-    console.error('❌ [ADMIN] Error al obtener estadísticas generales:', error);
+    console.error('[ADMIN] Error al obtener historial por ID:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -493,7 +377,5 @@ module.exports = {
   clearUserHistory,
   getUserHistoryStats,
   // Métodos para admin
-  getUserHistoryById,
-  clearUserHistoryById,
-  getAllUsersHistoryStats
+  getUserHistoryById,
 };

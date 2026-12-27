@@ -32,11 +32,9 @@ describe('Datos inválidos', () => {
       ['post /coming-soon', estreno, 201],
       ['post /bar', producto, 201], [`put /bar/${e.ids.producto}`, producto, 200],
       ['post /functions', funcion, 201], [`put /functions/${e.ids.funcion}`, { ...funcion, sala: 'Sala 2', peliculaId: undefined, activo: true }, 200],
-      [`post /functions/${e.ids.funcion}/seats/release`, { seatIds: [e.ids.asiento] }, 200],
       ['post /rewards', recompensa, 201], [`put /rewards/${e.ids.recompensa}`, recompensa, 200],
       ['post /comments', { tipo: 'pelicula', pelicula_id: e.ids.pelicula, titulo: 'Título', contenido: 'Un contenido largo', puntuacion: 4 }, 201],
       ['post /favorites', { peliculaId: e.ids.pelicula }, 201], ['post /history', { peliculaId: e.ids.pelicula, tipoAccion: 'vista' }, 201],
-      ['post /points/admin/add', { userId: e.usuarios.cliente.id, puntos: 500, concepto: 'Regalo', metadata: {} }, 200],
       ['post /orders/checkout/initialize', { cartItems }, 200], ['post /orders/checkout/validate', { cartItems }, 200],
       ['post /orders/checkout/process', { nombre_cliente: 'Cliente', email_cliente: 'c@cine.test', metodo_pago: 'paypal', paypal: { transaction_id: 'T1', payer_id: 'P', status: 'COMPLETED' }, cartItems }, 201],
       ['put /admin/config/precio_vip_multiplicador', { valor: 1.5 }, 200]
@@ -73,8 +71,6 @@ describe('Datos inválidos', () => {
   test('lo que no existe responde 404 o 409', async () => {
     const { ids } = e;
     const casos = [
-      ['post', '/points/admin/add', { userId: 999999, puntos: 5, concepto: 'Regalo' }, 404],
-      ['get', '/points/admin/user/999999', undefined, 404],
       ['put', '/bar/999999', { nombre: 'N', descripcion: 'D', precio: 1, categoria: 'C' }, 404],
       ['delete', '/bar/999999', undefined, 404],
       ['patch', '/bar/999999/toggle-disponibilidad', undefined, 404],
@@ -97,14 +93,6 @@ describe('Datos inválidos', () => {
     const res = await e.pedir('delete', '/favorites/clear', 'cliente');
     expect([res.status, res.body.data.deletedCount]).toEqual([200, 1]);
     expect((await e.query('SELECT usuario_id FROM favoritas')).rows).toEqual([{ usuario_id: e.usuarios.otro.id }]);
-  });
-
-  test('el administrador filtra los comentarios', async () => {
-    await e.query('DELETE FROM comentarios');
-    await e.query(`INSERT INTO comentarios (usuario_id, tipo, titulo, contenido, estado) VALUES ($1, 'sugerencia', 'Uno', 'Texto', 'activo'), ($1, 'sugerencia', 'Dos', 'Texto', 'oculto')`, [e.usuarios.cliente.id]);
-    const res = await e.pedir('get', '/comments/admin/all?estado=oculto&page=1&limit=10', 'admin');
-    expect(res.status).toBe(200);
-    expect(res.body.data.comentarios.map((c) => c.titulo)).toEqual(['Dos']);
   });
 
   describe('funciones', () => {

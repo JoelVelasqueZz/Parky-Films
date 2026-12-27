@@ -1,4 +1,3 @@
-// src/controllers/auth/passwordResetController.js
 const PasswordReset = require('../../models/PasswordReset');
 const { errorDeContrasena } = require('../../utils/password');
 const { esCorreo } = require('../../middleware/validadores');

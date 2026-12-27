@@ -1,4 +1,3 @@
-// src/services/pdfService.js - VERSIÓN CON FORMATO CORREGIDO
 const PDFDocument = require('pdfkit');
 const fs = require('fs').promises;
 const path = require('path');
@@ -18,7 +17,7 @@ class PDFService {
     }
 
     /**
-     * 🔧 MÉTODO AUXILIAR: Resetear estilo de texto por defecto
+     *  MÉTODO AUXILIAR: Resetear estilo de texto por defecto
      */
     resetTextStyle(doc) {
         doc.fontSize(12)
@@ -48,7 +47,7 @@ class PDFService {
                 this.addSection(doc, 'RESUMEN EJECUTIVO');
                 const resumen = reportData.resumen || {};
                 
-                this.resetTextStyle(doc) // 🔧 Resetear estilo
+                this.resetTextStyle(doc) //  Resetear estilo
                    .text(`Total de Órdenes: ${resumen.totalOrdenes || 0}`, { align: 'left' })
                    .text(`Ingresos Totales: $${(resumen.totalIngresos || 0).toFixed(2)}`)
                    .text(`Subtotal: $${(resumen.totalSubtotal || 0).toFixed(2)}`)
@@ -92,7 +91,7 @@ class PDFService {
                 this.addSection(doc, 'ESTADÍSTICAS GENERALES');
                 const stats = reportData.estadisticas || {};
                 
-                this.resetTextStyle(doc) // 🔧 Resetear estilo
+                this.resetTextStyle(doc) //  Resetear estilo
                    .text(`Total de Películas: ${stats.totalPeliculas || 0}`)
                    .text(`Total Entradas Vendidas: ${stats.totalEntradas || 0}`)
                    .text(`Ingresos Generados: $${(stats.totalIngresos || 0).toFixed(2)}`)
@@ -118,7 +117,7 @@ class PDFService {
     }
 
     /**
-     * 🔧 CORREGIDO: Generar reporte del bar en PDF
+     *   Generar reporte del bar en PDF
      */
     async generateBarReportPDF(reportData) {
         return new Promise((resolve, reject) => {
@@ -138,7 +137,7 @@ class PDFService {
                 this.addSection(doc, 'ESTADÍSTICAS DEL BAR');
                 const stats = reportData.estadisticas || {};
                 
-                this.resetTextStyle(doc) // 🔧 Resetear estilo
+                this.resetTextStyle(doc) //  Resetear estilo
                    .text(`Total de Productos: ${stats.totalProductos || 0}`)
                    .text(`Total de Ventas: ${stats.totalVentas || 0}`)
                    .text(`Ingresos Totales: $${(stats.totalIngresos || 0).toFixed(2)}`)
@@ -163,7 +162,7 @@ class PDFService {
                     doc.addPage();
                 }
                 
-                // 🔧 CORREGIDO: Resetear estilo antes de escribir texto
+                //   Resetear estilo antes de escribir texto
                 this.resetTextStyle(doc)
                    .text(`Productos Combo: ${combos.totalCombos || 0}`, 50, doc.y)
                    .text(`Productos Individuales: ${combos.totalIndividuales || 0}`)
@@ -202,7 +201,7 @@ class PDFService {
                 this.addSection(doc, 'ESTADÍSTICAS DE USUARIOS');
                 const stats = reportData.estadisticas || {};
                 
-                this.resetTextStyle(doc) // 🔧 Resetear estilo
+                this.resetTextStyle(doc) //  Resetear estilo
                    .text(`Total de Usuarios: ${stats.totalUsuarios || 0}`)
                    .text(`Total de Compras: ${stats.totalCompras || 0}`)
                    .text(`Total Gastado: $${(stats.totalGastado || 0).toFixed(2)}`)
@@ -229,7 +228,7 @@ class PDFService {
     }
 
     /**
-     * 🔧 CORREGIDO: Generar reporte combinado (Cine + Bar) en PDF
+     *   Generar reporte combinado (Cine + Bar) en PDF
      */
     async generateReporteCombinado(reportData) {
         return new Promise((resolve, reject) => {
@@ -249,7 +248,7 @@ class PDFService {
                 this.addSection(doc, 'RESUMEN EJECUTIVO COMBINADO');
                 const resumen = reportData.resumenCombinado || {};
                 
-                this.resetTextStyle(doc) // 🔧 Resetear estilo
+                this.resetTextStyle(doc) //  Resetear estilo
                    .text(`Ingresos Totales: $${(resumen.ingresosTotales || 0).toFixed(2)}`)
                    .text(`Ingresos Películas: $${(resumen.totalIngresosPeliculas || 0).toFixed(2)}`)
                    .text(`Ingresos Bar: $${(resumen.totalIngresosBar || 0).toFixed(2)}`)
@@ -266,7 +265,7 @@ class PDFService {
                 const porcentajeBar = resumen.ingresosTotales > 0 ? 
                     ((resumen.totalIngresosBar / resumen.ingresosTotales) * 100).toFixed(1) : 0;
 
-                this.resetTextStyle(doc) // 🔧 Resetear estilo
+                this.resetTextStyle(doc) //  Resetear estilo
                    .fontSize(11)
                    .text(`• Películas representan el ${porcentajePeliculas}% de los ingresos`)
                    .text(`• Bar representa el ${porcentajeBar}% de los ingresos`)
@@ -293,7 +292,7 @@ class PDFService {
                     doc.addPage();
                 }
                 
-                // 🔧 CORREGIDO: Resetear estilo antes de escribir recomendaciones
+                //   Resetear estilo antes de escribir recomendaciones
                 this.resetTextStyle(doc)
                    .fontSize(10)
                    .text(`• ${porcentajePeliculas > porcentajeBar ? 'Enfocar marketing en experiencia cinematográfica' : 'Potenciar ventas del bar con promociones'}`, 50, doc.y)
@@ -331,7 +330,7 @@ class PDFService {
                 this.addSection(doc, 'RESUMEN EJECUTIVO');
                 const resumen = reportData.resumenEjecutivo || {};
                 
-                this.resetTextStyle(doc) // 🔧 Resetear estilo
+                this.resetTextStyle(doc) //  Resetear estilo
                    .text(`Total de Ingresos: $${(resumen.totalIngresos || 0).toFixed(2)}`)
                    .text(`Total de Órdenes: ${resumen.totalOrdenes || 0}`)
                    .text(`Ticket Promedio: $${(resumen.ticketPromedio || 0).toFixed(2)}`)
@@ -345,7 +344,7 @@ class PDFService {
                     doc.addPage();
                     this.addSection(doc, 'ANÁLISIS DE VENTAS');
                     const ventasResumen = reportData.ventas.resumen;
-                    this.resetTextStyle(doc) // 🔧 Resetear estilo
+                    this.resetTextStyle(doc) //  Resetear estilo
                        .fontSize(11)
                        .text(`Órdenes Totales: ${ventasResumen.totalOrdenes || 0}`)
                        .text(`Ingresos Totales: $${(ventasResumen.totalIngresos || 0).toFixed(2)}`)
@@ -745,7 +744,7 @@ class PDFService {
     addFooter(doc) {
         const pageHeight = doc.page.height;
         
-        // 🔧 CORREGIDO: Resetear estilo para el footer
+        //   Resetear estilo para el footer
         doc.fontSize(8)
            .fillColor('#a0aec0')
            .font('Helvetica')

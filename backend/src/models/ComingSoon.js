@@ -1,11 +1,10 @@
-// backend/src/models/ComingSoon.js
 const { query } = require('../config/database');
 
 class ComingSoon {
   // ==================== CREAR PRÓXIMO ESTRENO ====================
   static async create(estrenoData) {
     try {
-      // ✅ SOPORTAR AMBOS FORMATOS: camelCase Y snake_case
+      //  SOPORTAR AMBOS FORMATOS: camelCase Y snake_case
       const {
         titulo,
         sinopsis,
@@ -18,7 +17,7 @@ class ComingSoon {
         actores = []
       } = estrenoData;
 
-      // ✅ MANEJAR FECHA EN AMBOS FORMATOS
+      //  MANEJAR FECHA EN AMBOS FORMATOS
       const fechaEstreno = estrenoData.fechaEstreno || estrenoData.fecha_estreno;
       
       const sql = `
@@ -46,7 +45,7 @@ class ComingSoon {
       return result.rows[0];
       
     } catch (error) {
-      console.error('❌ Error al crear próximo estreno:', error);
+      console.error('Error al crear próximo estreno:', error);
       throw error;
     }
   }
@@ -79,7 +78,7 @@ class ComingSoon {
       return result.rows;
       
     } catch (error) {
-      console.error('❌ Error al obtener próximos estrenos:', error);
+      console.error('Error al obtener próximos estrenos:', error);
       throw error;
     }
   }
@@ -115,7 +114,7 @@ class ComingSoon {
       return result.rows[0];
       
     } catch (error) {
-      console.error('❌ Error al buscar próximo estreno:', error);
+      console.error('Error al buscar próximo estreno:', error);
       throw error;
     }
   }
@@ -128,7 +127,7 @@ class ComingSoon {
       const values = [];
       let paramCount = 1;
       
-      // ✅ MAPEO DE CAMPOS PARA SOPORTAR AMBOS FORMATOS
+      //  MAPEO DE CAMPOS PARA SOPORTAR AMBOS FORMATOS
       const fieldMapping = {
         'titulo': 'titulo',
         'sinopsis': 'sinopsis', 
@@ -174,7 +173,7 @@ class ComingSoon {
       return result.rows[0];
       
     } catch (error) {
-      console.error('❌ Error al actualizar próximo estreno:', error);
+      console.error('Error al actualizar próximo estreno:', error);
       throw error;
     }
   }
@@ -198,7 +197,7 @@ class ComingSoon {
       return result.rows[0];
       
     } catch (error) {
-      console.error('❌ Error al eliminar próximo estreno:', error);
+      console.error('Error al eliminar próximo estreno:', error);
       throw error;
     }
   }
@@ -236,71 +235,7 @@ class ComingSoon {
       return result.rows;
       
     } catch (error) {
-      console.error('❌ Error en búsqueda de próximos estrenos:', error);
-      throw error;
-    }
-  }
-
-  // ==================== OBTENER POR GÉNERO ====================
-  static async findByGenero(genero) {
-    try {
-      const sql = `
-        SELECT *
-        FROM proximos_estrenos
-        WHERE genero = $1 AND activo = true
-        ORDER BY fecha_estreno ASC
-      `;
-      
-      const result = await query(sql, [genero]);
-      return result.rows;
-      
-    } catch (error) {
-      console.error('❌ Error al buscar por género:', error);
-      throw error;
-    }
-  }
-
-  // ==================== OBTENER PRÓXIMOS N DÍAS ====================
-  static async getUpcoming(days = 30) {
-    try {
-      const sql = `
-        SELECT *
-        FROM proximos_estrenos
-        WHERE activo = true 
-          AND fecha_estreno BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '${days} days'
-        ORDER BY fecha_estreno ASC
-      `;
-      
-      const result = await query(sql);
-      return result.rows;
-      
-    } catch (error) {
-      console.error('❌ Error al obtener próximos estrenos:', error);
-      throw error;
-    }
-  }
-
-  // ==================== ESTADÍSTICAS ====================
-  static async getStats() {
-    try {
-      const sql = `
-        SELECT 
-          COUNT(*) as total_estrenos,
-          COUNT(DISTINCT genero) as generos_diferentes,
-          COUNT(DISTINCT director) as directores_diferentes,
-          MIN(fecha_estreno) as proximo_estreno,
-          MAX(fecha_estreno) as estreno_mas_lejano,
-          EXTRACT(YEAR FROM MIN(fecha_estreno)) as anio_proximo,
-          EXTRACT(YEAR FROM MAX(fecha_estreno)) as anio_mas_lejano
-        FROM proximos_estrenos
-        WHERE activo = true AND fecha_estreno >= CURRENT_DATE
-      `;
-      
-      const result = await query(sql);
-      return result.rows[0];
-      
-    } catch (error) {
-      console.error('❌ Error al obtener estadísticas:', error);
+      console.error('Error en búsqueda de próximos estrenos:', error);
       throw error;
     }
   }
@@ -319,8 +254,8 @@ static validateFechaEstreno(fechaEstreno, errors) {
   static validateData(estrenoData, isUpdate = false) {
   const errors = [];
   
-  // ✅ PARA CREACIÓN: Todos los campos son obligatorios
-  // ✅ PARA ACTUALIZACIÓN: Solo validar campos que se envían
+  //  PARA CREACIÓN: Todos los campos son obligatorios
+  //  PARA ACTUALIZACIÓN: Solo validar campos que se envían
   
   if (!isUpdate) {
     // VALIDACIONES PARA CREACIÓN (POST)

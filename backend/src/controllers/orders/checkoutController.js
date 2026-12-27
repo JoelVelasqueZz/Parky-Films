@@ -8,7 +8,7 @@ class CheckoutController {
     this.orderModel = new Order();
     this.pointsModel = new Points();
     
-    // 🔧 SOLUCIÓN: Bind de métodos para mantener contexto
+    //   Bind de métodos para mantener contexto
     this.initializeCheckout = this.initializeCheckout.bind(this);
     this.validateAvailability = this.validateAvailability.bind(this);
     this.applyPoints = this.applyPoints.bind(this);
@@ -51,7 +51,7 @@ class CheckoutController {
         userPoints = pointsData.puntos_actuales || 0;
         pointsToEarn = Math.floor(totals.total * config.puntos_por_dolar);
       } catch (error) {
-        console.error('⚠️ Error obteniendo puntos del usuario:', error);
+        console.error('Error obteniendo puntos del usuario:', error);
       }
 
       // Preparar respuesta
@@ -92,7 +92,7 @@ class CheckoutController {
       });
 
     } catch (error) {
-      console.error('❌ Error inicializando checkout:', error);
+      console.error('Error inicializando checkout:', error);
       res.status(500).json({
         success: false,
         message: 'Error al inicializar el checkout',
@@ -126,7 +126,7 @@ class CheckoutController {
       });
 
     } catch (error) {
-      console.error('❌ Error validando disponibilidad:', error);
+      console.error('Error validando disponibilidad:', error);
       res.status(500).json({
         success: false,
         message: 'Error al validar disponibilidad',
@@ -143,7 +143,7 @@ class CheckoutController {
     const puntosAUsar = Number(req.body.puntosAUsar);
     const total = Number(req.body.total);
     
-    // 🔧 VALIDACIONES CORREGIDAS
+    //  VALIDACIONES
     if (!puntosAUsar || puntosAUsar <= 0) {
       return res.status(400).json({
         success: false,
@@ -151,7 +151,7 @@ class CheckoutController {
       });
     }
 
-    // 🔧 NUEVA VALIDACIÓN: Límite máximo por compra
+    //   VALIDACIÓN: Límite máximo por compra
     const maxPointsAllowed = Math.floor(total * 100); // $1 = 100 puntos (valor fijo de canje)
     if (puntosAUsar > maxPointsAllowed) {
       return res.status(400).json({
@@ -169,7 +169,7 @@ class CheckoutController {
       });
     }
 
-    // 🔧 CÁLCULO CORREGIDO: 100 puntos = $1.00
+    //  CÁLCULO 100 puntos = $1.00
     const descuento = puntosAUsar / 100; // En lugar de this.pointsModel.getPointsValue(puntosAUsar)
     const nuevoTotal = Math.max(0, total - descuento);
 
@@ -185,7 +185,7 @@ class CheckoutController {
     });
 
   } catch (error) {
-    console.error('❌ Error aplicando puntos:', error);
+    console.error('Error aplicando puntos:', error);
     res.status(500).json({
       success: false,
       message: 'Error al aplicar puntos',
@@ -234,7 +234,7 @@ class CheckoutController {
           }
         );
       } catch (error) {
-        console.error('⚠️ Error procesando puntos:', error);
+        console.error('Error procesando puntos:', error);
       }
 
       // Responder con éxito
@@ -268,7 +268,7 @@ class CheckoutController {
         return res.status(409).json({ success: false, message: 'Un item del carrito ya no está disponible' });
       }
 
-      console.error('❌ Error procesando pago:', error);
+      console.error('Error procesando pago:', error);
       res.status(500).json({
         success: false,
         message: 'Error al procesar el pago',
@@ -311,7 +311,7 @@ class CheckoutController {
         processedItems.push(processedItem);
       }
     } else if (item.tipo === 'bar') {
-      // 🔧 ASEGURAR QUE EL ITEM TENGA TODOS LOS DATOS NECESARIOS
+      //  ASEGURAR QUE EL ITEM TENGA TODOS LOS DATOS NECESARIOS
       const itemWithDefaults = {
         ...item,
         barProduct: item.barProduct || {
@@ -372,7 +372,7 @@ class CheckoutController {
     if (typeof asiento === 'string' && /^[A-Z]\d+$/.test(asiento)) {
       validSeats.push(asiento);
     } else {
-      console.warn(`⚠️ Asiento inválido ignorado: ${asiento}`);
+      console.warn(`Asiento inválido ignorado: ${asiento}`);
     }
   }
   
@@ -383,16 +383,16 @@ class CheckoutController {
     return { error: 'Datos de producto del bar faltantes' };
   }
   
-  // 🔧 ARREGLADO: Usar item.precio directamente si está disponible
+  //   Usar item.precio directamente si está disponible
   const precioUnitario = item.precio || parseFloat(item.barProduct.precio) || 0;
   const cantidad = item.cantidad || 1;
   const subtotal = precioUnitario * cantidad;
 
   return {
     tipo: 'bar',
-    producto_id: item.barProduct.id || item.producto_id, // 🔧 Soporte para ambos formatos
+    producto_id: item.barProduct.id || item.producto_id, //  Soporte para ambos formatos
     cantidad: cantidad,
-    precio_unitario: precioUnitario, // 🔧 CORREGIDO: Asegurar que no sea null
+    precio_unitario: precioUnitario, //   Asegurar que no sea null
     subtotal: subtotal,
     tamano_seleccionado: item.barOptions?.tamano || null,
     extras_seleccionados: item.barOptions?.extras || [],
@@ -447,7 +447,7 @@ class CheckoutController {
   }
 
  async prepareOrderData(userId, paymentData) {
-  // 🔧 CORREGIDO: Procesar items antes de usarlos
+  //   Procesar items antes de usarlos
   const validation = this.validateAndProcessCart(paymentData.cartItems);
   if (!validation.valid) {
     throw new Error(`Items inválidos: ${validation.errors.join(', ')}`);
@@ -474,7 +474,7 @@ class CheckoutController {
       return {
         producto_id: item.producto_id,
         cantidad: item.cantidad,
-        precio_unitario: item.precio_unitario, // 🔧 Ahora viene del processBarItem
+        precio_unitario: item.precio_unitario, //  Ahora viene del processBarItem
         subtotal: item.subtotal,
         tamano_seleccionado: item.tamano_seleccionado,
         extras_seleccionados: item.extras_seleccionados,

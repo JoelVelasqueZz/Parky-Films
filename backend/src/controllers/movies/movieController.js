@@ -192,24 +192,6 @@ const getGenres = async (req, res) => {
   }
 };
 
-// Obtener películas más populares
-const getPopularMovies = async (req, res) => {
-  try {
-    const { limit = 5 } = req.query;
-    const movies = await Movie.getMostPopular(parseInt(limit));
-    res.json({
-      success: true,
-      data: movies
-    });
-  } catch (error) {
-    console.error('Error al obtener películas populares:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error al obtener las películas populares'
-    });
-  }
-};
-
 const searchMovies = async (req, res) => {
   try {
     const { q } = req.query;
@@ -235,34 +217,10 @@ const searchMovies = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error en búsqueda de películas:', error);
+    console.error('Error en búsqueda de películas:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Obtener estadísticas de una película
-const getMovieStats = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const stats = await Movie.getStats(id);
-    if (!stats) {
-      return res.status(404).json({
-        success: false,
-        error: 'Película no encontrada'
-      });
-    }
-    res.json({
-      success: true,
-      data: stats
-    });
-  } catch (error) {
-    console.error('Error al obtener estadísticas:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error al obtener las estadísticas'
     });
   }
 };
@@ -274,7 +232,5 @@ module.exports = {
   updateMovie,
   deleteMovie,
   getGenres,
-  getPopularMovies,
-  getMovieStats,
   searchMovies
 };

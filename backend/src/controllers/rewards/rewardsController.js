@@ -1,4 +1,3 @@
-// src/controllers/rewards/rewardsController.js - VERSIÓN CORREGIDA
 const Reward = require('../../models/Reward');
 const Redemption = require('../../models/Redemption');
 const Points = require('../../models/Points');
@@ -28,7 +27,7 @@ class RewardsController {
         rewards = rewards.slice(0, parseInt(limite));
       }
       
-      // 🔧 CORRECCIÓN: Mapear 'imagen' a 'imagen_url' para el frontend
+      //   Mapear 'imagen' a 'imagen_url' para el frontend
       const mappedRewards = rewards.map(reward => ({
         ...reward,
         imagen_url: reward.imagen // Mapear imagen -> imagen_url
@@ -37,62 +36,11 @@ class RewardsController {
       res.json(mappedRewards);
       
     } catch (error) {
-      console.error('❌ Error al obtener recompensas:', error);
+      console.error('Error al obtener recompensas:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener recompensas',
         error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
-      });
-    }
-  }
-
-  /**
-   * Obtener recompensa por ID
-   */
-  async getRewardById(req, res) {
-    try {
-      const { id } = req.params;
-      
-      const rewardId = parseInt(id);
-      if (isNaN(rewardId) || rewardId <= 0) {
-        return res.status(400).json({
-          success: false,
-          error: 'ID de recompensa inválido'
-        });
-      }
-
-      const reward = await Reward.getById(rewardId);
-      if (!reward) {
-        return res.status(404).json({
-          success: false,
-          error: 'Recompensa no encontrada'
-        });
-      }
-      
-      // Si hay usuario autenticado, verificar si puede canjear
-      let canRedeem = null;
-      if (req.user?.id) {
-        canRedeem = await Reward.canUserRedeem(req.user.id, rewardId);
-      }
-      
-      // 🔧 CORRECCIÓN: Mapear 'imagen' a 'imagen_url'
-      const mappedReward = {
-        ...reward,
-        imagen_url: reward.imagen
-      };
-      
-      res.json({
-        success: true,
-        data: {
-          ...mappedReward,
-          canRedeem
-        }
-      });
-    } catch (error) {
-      console.error('❌ Error al obtener recompensa:', error);
-      res.status(500).json({
-        success: false,
-        error: 'Error al obtener la recompensa'
       });
     }
   }
@@ -107,7 +55,7 @@ class RewardsController {
       res.json(categories);
       
     } catch (error) {
-      console.error('❌ Error al obtener categorías:', error);
+      console.error('Error al obtener categorías:', error);
       res.status(500).json({
         success: false,
         error: 'Error al obtener las categorías'
@@ -166,7 +114,7 @@ class RewardsController {
         }
       });
     } catch (error) {
-      console.error('❌ Error al canjear recompensa:', error);
+      console.error('Error al canjear recompensa:', error);
       
       if (error.message.includes('Puntos insuficientes') || 
           error.message.includes('Sin stock') ||
@@ -197,7 +145,7 @@ class RewardsController {
       const includeUsed = incluir_usados.toLowerCase() === 'true';
       const redemptions = await Redemption.getUserRedemptions(userId, includeUsed);
       
-      // 🔧 CORRECCIÓN: Mapear datos al formato que espera el frontend
+      //   Mapear datos al formato que espera el frontend
       const formattedRedemptions = redemptions.map(redemption => ({
         id: redemption.id,
         codigo: redemption.codigo,
@@ -220,44 +168,10 @@ class RewardsController {
       res.json(formattedRedemptions);
       
     } catch (error) {
-      console.error('❌ Error al obtener canjes del usuario:', error);
+      console.error('Error al obtener canjes del usuario:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener canjes',
-        error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
-      });
-    }
-  }
-
-  /**
-   * Validar código de canje
-   */
-  async validateRedemptionCode(req, res) {
-    try {
-      const { codigo } = req.params;
-      
-      if (!codigo || codigo.trim().length === 0) {
-        return res.status(400).json({
-          success: false,
-          message: 'Código de canje requerido'
-        });
-      }
-
-      const validation = await Redemption.validateCode(codigo.trim().toUpperCase(), req.user);
-
-      if (!validation.exists) {
-        return res.status(404).json({ success: false, message: validation.message });
-      }
-
-      res.json({
-        success: true,
-        data: validation
-      });
-    } catch (error) {
-      console.error('❌ Error al validar código:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al validar código',
         error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
       });
     }
@@ -288,7 +202,7 @@ class RewardsController {
         }
       });
     } catch (error) {
-      console.error('❌ Error al marcar código como usado:', error);
+      console.error('Error al marcar código como usado:', error);
       
       const noEncontrado = error.message.includes('no encontrado');
       if (noEncontrado || error.message.includes('utilizado') || error.message.includes('expirado')) {
@@ -329,7 +243,7 @@ class RewardsController {
       });
     }
 
-    // 🔧 CORRECCIÓN PRINCIPAL: Procesamiento inteligente de datos según tipo
+    //   Procesamiento inteligente de datos según tipo
     const processedData = {
       nombre: rewardData.nombre,
       descripcion: rewardData.descripcion,
@@ -342,7 +256,7 @@ class RewardsController {
       terminos: rewardData.terminos || []
     };
 
-    // 🔧 CORRECCIÓN: Mapear imagen_url a imagen
+    //   Mapear imagen_url a imagen
     if (rewardData.imagen_url) {
       processedData.imagen = rewardData.imagen_url;
     } else if (rewardData.imagen) {
@@ -351,7 +265,7 @@ class RewardsController {
       processedData.imagen = null;
     }
 
-    // 🔧 CORRECCIÓN: Manejo inteligente de valor según tipo
+    //   Manejo inteligente de valor según tipo
     const tiposConValor = ['descuento', 'producto', 'paquete'];
     if (tiposConValor.includes(processedData.tipo)) {
       if (!rewardData.valor || rewardData.valor <= 0) {
@@ -366,7 +280,7 @@ class RewardsController {
       processedData.valor = 0;
     }
 
-    // 🔧 CORRECCIÓN: Manejo inteligente de stock según tipo
+    //   Manejo inteligente de stock según tipo
     const tiposConStock = ['producto', 'paquete', 'experiencia'];
     if (tiposConStock.includes(processedData.tipo)) {
       // Para tipos que necesitan stock
@@ -388,7 +302,7 @@ class RewardsController {
 
     const newReward = await Reward.create(processedData);
     
-    // 🔧 CORRECCIÓN: Mapear imagen de vuelta a imagen_url para el frontend
+    //   Mapear imagen de vuelta a imagen_url para el frontend
     const responseReward = {
       ...newReward,
       imagen_url: newReward.imagen
@@ -400,7 +314,7 @@ class RewardsController {
       message: 'Recompensa creada exitosamente'
     });
   } catch (error) {
-    console.error('❌ Error al crear recompensa:', error);
+    console.error('Error al crear recompensa:', error);
     res.status(500).json({
       success: false,
       error: 'Error al crear la recompensa',
@@ -425,16 +339,16 @@ class RewardsController {
       });
     }
 
-    // 🔧 CORRECCIÓN: Procesamiento similar al create
+    //   Procesamiento similar al create
     const processedData = { ...rewardData };
 
-    // 🔧 CORRECCIÓN: Mapear imagen_url a imagen
+    //   Mapear imagen_url a imagen
     if (rewardData.imagen_url !== undefined) {
       processedData.imagen = rewardData.imagen_url;
       delete processedData.imagen_url;
     }
 
-    // 🔧 CORRECCIÓN: Manejo de valor según tipo
+    //   Manejo de valor según tipo
     if (processedData.tipo) {
       const tiposConValor = ['descuento', 'producto', 'paquete'];
       if (tiposConValor.includes(processedData.tipo)) {
@@ -452,7 +366,7 @@ class RewardsController {
       }
     }
 
-    // 🔧 CORRECCIÓN: Manejo de stock según tipo
+    //   Manejo de stock según tipo
     if (processedData.tipo) {
       const tiposConStock = ['producto', 'paquete', 'experiencia'];
       if (tiposConStock.includes(processedData.tipo)) {
@@ -483,7 +397,7 @@ class RewardsController {
       });
     }
     
-    // 🔧 CORRECCIÓN: Mapear imagen de vuelta a imagen_url para el frontend
+    //   Mapear imagen de vuelta a imagen_url para el frontend
     const responseReward = {
       ...updatedReward,
       imagen_url: updatedReward.imagen
@@ -495,7 +409,7 @@ class RewardsController {
       message: 'Recompensa actualizada exitosamente'
     });
   } catch (error) {
-    console.error('❌ Error al actualizar recompensa:', error);
+    console.error('Error al actualizar recompensa:', error);
     res.status(500).json({
       success: false,
       error: 'Error al actualizar la recompensa',
@@ -534,7 +448,7 @@ class RewardsController {
         data: deletedReward
       });
     } catch (error) {
-      console.error('❌ Error al eliminar recompensa:', error);
+      console.error('Error al eliminar recompensa:', error);
       res.status(500).json({
         success: false,
         error: 'Error al eliminar la recompensa'
@@ -553,7 +467,7 @@ class RewardsController {
         Redemption.getStats()
       ]);
       
-      // 🔧 CORRECCIÓN: Formatear para que coincida con la interfaz del frontend
+      //   Formatear para que coincida con la interfaz del frontend
       const formattedStats = {
         totalRecompensas: rewardsStats.total_recompensas || 0,
         recompensasActivas: rewardsStats.recompensas_disponibles || 0,
@@ -566,82 +480,10 @@ class RewardsController {
         data: formattedStats
       });
     } catch (error) {
-      console.error('❌ Error al obtener estadísticas:', error);
+      console.error('Error al obtener estadísticas:', error);
       res.status(500).json({
         success: false,
         message: 'Error al obtener estadísticas',
-        error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
-      });
-    }
-  }
-
-  /**
-   * Obtener todos los canjes para administración (ADMIN)
-   */
-  async getAllRedemptions(req, res) {
-    try {
-      const { page = 1, limit = 20, recompensa_id } = req.query;
-
-      let redemptions;
-      if (recompensa_id) {
-        redemptions = await Redemption.getByReward(parseInt(recompensa_id));
-      } else {
-        // Por ahora devolver todos, luego implementar paginación
-        redemptions = await Redemption.getStats();
-      }
-      
-      res.json({
-        success: true,
-        data: redemptions,
-        pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
-          total: Array.isArray(redemptions) ? redemptions.length : 0
-        }
-      });
-    } catch (error) {
-      console.error('❌ Error al obtener canjes para admin:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener canjes',
-        error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
-      });
-    }
-  }
-
-  /**
-   * Verificar disponibilidad de puntos para canje
-   */
-  async checkRedeemAvailability(req, res) {
-    try {
-      const userId = req.user?.id;
-      const { puntos } = req.query;
-      
-      if (!puntos || isNaN(puntos)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Cantidad de puntos requerida'
-        });
-      }
-      
-      const puntosRequeridos = parseInt(puntos);
-      const userPoints = await this.pointsModel.getUserPoints(userId);
-      const canUse = await this.pointsModel.canUsePoints(userId, puntosRequeridos);
-      
-      res.json({
-        success: true,
-        data: {
-          puede_canjear: canUse,
-          puntos_disponibles: userPoints.puntos_actuales || 0,
-          puntos_requeridos: puntosRequeridos,
-          diferencia: (userPoints.puntos_actuales || 0) - puntosRequeridos
-        }
-      });
-    } catch (error) {
-      console.error('❌ Error al verificar disponibilidad de canje:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al verificar disponibilidad',
         error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
       });
     }

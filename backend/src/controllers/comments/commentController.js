@@ -1,4 +1,3 @@
-// backend/src/controllers/comments/commentController.js - CON RESPUESTAS
 const Comment = require('../../models/Comment');
 
 // Un comentario oculto o en moderación solo lo ven su autor y los administradores
@@ -15,7 +14,7 @@ class CommentController {
     async create(req, res) {
         try {
             if (!req.user || !req.user.id) {
-                console.error('❌ Usuario no autenticado:', {
+                console.error('Usuario no autenticado:', {
                     hasReqUser: !!req.user,
                     userId: req.user?.id,
                     headers: req.headers.authorization ? 'Present' : 'Missing'
@@ -76,7 +75,7 @@ class CommentController {
     }
 
     /**
-     * 🆕 CREAR RESPUESTA A COMENTARIO
+     *  CREAR RESPUESTA A COMENTARIO
      */
     async createReply(req, res) {
         try {
@@ -122,7 +121,7 @@ class CommentController {
     }
 
     /**
-     * 🆕 OBTENER RESPUESTAS DE UN COMENTARIO
+     *  OBTENER RESPUESTAS DE UN COMENTARIO
      */
     async getReplies(req, res) {
         try {
@@ -154,7 +153,7 @@ class CommentController {
     }
 
     /**
-     * 🆕 ELIMINAR RESPUESTA
+     *  ELIMINAR RESPUESTA
      */
     async deleteReply(req, res) {
         try {
@@ -191,56 +190,6 @@ class CommentController {
         }
     }
 
-    // ==================== MÉTODOS EXISTENTES (sin cambios) ====================
-
-    async getByMovie(req, res) {
-        try {
-            const { pelicula_id } = req.params;
-            const { page = 1, limit = 20 } = req.query;
-            
-            const offset = (page - 1) * limit;
-            const comentarios = await Comment.getByMovie(pelicula_id, parseInt(limit), offset);
-
-            let stats;
-            try {
-                stats = await Comment.getSimpleMovieStats(pelicula_id);
-            } catch (error) {
-                console.error('❌ Error en getSimpleMovieStats:', error);
-                stats = {
-                    total_comentarios: 0,
-                    puntuacion_promedio: 0,
-                    distribucion_puntuaciones: {
-                        '5_estrellas': 0,
-                        '4_estrellas': 0,
-                        '3_estrellas': 0,
-                        '2_estrellas': 0,
-                        '1_estrella': 0
-                    }
-                };
-            }
-
-            res.json({
-                success: true,
-                data: {
-                    comentarios,
-                    estadisticas: stats,
-                    pagination: {
-                        page: parseInt(page),
-                        limit: parseInt(limit),
-                        total: stats.total_comentarios || 0
-                    }
-                }
-            });
-
-        } catch (error) {
-            console.error('Error al obtener comentarios de película:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
-
     async getByMovieWithReactions(req, res) {
         try {
             const { pelicula_id } = req.params;
@@ -249,7 +198,7 @@ class CommentController {
             
             const offset = (page - 1) * limit;
             
-            // 🔥 ACTUALIZADO: Ahora incluye conteo de respuestas
+            //   Ahora incluye conteo de respuestas
             const comentarios = await Comment.getByMovieWithReactionsAndReplies(
                 pelicula_id, 
                 usuario_id, 
@@ -261,7 +210,7 @@ class CommentController {
             try {
                 stats = await Comment.getSimpleMovieStats(pelicula_id);
             } catch (error) {
-                console.error('❌ Error con función de stats:', error);
+                console.error('Error con función de stats:', error);
                 stats = await Comment.getSimpleMovieStats(pelicula_id);
             }
 
@@ -356,96 +305,6 @@ class CommentController {
         }
     }
 
-    async getById(req, res) {
-        try {
-            const { id } = req.params;
-            const comentario = await Comment.findById(id);
-
-            if (!puedeVer(comentario, req.user)) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'Comentario no encontrado'
-                });
-            }
-
-            res.json({
-                success: true,
-                data: comentario
-            });
-
-        } catch (error) {
-            console.error('Error al obtener comentario:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
-
-    async getMyComments(req, res) {
-        try {
-            if (!req.user || !req.user.id) {
-                return res.status(401).json({
-                    success: false,
-                    message: 'Usuario no autenticado'
-                });
-            }
-
-            const usuario_id = req.user.id;
-            const { page = 1, limit = 20 } = req.query;
-            
-            const offset = (page - 1) * limit;
-            const comentarios = await Comment.getByUser(usuario_id, parseInt(limit), offset);
-
-            res.json({
-                success: true,
-                data: {
-                    comentarios,
-                    pagination: {
-                        page: parseInt(page),
-                        limit: parseInt(limit),
-                        total: comentarios.length
-                    }
-                }
-            });
-
-        } catch (error) {
-            console.error('Error al obtener comentarios del usuario:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
-
-    async getSystemFeedback(req, res) {
-        try {
-            const { page = 1, limit = 50 } = req.query;
-            const offset = (page - 1) * limit;
-            
-            const sugerencias = await Comment.getSystemFeedback(parseInt(limit), offset);
-
-            res.json({
-                success: true,
-                data: {
-                    sugerencias,
-                    pagination: {
-                        page: parseInt(page),
-                        limit: parseInt(limit),
-                        total: sugerencias.length
-                    }
-                }
-            });
-
-        } catch (error) {
-            console.error('Error al obtener sugerencias:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
-
     async update(req, res) {
     try {
         if (!req.user || !req.user.id) {
@@ -459,7 +318,7 @@ class CommentController {
         const { titulo, contenido, puntuacion } = req.body;
         const usuario_id = req.user.id;
 
-        // 🔥 OBTENER EL COMENTARIO EXISTENTE PARA VERIFICAR TIPO
+        //  OBTENER EL COMENTARIO EXISTENTE PARA VERIFICAR TIPO
         const comentarioExistente = await Comment.findById(id);
         if (!comentarioExistente) {
             return res.status(404).json({
@@ -468,7 +327,7 @@ class CommentController {
             });
         }
 
-        // 🔥 VERIFICAR PERMISOS DE EDICIÓN
+        //  VERIFICAR PERMISOS DE EDICIÓN
         if (comentarioExistente.usuario_id !== usuario_id) {
             return res.status(403).json({
                 success: false,
@@ -476,13 +335,13 @@ class CommentController {
             });
         }
 
-        // 🔥 PREPARAR DATOS DE ACTUALIZACIÓN SEGÚN EL TIPO
+        //  PREPARAR DATOS DE ACTUALIZACIÓN SEGÚN EL TIPO
         const updateData = {
             titulo,
             contenido
         };
 
-        // 🔥 SOLO AGREGAR PUNTUACIÓN SI ES PELÍCULA
+        //  SOLO AGREGAR PUNTUACIÓN SI ES PELÍCULA
         if (comentarioExistente.tipo === 'pelicula') {
             // Para películas, la puntuación es requerida
             if (!puntuacion || puntuacion < 1 || puntuacion > 5) {
@@ -513,7 +372,7 @@ class CommentController {
         });
 
     } catch (error) {
-        console.error('❌ Error al actualizar comentario:', error);
+        console.error('Error al actualizar comentario:', error);
         res.status(500).json({
             success: false,
             message: 'Error interno del servidor',
@@ -606,147 +465,6 @@ class CommentController {
             });
         }
     }
-
-    async getReactionStats(req, res) {
-        try {
-            const { id: comentario_id } = req.params;
-            const usuario_id = req.user?.id;
-
-            const stats = await Comment.getReactionStats(comentario_id); 
-            let userReaction = null;
-
-            if (usuario_id) {
-                userReaction = await Comment.getUserReaction(comentario_id, usuario_id);
-            }
-
-            res.json({
-                success: true,
-                data: {
-                    ...stats,
-                    userReaction
-                }
-            });
-
-        } catch (error) {
-            console.error('Error al obtener estadísticas de reacciones:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
-
-    // ==================== MÉTODOS ADMIN ====================
-
-    async getAllForAdmin(req, res) {
-        try {
-            const { tipo, estado, usuario_id, page = 1, limit = 50 } = req.query;
-            const filters = {};
-            
-            if (tipo) filters.tipo = tipo;
-            if (estado) filters.estado = estado;
-            if (usuario_id) filters.usuario_id = usuario_id;
-
-            const offset = (page - 1) * limit;
-            const comentarios = await Comment.getAllForAdmin(filters, parseInt(limit), offset);
-
-            let stats;
-            try {
-                stats = await Comment.getStats();
-            } catch (error) {
-                console.error('❌ Error en getStats, usando fallback:', error);
-                stats = { total_comentarios: comentarios.length };
-            }
-
-            res.json({
-                success: true,
-                data: {
-                    comentarios,
-                    estadisticas: stats,
-                    pagination: {
-                        page: parseInt(page),
-                        limit: parseInt(limit),
-                        total: comentarios.length
-                    }
-                }
-            });
-
-        } catch (error) {
-            console.error('Error al obtener comentarios (admin):', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
-
-    async updateStatus(req, res) {
-        try {
-            const { id } = req.params;
-            const { estado } = req.body;
-
-            if (!['activo', 'oculto', 'moderacion', 'rechazado'].includes(estado)) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Estado inválido'
-                });
-            }
-
-            const comentarioActualizado = await Comment.updateStatus(id, estado);
-
-            if (!comentarioActualizado) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'Comentario no encontrado'
-                });
-            }
-
-            res.json({
-                success: true,
-                message: `Estado cambiado a: ${estado}`,
-                data: comentarioActualizado
-            });
-
-        } catch (error) {
-            console.error('Error al cambiar estado del comentario:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
-
-    async toggleFeatured(req, res) {
-        try {
-            const { id } = req.params;
-
-            const comentarioActualizado = await Comment.toggleFeatured(id);
-
-            if (!comentarioActualizado) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'Comentario no encontrado'
-                });
-            }
-
-            const mensaje = comentarioActualizado.es_destacado 
-                ? 'Comentario destacado' 
-                : 'Destaque removido';
-
-            res.json({
-                success: true,
-                message: mensaje,
-                data: comentarioActualizado
-            });
-
-        } catch (error) {
-            console.error('Error al cambiar destaque del comentario:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Error interno del servidor'
-            });
-        }
-    }
 }
 
 // Crear instancia y exportar métodos
@@ -755,10 +473,6 @@ const commentController = new CommentController();
 module.exports = {
     // Métodos básicos
     create: commentController.create.bind(commentController),
-    getById: commentController.getById.bind(commentController),
-    getByMovie: commentController.getByMovie.bind(commentController),
-    getMyComments: commentController.getMyComments.bind(commentController),
-    getSystemFeedback: commentController.getSystemFeedback.bind(commentController),
     update: commentController.update.bind(commentController),
     delete: commentController.delete.bind(commentController),
     
@@ -767,15 +481,9 @@ module.exports = {
     getMyCommentsWithReactions: commentController.getMyCommentsWithReactions.bind(commentController),
     getSystemFeedbackWithReactions: commentController.getSystemFeedbackWithReactions.bind(commentController),
     addReaction: commentController.addReaction.bind(commentController),
-    getReactionStats: commentController.getReactionStats.bind(commentController),
     
-    // 🆕 Métodos de respuestas
+    //  Métodos de respuestas
     createReply: commentController.createReply.bind(commentController),
     getReplies: commentController.getReplies.bind(commentController),
     deleteReply: commentController.deleteReply.bind(commentController),
-    
-    // Métodos admin
-    getAllForAdmin: commentController.getAllForAdmin.bind(commentController),
-    updateStatus: commentController.updateStatus.bind(commentController),
-    toggleFeatured: commentController.toggleFeatured.bind(commentController)
 };

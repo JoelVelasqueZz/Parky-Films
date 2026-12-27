@@ -1,10 +1,10 @@
-const { query } = require('../config/database'); // 🔧 IMPORTAR query CORRECTAMENTE
+const { query } = require('../config/database');
 const { obtenerAjustes } = require('../config/ajustes');
 
 class Points {
   constructor() {
-    // 🔧 CORRECCIÓN PRINCIPAL: Cambiar de 1 a 100 puntos por dólar
-    this.PUNTOS_POR_DOLAR = 1; // ✅ AHORA: 100 puntos = $1.00
+    //   Cambiar de 1 a 100 puntos por dólar
+    this.PUNTOS_POR_DOLAR = 1; //   100 puntos = $1.00
     this.PUNTOS_BIENVENIDA = 50;
   }
 
@@ -16,7 +16,7 @@ class Points {
         WHERE usuario_id = $1
       `;
       
-      const result = await query(sql, [userId]); // ✅ Ahora query está definido
+      const result = await query(sql, [userId]);
 
       if (result.rows.length === 0) {
         return await this.createUserPointsRecord(userId);
@@ -25,7 +25,7 @@ class Points {
       return result.rows[0];
       
     } catch (error) {
-      console.error('❌ ERROR en getUserPoints:', error);
+      console.error('ERROR en getUserPoints:', error);
       throw error;
     }
   }
@@ -39,7 +39,7 @@ class Points {
         RETURNING puntos_actuales, total_ganados, total_usados, fecha_actualizacion
       `;
       
-      const result = await query(sql, [userId]); // ✅ Usar query importado
+      const result = await query(sql, [userId]);
 
       return result.rows.length > 0 ? result.rows[0] : {
         puntos_actuales: 0,
@@ -48,26 +48,7 @@ class Points {
         fecha_actualizacion: new Date()
       };
     } catch (error) {
-      console.error('❌ Error al crear registro de puntos:', error);
-      throw error;
-    }
-  }
-
-  // ==================== MÉTODOS IMPLEMENTADOS CORRECTAMENTE ====================
-
-  async getUserPointsStats(userId) {
-    try {
-      const points = await this.getUserPoints(userId);
-      
-      return {
-        puntos_actuales: points.puntos_actuales || 0,
-        total_ganados: points.total_ganados || 0,
-        total_usados: points.total_usados || 0,
-        valor_en_dolares: this.getPointsValue(points.puntos_actuales || 0),
-        ultima_actividad: points.fecha_actualizacion
-      };
-    } catch (error) {
-      console.error('Error al obtener estadísticas de puntos:', error);
+      console.error('Error al crear registro de puntos:', error);
       throw error;
     }
   }
@@ -165,7 +146,7 @@ class Points {
     const updated = result.rows[0];
     const puntosNuevos = updated.puntos_actuales;
     
-    // 3. 🆕 REGISTRAR TRANSACCIÓN EN LA TABLA
+    // 3. REGISTRAR TRANSACCIÓN EN LA TABLA
     const transactionSql = `
       INSERT INTO transacciones_puntos (
         usuario_id, tipo, puntos, concepto, 
@@ -192,7 +173,7 @@ class Points {
     };
     
   } catch (error) {
-    console.error('❌ Error al agregar puntos:', error);
+    console.error('Error al agregar puntos:', error);
     throw error;
   }
 }
@@ -226,7 +207,7 @@ class Points {
     const updated = result.rows[0];
     const puntosNuevos = updated.puntos_actuales;
     
-    // 🆕 REGISTRAR TRANSACCIÓN DE USO
+    //  REGISTRAR TRANSACCIÓN DE USO
     const transactionSql = `
       INSERT INTO transacciones_puntos (
         usuario_id, tipo, puntos, concepto, 
@@ -268,15 +249,15 @@ class Points {
     }
   }
 
-  // ==================== MÉTODOS CORREGIDOS ====================
+  // ==================== MÉTODOS ====================
 
-  // 🔧 CORREGIDO: Convertir puntos a valor en dólares
+  //   Convertir puntos a valor en dólares
   getPointsValue(puntos) {
     if (!puntos || puntos <= 0) {
       return 0;
     }
     
-    // 🔧 CONVERSIÓN CORREGIDA: 100 puntos = $1.00
+    //  CONVERSIÓN 100 puntos = $1.00
     const valorDolares = puntos / 100;
 
     // Redondear a 2 decimales
@@ -291,10 +272,10 @@ class Points {
     };
   }
 
-  // 🔧 CORREGIDO: Método processPointsForPurchase con conversión correcta
+  //   Método processPointsForPurchase con conversión correcta
   async processPointsForPurchase(userId, totalCompra, orderDetails = null) {
     try {
-      // 🔧 OBTENER CONFIGURACIÓN DESDE BD
+      //  OBTENER CONFIGURACIÓN DESDE BD
       const config = await this.getSystemConfig();
       const puntosGanados = Math.floor(totalCompra * config.puntos_por_dolar);
 
@@ -330,7 +311,7 @@ class Points {
       };
       
     } catch (error) {
-      console.error('❌ Error al procesar puntos por compra:', error);
+      console.error('Error al procesar puntos por compra:', error);
       throw error;
     }
   }

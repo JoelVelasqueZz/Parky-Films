@@ -27,7 +27,7 @@ const volverDeGoogle = (req, res, next) => {
 
   passport.authenticate('google', { session: false }, (error, cuenta, info) => {
     if (error) {
-      console.error('❌ Error al entrar con Google:', error.message);
+      console.error('Error al entrar con Google:', error.message);
       return alLogin(res, 'oauth_error');
     }
     if (!cuenta) {
@@ -63,7 +63,7 @@ const completarGoogle = async (req, res) => {
       data: { token, user: datosDeUsuario(await User.findById(entrada.id)), contrasenaAnulada: entrada.contrasenaAnulada === true }
     });
   } catch (error) {
-    console.error('❌ Error al completar el acceso con Google:', error);
+    console.error('Error al completar el acceso con Google:', error);
     res.status(500).json({ success: false, error: 'Error interno del servidor' });
   }
 };

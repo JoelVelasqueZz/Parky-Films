@@ -1,7 +1,7 @@
 const { query } = require('../config/database');
 
 class BarProduct {
-  // ✅ Obtener todos los productos (solo los no eliminados)
+  //  Obtener todos los productos (solo los no eliminados)
   static async getAll() {
     try {
       const queryText = `
@@ -52,7 +52,7 @@ class BarProduct {
     }
   }
 
-  // ✅ Obtener producto por ID (solo si no está eliminado)
+  //  Obtener producto por ID (solo si no está eliminado)
   static async getById(id) {
   try {
 
@@ -285,7 +285,7 @@ class BarProduct {
     }
   }
 
-  // ✅ SIMPLIFICADO: Soft delete directo (igual que películas)
+  //   Soft delete directo (igual que películas)
   static async delete(id) {
     try {
       const queryText = `
@@ -307,7 +307,7 @@ class BarProduct {
     }
   }
 
-  // ✅ Obtener por categoría (solo los no eliminados)
+  //  Obtener por categoría (solo los no eliminados)
   static async getByCategory(categoria) {
     try {
       const queryText = `
@@ -348,7 +348,7 @@ class BarProduct {
     }
   }
 
-  // ✅ Obtener combos (solo los no eliminados)
+  //  Obtener combos (solo los no eliminados)
   static async getCombos() {
     try {
       const queryText = `
@@ -377,7 +377,7 @@ class BarProduct {
     }
   }
 
-  // ✅ Obtener categorías (solo de productos no eliminados)
+  //  Obtener categorías (solo de productos no eliminados)
   static async getCategories() {
     try {
       const queryText = `

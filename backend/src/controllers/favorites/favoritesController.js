@@ -1,4 +1,3 @@
-// backend/src/controllers/favorites/favoritesController.js
 const { query } = require('../../config/database');
 
 // ==================== MÉTODOS PARA USUARIO ACTUAL ====================
@@ -35,7 +34,7 @@ const getUserFavorites = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener favoritas:', error);
+    console.error('Error al obtener favoritas:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -99,7 +98,7 @@ const addToFavorites = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al agregar a favoritas:', error);
+    console.error('Error al agregar a favoritas:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -144,7 +143,7 @@ const removeFromFavorites = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al remover de favoritas:', error);
+    console.error('Error al remover de favoritas:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -182,7 +181,7 @@ const checkIfFavorite = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al verificar favorita:', error);
+    console.error('Error al verificar favorita:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -211,55 +210,7 @@ const clearAllFavorites = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al limpiar favoritas:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Obtener estadísticas de favoritas del usuario actual
-const getFavoritesStats = async (req, res) => {
-  try {
-    const userId = req.user.id;
-    
-    const sql = `
-      SELECT 
-        COUNT(*) as total_favoritas,
-        COUNT(DISTINCT p.genero) as generos_diferentes,
-        p.genero as genero_favorito,
-        COUNT(*) as count
-      FROM favoritas f
-      JOIN peliculas p ON f.pelicula_id = p.id
-      WHERE f.usuario_id = $1 AND p.activo = true
-      GROUP BY p.genero
-      ORDER BY count DESC
-      LIMIT 1
-    `;
-    
-    const result = await query(sql, [userId]);
-    
-    // También obtener total general
-    const totalSql = `
-      SELECT COUNT(*) as total
-      FROM favoritas f
-      JOIN peliculas p ON f.pelicula_id = p.id
-      WHERE f.usuario_id = $1 AND p.activo = true
-    `;
-    
-    const totalResult = await query(totalSql, [userId]);
-    
-    res.json({
-      success: true,
-      data: {
-        totalFavoritas: parseInt(totalResult.rows[0]?.total || 0),
-        generoFavorito: result.rows[0]?.genero_favorito || 'Ninguno'
-      }
-    });
-
-  } catch (error) {
-    console.error('❌ Error al obtener estadísticas:', error);
+    console.error('Error al limpiar favoritas:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -310,127 +261,7 @@ const getUserFavoritesById = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ [ADMIN] Error al obtener favoritas por ID:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Remover película de favoritas de usuario específico (solo admin)
-const removeFromFavoritesById = async (req, res) => {
-  try {
-    const { userId, peliculaId } = req.params;
-    
-    // Validar IDs
-    if (!userId || isNaN(userId) || !peliculaId || isNaN(peliculaId)) {
-      return res.status(400).json({
-        success: false,
-        error: 'IDs de usuario o película inválidos'
-      });
-    }
-
-    // Remover de favoritas
-    const deleteSql = `
-      DELETE FROM favoritas 
-      WHERE usuario_id = $1 AND pelicula_id = $2
-      RETURNING id, pelicula_id, usuario_id
-    `;
-    
-    const result = await query(deleteSql, [userId, peliculaId]);
-    
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        error: 'La película no está en favoritas de este usuario'
-      });
-    }
-
-    res.json({
-      success: true,
-      message: 'Película removida de favoritas',
-      data: result.rows[0]
-    });
-
-  } catch (error) {
-    console.error('❌ [ADMIN] Error al remover de favoritas por ID:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Verificar si una película está en favoritas de usuario específico (solo admin)
-const checkIfFavoriteById = async (req, res) => {
-  try {
-    const { userId, peliculaId } = req.params;
-    
-    // Validar IDs
-    if (!userId || isNaN(userId) || !peliculaId || isNaN(peliculaId)) {
-      return res.status(400).json({
-        success: false,
-        error: 'IDs de usuario o película inválidos'
-      });
-    }
-    
-    const sql = `
-      SELECT id FROM favoritas 
-      WHERE usuario_id = $1 AND pelicula_id = $2
-    `;
-    
-    const result = await query(sql, [userId, peliculaId]);
-
-    res.json({
-      success: true,
-      data: {
-        isFavorite: result.rows.length > 0,
-        peliculaId: parseInt(peliculaId),
-        userId: parseInt(userId)
-      }
-    });
-
-  } catch (error) {
-    console.error('❌ [ADMIN] Error al verificar favorita por ID:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Limpiar todas las favoritas de usuario específico (solo admin)
-const clearAllFavoritesById = async (req, res) => {
-  try {
-    const { userId } = req.params;
-    
-    // Validar userId
-    if (!userId || isNaN(userId)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de usuario inválido'
-      });
-    }
-
-    const deleteSql = `
-      DELETE FROM favoritas 
-      WHERE usuario_id = $1
-    `;
-    
-    const result = await query(deleteSql, [userId]);
-
-    res.json({
-      success: true,
-      message: 'Todas las favoritas han sido eliminadas',
-      data: {
-        deletedCount: result.rowCount || 0,
-        userId: parseInt(userId)
-      }
-    });
-
-  } catch (error) {
-    console.error('❌ [ADMIN] Error al limpiar favoritas por ID:', error);
+    console.error('[ADMIN] Error al obtener favoritas por ID:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -447,10 +278,6 @@ module.exports = {
   removeFromFavorites,
   checkIfFavorite,
   clearAllFavorites,
-  getFavoritesStats,
   // Métodos para admin (usuario específico)
-  getUserFavoritesById,
-  removeFromFavoritesById,
-  checkIfFavoriteById,
-  clearAllFavoritesById
+  getUserFavoritesById,
 };

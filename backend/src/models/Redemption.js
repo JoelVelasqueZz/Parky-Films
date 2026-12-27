@@ -1,4 +1,3 @@
-// backend/src/models/Redemption.js - VERSIÓN FINAL CORREGIDA
 const db = require('../config/database');
 const Reward = require('./Reward');
 const Points = require('./Points');
@@ -69,7 +68,7 @@ class Redemption {
 
       const redemption = redemptionResult.rows[0];
 
-      // 5. 🔧 CORRECCIÓN: Usar instancia de Points y método usePoints correcto
+      // 5. Usar instancia de Points y método usePoints correcto
       const pointsInstance = new Points();
       await pointsInstance.usePoints(
         userId, 
@@ -129,10 +128,10 @@ class Redemption {
           await db.query('ROLLBACK');
         }
       } catch (rollbackError) {
-        console.error('❌ Error en rollback:', rollbackError);
+        console.error('Error en rollback:', rollbackError);
       }
       
-      console.error('❌ Error en Redemption.create:', error);
+      console.error('Error en Redemption.create:', error);
       throw error;
     } finally {
       // Liberar cliente si se usó pool
@@ -200,33 +199,7 @@ class Redemption {
       }));
 
     } catch (error) {
-      console.error('❌ Error en Redemption.getUserRedemptions:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Obtener canjes por recompensa
-   */
-  static async getByReward(rewardId) {
-    try {
-      const query = `
-        SELECT 
-          cr.*,
-          u.nombre as usuario_nombre,
-          u.email as usuario_email,
-          r.nombre as recompensa_nombre
-        FROM canjes_recompensas cr
-        JOIN usuarios u ON cr.usuario_id = u.id
-        JOIN recompensas r ON cr.recompensa_id = r.id
-        WHERE cr.recompensa_id = $1
-        ORDER BY cr.fecha_canje DESC
-      `;
-
-      const result = await db.query(query, [rewardId]);
-      return result.rows;
-    } catch (error) {
-      console.error('❌ Error en Redemption.getByReward:', error);
+      console.error('Error en Redemption.getUserRedemptions:', error);
       throw error;
     }
   }
@@ -316,7 +289,7 @@ class Redemption {
       };
 
     } catch (error) {
-      console.error('❌ Error en Redemption.validateCode:', error);
+      console.error('Error en Redemption.validateCode:', error);
       throw error;
     }
   }
@@ -362,57 +335,7 @@ class Redemption {
       };
 
     } catch (error) {
-      console.error('❌ Error en Redemption.markAsUsed:', error);
-      throw error;
-    }
-  }
-
-  // ==================== MÉTODOS DE ADMINISTRACIÓN ====================
-
-  /**
-   * Obtener todos los canjes (para admin)
-   */
-  static async getAll(page = 1, limit = 50, rewardId = null) {
-    try {
-      const offset = (page - 1) * limit;
-      
-      let query = `
-        SELECT 
-          cr.id,
-          cr.codigo_canje,
-          cr.puntos_usados,
-          cr.usado,
-          cr.fecha_canje,
-          cr.fecha_expiracion,
-          cr.fecha_uso,
-          u.nombre as usuario_nombre,
-          u.email as usuario_email,
-          r.nombre as recompensa_nombre,
-          r.categoria as recompensa_categoria,
-          r.tipo as recompensa_tipo,
-          r.valor as recompensa_valor
-        FROM canjes_recompensas cr
-        JOIN usuarios u ON cr.usuario_id = u.id
-        JOIN recompensas r ON cr.recompensa_id = r.id
-      `;
-
-      const values = [];
-      let paramCount = 1;
-
-      if (rewardId) {
-        query += ` WHERE cr.recompensa_id = $${paramCount}`;
-        values.push(rewardId);
-        paramCount++;
-      }
-
-      query += ` ORDER BY cr.fecha_canje DESC LIMIT $${paramCount} OFFSET $${paramCount + 1}`;
-      values.push(limit, offset);
-
-      const result = await db.query(query, values);
-      return result.rows;
-
-    } catch (error) {
-      console.error('❌ Error en Redemption.getAll:', error);
+      console.error('Error en Redemption.markAsUsed:', error);
       throw error;
     }
   }
@@ -446,40 +369,7 @@ class Redemption {
       };
 
     } catch (error) {
-      console.error('❌ Error en Redemption.getStats:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Obtener estadísticas por categoría
-   */
-  static async getStatsByCategory() {
-    try {
-      const query = `
-        SELECT 
-          r.categoria,
-          COUNT(cr.id) as total_canjes,
-          COUNT(CASE WHEN cr.usado = true THEN 1 END) as canjes_usados,
-          SUM(cr.puntos_usados) as puntos_totales,
-          AVG(cr.puntos_usados) as promedio_puntos
-        FROM canjes_recompensas cr
-        JOIN recompensas r ON cr.recompensa_id = r.id
-        GROUP BY r.categoria
-        ORDER BY total_canjes DESC
-      `;
-
-      const result = await db.query(query);
-      return result.rows.map(row => ({
-        categoria: row.categoria,
-        total_canjes: parseInt(row.total_canjes),
-        canjes_usados: parseInt(row.canjes_usados),
-        puntos_totales: parseInt(row.puntos_totales || 0),
-        promedio_puntos: Math.round(parseFloat(row.promedio_puntos || 0))
-      }));
-
-    } catch (error) {
-      console.error('❌ Error en Redemption.getStatsByCategory:', error);
+      console.error('Error en Redemption.getStats:', error);
       throw error;
     }
   }
@@ -515,133 +405,6 @@ class Redemption {
     }
 
     return codigo;
-  }
-
-  /**
-   * Obtener canjes próximos a expirar
-   */
-  static async getExpiringRedemptions(days = 7) {
-    try {
-      const query = `
-        SELECT 
-          cr.*,
-          u.nombre as usuario_nombre,
-          u.email as usuario_email,
-          r.nombre as recompensa_nombre
-        FROM canjes_recompensas cr
-        JOIN usuarios u ON cr.usuario_id = u.id
-        JOIN recompensas r ON cr.recompensa_id = r.id
-        WHERE cr.usado = false 
-        AND cr.fecha_expiracion BETWEEN CURRENT_TIMESTAMP AND CURRENT_TIMESTAMP + INTERVAL '${days} days'
-        ORDER BY cr.fecha_expiracion ASC
-      `;
-
-      const result = await db.query(query);
-      return result.rows;
-
-    } catch (error) {
-      console.error('❌ Error en Redemption.getExpiringRedemptions:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Limpiar canjes expirados (marcar como expirados)
-   */
-  static async cleanExpiredRedemptions() {
-    try {
-      const query = `
-        UPDATE canjes_recompensas 
-        SET metadata = COALESCE(metadata, '{}')::jsonb || '{"expired_cleanup": true}'::jsonb
-        WHERE usado = false 
-        AND fecha_expiracion < CURRENT_TIMESTAMP
-        AND NOT (metadata ? 'expired_cleanup')
-        RETURNING COUNT(*)
-      `;
-
-      const result = await db.query(query);
-      return result.rowCount;
-
-    } catch (error) {
-      console.error('❌ Error en Redemption.cleanExpiredRedemptions:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Buscar canjes por término
-   */
-  static async search(searchTerm) {
-    try {
-      const query = `
-        SELECT 
-          cr.*,
-          u.nombre as usuario_nombre,
-          u.email as usuario_email,
-          r.nombre as recompensa_nombre,
-          r.categoria as recompensa_categoria
-        FROM canjes_recompensas cr
-        JOIN usuarios u ON cr.usuario_id = u.id
-        JOIN recompensas r ON cr.recompensa_id = r.id
-        WHERE 
-          LOWER(cr.codigo_canje) LIKE LOWER($1) OR
-          LOWER(u.nombre) LIKE LOWER($1) OR
-          LOWER(u.email) LIKE LOWER($1) OR
-          LOWER(r.nombre) LIKE LOWER($1)
-        ORDER BY cr.fecha_canje DESC
-        LIMIT 100
-      `;
-
-      const result = await db.query(query, [`%${searchTerm}%`]);
-      return result.rows;
-
-    } catch (error) {
-      console.error('❌ Error en Redemption.search:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Verificar si existe un canje
-   */
-  static async exists(id) {
-    try {
-      const query = `SELECT EXISTS(SELECT 1 FROM canjes_recompensas WHERE id = $1)`;
-      const result = await db.query(query, [id]);
-      return result.rows[0].exists;
-    } catch (error) {
-      console.error('❌ Error en Redemption.exists:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Obtener canje por ID
-   */
-  static async getById(id) {
-    try {
-      const query = `
-        SELECT 
-          cr.*,
-          u.nombre as usuario_nombre,
-          u.email as usuario_email,
-          r.nombre as recompensa_nombre,
-          r.descripcion as recompensa_descripcion,
-          r.tipo as recompensa_tipo,
-          r.categoria as recompensa_categoria,
-          r.valor as recompensa_valor
-        FROM canjes_recompensas cr
-        JOIN usuarios u ON cr.usuario_id = u.id
-        JOIN recompensas r ON cr.recompensa_id = r.id
-        WHERE cr.id = $1
-      `;
-
-      const result = await db.query(query, [id]);
-      return result.rows[0] || null;
-    } catch (error) {
-      console.error('❌ Error en Redemption.getById:', error);
-      throw error;
-    }
   }
 }
 

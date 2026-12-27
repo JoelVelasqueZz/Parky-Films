@@ -4,10 +4,9 @@ require('../middleware/validadores').validarParametros(router);
 const orderController = require('../controllers/orders/orderController');
 const checkoutController = require('../controllers/orders/checkoutController');
 const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/admin');
 const { body, param, query } = require('express-validator');
 const validation = require('../middleware/validation');
-const { campo, esEntero, esDecimal, esTexto, esUUID, MAX_ENTERO } = require('../middleware/validadores');
+const { campo, esEntero, esDecimal, esTexto, esUUID } = require('../middleware/validadores');
 
 // Lo que necesita cada item para consultarse o venderse. El precio lo decidirá el servidor en la fase de compras
 const validarCarrito = [
@@ -104,63 +103,6 @@ router.post('/checkout/process',
   checkoutController.processPayment
 );
 
-// ==================== RUTAS DE ÓRDENES ====================
-
-/**
- * @route POST /api/orders
- * @desc Crear nueva orden (ninguna pantalla la usa: los clientes compran con /checkout/process)
- * @access Admin
- */
-router.post('/',
-  requireAdmin,
-  [
-    body('total')
-      .isFloat({ min: 0.01 })
-      .withMessage('Total debe ser mayor a 0'),
-    body('subtotal')
-      .isFloat({ min: 0.01 })
-      .withMessage('Subtotal debe ser mayor a 0'),
-    body('metodo_pago')
-      .notEmpty()
-      .withMessage('Método de pago requerido'),
-    body('email_cliente')
-      .isEmail()
-      .withMessage('Email válido requerido'),
-    body('nombre_cliente')
-      .trim()
-      .isLength({ min: 2 })
-      .withMessage('Nombre del cliente requerido')
-  ],
-  validation,
-  orderController.createOrder
-);
-
-/**
- * @route POST /api/orders/purchase
- * @desc Procesar compra completa (ninguna pantalla la usa: los clientes compran con /checkout/process)
- * @access Admin
- */
-router.post('/purchase',
-  requireAdmin,
-  [
-    body('total')
-      .isFloat({ min: 0.01 })
-      .withMessage('Total debe ser mayor a 0'),
-    body('metodo_pago')
-      .notEmpty()
-      .withMessage('Método de pago requerido'),
-    body('email_cliente')
-      .isEmail()
-      .withMessage('Email válido requerido'),
-    body('nombre_cliente')
-      .trim()
-      .isLength({ min: 2 })
-      .withMessage('Nombre del cliente requerido')
-  ],
-  validation,
-  orderController.processPurchase
-);
-
 /**
  * @route GET /api/orders
  * @desc Obtener órdenes del usuario actual
@@ -206,25 +148,6 @@ router.get('/:orderId',
 );
 
 /**
- * @route PUT /api/orders/:orderId/status
- * @desc Actualizar estado de orden
- * @access Admin
- */
-router.put('/:orderId/status',
-  requireAdmin,
-  [
-    param('orderId')
-      .isUUID()
-      .withMessage('ID de orden inválido'),
-    body('estado')
-      .isIn(['pendiente', 'completada', 'cancelada', 'reembolsada'])
-      .withMessage('Estado inválido')
-  ],
-  validation,
-  orderController.updateOrderStatus
-);
-
-/**
  * @route POST /api/orders/:orderId/cancel
  * @desc Cancelar orden
  * @access Private
@@ -239,58 +162,11 @@ router.post('/:orderId/cancel',
   orderController.cancelOrder
 );
 
-// ==================== RUTAS DE ADMINISTRACIÓN ====================
-
-/**
- * @route GET /api/orders/admin/stats
- * @desc Obtener estadísticas globales de órdenes (solo admin)
- * @access Admin
- */
-router.get('/admin/stats',
-  requireAdmin,
-  [
-    query('start_date')
-      .optional()
-      .isISO8601()
-      .withMessage('Fecha de inicio inválida'),
-    query('end_date')
-      .optional()
-      .isISO8601()
-      .withMessage('Fecha de fin inválida')
-  ],
-  validation,
-  orderController.getOrderStats
-);
-
-/**
- * @route PUT /api/orders/admin/:orderId/status
- * @desc Actualizar estado de cualquier orden (solo admin)
- * @access Admin
- */
-router.put('/admin/:orderId/status',
-  requireAdmin,
-  [
-    param('orderId')
-      .isUUID()
-      .withMessage('ID de orden inválido'),
-    body('estado')
-      .isIn(['pendiente', 'completada', 'cancelada', 'reembolsada'])
-      .withMessage('Estado inválido'),
-    body('razon')
-      .optional()
-      .trim()
-      .isLength({ max: 500 })
-      .withMessage('Razón no puede exceder 500 caracteres')
-  ],
-  validation,
-  orderController.updateOrderStatus
-);
-
 // ==================== MANEJO DE ERRORES ====================
 
 // Middleware para capturar errores no manejados en las rutas
 router.use((error, req, res, next) => {
-  console.error('❌ Error en rutas de órdenes:', error);
+  console.error('Error en rutas de órdenes:', error);
   
   res.status(500).json({
     success: false,

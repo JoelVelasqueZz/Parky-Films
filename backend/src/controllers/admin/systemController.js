@@ -1,4 +1,3 @@
-// src/controllers/admin/systemController.js - NUEVO ARCHIVO
 const { query } = require('../../config/database');
 const { invalidarAjustes } = require('../../config/ajustes');
 const { esEntero, esDecimal } = require('../../middleware/validadores');
@@ -23,7 +22,7 @@ class SystemController {
       });
       
     } catch (error) {
-      console.error('❌ Error obteniendo métricas:', error);
+      console.error('Error obteniendo métricas:', error);
       res.status(500).json({
         success: false,
         message: 'Error obteniendo métricas del sistema',
@@ -82,7 +81,7 @@ class SystemController {
       });
       
     } catch (error) {
-      console.error('❌ Error obteniendo alertas:', error);
+      console.error('Error obteniendo alertas:', error);
       res.status(500).json({
         success: false,
         message: 'Error obteniendo alertas del sistema'
@@ -118,118 +117,10 @@ class SystemController {
       });
       
     } catch (error) {
-      console.error('❌ Error marcando alertas:', error);
+      console.error('Error marcando alertas:', error);
       res.status(500).json({
         success: false,
         message: 'Error actualizando alertas'
-      });
-    }
-  }
-
-  // ==================== AUDITORÍA ====================
-  
-  async getAuditLog(req, res) {
-    try {
-      const { 
-        page = 1, 
-        limit = 50, 
-        tabla, 
-        accion, 
-        usuario_id,
-        fecha_desde,
-        fecha_hasta 
-      } = req.query;
-
-      let whereClause = 'WHERE 1=1';
-      const params = [];
-      let paramCount = 1;
-      
-      if (tabla) {
-        whereClause += ` AND a.tabla_afectada = $${paramCount++}`;
-        params.push(tabla);
-      }
-      
-      if (accion) {
-        whereClause += ` AND a.accion = $${paramCount++}`;
-        params.push(accion);
-      }
-      
-      if (usuario_id) {
-        whereClause += ` AND a.usuario_id = $${paramCount++}`;
-        params.push(usuario_id);
-      }
-      
-      if (fecha_desde) {
-        whereClause += ` AND a.fecha_accion >= $${paramCount++}`;
-        params.push(fecha_desde);
-      }
-      
-      if (fecha_hasta) {
-        whereClause += ` AND a.fecha_accion <= $${paramCount++}`;
-        params.push(fecha_hasta);
-      }
-      
-      const sql = `
-        SELECT 
-          a.id,
-          a.tabla_afectada,
-          a.accion,
-          a.usuario_id,
-          a.datos_anteriores,
-          a.datos_nuevos,
-          a.fecha_accion,
-          u.nombre as usuario_nombre,
-          u.email as usuario_email
-        FROM auditoria_sistema a
-        LEFT JOIN usuarios u ON a.usuario_id = u.id
-        ${whereClause}
-        ORDER BY a.fecha_accion DESC 
-        LIMIT $${paramCount++} OFFSET $${paramCount++}
-      `;
-      
-      params.push(limit, (page - 1) * limit);
-      
-      const result = await query(sql, params);
-      
-      res.json({
-        success: true,
-        data: result.rows,
-        pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
-          total: result.rows.length
-        }
-      });
-      
-    } catch (error) {
-      console.error('❌ Error obteniendo auditoría:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error obteniendo logs de auditoría'
-      });
-    }
-  }
-
-  // ==================== MANTENIMIENTO ====================
-  
-  async runSystemCleanup(req, res) {
-    try {
-      // Usar la función de limpieza que creamos
-      const result = await query('SELECT limpiar_datos_antiguos() as resultado');
-      
-      res.json({
-        success: true,
-        message: 'Limpieza del sistema completada',
-        data: {
-          resultado: result.rows[0].resultado
-        }
-      });
-      
-    } catch (error) {
-      console.error('❌ Error ejecutando limpieza:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error ejecutando limpieza del sistema'
       });
     }
   }
@@ -267,7 +158,7 @@ class SystemController {
       });
       
     } catch (error) {
-      console.error('❌ Error obteniendo estadísticas:', error);
+      console.error('Error obteniendo estadísticas:', error);
       res.status(500).json({
         success: false,
         message: 'Error obteniendo estadísticas del sistema'
@@ -303,7 +194,7 @@ class SystemController {
       });
       
     } catch (error) {
-      console.error('❌ Error obteniendo resumen de alertas:', error);
+      console.error('Error obteniendo resumen de alertas:', error);
       res.status(500).json({
         success: false,
         message: 'Error obteniendo resumen de alertas'
@@ -353,7 +244,7 @@ class SystemController {
       });
       
     } catch (error) {
-      console.error('❌ Error probando triggers:', error);
+      console.error('Error probando triggers:', error);
       res.status(500).json({
         success: false,
         message: 'Error probando el sistema de triggers'
@@ -369,7 +260,7 @@ class SystemController {
       );
       res.json({ success: true, data: result.rows });
     } catch (error) {
-      console.error('❌ Error obteniendo configuración:', error);
+      console.error('Error obteniendo configuración:', error);
       res.status(500).json({ success: false, message: 'Error obteniendo la configuración del sistema' });
     }
   }
@@ -419,7 +310,7 @@ class SystemController {
 
       res.json({ success: true, message: 'Configuración actualizada', data: result.rows[0], asientosActualizados });
     } catch (error) {
-      console.error('❌ Error actualizando configuración:', error);
+      console.error('Error actualizando configuración:', error);
       res.status(500).json({ success: false, message: 'Error actualizando la configuración' });
     }
   }

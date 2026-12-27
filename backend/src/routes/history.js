@@ -1,4 +1,3 @@
-// backend/src/routes/history.js
 const express = require('express');
 const router = express.Router();
 require('../middleware/validadores').validarParametros(router);
@@ -9,8 +8,6 @@ const {
   getUserHistoryStats,
   // Métodos para admin
   getUserHistoryById,
-  clearUserHistoryById,
-  getAllUsersHistoryStats
 } = require('../controllers/history/historyController');
 
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
@@ -28,16 +25,8 @@ router.get('/stats', getUserHistoryStats);
 // DELETE /api/history/clear - Limpiar historial del usuario actual
 router.delete('/clear', clearUserHistory);
 
-// ==================== RUTAS DE ADMIN (ESPECÍFICAS POR USUARIO) ====================
-
-// GET /api/history/admin/stats - Estadísticas generales de historial (solo admin)
-router.get('/admin/stats', requireAdmin, getAllUsersHistoryStats);
-
 // GET /api/history/:userId - Obtener historial de usuario específico (solo admin)
 router.get('/:userId', requireAdmin, getUserHistoryById);
-
-// DELETE /api/history/:userId/clear - Limpiar historial de usuario específico (solo admin)
-router.delete('/:userId/clear', requireAdmin, clearUserHistoryById);
 
 // ==================== RUTAS GENERALES (USUARIO ACTUAL) ====================
 

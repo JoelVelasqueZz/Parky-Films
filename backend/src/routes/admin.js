@@ -1,11 +1,10 @@
-// backend/src/routes/admin.js - ACTUALIZADO CON SISTEMA DE AUDITORÍA Y ALERTAS
 const express = require('express');
 const router = express.Router();
 const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/admin');
 const { pool } = require('../config/database');
 
-// 🆕 IMPORTAR EL NUEVO SISTEMA CONTROLLER
+//  IMPORTAR EL SISTEMA CONTROLLER
 const systemController = require('../controllers/admin/systemController');
 
 // Middleware global: requiere autenticación y admin
@@ -74,7 +73,7 @@ router.get('/stats', async (req, res) => {
       LIMIT 8
     `);
 
-    // ========== PELÍCULAS MÁS POPULARES REALES CORREGIDA ==========
+    // ========== PELÍCULAS MÁS POPULARES REALES ==========
     const peliculasPopularesQuery = await pool.query(`
     SELECT 
       p.titulo,
@@ -101,7 +100,7 @@ router.get('/stats', async (req, res) => {
     LIMIT 5
 `);
 
-    // ========== VENTAS RECIENTES REALES CORREGIDA ==========
+    // ========== VENTAS RECIENTES REALES ==========
     const ventasRecientesQuery = await pool.query(`
       SELECT 
         o.id,
@@ -144,7 +143,7 @@ router.get('/stats', async (req, res) => {
       LIMIT 8
     `);
 
-    // ========== ACTIVIDAD RECIENTE REAL CORREGIDA ==========
+    // ========== ACTIVIDAD RECIENTE REAL ==========
     const actividadRecienteQuery = await pool.query(`
       SELECT * FROM (
         (
@@ -226,9 +225,9 @@ router.get('/stats', async (req, res) => {
   titulo: row.titulo,
   genero: row.genero,
   rating: parseFloat(row.rating),
-  // ✅ USAR LOS DATOS REALES DEL HISTORIAL
+  //  USAR LOS DATOS REALES DEL HISTORIAL
   vistas: parseInt(row.total_vistas_reales) || 0,
-  // 🆕 AGREGAR DETALLES PARA DEBUG
+  //  AGREGAR DETALLES PARA DEBUG
   total_vistas: parseInt(row.total_vistas_reales) || 0,
   total_compradas: parseInt(row.total_compradas_reales) || 0,
   total_interacciones: parseInt(row.total_interacciones) || 0,
@@ -261,7 +260,7 @@ router.get('/stats', async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener estadísticas REALES:', error);
+    console.error('Error al obtener estadísticas REALES:', error);
     res.status(500).json({
       success: false,
       message: 'Error al obtener estadísticas',
@@ -276,7 +275,7 @@ router.get('/stats', async (req, res) => {
  */
 router.get('/bar-stats', async (req, res) => {
   try {
-    // ========== ESTADÍSTICAS GENERALES DEL BAR CORREGIDAS ==========
+    // ========== ESTADÍSTICAS GENERALES DEL BAR ==========
     const barStatsQuery = await pool.query(`
       SELECT 
         COUNT(*) as total_productos,
@@ -397,7 +396,7 @@ router.get('/bar-stats', async (req, res) => {
       productosNoDisponibles: (parseInt(barData.total_productos) || 0) - (parseInt(barData.productos_disponibles) || 0),
       totalCombos: parseInt(barData.total_combos) || 0,
       totalCategorias: parseInt(barData.total_categorias) || 0,
-      precioPromedio: parseFloat(barData.precio_promedio) || 0, // 🔧 CORREGIDO: Usar precio real
+      precioPromedio: parseFloat(barData.precio_promedio) || 0, //   Usar precio real
       precioMinimo: parseFloat(barData.precio_minimo) || 0,
       precioMaximo: parseFloat(barData.precio_maximo) || 0,
       ahorroTotalCombos: parseFloat(barData.ahorro_total_combos) || 0,
@@ -460,7 +459,7 @@ router.get('/bar-stats', async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener estadísticas del bar REALES:', error);
+    console.error('Error al obtener estadísticas del bar REALES:', error);
     res.status(500).json({
       success: false,
       message: 'Error al obtener estadísticas del bar',
@@ -469,58 +468,7 @@ router.get('/bar-stats', async (req, res) => {
   }
 });
 
-/**
- * @route GET /api/admin/ventas-report
- * @desc Obtener reporte de ventas por rango de fechas
- */
-router.get('/ventas-report', async (req, res) => {
-  try {
-    const { fechaInicio, fechaFin } = req.query;
-
-    const reportQuery = await pool.query(`
-      SELECT 
-        COUNT(*) as total_ventas,
-        COUNT(CASE WHEN estado = 'completada' THEN 1 END) as ventas_completadas,
-        COALESCE(SUM(CASE WHEN estado = 'completada' THEN total ELSE 0 END), 0) as ingreso_total,
-        COALESCE(AVG(CASE WHEN estado = 'completada' THEN total ELSE NULL END), 0) as ticket_promedio,
-        COUNT(DISTINCT usuario_id) as clientes_unicos,
-        COALESCE((
-          SELECT SUM(
-            COALESCE((SELECT SUM(cantidad) FROM orden_items_peliculas WHERE orden_id = ordenes.id), 0) +
-            COALESCE((SELECT SUM(cantidad) FROM orden_items_bar WHERE orden_id = ordenes.id), 0)
-          )
-        ), 0) as items_vendidos
-      FROM ordenes
-      WHERE fecha_creacion::date BETWEEN $1 AND $2
-    `, [fechaInicio, fechaFin]);
-
-    const reportData = reportQuery.rows[0];
-
-    res.json({
-      success: true,
-      data: {
-        totalVentas: parseInt(reportData.total_ventas) || 0,
-        ventasCompletadas: parseInt(reportData.ventas_completadas) || 0,
-        ingresoTotal: parseFloat(reportData.ingreso_total) || 0,
-        ticketPromedio: parseFloat(reportData.ticket_promedio) || 0,
-        clientesUnicos: parseInt(reportData.clientes_unicos) || 0,
-        itemsVendidos: parseInt(reportData.items_vendidos) || 0,
-        fechaInicio,
-        fechaFin,
-        generadoEn: new Date().toISOString()
-      }
-    });
-
-  } catch (error) {
-    console.error('❌ Error al generar reporte de ventas:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Error al generar reporte de ventas'
-    });
-  }
-});
-
-// ==================== 🆕 NUEVAS RUTAS DEL SISTEMA DE AUDITORÍA Y ALERTAS ====================
+// ==================== RUTAS DEL SISTEMA DE AUDITORÍA Y ALERTAS ====================
 
 /**
  * @route GET /api/admin/system/metrics
@@ -545,18 +493,6 @@ router.post('/system/alerts/mark-reviewed', systemController.markAlertsAsReviewe
  * @desc Obtener resumen de alertas por severidad
  */
 router.get('/system/alerts/summary', systemController.getAlertsSummary);
-
-/**
- * @route GET /api/admin/system/audit
- * @desc Obtener logs de auditoría con filtros
- */
-router.get('/system/audit', systemController.getAuditLog);
-
-/**
- * @route POST /api/admin/system/cleanup
- * @desc Ejecutar limpieza del sistema
- */
-router.post('/system/cleanup', systemController.runSystemCleanup);
 
 /**
  * @route GET /api/admin/system/stats

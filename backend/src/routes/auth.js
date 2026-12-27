@@ -10,14 +10,14 @@ const {
   changePassword
 } = require('../controllers/auth/authController');
 
-// 🆕 IMPORTAR CONTROLADORES DE RECUPERACIÓN DE CONTRASEÑA
+//  IMPORTAR CONTROLADORES DE RECUPERACIÓN DE CONTRASEÑA
 const {
   requestPasswordReset,
   validateResetToken,
   resetPassword
 } = require('../controllers/auth/passwordResetController');
 
-// 🆕 IMPORTAR CONTROLADOR DE OAUTH
+//  IMPORTAR CONTROLADOR DE OAUTH
 const { providers, iniciarGoogle, volverDeGoogle, completarGoogle } = require('../controllers/auth/oauthController');
 
 // ==================== RUTAS PÚBLICAS ====================
@@ -28,7 +28,7 @@ router.post('/register', limites.registro, register);
 // POST /api/auth/login - Iniciar sesión
 router.post('/login', limites.loginPorEquipo, limites.loginPorCorreo, login);
 
-// 🆕 RUTAS DE RECUPERACIÓN DE CONTRASEÑA (PÚBLICAS)
+//  RUTAS DE RECUPERACIÓN DE CONTRASEÑA (PÚBLICAS)
 // POST /api/auth/forgot-password - Solicitar recuperación de contraseña
 router.post('/forgot-password', limites.recuperacionPorEquipo, limites.recuperacionPorCorreo, requestPasswordReset);
 

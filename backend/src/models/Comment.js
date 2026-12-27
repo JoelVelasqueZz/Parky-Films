@@ -1,4 +1,3 @@
-// backend/src/models/Comment.js - CON RESPUESTAS
 const db = require('../config/database');
 
 class Comment {
@@ -75,7 +74,7 @@ class Comment {
     // ==================== MÉTODOS DE RESPUESTAS ====================
 
     /**
-     * 🆕 CREAR RESPUESTA A COMENTARIO
+     *  CREAR RESPUESTA A COMENTARIO
      */
     async createReply(replyData) {
         const { comentario_id, usuario_id, contenido } = replyData;
@@ -96,7 +95,7 @@ class Comment {
     }
 
     /**
-     * 🆕 OBTENER RESPUESTA POR ID CON INFORMACIÓN DEL USUARIO
+     *  OBTENER RESPUESTA POR ID CON INFORMACIÓN DEL USUARIO
      */
     async getReplyById(replyId) {
         const query = `
@@ -111,7 +110,7 @@ class Comment {
     }
 
     /**
-     * 🆕 OBTENER RESPUESTAS DE UN COMENTARIO
+     *  OBTENER RESPUESTAS DE UN COMENTARIO
      */
     async getReplies(comentario_id, limit = 10, offset = 0) {
         const query = `
@@ -129,7 +128,7 @@ class Comment {
     }
 
     /**
-     * 🆕 ELIMINAR RESPUESTA
+     *  ELIMINAR RESPUESTA
      */
     async deleteReply(replyId, usuario_id) {
         const query = `
@@ -143,42 +142,10 @@ class Comment {
     }
 
     /**
-     * 🆕 CONTAR RESPUESTAS DE UN COMENTARIO
-     */
-    async getReplyCount(comentario_id) {
-        const query = `
-            SELECT COUNT(*) as count
-            FROM ${this.repliesTableName}
-            WHERE comentario_id = $1
-        `;
-        
-        const result = await db.query(query, [comentario_id]);
-        return parseInt(result.rows[0].count) || 0;
-    }
-
-    // ==================== MÉTODOS ESPECÍFICOS ACTUALIZADOS ====================
-
-    async getByMovie(pelicula_id, limit = 20, offset = 0) {
-        const query = `
-            SELECT c.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar,
-                   p.titulo as pelicula_titulo, p.poster as pelicula_poster
-            FROM ${this.tableName} c
-            LEFT JOIN usuarios u ON c.usuario_id = u.id
-            LEFT JOIN peliculas p ON c.pelicula_id = p.id
-            WHERE c.pelicula_id = $1 AND c.estado = 'activo'
-            ORDER BY c.fecha_creacion DESC
-            LIMIT $2 OFFSET $3
-        `;
-        
-        const result = await db.query(query, [pelicula_id, limit, offset]);
-        return result.rows;
-    }
-
-    /**
-     * 🆕 MÉTODO ACTUALIZADO: Obtener comentarios de película con reacciones Y respuestas
+     *  Obtener comentarios de película con reacciones Y respuestas
      */
     async getByMovieWithReactionsAndReplies(pelicula_id, usuario_id = null, limit = 20, offset = 0) {
-    // 🔥 CONSULTA SQL CORREGIDA - CONTEO EXACTO
+    //  CONSULTA SQL - CONTEO EXACTO
     const query = `
         SELECT 
             c.*, 
@@ -209,7 +176,7 @@ class Comment {
     const params = usuario_id ? [pelicula_id, limit, offset, usuario_id] : [pelicula_id, limit, offset];
     const result = await db.query(query, params);
     
-    // 🔥 PROCESAR RESULTADOS - ASEGURAR TIPOS CORRECTOS
+    //  PROCESAR RESULTADOS - ASEGURAR TIPOS CORRECTOS
     const processedRows = result.rows.map(row => ({
         ...row,
         total_likes: parseInt(row.total_likes) || 0,
@@ -220,50 +187,6 @@ class Comment {
 
     return processedRows;
 }
-
-    async getByMovieWithReactions(pelicula_id, usuario_id = null, limit = 20, offset = 0) {
-        const query = `
-            SELECT 
-                c.*, 
-                u.nombre as usuario_nombre,
-                u.avatar as usuario_avatar,
-                p.titulo as pelicula_titulo, 
-                p.poster as pelicula_poster,
-                (SELECT COUNT(*) FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.tipo = 'like') as total_likes,
-                (SELECT COUNT(*) FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.tipo = 'dislike') as total_dislikes,
-                (SELECT COUNT(*) FROM ${this.repliesTableName} r WHERE r.comentario_id = c.id) as total_replies,
-                ${usuario_id ? 
-                    `(SELECT tipo FROM comentarios_reacciones cr WHERE cr.comentario_id = c.id AND cr.usuario_id = $4) as user_reaction` : 
-                    'NULL as user_reaction'
-                }
-            FROM ${this.tableName} c
-            LEFT JOIN usuarios u ON c.usuario_id = u.id
-            LEFT JOIN peliculas p ON c.pelicula_id = p.id
-            WHERE c.pelicula_id = $1 AND c.estado = 'activo'
-            ORDER BY c.fecha_creacion DESC
-            LIMIT $2 OFFSET $3
-        `;
-        
-        const params = usuario_id ? [pelicula_id, limit, offset, usuario_id] : [pelicula_id, limit, offset];
-        const result = await db.query(query, params);
-        return result.rows;
-    }
-
-    async getByUser(usuario_id, limit = 20, offset = 0) {
-        const query = `
-            SELECT c.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar,
-                   p.titulo as pelicula_titulo, p.poster as pelicula_poster
-            FROM ${this.tableName} c
-            LEFT JOIN usuarios u ON c.usuario_id = u.id
-            LEFT JOIN peliculas p ON c.pelicula_id = p.id
-            WHERE c.usuario_id = $1 AND c.estado = 'activo'
-            ORDER BY c.fecha_creacion DESC
-            LIMIT $2 OFFSET $3
-        `;
-        
-        const result = await db.query(query, [usuario_id, limit, offset]);
-        return result.rows;
-    }
 
     async getByUserWithReactions(usuario_id, limit = 20, offset = 0) {
         const query = `
@@ -286,20 +209,6 @@ class Comment {
         `;
         
         const result = await db.query(query, [usuario_id, limit, offset]);
-        return result.rows;
-    }
-
-    async getSystemFeedback(limit = 50, offset = 0) {
-        const query = `
-            SELECT c.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar
-            FROM ${this.tableName} c
-            LEFT JOIN usuarios u ON c.usuario_id = u.id
-            WHERE c.tipo IN ('sistema', 'sugerencia') AND c.estado = 'activo'
-            ORDER BY c.fecha_creacion DESC
-            LIMIT $1 OFFSET $2
-        `;
-        
-        const result = await db.query(query, [limit, offset]);
         return result.rows;
     }
 
@@ -331,7 +240,7 @@ class Comment {
     const params = usuario_id ? [limit, offset, usuario_id] : [limit, offset];
     const result = await db.query(query, params);
     
-    // 🔥 PROCESAR RESULTADOS
+    //  PROCESAR RESULTADOS
     const processedRows = result.rows.map(row => ({
         ...row,
         total_likes: parseInt(row.total_likes) || 0,
@@ -401,29 +310,10 @@ class Comment {
         }
     }
 
-    async getStats() {
-        try {
-            const query = `
-                SELECT 
-                    COUNT(*) as total_comentarios,
-                    COUNT(CASE WHEN tipo = 'pelicula' THEN 1 END) as total_resenas,
-                    COUNT(CASE WHEN tipo = 'sugerencia' THEN 1 END) as total_sugerencias,
-                    COUNT(CASE WHEN estado = 'activo' THEN 1 END) as comentarios_activos
-                FROM ${this.tableName}
-            `;
-            
-            const result = await db.query(query);
-            return result.rows[0];
-        } catch (error) {
-            console.error('Error en getStats:', error);
-            return { total_comentarios: 0 };
-        }
-    }
-
     // ==================== MÉTODOS DE REACCIONES ====================
 
     async addReaction(comentario_id, usuario_id, tipo) {
-    // 🔥 VERIFICAR REACCIÓN EXISTENTE
+    //  VERIFICAR REACCIÓN EXISTENTE
     const checkQuery = `
         SELECT * FROM comentarios_reacciones 
         WHERE comentario_id = $1 AND usuario_id = $2
@@ -435,7 +325,7 @@ class Comment {
         const currentReaction = existingReaction.rows[0];
         
         if (currentReaction.tipo === tipo) {
-            // 🔥 ELIMINAR REACCIÓN EXISTENTE (toggle off)
+            //  ELIMINAR REACCIÓN EXISTENTE (toggle off)
             const deleteQuery = `
                 DELETE FROM comentarios_reacciones 
                 WHERE comentario_id = $1 AND usuario_id = $2
@@ -444,7 +334,7 @@ class Comment {
             const result = await db.query(deleteQuery, [comentario_id, usuario_id]);
             return { action: 'removed', reaction: result.rows[0] };
         } else {
-            // 🔥 CAMBIAR TIPO DE REACCIÓN (like <-> dislike)
+            //  CAMBIAR TIPO DE REACCIÓN (like <-> dislike)
             const updateQuery = `
                 UPDATE comentarios_reacciones 
                 SET tipo = $1, fecha_creacion = CURRENT_TIMESTAMP
@@ -455,7 +345,7 @@ class Comment {
             return { action: 'updated', reaction: result.rows[0] };
         }
     } else {
-        // 🔥 CREAR NUEVA REACCIÓN
+        //  CREAR REACCIÓN
         const insertQuery = `
             INSERT INTO comentarios_reacciones (comentario_id, usuario_id, tipo)
             VALUES ($1, $2, $3)
@@ -487,85 +377,6 @@ class Comment {
     
     return finalStats;
 }
-    async getUserReaction(comentario_id, usuario_id) {
-        const query = `
-            SELECT tipo FROM comentarios_reacciones 
-            WHERE comentario_id = $1 AND usuario_id = $2
-        `;
-        
-        const result = await db.query(query, [comentario_id, usuario_id]);
-        return result.rows.length > 0 ? result.rows[0].tipo : null;
-    }
-
-    // ==================== MÉTODOS ADMIN ====================
-
-    async getAllForAdmin(filters = {}, limit = 50, offset = 0) {
-        let whereConditions = [];
-        let params = [];
-        let paramIndex = 1;
-
-        if (filters.tipo) {
-            whereConditions.push(`c.tipo = $${paramIndex}`);
-            params.push(filters.tipo);
-            paramIndex++;
-        }
-
-        if (filters.estado) {
-            whereConditions.push(`c.estado = $${paramIndex}`);
-            params.push(filters.estado);
-            paramIndex++;
-        }
-
-        if (filters.usuario_id) {
-            whereConditions.push(`c.usuario_id = $${paramIndex}`);
-            params.push(filters.usuario_id);
-            paramIndex++;
-        }
-
-        const whereClause = whereConditions.length > 0 
-            ? `WHERE ${whereConditions.join(' AND ')}`
-            : '';
-
-        const query = `
-            SELECT c.*, u.nombre as usuario_nombre, u.email as usuario_email,
-                   p.titulo as pelicula_titulo
-            FROM ${this.tableName} c
-            JOIN usuarios u ON c.usuario_id = u.id
-            LEFT JOIN peliculas p ON c.pelicula_id = p.id
-            ${whereClause}
-            ORDER BY c.fecha_creacion DESC
-            LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
-        `;
-
-        params.push(limit, offset);
-        const result = await db.query(query, params);
-        return result.rows;
-    }
-
-    async updateStatus(id, estado) {
-        const query = `
-            UPDATE ${this.tableName} 
-            SET estado = $1, fecha_actualizacion = CURRENT_TIMESTAMP
-            WHERE id = $2
-            RETURNING *
-        `;
-        
-        const result = await db.query(query, [estado, id]);
-        return result.rows[0];
-    }
-
-    async toggleFeatured(id) {
-        const query = `
-            UPDATE ${this.tableName} 
-            SET es_destacado = NOT es_destacado,
-                fecha_actualizacion = CURRENT_TIMESTAMP
-            WHERE id = $1
-            RETURNING *
-        `;
-        
-        const result = await db.query(query, [id]);
-        return result.rows[0];
-    }
 }
 
 module.exports = new Comment();

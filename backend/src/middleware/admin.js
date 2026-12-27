@@ -1,4 +1,3 @@
-// backend/src/middleware/admin.js
 const requireAdmin = (req, res, next) => {
   try {
     // Verificar que el usuario esté autenticado (ya validado por authenticateToken)
@@ -20,7 +19,7 @@ const requireAdmin = (req, res, next) => {
     next();
     
   } catch (error) {
-    console.error('❌ Error en middleware admin:', error);
+    console.error('Error en middleware admin:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'

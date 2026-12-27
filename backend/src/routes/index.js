@@ -1,34 +1,7 @@
-// backend/src/routes/index.js
 const express = require('express');
 const router = express.Router();
 
-// Ruta de prueba inicial
-router.get('/', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Bienvenido a ParkyFilms API',
-    version: '1.0.0',
-    timestamp: new Date().toISOString(),
-    // 🆕 AGREGADO: Lista de endpoints disponibles
-    endpoints: {
-      auth: '/api/auth',
-      users: '/api/users',
-      movies: '/api/movies',
-      functions: '/api/functions',
-      favorites: '/api/favorites',
-      history: '/api/history',
-      comingSoon: '/api/coming-soon',
-      bar: '/api/bar',
-      orders: '/api/orders',
-      points: '/api/points',
-      rewards: '/api/rewards',
-      admin: '/api/admin',
-      comments: '/api/comments' // 🆕 NUEVO
-    }
-  });
-});
-
-// 🆕 NUEVA RUTA: Health check para monitoreo
+//   RUTA: Health check para monitoreo
 router.get('/health', (req, res) => {
   res.json({
     success: true,
@@ -100,8 +73,8 @@ router.use('/admin', require('./admin'));
 router.use('/reports', require('./reports'));
 router.use('/logs', require('./logs'));
 
-// ==================== 🆕 NUEVA RUTA - SISTEMA DE COMENTARIOS ====================
-// 🆕 NUEVA - Rutas de comentarios y feedback
+// ==================== RUTA - SISTEMA DE COMENTARIOS ====================
+// Rutas de comentarios y feedback
 router.use('/comments', require('./comments'));
 
 // ==================== MANEJO DE RUTAS NO ENCONTRADAS ====================
@@ -127,7 +100,7 @@ router.use('*', (req, res) => {
       '/api/points',
       '/api/rewards',
       '/api/admin',
-      '/api/comments' // 🆕 NUEVO
+      '/api/comments'
     ],
     suggestion: 'Verifica la URL y el método HTTP'
   });

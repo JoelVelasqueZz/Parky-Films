@@ -1,4 +1,3 @@
-// backend/src/routes/functions.js
 const express = require('express');
 const router = express.Router();
 require('../middleware/validadores').validarParametros(router);
@@ -14,12 +13,9 @@ const {
   getFunctionsByDate
 } = require('../controllers/functions/functionController');
 
-// 🆕 IMPORTAR CONTROLADOR DE ASIENTOS (tu versión existente)
+//  IMPORTAR CONTROLADOR DE ASIENTOS (tu versión existente)
 const {
-  generateSeatsForFunction,
   getSeatsForFunction,
-  reserveSeats,
-  releaseSeats
 } = require('../controllers/functions/seatController');
 
 // Importar middleware
@@ -53,11 +49,6 @@ const validarCambioDeFuncion = [
   validation
 ];
 
-const validarAsientos = [
-  campo('seatIds', (v) => Array.isArray(v) && v.length >= 1 && v.length <= 100 && v.every((id) => esEntero(id)), 'Se requiere una lista de asientos'),
-  validation
-];
-
 // ==================== RUTAS PÚBLICAS ====================
 
 // GET /api/functions - Obtener todas las funciones
@@ -72,7 +63,7 @@ router.get('/date/:fecha', getFunctionsByDate);
 // GET /api/functions/:funcionId - Obtener función específica
 router.get('/:funcionId', getFunctionById);
 
-// 🆕 RUTAS DE ASIENTOS PÚBLICAS
+//  RUTAS DE ASIENTOS PÚBLICAS
 // GET /api/functions/:funcionId/seats - Obtener asientos de una función
 router.get('/:funcionId/seats', getSeatsForFunction);
 
@@ -86,16 +77,5 @@ router.put('/:funcionId', authenticateToken, requireAdmin, validarCambioDeFuncio
 
 // DELETE /api/functions/:funcionId - Eliminar función (solo admin)
 router.delete('/:funcionId', authenticateToken, requireAdmin, deleteFunction);
-
-// 🆕 RUTAS DE ASIENTOS PROTEGIDAS (ADMIN)
-// POST /api/functions/:funcionId/seats/generate - Generar asientos (solo admin)
-router.post('/:funcionId/seats/generate', authenticateToken, requireAdmin, generateSeatsForFunction);
-
-// Reserva manual: ninguna pantalla la usa. Los clientes ocupan asientos solo al comprar
-// POST /api/functions/:funcionId/seats/reserve - Reservar asientos
-router.post('/:funcionId/seats/reserve', authenticateToken, requireAdmin, validarAsientos, reserveSeats);
-
-// POST /api/functions/:funcionId/seats/release - Liberar asientos
-router.post('/:funcionId/seats/release', authenticateToken, requireAdmin, validarAsientos, releaseSeats);
 
 module.exports = router;

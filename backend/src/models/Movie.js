@@ -162,42 +162,6 @@ class Movie {
     const result = await query(sql);
     return result.rows.map(row => row.genero);
   }
-
-  // Obtener películas más populares (por número de funciones)
-  static async getMostPopular(limit = 5) {
-    const sql = `
-      SELECT p.*, COUNT(fc.id) as total_funciones
-      FROM peliculas p
-      LEFT JOIN funciones_cine fc ON p.id = fc.pelicula_id
-      WHERE p.activo = true
-      GROUP BY p.id
-      ORDER BY total_funciones DESC, p.rating DESC
-      LIMIT $1
-    `;
-
-    const result = await query(sql, [limit]);
-    return result.rows;
-  }
-
-  // Obtener estadísticas de una película
-  static async getStats(id) {
-    const sql = `
-      SELECT 
-        p.*,
-        COUNT(fc.id) as total_funciones,
-        COUNT(f.id) as total_favoritas,
-        COUNT(h.id) as total_vistas
-      FROM peliculas p
-      LEFT JOIN funciones_cine fc ON p.id = fc.pelicula_id
-      LEFT JOIN favoritas f ON p.id = f.pelicula_id
-      LEFT JOIN historial h ON p.id = h.pelicula_id
-      WHERE p.id = $1 AND p.activo = true
-      GROUP BY p.id
-    `;
-
-    const result = await query(sql, [id]);
-    return result.rows[0];
-  }
 }
 
 module.exports = Movie;

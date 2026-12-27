@@ -6,12 +6,8 @@ const limites = require('../middleware/limites');
 validarParametros(router);
 const {
   getAllUsers,
-  getUserById,
   updateUser,
   setUserStatus,
-  deleteUser,
-  searchUsers,
-  getUserStats
 } = require('../controllers/auth/userController');
 
 const { authenticateToken, requireAdmin, requireAdminOrSelf } = require('../middleware/auth');
@@ -33,29 +29,15 @@ const limitarPassword = (req, res, next) =>
 // Todas las rutas requieren autenticación
 router.use(authenticateToken);
 
-// ==================== RUTAS ESPECÍFICAS PRIMERO ====================
-
-// GET /api/users/search?q=termino - Buscar usuarios (solo admin)
-router.get('/search', requireAdmin, searchUsers);
-
-// GET /api/users/stats - Estadísticas de usuarios (solo admin)
-router.get('/stats', requireAdmin, getUserStats);
-
 // ==================== RUTAS GENERALES ====================
 
 // GET /api/users - Obtener todos los usuarios (solo admin)
 router.get('/', requireAdmin, getAllUsers);
-
-// GET /api/users/:id - Obtener usuario por ID (admin o el mismo usuario)
-router.get('/:id', requireAdminOrSelf, getUserById);
 
 // PUT /api/users/:id - Actualizar usuario (admin o el mismo usuario)
 router.put('/:id', requireAdminOrSelf, validarUsuario, limitarPassword, updateUser);
 
 // PATCH /api/users/:id/status - Activar o desactivar la cuenta: { activo } (solo admin)
 router.patch('/:id/status', requireAdmin, validarEstado, setUserStatus);
-
-// DELETE /api/users/:id - Desactivar la cuenta, sin borrar sus datos (solo admin)
-router.delete('/:id', requireAdmin, deleteUser);
 
 module.exports = router;

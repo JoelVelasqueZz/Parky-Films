@@ -130,7 +130,7 @@ class BarController {
     });
   });
 
-  // ✅ SIMPLIFICADO: Eliminar producto (soft delete directo)
+  //   Eliminar producto (soft delete directo)
   static deleteProduct = asyncHandler(async (req, res) => {
     const { id } = req.params;
     

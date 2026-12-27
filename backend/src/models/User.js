@@ -197,39 +197,6 @@ class User {
       'SELECT 1 FROM usuarios WHERE LOWER(email) = LOWER($1) AND ($2::int IS NULL OR id <> $2)', [email, excludeId]);
     return rowCount > 0;
   }
-
-  // Obtener estadísticas de usuarios
-  static async getStats() {
-    const sql = `
-      SELECT 
-        COUNT(*) as total_usuarios,
-        COUNT(CASE WHEN role = 'admin' THEN 1 END) as total_admins,
-        COUNT(CASE WHEN role = 'cliente' THEN 1 END) as total_clientes,
-        COUNT(CASE WHEN is_active = true THEN 1 END) as usuarios_activos,
-        COUNT(CASE WHEN is_active = false THEN 1 END) as usuarios_inactivos,
-        COUNT(CASE WHEN oauth_provider IS NOT NULL THEN 1 END) as usuarios_oauth,
-        COUNT(CASE WHEN oauth_provider IS NULL THEN 1 END) as usuarios_tradicionales
-      FROM usuarios
-    `;
-
-    const result = await query(sql);
-    return result.rows[0];
-  }
-
-  // Búsqueda de usuarios
-  static async search(searchTerm) {
-    const sql = `
-      SELECT id, nombre, email, role, avatar, is_active, fecha_registro, oauth_provider
-      FROM usuarios   
-      WHERE is_active = true 
-      AND (nombre ILIKE $1 OR email ILIKE $1)
-      ORDER BY nombre
-    `;
-
-    const searchPattern = `%${searchTerm}%`;
-    const result = await query(sql, [searchPattern]);
-    return result.rows;
-  }
 }
 
 module.exports = User; 

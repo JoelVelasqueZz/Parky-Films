@@ -1,4 +1,3 @@
-// backend/src/models/Reward.js - VERSIÓN COMPLETAMENTE CORREGIDA
 const db = require('../config/database');
 
 class Reward {
@@ -33,7 +32,7 @@ class Reward {
       const result = await db.query(query);
       return result.rows;
     } catch (error) {
-      console.error('❌ Error en Reward.getAll:', error);
+      console.error('Error en Reward.getAll:', error);
       throw error;
     }
   }
@@ -67,7 +66,7 @@ class Reward {
       const result = await db.query(query, [categoria]);
       return result.rows;
     } catch (error) {
-      console.error('❌ Error en Reward.getByCategory:', error);
+      console.error('Error en Reward.getByCategory:', error);
       throw error;
     }
   }
@@ -100,7 +99,7 @@ class Reward {
       const result = await db.query(query, [id]);
       return result.rows[0] || null;
     } catch (error) {
-      console.error('❌ Error en Reward.getById:', error);
+      console.error('Error en Reward.getById:', error);
       throw error;
     }
   }
@@ -120,13 +119,13 @@ class Reward {
       const result = await db.query(query);
       return result.rows.map(row => row.categoria);
     } catch (error) {
-      console.error('❌ Error en Reward.getCategories:', error);
+      console.error('Error en Reward.getCategories:', error);
       throw error;
     }
   }
 
   /**
-   * 🔧 CORRECCIÓN PRINCIPAL: Verificar si un usuario puede canjear una recompensa
+   *   Verificar si un usuario puede canjear una recompensa
    */
   static async canUserRedeem(userId, rewardId) {
     try {
@@ -149,7 +148,7 @@ class Reward {
         };
       }
 
-      // 🔧 CORRECCIÓN CRÍTICA: Verificar stock solo para tipos que lo necesitan
+      //   Verificar stock solo para tipos que lo necesitan
       const tiposConStock = ['producto', 'paquete', 'experiencia'];
       
       if (tiposConStock.includes(reward.tipo)) {
@@ -207,7 +206,7 @@ class Reward {
       };
       
     } catch (error) {
-      console.error('❌ Error en Reward.canUserRedeem:', error);
+      console.error('Error en Reward.canUserRedeem:', error);
       throw error;
     }
   }
@@ -215,7 +214,7 @@ class Reward {
   // ==================== MÉTODOS DE ADMINISTRACIÓN ====================
 
   /**
-   * 🔧 CORRECCIÓN PRINCIPAL: Crear nueva recompensa
+   *   Crear nueva recompensa
    */
   static async create(rewardData) {
     try {
@@ -224,9 +223,9 @@ class Reward {
         descripcion,
         categoria,
         puntos_requeridos,
-        imagen = null, // 🔧 Este campo es el que recibe la URL de imagen
+        imagen = null, //  Este campo es el que recibe la URL de imagen
         disponible = true,
-        stock = null, // 🔧 Por defecto NULL para tipos que no necesitan stock
+        stock = null, //  Por defecto NULL para tipos que no necesitan stock
         tipo,
         valor = 0,
         limite_por_usuario = 1,
@@ -234,7 +233,7 @@ class Reward {
         terminos = []
       } = rewardData;
 
-      // 🔧 CORRECCIÓN: Manejar stock según el tipo
+      //   Manejar stock según el tipo
       let finalStock = stock;
       const tiposConStock = ['producto', 'paquete', 'experiencia'];
       
@@ -264,13 +263,13 @@ class Reward {
       const result = await db.query(query, values);
       return result.rows[0];
     } catch (error) {
-      console.error('❌ Error en Reward.create:', error);
+      console.error('Error en Reward.create:', error);
       throw error;
     }
   }
 
   /**
-   * 🔧 CORRECCIÓN: Actualizar recompensa
+   *   Actualizar recompensa
    */
   static async update(id, rewardData) {
     try {
@@ -279,7 +278,7 @@ class Reward {
         return null;
       }
 
-      // 🔧 CORRECCIÓN: Procesar stock según el tipo antes de actualizar
+      //   Procesar stock según el tipo antes de actualizar
       if (rewardData.tipo) {
         const tiposConStock = ['producto', 'paquete', 'experiencia'];
         
@@ -325,7 +324,7 @@ class Reward {
       const result = await db.query(query, values);
       return result.rows[0];
     } catch (error) {
-      console.error('❌ Error en Reward.update:', error);
+      console.error('Error en Reward.update:', error);
       throw error;
     }
   }
@@ -345,7 +344,7 @@ class Reward {
       const result = await db.query(query, [id]);
       return result.rows[0] || null;
     } catch (error) {
-      console.error('❌ Error en Reward.delete:', error);
+      console.error('Error en Reward.delete:', error);
       throw error;
     }
   }
@@ -353,7 +352,7 @@ class Reward {
   // ==================== MÉTODOS DE ESTADÍSTICAS ====================
 
   /**
-   * 🔧 CORRECCIÓN: Obtener estadísticas de recompensas (corregir conteo de stock)
+   *   Obtener estadísticas de recompensas (corregir conteo de stock)
    */
   static async getStats() {
     try {
@@ -385,135 +384,7 @@ class Reward {
         stock_total: parseInt(stats.stock_total || 0)
       };
     } catch (error) {
-      console.error('❌ Error en Reward.getStats:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Obtener estadísticas por categoría
-   */
-  static async getStatsByCategory() {
-    try {
-      const query = `
-        SELECT 
-          categoria,
-          COUNT(*) as total,
-          COUNT(CASE WHEN disponible = true THEN 1 END) as disponibles,
-          AVG(puntos_requeridos) as promedio_puntos,
-          SUM(COALESCE(stock, 0)) as stock_total
-        FROM recompensas
-        GROUP BY categoria
-        ORDER BY categoria
-      `;
-
-      const result = await db.query(query);
-      return result.rows.map(row => ({
-        categoria: row.categoria,
-        total: parseInt(row.total),
-        disponibles: parseInt(row.disponibles),
-        promedio_puntos: Math.round(parseFloat(row.promedio_puntos || 0)),
-        stock_total: parseInt(row.stock_total || 0)
-      }));
-    } catch (error) {
-      console.error('❌ Error en Reward.getStatsByCategory:', error);
-      throw error;
-    }
-  }
-
-  // ==================== MÉTODOS DE BÚSQUEDA ====================
-
-  /**
-   * Buscar recompensas por término
-   */
-  static async search(searchTerm, categoria = null) {
-    try {
-      let query = `
-        SELECT 
-          id,
-          nombre,
-          descripcion,
-          categoria,
-          puntos_requeridos,
-          imagen,
-          disponible,
-          stock,
-          tipo,
-          valor,
-          limite_por_usuario,
-          validez_dias,
-          terminos,
-          fecha_creacion
-        FROM recompensas 
-        WHERE disponible = true 
-        AND (
-          LOWER(nombre) LIKE LOWER($1) 
-          OR LOWER(descripcion) LIKE LOWER($1)
-        )
-      `;
-
-      const values = [`%${searchTerm}%`];
-
-      if (categoria) {
-        query += ` AND categoria = $2`;
-        values.push(categoria);
-      }
-
-      query += ` ORDER BY puntos_requeridos ASC`;
-
-      const result = await db.query(query, values);
-      return result.rows;
-    } catch (error) {
-      console.error('❌ Error en Reward.search:', error);
-      throw error;
-    }
-  }
-
-  // ==================== MÉTODOS DE UTILIDAD ====================
-
-  /**
-   * 🔧 CORRECCIÓN: Reducir stock de recompensa (solo para tipos que lo necesitan)
-   */
-  static async reduceStock(id, cantidad = 1) {
-    try {
-      // Primero verificar si el tipo necesita stock
-      const reward = await this.getById(id);
-      if (!reward) {
-        return null;
-      }
-
-      const tiposConStock = ['producto', 'paquete', 'experiencia'];
-      
-      if (!tiposConStock.includes(reward.tipo)) {
-        // Si el tipo no necesita stock, no hacer nada
-        return { stock: null };
-      }
-
-      const query = `
-        UPDATE recompensas 
-        SET stock = GREATEST(stock - $1, 0)
-        WHERE id = $2 AND stock >= $1
-        RETURNING stock
-      `;
-
-      const result = await db.query(query, [cantidad, id]);
-      return result.rows[0] || null;
-    } catch (error) {
-      console.error('❌ Error en Reward.reduceStock:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Verificar si existe una recompensa
-   */
-  static async exists(id) {
-    try {
-      const query = `SELECT EXISTS(SELECT 1 FROM recompensas WHERE id = $1)`;
-      const result = await db.query(query, [id]);
-      return result.rows[0].exists;
-    } catch (error) {
-      console.error('❌ Error en Reward.exists:', error);
+      console.error('Error en Reward.getStats:', error);
       throw error;
     }
   }

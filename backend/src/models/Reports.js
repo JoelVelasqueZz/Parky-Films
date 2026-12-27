@@ -1,4 +1,3 @@
-// src/models/Reports.js - VERSIÓN CORREGIDA
 const { query } = require('../config/database');
 
 class Reports {
@@ -68,11 +67,11 @@ class Reports {
     }
 
     /**
-     * 🔧 CORREGIDO: Obtener películas populares - incluye TODAS las películas
+     *   Obtener películas populares - incluye TODAS las películas
      */
     static async getPeliculasPopularesReport(limit = 10) {
         try {
-            // 🆕 CONSULTA CORREGIDA: Obtener TODAS las películas activas, no solo las vendidas
+            //  CONSULTA Obtener TODAS las películas activas, no solo las vendidas
             const sql = `
                 SELECT 
                     p.id,
@@ -98,13 +97,13 @@ class Reports {
 
             const result = await query(sql, [limit]);
             
-            // 🔧 CORREGIDO: Obtener el total REAL de películas activas
+            //   Obtener el total REAL de películas activas
             const totalPeliculasQuery = await query('SELECT COUNT(*) as total FROM peliculas WHERE activo = true');
             const totalPeliculasReales = parseInt(totalPeliculasQuery.rows[0].total);
             
             // Estadísticas generales
             const estadisticas = {
-                totalPeliculas: totalPeliculasReales, // 🔧 Usar el conteo real
+                totalPeliculas: totalPeliculasReales, //  Usar el conteo real
                 totalEntradas: result.rows.reduce((sum, p) => sum + (parseInt(p.total_entradas_vendidas) || 0), 0),
                 totalIngresos: result.rows.reduce((sum, p) => sum + (parseFloat(p.ingresos_generados) || 0), 0),
                 ratingPromedio: result.rows.length > 0 ? 
@@ -144,11 +143,11 @@ class Reports {
     }
 
     /**
-     * 🔧 CORREGIDO: Obtener reporte del bar - incluye TODOS los productos
+     *   Obtener reporte del bar - incluye TODOS los productos
      */
     static async getBarReport(limit = 15) {
         try {
-            // 🆕 CONSULTA CORREGIDA: Obtener TODOS los productos disponibles
+            //  CONSULTA Obtener TODOS los productos disponibles
             const sql = `
                 SELECT 
                     pb.id,
@@ -175,17 +174,17 @@ class Reports {
 
             const result = await query(sql, [limit]);
 
-            // 🔧 CORREGIDO: Obtener el total REAL de productos disponibles
+            //   Obtener el total REAL de productos disponibles
             const totalProductosQuery = await query('SELECT COUNT(*) as total FROM productos_bar WHERE disponible = true');
             const totalProductosReales = parseInt(totalProductosQuery.rows[0].total);
             
-            // 🔧 CORREGIDO: Obtener el total REAL de combos
+            //   Obtener el total REAL de combos
             const totalCombosQuery = await query('SELECT COUNT(*) as total FROM productos_bar WHERE disponible = true AND es_combo = true');
             const totalCombosReales = parseInt(totalCombosQuery.rows[0].total);
 
             // Estadísticas del bar
             const estadisticas = {
-                totalProductos: totalProductosReales, // 🔧 Usar el conteo real
+                totalProductos: totalProductosReales, //  Usar el conteo real
                 totalVentas: result.rows.reduce((sum, p) => sum + (parseInt(p.veces_vendido) || 0), 0),
                 totalIngresos: result.rows.reduce((sum, p) => sum + (parseFloat(p.ingresos_generados) || 0), 0),
                 cantidadVendida: result.rows.reduce((sum, p) => sum + (parseInt(p.cantidad_total_vendida) || 0), 0),
@@ -219,8 +218,8 @@ class Reports {
                         ((datos.ventas / estadisticas.totalVentas) * 100).toFixed(1) : 0
                 })).sort((a, b) => b.ventas - a.ventas),
                 analisisCombos: {
-                    totalCombos: totalCombosReales, // 🔧 Usar el conteo real
-                    totalIndividuales: totalProductosReales - totalCombosReales, // 🔧 Calcular correctamente
+                    totalCombos: totalCombosReales, //  Usar el conteo real
+                    totalIndividuales: totalProductosReales - totalCombosReales, //  Calcular correctamente
                     ventasCombos: combos.reduce((sum, p) => sum + (parseInt(p.veces_vendido) || 0), 0),
                     ventasIndividuales: individuales.reduce((sum, p) => sum + (parseInt(p.veces_vendido) || 0), 0),
                     ingresosCombos: combos.reduce((sum, p) => sum + (parseFloat(p.ingresos_generados) || 0), 0),
@@ -341,7 +340,7 @@ class Reports {
     }
 
     /**
-     * 🔧 CORREGIDO: Generar reporte ejecutivo - con cálculos correctos
+     *   Generar reporte ejecutivo - con cálculos correctos
      */
     static async getReporteEjecutivo() {
         try {
@@ -353,7 +352,7 @@ class Reports {
                 this.getActividadReciente(10)
             ]);
 
-            // 🔧 OBTENER TOTALES REALES DE INGRESOS
+            //  OBTENER TOTALES REALES DE INGRESOS
             const totalIngresosQuery = await query(`
                 SELECT 
                     COALESCE(SUM(total), 0) as total_ingresos_reales
@@ -365,11 +364,11 @@ class Reports {
             return {
                 timestamp: new Date().toISOString(),
                 resumenEjecutivo: {
-                    totalIngresos: totalIngresosReales, // 🔧 Usar ingresos reales
+                    totalIngresos: totalIngresosReales, //  Usar ingresos reales
                     totalOrdenes: ventas.resumen.totalOrdenes,
                     ticketPromedio: ventas.resumen.promedioTicket,
-                    peliculasActivas: peliculas.estadisticas.totalPeliculas, // 🔧 Ya corregido arriba
-                    productosBar: bar.estadisticas.totalProductos, // 🔧 Ya corregido arriba
+                    peliculasActivas: peliculas.estadisticas.totalPeliculas,
+                    productosBar: bar.estadisticas.totalProductos,
                     usuariosActivos: usuarios.estadisticas.totalUsuarios
                 },
                 ventas,

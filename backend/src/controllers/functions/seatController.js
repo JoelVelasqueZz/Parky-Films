@@ -1,8 +1,6 @@
-// backend/src/controllers/functions/seatController.js - VERSIÓN FINAL CORREGIDA
 const { query } = require('../../config/database');
 const { obtenerAjustes } = require('../../config/ajustes');
 
-// 🔧 FUNCIÓN PURA para generar asientos (sin req/res) - LA QUE FALTABA
 const generateSeatsData = async (funcionId) => {
   try {
     // Verificar que la función existe
@@ -93,46 +91,8 @@ const generateSeatsData = async (funcionId) => {
     return resultado;
 
   } catch (error) {
-    console.error('❌ Error al generar asientos:', error);
+    console.error('Error al generar asientos:', error);
     throw error;
-  }
-};
-
-// Generar asientos para una función (ENDPOINT)
-const generateSeatsForFunction = async (req, res) => {
-  try {
-    const { funcionId } = req.params;
-    
-    // Usar la función pura
-    const resultado = await generateSeatsData(funcionId);
-    
-    res.status(201).json({
-      success: true,
-      message: `${resultado.totalAsientos} asientos generados exitosamente`,
-      data: resultado
-    });
-
-  } catch (error) {
-    console.error('❌ Error al generar asientos:', error);
-    
-    if (error.message === 'Función no encontrada') {
-      return res.status(404).json({
-        success: false,
-        error: 'Función no encontrada'
-      });
-    }
-    
-    if (error.message === 'Esta función ya tiene asientos generados') {
-      return res.status(409).json({
-        success: false,
-        error: 'Esta función ya tiene asientos generados'
-      });
-    }
-    
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
   }
 };
 
@@ -162,10 +122,9 @@ const getSeatsForFunction = async (req, res) => {
 
     if (parseInt(existingSeats.rows[0].count) === 0) {
       try {
-        // 🔧 USAR LA FUNCIÓN PURA QUE AHORA SÍ EXISTE
         await generateSeatsData(funcionId);
       } catch (error) {
-        console.error('❌ Error generando asientos automáticamente:', error);
+        console.error('Error generando asientos automáticamente:', error);
         return res.status(500).json({
           success: false,
           error: 'Error al generar asientos para esta función'
@@ -198,107 +157,7 @@ const getSeatsForFunction = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener asientos:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Reservar asientos
-const reserveSeats = async (req, res) => {
-  try {
-    const { funcionId } = req.params;
-    const { seatIds } = req.body; // Array de IDs de asientos
-    
-    if (!seatIds || !Array.isArray(seatIds) || seatIds.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'Se requiere un array de IDs de asientos'
-      });
-    }
-
-    // Verificar que todos los asientos existen y están disponibles
-    const checkSql = `
-      SELECT id, fila, numero, esta_ocupado, esta_deshabilitado
-      FROM asientos 
-      WHERE id = ANY($1) AND funcion_id = $2
-    `;
-    
-    const existingSeats = await query(checkSql, [seatIds, funcionId]);
-    
-    if (existingSeats.rows.length !== seatIds.length) {
-      return res.status(404).json({
-        success: false,
-        error: 'Algunos asientos no existen'
-      });
-    }
-    
-    // Verificar que ningún asiento esté ocupado o deshabilitado
-    const noDisponibles = existingSeats.rows.filter(seat => seat.esta_ocupado || seat.esta_deshabilitado);
-    if (noDisponibles.length > 0) {
-      return res.status(409).json({
-        success: false,
-        error: `Los siguientes asientos no están disponibles: ${noDisponibles.map(s => s.fila + s.numero).join(', ')}`
-      });
-    }
-    
-    // Marcar asientos como ocupados
-    const updateSql = `
-      UPDATE asientos 
-      SET esta_ocupado = true 
-      WHERE id = ANY($1) AND funcion_id = $2
-      RETURNING id, fila, numero, precio
-    `;
-    
-    const result = await query(updateSql, [seatIds, funcionId]);
-    
-    // Calcular total
-    const totalPrecio = result.rows.reduce((sum, seat) => sum + parseFloat(seat.precio), 0);
-
-    res.json({
-      success: true,
-      message: `${result.rows.length} asientos reservados exitosamente`,
-      data: {
-        asientosReservados: result.rows,
-        totalPrecio: totalPrecio,
-        cantidad: result.rows.length
-      }
-    });
-
-  } catch (error) {
-    console.error('❌ Error al reservar asientos:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Liberar asientos (por si se cancela una compra)
-const releaseSeats = async (req, res) => {
-  try {
-    const { funcionId } = req.params;
-    const { seatIds } = req.body;
-
-    const updateSql = `
-      UPDATE asientos 
-      SET esta_ocupado = false 
-      WHERE id = ANY($1) AND funcion_id = $2
-      RETURNING id, fila, numero
-    `;
-    
-    const result = await query(updateSql, [seatIds, funcionId]);
-
-    res.json({
-      success: true,
-      message: `${result.rows.length} asientos liberados`,
-      data: result.rows
-    });
-
-  } catch (error) {
-    console.error('❌ Error al liberar asientos:', error);
+    console.error('Error al obtener asientos:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -390,11 +249,8 @@ function getSalaConfiguration(nombreSala, totalAsientos) {
   };
 }
 
-// 🔧 EXPORTAR TAMBIÉN LA FUNCIÓN PURA
+//  EXPORTAR TAMBIÉN LA FUNCIÓN PURA
 module.exports = {
-  generateSeatsForFunction,
-  generateSeatsData, // 🆕 LA FUNCIÓN QUE FALTABA
-  getSeatsForFunction,
-  reserveSeats,
-  releaseSeats
+  generateSeatsData,
+  getSeatsForFunction,
 };

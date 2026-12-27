@@ -1,4 +1,3 @@
-// backend/src/controllers/comingSoon/comingSoonController.js
 const ComingSoon = require('../../models/ComingSoon');
 
 // ==================== OBTENER TODOS LOS PRÓXIMOS ESTRENOS ====================
@@ -14,7 +13,7 @@ const getAllComingSoon = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener próximos estrenos:', error);
+    console.error('Error al obtener próximos estrenos:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -50,7 +49,7 @@ const getComingSoonById = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al obtener próximo estreno:', error);
+    console.error('Error al obtener próximo estreno:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -58,7 +57,7 @@ const getComingSoonById = async (req, res) => {
   }
 };
 
-// ==================== CREAR NUEVO PRÓXIMO ESTRENO (ADMIN) ====================
+// ==================== CREAR PRÓXIMO ESTRENO (ADMIN) ====================
 const createComingSoon = async (req, res) => {
   try {
     const estrenoData = req.body;
@@ -83,7 +82,7 @@ const createComingSoon = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al crear próximo estreno:', error);
+    console.error('Error al crear próximo estreno:', error);
     
     // Error de duplicado (título ya existe)
     if (error.code === '23505') {
@@ -146,7 +145,7 @@ const updateComingSoon = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al actualizar próximo estreno:', error);
+    console.error('Error al actualizar próximo estreno:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -184,7 +183,7 @@ const deleteComingSoon = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error al eliminar próximo estreno:', error);
+    console.error('Error al eliminar próximo estreno:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -218,113 +217,7 @@ const searchComingSoon = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error en búsqueda de próximos estrenos:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// ==================== OBTENER POR GÉNERO ====================
-const getComingSoonByGenero = async (req, res) => {
-  try {
-    const { genero } = req.params;
-
-    const estrenos = await ComingSoon.findByGenero(genero);
-    
-    res.json({
-      success: true,
-      data: estrenos,
-      total: estrenos.length,
-      genero: genero
-    });
-
-  } catch (error) {
-    console.error('❌ Error al obtener próximos estrenos por género:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// ==================== OBTENER PRÓXIMOS N DÍAS ====================
-const getUpcomingDays = async (req, res) => {
-  try {
-    const { days = 30 } = req.query;
-
-    const estrenos = await ComingSoon.getUpcoming(parseInt(days));
-    
-    res.json({
-      success: true,
-      data: estrenos,
-      total: estrenos.length,
-      days: parseInt(days)
-    });
-
-  } catch (error) {
-    console.error('❌ Error al obtener próximos estrenos:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// ==================== OBTENER ESTADÍSTICAS ====================
-const getComingSoonStats = async (req, res) => {
-  try {
-    const stats = await ComingSoon.getStats();
-    
-    res.json({
-      success: true,
-      data: stats
-    });
-
-  } catch (error) {
-    console.error('❌ Error al obtener estadísticas:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// ==================== CAMBIAR ESTADO (ACTIVAR/DESACTIVAR) ====================
-const toggleComingSoonStatus = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    // Validar ID
-    if (!id || isNaN(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de próximo estreno inválido'
-      });
-    }
-
-    // Obtener estreno actual
-    const estrenoActual = await ComingSoon.findById(parseInt(id));
-    if (!estrenoActual) {
-      return res.status(404).json({
-        success: false,
-        error: 'Próximo estreno no encontrado'
-      });
-    }
-    
-    // Cambiar estado
-    const nuevoEstado = !estrenoActual.activo;
-    const estrenoActualizado = await ComingSoon.update(parseInt(id), { activo: nuevoEstado });
-    
-    res.json({
-      success: true,
-      message: `Próximo estreno ${nuevoEstado ? 'activado' : 'desactivado'} exitosamente`,
-      data: estrenoActualizado
-    });
-
-  } catch (error) {
-    console.error('❌ Error al cambiar estado:', error);
+    console.error('Error en búsqueda de próximos estrenos:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -338,9 +231,5 @@ module.exports = {
   createComingSoon,
   updateComingSoon,
   deleteComingSoon,
-  searchComingSoon,
-  getComingSoonByGenero,
-  getUpcomingDays,
-  getComingSoonStats,
-  toggleComingSoonStatus
+  searchComingSoon,
 };

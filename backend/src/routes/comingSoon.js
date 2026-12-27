@@ -1,4 +1,3 @@
-// backend/src/routes/comingSoon.js
 const express = require('express');
 const router = express.Router();
 require('../middleware/validadores').validarParametros(router);
@@ -9,10 +8,6 @@ const {
   updateComingSoon,
   deleteComingSoon,
   searchComingSoon,
-  getComingSoonByGenero,
-  getUpcomingDays,
-  getComingSoonStats,
-  toggleComingSoonStatus
 } = require('../controllers/comingSoon/comingSoonController');
 
 const { authenticateToken } = require('../middleware/auth');
@@ -36,15 +31,6 @@ const validarEstreno = [
 // GET /api/coming-soon/search?q=termino - Buscar próximos estrenos
 router.get('/search', searchComingSoon);
 
-// GET /api/coming-soon/stats - Obtener estadísticas
-router.get('/stats', getComingSoonStats);
-
-// GET /api/coming-soon/upcoming?days=30 - Obtener próximos N días
-router.get('/upcoming', getUpcomingDays);
-
-// GET /api/coming-soon/genero/:genero - Obtener por género
-router.get('/genero/:genero', getComingSoonByGenero);
-
 // GET /api/coming-soon - Obtener todos los próximos estrenos
 router.get('/', getAllComingSoon);
 
@@ -58,9 +44,6 @@ router.post('/', authenticateToken, requireAdmin, validarEstreno, createComingSo
 
 // PUT /api/coming-soon/:id - Actualizar próximo estreno (solo admin)
 router.put('/:id', authenticateToken, requireAdmin, validarEstreno, updateComingSoon);
-
-// PATCH /api/coming-soon/:id/status - Cambiar estado (solo admin)
-router.patch('/:id/status', authenticateToken, requireAdmin, toggleComingSoonStatus);
 
 // DELETE /api/coming-soon/:id - Eliminar próximo estreno (solo admin)
 router.delete('/:id', authenticateToken, requireAdmin, deleteComingSoon);

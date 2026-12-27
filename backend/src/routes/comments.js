@@ -1,4 +1,3 @@
-// backend/src/routes/comments.js - CON RESPUESTAS
 const express = require('express');
 const router = express.Router();
 require('../middleware/validadores').validarParametros(router);
@@ -8,7 +7,6 @@ const { campo, esEntero } = require('../middleware/validadores');
 const commentController = require('../controllers/comments/commentController');
 
 const { authenticateToken } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/admin');
 
 // ==================== VALIDACIONES ====================
 
@@ -40,7 +38,7 @@ const validateUpdate = [
         .trim()
         .isLength({ min: 10, max: 2000 })
         .withMessage('El contenido debe tener entre 10 y 2000 caracteres'),
-    // 🔥 CORREGIDO: puntuacion es opcional y solo se valida si está presente
+    //   puntuacion es opcional y solo se valida si está presente
     body('puntuacion')
         .optional({ nullable: true, checkFalsy: false })
         .custom((value, { req }) => {
@@ -71,7 +69,7 @@ const validateReaction = [
     validation
 ];
 
-// 🆕 VALIDACIÓN PARA RESPUESTAS
+//  VALIDACIÓN PARA RESPUESTAS
 const validateReply = [
     body('contenido')
         .trim()
@@ -94,28 +92,12 @@ const validateReplyId = [
     validation
 ];
 
-// ==================== RUTAS ESPECÍFICAS PRIMERO ====================
-
-/**
- * @route   GET /api/comments/user/my-comments
- * @desc    Obtener comentarios del usuario actual (SIN reacciones)
- * @access  Private
- */
-router.get('/user/my-comments', authenticateToken, commentController.getMyComments);
-
 /**
  * @route   GET /api/comments/user/my-comments-with-reactions
  * @desc    Obtener comentarios del usuario actual CON reacciones
  * @access  Private
  */
 router.get('/user/my-comments-with-reactions', authenticateToken, commentController.getMyCommentsWithReactions);
-
-/**
- * @route   GET /api/comments/suggestions
- * @desc    Obtener sugerencias del sistema (SIN reacciones)
- * @access  Public
- */
-router.get('/suggestions', commentController.getSystemFeedback);
 
 /**
  * @route   GET /api/comments/suggestions-with-reactions
@@ -125,20 +107,13 @@ router.get('/suggestions', commentController.getSystemFeedback);
 router.get('/suggestions-with-reactions', commentController.getSystemFeedbackWithReactions);
 
 /**
- * @route   GET /api/comments/movie/:pelicula_id
- * @desc    Obtener comentarios de una película (SIN reacciones)
- * @access  Public
- */
-router.get('/movie/:pelicula_id', commentController.getByMovie);
-
-/**
  * @route   GET /api/comments/movie/:pelicula_id/with-reactions
  * @desc    Obtener comentarios de una película CON reacciones
  * @access  Public (pero con reacciones del usuario si está logueado)
  */
 router.get('/movie/:pelicula_id/with-reactions', commentController.getByMovieWithReactions);
 
-// ==================== 🆕 RUTAS DE RESPUESTAS ====================
+// ==================== RUTAS DE RESPUESTAS ====================
 
 /**
  * @route   POST /api/comments/:comentario_id/replies
@@ -173,40 +148,6 @@ router.delete('/replies/:reply_id',
     commentController.deleteReply
 );
 
-// ==================== RUTAS ADMIN ESPECÍFICAS ====================
-
-/**
- * @route   GET /api/comments/admin/all
- * @desc    Obtener todos los comentarios (admin)
- * @access  Admin
- */
-router.get('/admin/all', authenticateToken, requireAdmin, commentController.getAllForAdmin);
-
-/**
- * @route   PUT /api/comments/admin/:id/status
- * @desc    Cambiar estado del comentario
- * @access  Admin
- */
-router.put('/admin/:id/status', 
-    authenticateToken, 
-    requireAdmin,
-    validateId,
-    [body('estado').isIn(['activo', 'oculto', 'moderacion', 'rechazado']).withMessage('Estado inválido'), validation],
-    commentController.updateStatus
-);
-
-/**
- * @route   PUT /api/comments/admin/:id/featured
- * @desc    Destacar/quitar destaque de comentario
- * @access  Admin
- */
-router.put('/admin/:id/featured', 
-    authenticateToken, 
-    requireAdmin,
-    validateId,
-    commentController.toggleFeatured
-);
-
 // ==================== RUTAS DE REACCIONES ====================
 
 /**
@@ -221,13 +162,6 @@ router.post('/:id/reactions',
     commentController.addReaction
 );
 
-/**
- * @route   GET /api/comments/:id/reactions
- * @desc    Obtener estadísticas de reacciones de un comentario
- * @access  Public (pero con reacción del usuario si está logueado)
- */
-router.get('/:id/reactions', validateId, commentController.getReactionStats);
-
 // ==================== RUTAS GENERALES ====================
 
 /**
@@ -236,13 +170,6 @@ router.get('/:id/reactions', validateId, commentController.getReactionStats);
  * @access  Private
  */
 router.post('/', authenticateToken, validateComment, commentController.create);
-
-/**
- * @route   GET /api/comments/:id
- * @desc    Obtener comentario por ID
- * @access  Private
- */
-router.get('/:id', authenticateToken, validateId, commentController.getById);
 
 /**
  * @route   PUT /api/comments/:id

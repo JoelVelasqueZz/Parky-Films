@@ -1,4 +1,3 @@
-// src/routes/reports.js
 const express = require('express');
 const router = express.Router();
 const {
@@ -6,7 +5,6 @@ const {
     getPeliculasReport,
     getBarReport,
     getUsuariosReport,
-    getActividadReciente,
     getReporteEjecutivo,
     getReporteCombinado
 } = require('../controllers/admin/reportsController');
@@ -35,10 +33,6 @@ router.get('/bar', getBarReport);
 // GET /api/reports/usuarios - Reporte de usuarios
 // Query params: limit, formato (json/pdf)
 router.get('/usuarios', getUsuariosReport);
-
-// GET /api/reports/actividad - Actividad reciente
-// Query params: limit
-router.get('/actividad', getActividadReciente);
 
 // ==================== REPORTES COMBINADOS ====================
 

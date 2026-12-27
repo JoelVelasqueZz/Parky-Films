@@ -1,8 +1,7 @@
-// routes/movies.js - ORDEN CORREGIDO
+// routes/movies.js - ORDEN
 const express = require('express');
 const router = express.Router();
 require('../middleware/validadores').validarParametros(router);
-const Movie = require('../models/Movie');
 const { authenticateToken } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/admin');
 const { campo, esEntero, esDecimal, esTexto, esFechaHora } = require('../middleware/validadores');
@@ -15,8 +14,6 @@ const {
   updateMovie,
   deleteMovie,
   getGenres,
-  getPopularMovies,
-  getMovieStats,
   searchMovies
 } = require('../controllers/movies/movieController');
 
@@ -36,7 +33,7 @@ const validarPelicula = [
   validation
 ];
 
-// ✅ RUTAS ESPECÍFICAS PRIMERO (antes de /:id)
+//  RUTAS ESPECÍFICAS PRIMERO (antes de /:id)
 
 // GET /api/movies/search?q=termino - Buscar películas
 router.get('/search', searchMovies);
@@ -44,22 +41,16 @@ router.get('/search', searchMovies);
 // GET /api/movies/genres - Obtener todos los géneros disponibles
 router.get('/genres', getGenres);
 
-// GET /api/movies/popular - Obtener películas más populares
-router.get('/popular', getPopularMovies);
-
-// 🎯 NUEVA: GET /api/movies/recommendations - Obtener recomendaciones (DEBE IR ANTES DE /:id)
+//   GET /api/movies/recommendations - Obtener recomendaciones (DEBE IR ANTES DE /:id)
 router.get('/recommendations', authenticateToken, recommendationsController.getUserRecommendations);
 
-// ✅ RUTAS GENERALES DESPUÉS
+//  RUTAS GENERALES DESPUÉS
 
 // GET /api/movies - Obtener todas las películas (con filtros opcionales)
 router.get('/', getAllMovies);
 
 // GET /api/movies/:id - Obtener película por ID
 router.get('/:id', getMovieById);
-
-// GET /api/movies/:id/stats - Obtener estadísticas de una película
-router.get('/:id/stats', getMovieStats);
 
 // Rutas para administradores
 

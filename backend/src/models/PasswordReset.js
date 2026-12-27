@@ -1,4 +1,3 @@
-// src/models/PasswordReset.js
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { query, transaction } = require('../config/database');

@@ -1,6 +1,5 @@
-// backend/src/controllers/functions/functionController.js - VERSIÓN CORREGIDA
 const { query } = require('../../config/database');
-const { generateSeatsData } = require('./seatController'); // 🔧 IMPORTAR FUNCIÓN PURA
+const { generateSeatsData } = require('./seatController');
 
 // Obtener todas las funciones
 const getAllFunctions = async (req, res) => {
@@ -36,7 +35,7 @@ const getAllFunctions = async (req, res) => {
       total: result.rows.length
     });
   } catch (error) {
-    console.error('❌ Error al obtener funciones:', error);
+    console.error('Error al obtener funciones:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -89,7 +88,7 @@ const getFunctionsByMovie = async (req, res) => {
       total: result.rows.length
     });
   } catch (error) {
-    console.error('❌ Error al obtener funciones por película:', error);
+    console.error('Error al obtener funciones por película:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -140,7 +139,7 @@ const getFunctionById = async (req, res) => {
       data: result.rows[0]
     });
   } catch (error) {
-    console.error('❌ Error al obtener función:', error);
+    console.error('Error al obtener función:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -148,7 +147,7 @@ const getFunctionById = async (req, res) => {
   }
 };
 
-// 🔧 CREAR FUNCIÓN CORREGIDA
+//  CREAR FUNCIÓN
 const createFunction = async (req, res) => {
   try {
     const { peliculaId, fecha, hora, sala, precio, formato = '2D', asientosDisponibles = 50 } = req.body;
@@ -206,10 +205,10 @@ const createFunction = async (req, res) => {
     
     const funcionId = result.rows[0].id;
     
-    // 🔧 GENERACIÓN AUTOMÁTICA DE ASIENTOS CORREGIDA
+    //  GENERACIÓN AUTOMÁTICA DE ASIENTOS
     
     try {
-      // 🔧 USAR LA FUNCIÓN PURA DIRECTAMENTE
+      //  USAR LA FUNCIÓN PURA DIRECTAMENTE
       const asientosResult = await generateSeatsData(funcionId);
 
       // Devolver respuesta con información de asientos
@@ -228,9 +227,9 @@ const createFunction = async (req, res) => {
       });
       
     } catch (seatError) {
-      console.error('⚠️ Error al generar asientos automáticamente:', seatError);
+      console.error('Error al generar asientos automáticamente:', seatError);
       
-      // 🔧 DEVOLVER FUNCIÓN CREADA PERO SIN ASIENTOS
+      //  DEVOLVER FUNCIÓN CREADA PERO SIN ASIENTOS
       
       res.status(201).json({
         success: true,
@@ -246,7 +245,7 @@ const createFunction = async (req, res) => {
     }
     
   } catch (error) {
-    console.error('❌ Error al crear función:', error);
+    console.error('Error al crear función:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -297,7 +296,7 @@ const updateFunction = async (req, res) => {
       }
     }
     
-    // 🔧 CONSTRUIR QUERY DE ACTUALIZACIÓN DINÁMICAMENTE (CORREGIDO)
+    //  CONSTRUIR QUERY DE ACTUALIZACIÓN DINÁMICAMENTE
     const updates = [];
     const values = [];
     let paramCount = 1;
@@ -311,23 +310,23 @@ const updateFunction = async (req, res) => {
       values.push(hora);
     }
     if (sala !== undefined) {
-      updates.push(`sala = $${paramCount++}`); // 🔧 CORREGIDO: era `sala = ${paramCount++}`
+      updates.push(`sala = $${paramCount++}`);
       values.push(sala);
     }
     if (precio !== undefined) {
-      updates.push(`precio = $${paramCount++}`); // 🔧 CORREGIDO: era `precio = ${paramCount++}`
+      updates.push(`precio = $${paramCount++}`);
       values.push(precio);
     }
     if (formato !== undefined) {
-      updates.push(`formato = $${paramCount++}`); // 🔧 CORREGIDO: era `formato = ${paramCount++}`
+      updates.push(`formato = $${paramCount++}`);
       values.push(formato);
     }
     if (asientosDisponibles !== undefined) {
-      updates.push(`asientos_disponibles = $${paramCount++}`); // 🔧 CORREGIDO: era `asientos_disponibles = ${paramCount++}`
+      updates.push(`asientos_disponibles = $${paramCount++}`);
       values.push(asientosDisponibles);
     }
     if (activo !== undefined) {
-      updates.push(`activo = $${paramCount++}`); // 🔧 CORREGIDO: era `activo = ${paramCount++}`
+      updates.push(`activo = $${paramCount++}`);
       values.push(activo);
     }
     
@@ -340,7 +339,7 @@ const updateFunction = async (req, res) => {
     
     values.push(funcionId);
     
-    // 🔧 QUERY SQL CORREGIDO
+    //  QUERY SQL
     const updateSql = `
       UPDATE funciones_cine 
       SET ${updates.join(', ')}
@@ -356,8 +355,8 @@ const updateFunction = async (req, res) => {
       data: result.rows[0]
     });
   } catch (error) {
-    console.error('❌ Error al actualizar función:', error);
-    console.error('❌ Stack trace:', error.stack);
+    console.error('Error al actualizar función:', error);
+    console.error('Stack trace:', error.stack);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -393,7 +392,7 @@ const deleteFunction = async (req, res) => {
       data: result.rows[0]
     });
   } catch (error) {
-    console.error('❌ Error al eliminar función:', error);
+    console.error('Error al eliminar función:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
@@ -434,7 +433,7 @@ const getFunctionsByDate = async (req, res) => {
       total: result.rows.length
     });
   } catch (error) {
-    console.error('❌ Error al obtener funciones por fecha:', error);
+    console.error('Error al obtener funciones por fecha:', error);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor'
