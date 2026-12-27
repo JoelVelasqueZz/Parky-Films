@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -14,6 +15,9 @@ function createApp() {
   // ==================== MIDDLEWARES ====================
 
   app.use(helmet());
+
+  // Imágenes del catálogo. La base guarda rutas como assets/movies/x.jpg
+  app.use('/assets', express.static(path.join(__dirname, '..', 'public', 'assets')));
 
   const allowedOrigins = [
     'http://localhost:4200',
