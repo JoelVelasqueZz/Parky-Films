@@ -1,236 +1,56 @@
-const Movie = require('./movies.repository');
+const movies = require('./movies.repository');
+const { recommendationsFor } = require('./recommendations.service');
+const { asyncHandler } = require('../../shared/middleware/error-handler');
+const { badRequest, notFound, onDuplicate } = require('../../shared/errors');
 
-// Obtener todas las películas
-const getAllMovies = async (req, res) => {
-  try {
-    const { genero, anio, search } = req.query;
-    
-    let movies;
-    if (search) {
-      movies = await Movie.search(search);
-    } else {
-      const filters = {};
-      if (genero) filters.genero = genero;
-      if (anio) filters.anio = parseInt(anio);
-      
-      movies = await Movie.findAll(filters);
-    }
-
-    res.json({
-      success: true,
-      data: movies,
-      total: movies.length,
-      message: movies.length > 0 ? 'Películas encontradas' : 'No hay películas disponibles'
-    });
-  } catch (error) {
-    console.error('Error al obtener películas:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error al obtener las películas'
-    });
-  }
+const found = (movie) => {
+  if (!movie) throw notFound('Película no encontrada');
+  return movie;
 };
 
-// Obtener película por ID
-const getMovieById = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    const movieId = parseInt(id);
-    if (isNaN(movieId) || movieId <= 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de película inválido'
-      });
-    }
-    
-    const movie = await Movie.findById(movieId);
-    if (!movie) {
-      return res.status(404).json({
-        success: false,
-        error: 'Película no encontrada'
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: movie
-    });
-  } catch (error) {
-    console.error('Error al obtener película:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error al obtener la película'
-    });
-  }
-};
+const getAllMovies = asyncHandler(async (req, res) => {
+  const { genero, anio, search } = req.query;
+  res.json({ data: search ? await movies.search(search) : await movies.findAll({ genero, anio }) });
+});
 
-// Crear nueva película
-const createMovie = async (req, res) => {
-  try {
-    const movieData = req.body;
-    
-    // Validaciones básicas
-    if (!movieData.titulo || !movieData.sinopsis || !movieData.director) {
-      return res.status(400).json({
-        success: false,
-        error: 'Título, sinopsis y director son obligatorios'
-      });
-    }
-    
-    const newMovie = await Movie.create(movieData);
-    
-    res.status(201).json({
-      success: true,
-      data: newMovie,
-      message: 'Película creada exitosamente'
-    });
-  } catch (error) {
-    console.error('Error al crear película:', error);
-    
-    // Error de duplicado (título ya existe)
-    if (error.code === '23505') {
-      return res.status(409).json({
-        success: false,
-        error: 'Ya existe una película con ese título'
-      });
-    }
-    res.status(500).json({
-      success: false,
-      error: 'Error al crear la película'
-    });
-  }
-};
+const getMovieById = asyncHandler(async (req, res) => {
+  res.json({ data: found(await movies.findById(req.params.id)) });
+});
 
-// Actualizar película
-const updateMovie = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const movieData = req.body;
-    
-    const movieId = parseInt(id);
-    if (isNaN(movieId) || movieId <= 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de película inválido'
-      });
-    }
-    
-    const updatedMovie = await Movie.update(movieId, movieData);
-    
-    if (!updatedMovie) {
-      return res.status(404).json({
-        success: false,
-        error: 'Película no encontrada'
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: updatedMovie,
-      message: 'Película actualizada exitosamente'
-    });
-  } catch (error) {
-    console.error('Error al actualizar película:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error al actualizar la película'
-    });
-  }
-};
+const searchMovies = asyncHandler(async (req, res) => {
+  const term = req.query.q?.trim();
+  if (!term) throw badRequest('Término de búsqueda requerido');
+  res.json({ data: await movies.search(term) });
+});
 
-// Eliminar película
-const deleteMovie = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    const movieId = parseInt(id);
-    if (isNaN(movieId) || movieId <= 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de película inválido'
-      });
-    }
-    
-    const deletedMovie = await Movie.delete(movieId);
-    
-    if (!deletedMovie) {
-      return res.status(404).json({
-        success: false,
-        error: 'Película no encontrada'
-      });
-    }
-    
-    res.json({
-      success: true,
-      message: `Película "${deletedMovie.titulo}" eliminada exitosamente`,
-      data: deletedMovie
-    });
-  } catch (error) {
-    console.error('Error al eliminar película:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error al eliminar la película'
-    });
-  }
-};
+const getGenres = asyncHandler(async (req, res) => {
+  res.json({ data: await movies.genres() });
+});
 
-// Obtener géneros disponibles
-const getGenres = async (req, res) => {
-  try {
-    const genres = await Movie.getGenres();
-    res.json({
-      success: true,
-      data: genres
-    });
-  } catch (error) {
-    console.error('Error al obtener géneros:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error al obtener los géneros'
-    });
-  }
-};
+const getRecommendations = asyncHandler(async (req, res) => {
+  res.json({ data: await recommendationsFor(req.user.id) });
+});
 
-const searchMovies = async (req, res) => {
-  try {
-    const { q } = req.query;
+const createMovie = asyncHandler(async (req, res) => {
+  const movie = await movies.create(req.body).catch(onDuplicate('Ya existe una película con ese título'));
+  res.status(201).json({ data: movie });
+});
 
-    // Validar que hay término de búsqueda
-    if (!q || q.trim().length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'Término de búsqueda requerido'
-      });
-    }
+const updateMovie = asyncHandler(async (req, res) => {
+  res.json({ data: found(await movies.update(req.params.id, req.body)) });
+});
 
-    const searchTerm = q.trim();
-
-    // Buscar en la base de datos
-    const movies = await Movie.search(searchTerm);
-
-    res.json({
-      success: true,
-      data: movies,
-      total: movies.length,
-      searchTerm: searchTerm
-    });
-
-  } catch (error) {
-    console.error('Error en búsqueda de películas:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
+const deleteMovie = asyncHandler(async (req, res) => {
+  res.json({ data: found(await movies.remove(req.params.id)) });
+});
 
 module.exports = {
   getAllMovies,
   getMovieById,
+  searchMovies,
+  getGenres,
+  getRecommendations,
   createMovie,
   updateMovie,
-  deleteMovie,
-  getGenres,
-  searchMovies
+  deleteMovie
 };

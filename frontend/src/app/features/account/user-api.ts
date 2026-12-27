@@ -62,9 +62,7 @@ export class UserApi {
   getUserFavorites(): Observable<PeliculaFavorita[]> {
     // Solo para usuario actual - la API toma el userId del token
     return this.http.get<any>(`${this.API_URL}/favorites`).pipe(
-      map((response) => {
-        return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
-      }),
+      map((response) => response.data.map((fav: PeliculaFavorita) => this.withRating(fav))),
       catchError((error) => {
         console.error(`Error al obtener favoritas del usuario actual:`, error);
         return of([]);
@@ -73,9 +71,7 @@ export class UserApi {
   }
   getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
     return this.http.get<any>(`${this.API_URL}/favorites/${userId}`).pipe(
-      map((response) => {
-        return (response.data || []).map((fav: any) => this.convertApiFavoriteToLocal(fav));
-      }),
+      map((response) => response.data.map((fav: PeliculaFavorita) => this.withRating(fav))),
       catchError((error) => {
         console.error(`[ADMIN] Error al obtener favoritas para usuario ${userId}:`, error);
         return of([]);
@@ -93,12 +89,7 @@ export class UserApi {
     };
 
     return this.http.post<any>(`${this.API_URL}/favorites`, body).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error(`Error al agregar a favoritas:`, error);
         // Fallback a localStorage si falla la API
@@ -112,12 +103,7 @@ export class UserApi {
    */
   removeFromFavorites(userId: number, peliculaId: number): Observable<boolean> {
     return this.http.delete<any>(`${this.API_URL}/favorites/${peliculaId}`).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error(`Error al remover de favoritas:`, error);
         // Fallback a localStorage si falla la API
@@ -131,12 +117,7 @@ export class UserApi {
    */
   isInFavorites(userId: number, peliculaId: number): Observable<boolean> {
     return this.http.get<any>(`${this.API_URL}/favorites/check/${peliculaId}`).pipe(
-      map((response) => {
-        if (response.success) {
-          return response.data.isFavorite;
-        }
-        return false;
-      }),
+      map((response) => response.data.isFavorite),
       catchError((error) => {
         console.error(`Error al verificar favorita:`, error);
         // Fallback a localStorage
@@ -150,12 +131,7 @@ export class UserApi {
    */
   clearAllFavorites(): Observable<boolean> {
     return this.http.delete<any>(`${this.API_URL}/favorites/clear`).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error(`Error al limpiar favoritas:`, error);
         return of(false);
@@ -181,9 +157,7 @@ export class UserApi {
     const url = `${this.API_URL}/history${queryString ? '?' + queryString : ''}`;
 
     return this.http.get<any>(url).pipe(
-      map((response) => {
-        return (response.data || []).map((item: any) => this.convertApiHistoryToLocal(item));
-      }),
+      map((response) => response.data),
       catchError((error) => {
         console.error(`Error al obtener historial del usuario actual:`, error);
         return of([]);
@@ -201,12 +175,7 @@ export class UserApi {
     };
 
     return this.http.post<any>(`${this.API_URL}/history`, body).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         //   MANEJO
         if (error.status === 409) {
@@ -225,12 +194,7 @@ export class UserApi {
    */
   clearHistory(userId: number): Observable<boolean> {
     return this.http.delete<any>(`${this.API_URL}/history/clear`).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error(`Error al limpiar historial para usuario ${userId}:`, error);
         return of(false);
@@ -243,12 +207,7 @@ export class UserApi {
    */
   getUserHistoryStats(userId: number): Observable<HistoryStats | null> {
     return this.http.get<any>(`${this.API_URL}/history/stats`).pipe(
-      map((response) => {
-        if (response.success) {
-          return response.data;
-        }
-        return null;
-      }),
+      map((response) => response.data),
       catchError((error) => {
         console.error(`Error al obtener estadísticas de historial para usuario ${userId}:`, error);
         return of(null);
@@ -269,9 +228,7 @@ export class UserApi {
     const url = `${this.API_URL}/history/${userId}${queryString ? '?' + queryString : ''}`;
 
     return this.http.get<any>(url).pipe(
-      map((response) => {
-        return (response.data || []).map((item: any) => this.convertApiHistoryToLocal(item));
-      }),
+      map((response) => response.data),
       catchError((error) => {
         console.error(`[ADMIN] Error al obtener historial para usuario ${userId}:`, error);
         return of([]);
@@ -457,34 +414,9 @@ export class UserApi {
     };
   }
 
-  /**
-   * Convertir favorita de API a formato local
-   */
-  private convertApiFavoriteToLocal(apiFav: any): PeliculaFavorita {
-    return {
-      peliculaId: apiFav.pelicula_id,
-      titulo: apiFav.titulo,
-      poster: apiFav.poster,
-      genero: apiFav.genero,
-      anio: apiFav.anio,
-      rating: parseFloat(apiFav.rating?.toString() || '0'),
-      fechaAgregada: apiFav.fecha_agregada
-    };
-  }
-
-  /**
-   * Convertir historial de API a formato local
-   */
-  private convertApiHistoryToLocal(apiHistory: any): HistorialItem {
-    return {
-      peliculaId: apiHistory.peliculaId || apiHistory.pelicula_id,
-      titulo: apiHistory.titulo,
-      poster: apiHistory.poster,
-      genero: apiHistory.genero,
-      anio: apiHistory.anio,
-      fechaVista: apiHistory.fechaVista || apiHistory.fecha_vista,
-      tipoAccion: apiHistory.tipoAccion || apiHistory.tipo_accion
-    };
+  /** Una película sin calificar llega sin rating */
+  private withRating(favorite: PeliculaFavorita): PeliculaFavorita {
+    return { ...favorite, rating: favorite.rating ?? 0 };
   }
 
   /**

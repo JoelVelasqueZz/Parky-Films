@@ -10,6 +10,7 @@ import autoTable from 'jspdf-autotable';
 import { MovieApi, ProximoEstreno } from '../../movies/movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
+import { soloDia } from '../../../shared/dates';
 
 @Component({
   selector: 'app-admin-coming-soon',
@@ -306,7 +307,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     if (indiceReal !== -1) {
       this.estrenoForm = {
         ...estreno,
-        fechaEstreno: this.formatDateForInput(estreno.fechaEstreno)
+        fechaEstreno: estreno.fechaEstreno
       };
 
       this.actoresTexto = estreno.actores ? estreno.actores.join(', ') : '';
@@ -584,16 +585,11 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   }
 
   getAnioFromFecha(fecha: string): number {
-    return new Date(fecha).getFullYear();
+    return soloDia(fecha).getFullYear();
   }
 
   formatearFecha(fecha: string): string {
-    return new Date(fecha).toLocaleDateString('es-ES');
-  }
-
-  formatDateForInput(dateString: string): string {
-    const date = new Date(dateString);
-    return date.toISOString().split('T')[0];
+    return soloDia(fecha).toLocaleDateString('es-ES');
   }
 
   getCantidadGeneros(): number {
@@ -605,7 +601,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     const proximoMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
 
     return this.estrenos.filter((e) => {
-      const fechaEstreno = new Date(e.fechaEstreno);
+      const fechaEstreno = soloDia(e.fechaEstreno);
       return fechaEstreno >= hoy && fechaEstreno <= proximoMes;
     }).length;
   }
@@ -613,8 +609,8 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   getProximoEstreno(): string {
     const hoy = new Date();
     const proximosEstrenos = this.estrenos
-      .filter((e) => new Date(e.fechaEstreno) >= hoy)
-      .sort((a, b) => new Date(a.fechaEstreno).getTime() - new Date(b.fechaEstreno).getTime());
+      .filter((e) => soloDia(e.fechaEstreno) >= hoy)
+      .sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno));
 
     return proximosEstrenos.length > 0 ? proximosEstrenos[0].titulo : 'Ninguno';
   }

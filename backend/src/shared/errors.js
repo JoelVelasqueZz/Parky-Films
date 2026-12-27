@@ -14,4 +14,9 @@ const forbidden = (message, code = 'FORBIDDEN') => new ApiError(403, code, messa
 const notFound = (message, code = 'NOT_FOUND') => new ApiError(404, code, message);
 const conflict = (message, code = 'CONFLICT') => new ApiError(409, code, message);
 
-module.exports = { ApiError, badRequest, unauthorized, forbidden, notFound, conflict };
+/** Para `.catch()`: un valor único repetido en la base se responde como conflicto */
+const onDuplicate = (message) => (error) => {
+  throw error.code === '23505' ? conflict(message) : error;
+};
+
+module.exports = { ApiError, badRequest, unauthorized, forbidden, notFound, conflict, onDuplicate };

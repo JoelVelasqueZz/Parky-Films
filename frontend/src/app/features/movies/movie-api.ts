@@ -24,7 +24,7 @@ export class MovieApi {
   getRecommendations(): Observable<Pelicula[]> {
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies/recommendations`).pipe(
       map((response) => {
-        return (response.data || []).map((pelicula) => this.convertApiToLocal(pelicula));
+        return response.data.map((pelicula) => this.convertApiToLocal(pelicula));
       }),
       catchError((error) => {
         console.error('Error al obtener recomendaciones:', error);
@@ -57,7 +57,7 @@ export class MovieApi {
   getPeliculas(): Observable<Pelicula[]> {
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies`).pipe(
       map((response) => {
-        return (response.data || []).map((pelicula) => this.convertApiToLocal(pelicula));
+        return response.data.map((pelicula) => this.convertApiToLocal(pelicula));
       }),
       catchError((error) => {
         console.error('Error al obtener películas:', error);
@@ -71,12 +71,7 @@ export class MovieApi {
    */
   getPeliculaById(id: number): Observable<Pelicula | null> {
     return this.http.get<ApiResponse<any>>(`${this.API_URL}/movies/${id}`).pipe(
-      map((response) => {
-        if (response.success && response.data) {
-          return this.convertApiToLocal(response.data);
-        }
-        return null;
-      }),
+      map(({ data }) => this.convertApiToLocal(data)),
       catchError((error) => {
         console.error('Error al obtener película:', error);
         return of(null);
@@ -91,7 +86,7 @@ export class MovieApi {
     const encodedTerm = encodeURIComponent(termino);
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies/search?q=${encodedTerm}`).pipe(
       map((response) => {
-        return (response.data || []).map((pelicula) => this.convertApiToLocal(pelicula));
+        return response.data.map((pelicula) => this.convertApiToLocal(pelicula));
       }),
       catchError((error) => {
         console.error('Error en búsqueda:', error);
@@ -108,12 +103,7 @@ export class MovieApi {
     const apiData = this.convertLocalToApi(peliculaData);
 
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/movies`, apiData).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error('Error al crear película:', error);
         return of(false);
@@ -128,12 +118,7 @@ export class MovieApi {
     const apiData = this.convertLocalToApi(peliculaData);
 
     return this.http.put<ApiResponse<any>>(`${this.API_URL}/movies/${id}`, apiData).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error('Error al actualizar película:', error);
         return of(false);
@@ -146,12 +131,7 @@ export class MovieApi {
    */
   deletePelicula(id: number): Observable<boolean> {
     return this.http.delete<ApiResponse<any>>(`${this.API_URL}/movies/${id}`).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error('Error al eliminar película:', error);
         return of(false);
@@ -170,12 +150,12 @@ export class MovieApi {
       titulo: apiPelicula.titulo,
       sinopsis: apiPelicula.sinopsis,
       poster: apiPelicula.poster,
-      fechaEstreno: apiPelicula.fecha_estreno,
+      fechaEstreno: apiPelicula.fechaEstreno,
       estudio: apiPelicula.estudio,
       genero: apiPelicula.genero,
       anio: apiPelicula.anio,
       duracion: apiPelicula.duracion,
-      rating: parseFloat(apiPelicula.rating?.toString() || '0'),
+      rating: apiPelicula.rating ?? 0,
       director: apiPelicula.director,
       trailer: apiPelicula.trailer,
       idx: apiPelicula.id // Para compatibilidad
@@ -190,7 +170,7 @@ export class MovieApi {
       titulo: localPelicula.titulo,
       sinopsis: localPelicula.sinopsis,
       poster: localPelicula.poster,
-      fecha_estreno: localPelicula.fechaEstreno,
+      fechaEstreno: localPelicula.fechaEstreno,
       estudio: localPelicula.estudio,
       genero: localPelicula.genero,
       anio: localPelicula.anio,
@@ -204,7 +184,7 @@ export class MovieApi {
   getProximosEstrenosFromAPI(): Observable<ProximoEstreno[]> {
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/coming-soon`).pipe(
       map((response) => {
-        return (response.data || []).map((estreno, index) => ({
+        return response.data.map((estreno, index) => ({
           ...this.convertApiEstrenoToLocal(estreno),
           idx: estreno.id || index
         }));
@@ -224,12 +204,7 @@ export class MovieApi {
 
   getProximoEstrenoByIdFromAPI(id: number): Observable<ProximoEstreno | null> {
     return this.http.get<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`).pipe(
-      map((response) => {
-        if (response.success && response.data) {
-          return this.convertApiEstrenoToLocal(response.data);
-        }
-        return null;
-      }),
+      map(({ data }) => this.convertApiEstrenoToLocal(data)),
       catchError((error) => {
         console.error('Error al obtener próximo estreno:', error);
         // Fallback a datos locales
@@ -243,12 +218,7 @@ export class MovieApi {
     const apiData = this.convertLocalEstrenoToApi(estrenoData);
 
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/coming-soon`, apiData).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error('Error al crear próximo estreno:', error);
         return of(false);
@@ -261,7 +231,7 @@ export class MovieApi {
       titulo: localEstreno.titulo,
       sinopsis: localEstreno.sinopsis,
       poster: localEstreno.poster,
-      fecha_estreno: localEstreno.fechaEstreno,
+      fechaEstreno: localEstreno.fechaEstreno,
       estudio: localEstreno.estudio,
       genero: localEstreno.genero,
       director: localEstreno.director,
@@ -275,12 +245,7 @@ export class MovieApi {
     const apiData = this.convertLocalEstrenoToApi(estrenoData);
 
     return this.http.put<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`, apiData).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error('Error al actualizar próximo estreno:', error);
         return of(false);
@@ -290,12 +255,7 @@ export class MovieApi {
 
   deleteProximoEstreno(id: number): Observable<boolean> {
     return this.http.delete<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`).pipe(
-      map((response) => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+      map(() => true),
       catchError((error) => {
         console.error('Error al eliminar próximo estreno:', error);
         return of(false);
@@ -310,7 +270,7 @@ export class MovieApi {
       titulo: apiEstreno.titulo,
       sinopsis: apiEstreno.sinopsis,
       poster: apiEstreno.poster,
-      fechaEstreno: apiEstreno.fecha_estreno,
+      fechaEstreno: apiEstreno.fechaEstreno,
       estudio: apiEstreno.estudio,
       genero: apiEstreno.genero,
       director: apiEstreno.director,
@@ -448,10 +408,5 @@ export interface ProximoEstreno {
 }
 
 interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  total?: number;
-  message?: string;
-  error?: string;
-  meta?: any; // Permite que la respuesta tenga un campo meta opcional
+  data: T;
 }

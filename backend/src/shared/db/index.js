@@ -4,6 +4,9 @@ const { Pool, DatabaseError, types } = require('pg');
 // Los tipos se convierten aquí, una sola vez: PostgreSQL entrega importes (numeric) y conteos (bigint) como texto
 types.setTypeParser(types.builtins.NUMERIC, Number);
 types.setTypeParser(types.builtins.INT8, Number);
+// Las fechas sin hora salen como «2027-01-07» y las horas como «18:30», sin pasar por la zona horaria
+types.setTypeParser(types.builtins.DATE, (value) => value);
+types.setTypeParser(types.builtins.TIME, (value) => value.slice(0, 5));
 
 // Un error de PostgreSQL trae los datos que lo causaron (correos, textos escritos por el usuario).
 // En los registros solo quedan el código, el mensaje sin esos valores y el lugar del error.

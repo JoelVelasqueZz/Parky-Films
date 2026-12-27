@@ -1,452 +1,86 @@
-const { query } = require('../../shared/db');
-const { generateSeatsData } = require('./seats.service');
+const showtimes = require('./showtimes.repository');
+const { generateSeats } = require('./seats.service');
+const movies = require('../movies/movies.repository');
+const { asyncHandler } = require('../../shared/middleware/error-handler');
+const { ApiError, badRequest, notFound, conflict } = require('../../shared/errors');
 
-// Obtener todas las funciones
-const getAllFunctions = async (req, res) => {
-  try {
-    const sql = `
-      SELECT 
-        f.id,
-        f.pelicula_id,
-        f.fecha,
-        f.hora,
-        f.sala,
-        f.precio,
-        f.asientos_disponibles,
-        f.formato,
-        f.activo,
-        f.fecha_creacion,
-        p.titulo as pelicula_titulo,
-        p.poster as pelicula_poster,
-        p.genero as pelicula_genero,
-        p.rating as pelicula_rating,
-        p.duracion as pelicula_duracion
-      FROM funciones_cine f
-      JOIN peliculas p ON f.pelicula_id = p.id
-      WHERE f.activo = true AND p.activo = true
-      ORDER BY f.fecha ASC, f.hora ASC
-    `;
-    
-    const result = await query(sql);
-
-    res.json({
-      success: true,
-      data: result.rows,
-      total: result.rows.length
-    });
-  } catch (error) {
-    console.error('Error al obtener funciones:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
+const found = (showtime) => {
+  if (!showtime) throw notFound('Función no encontrada');
+  return showtime;
 };
 
-// Obtener funciones por película
-const getFunctionsByMovie = async (req, res) => {
-  try {
-    const { peliculaId } = req.params;
-    
-    // Validar ID
-    if (!peliculaId || isNaN(peliculaId)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de película inválido'
-      });
-    }
+const getAllShowtimes = asyncHandler(async (req, res) => {
+  res.json({ data: await showtimes.listActive() });
+});
 
-    const sql = `
-      SELECT 
-        f.id,
-        f.pelicula_id,
-        f.fecha,
-        f.hora,
-        f.sala,
-        f.precio,
-        f.asientos_disponibles,
-        f.formato,
-        f.activo,
-        f.fecha_creacion,
-        p.titulo as pelicula_titulo,
-        p.poster as pelicula_poster,
-        p.duracion as pelicula_duracion
-      FROM funciones_cine f
-      JOIN peliculas p ON f.pelicula_id = p.id
-      WHERE f.pelicula_id = $1 
-        AND f.activo = true 
-        AND p.activo = true
-        AND f.fecha >= CURRENT_DATE
-      ORDER BY f.fecha ASC, f.hora ASC
-    `;
-    
-    const result = await query(sql, [peliculaId]);
+const getShowtimesByMovie = asyncHandler(async (req, res) => {
+  res.json({ data: await showtimes.listUpcomingByMovie(req.params.peliculaId) });
+});
 
-    res.json({
-      success: true,
-      data: result.rows,
-      total: result.rows.length
-    });
-  } catch (error) {
-    console.error('Error al obtener funciones por película:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
+const getShowtimesByDate = asyncHandler(async (req, res) => {
+  res.json({ data: await showtimes.listByDate(req.params.fecha) });
+});
+
+const getShowtimeById = asyncHandler(async (req, res) => {
+  res.json({ data: found(await showtimes.findDetail(req.params.funcionId)) });
+});
+
+const createShowtime = asyncHandler(async (req, res) => {
+  const { peliculaId, fecha, hora, sala, precio, formato = '2D', asientosDisponibles = 50 } = req.body;
+
+  if (!(await movies.findById(peliculaId))) throw notFound('Película no encontrada');
+  if (await showtimes.isPast(fecha, hora)) throw badRequest('La función debe programarse en una fecha y hora futuras');
+  if (await showtimes.findConflict(sala, fecha, hora)) {
+    throw conflict('Ya existe una función programada en esa sala, fecha y hora');
+  }
+
+  const funcion = await showtimes.create({ peliculaId, fecha, hora, sala, precio, formato, asientosDisponibles });
+  // Si los asientos fallan, la función queda creada: se generan al abrir su plano
+  const asientos = await generateSeats(funcion.id).catch((error) => {
+    console.error('Error al generar asientos:', error);
+    return { generados: false };
+  });
+  res.status(201).json({ data: { funcion, asientos } });
+});
+
+const updateShowtime = asyncHandler(async (req, res) => {
+  const { funcionId } = req.params;
+  const final = found(await showtimes.previewChange(funcionId, req.body));
+
+  if (final.cambiaHorario && final.pasada) throw badRequest('La función debe moverse a una fecha y hora futuras');
+  if ((req.body.activo ?? final.activo) && (await showtimes.findConflict(final.sala, final.fecha, final.hora, funcionId))) {
+    throw conflict('Ya existe otra función en esa sala, fecha y hora');
+  }
+  if (!showtimes.FIELDS.some((field) => req.body[field] !== undefined)) {
+    throw badRequest('No se proporcionaron campos para actualizar');
+  }
+  res.json({ data: await showtimes.update(funcionId, req.body) });
+});
+
+const deleteShowtime = asyncHandler(async (req, res) => {
+  res.json({ data: found(await showtimes.deactivate(req.params.funcionId)) });
+});
+
+const getSeats = asyncHandler(async (req, res) => {
+  const { funcionId } = req.params;
+  found(await showtimes.findActive(funcionId));
+
+  if ((await showtimes.countSeats(funcionId)) === 0) {
+    await generateSeats(funcionId).catch((error) => {
+      console.error('Error al generar asientos:', error);
+      throw new ApiError(500, 'SEATS_NOT_GENERATED', 'Error al generar asientos para esta función');
     });
   }
-};
-
-// Obtener función por ID
-const getFunctionById = async (req, res) => {
-  try {
-    const { funcionId } = req.params;
-
-    const sql = `
-      SELECT 
-        f.id,
-        f.pelicula_id,
-        f.fecha,
-        f.hora,
-        f.sala,
-        f.precio,
-        f.asientos_disponibles,
-        f.formato,
-        f.activo,
-        f.fecha_creacion,
-        p.titulo as pelicula_titulo,
-        p.poster as pelicula_poster,
-        p.genero as pelicula_genero,
-        p.rating as pelicula_rating,
-        p.duracion as pelicula_duracion,
-        p.director as pelicula_director,
-        p.sinopsis as pelicula_sinopsis
-      FROM funciones_cine f
-      JOIN peliculas p ON f.pelicula_id = p.id
-      WHERE f.id = $1 AND f.activo = true AND p.activo = true
-    `;
-    
-    const result = await query(sql, [funcionId]);
-    
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        error: 'Función no encontrada'
-      });
-    }
-
-    res.json({
-      success: true,
-      data: result.rows[0]
-    });
-  } catch (error) {
-    console.error('Error al obtener función:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-//  CREAR FUNCIÓN
-const createFunction = async (req, res) => {
-  try {
-    const { peliculaId, fecha, hora, sala, precio, formato = '2D', asientosDisponibles = 50 } = req.body;
-    
-    // Validar datos requeridos
-    if (!peliculaId || !fecha || !hora || !sala || !precio) {
-      return res.status(400).json({
-        success: false,
-        error: 'Todos los campos son requeridos: peliculaId, fecha, hora, sala, precio'
-      });
-    }
-    
-    // Validar que la película existe
-    const peliculaExists = await query(
-      'SELECT id, titulo FROM peliculas WHERE id = $1 AND activo = true',
-      [peliculaId]
-    );
-    
-    if (peliculaExists.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        error: 'Película no encontrada'
-      });
-    }
-    
-    // El reloj de la base está en la hora del cine
-    const { rows: [horario] } = await query('SELECT $1::date + $2::time <= LOCALTIMESTAMP AS pasada', [fecha, hora]);
-    if (horario.pasada) {
-      return res.status(400).json({ success: false, error: 'La función debe programarse en una fecha y hora futuras' });
-    }
-
-    // Verificar que no existe otra función en la misma sala, fecha y hora
-    const conflicto = await query(
-      'SELECT id FROM funciones_cine WHERE sala = $1 AND fecha = $2 AND hora = $3 AND activo = true',
-      [sala, fecha, hora]
-    );
-    
-    if (conflicto.rows.length > 0) {
-      return res.status(409).json({
-        success: false,
-        error: 'Ya existe una función programada en esa sala, fecha y hora'
-      });
-    }
-
-    const insertSql = `
-      INSERT INTO funciones_cine 
-      (pelicula_id, fecha, hora, sala, precio, formato, asientos_disponibles)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
-      RETURNING id, pelicula_id, fecha, hora, sala, precio, formato, asientos_disponibles, fecha_creacion
-    `;
-    
-    const result = await query(insertSql, [
-      peliculaId, fecha, hora, sala, precio, formato, asientosDisponibles
-    ]);
-    
-    const funcionId = result.rows[0].id;
-    
-    //  GENERACIÓN AUTOMÁTICA DE ASIENTOS
-    
-    try {
-      //  USAR LA FUNCIÓN PURA DIRECTAMENTE
-      const asientosResult = await generateSeatsData(funcionId);
-
-      // Devolver respuesta con información de asientos
-      res.status(201).json({
-        success: true,
-        message: 'Función creada exitosamente con asientos generados',
-        data: {
-          funcion: result.rows[0],
-          asientos: {
-            total: asientosResult.totalAsientos,
-            disponibles: asientosResult.asientosDisponibles,
-            vip: asientosResult.asientosVip,
-            configuracion: asientosResult.configuracion
-          }
-        }
-      });
-      
-    } catch (seatError) {
-      console.error('Error al generar asientos automáticamente:', seatError);
-      
-      //  DEVOLVER FUNCIÓN CREADA PERO SIN ASIENTOS
-      
-      res.status(201).json({
-        success: true,
-        message: 'Función creada exitosamente (asientos pendientes de generar)',
-        data: {
-          funcion: result.rows[0],
-          asientos: {
-            generados: false,
-            error: seatError.message
-          }
-        }
-      });
-    }
-    
-  } catch (error) {
-    console.error('Error al crear función:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Actualizar función (solo admin)
-const updateFunction = async (req, res) => {
-  try {
-    const { funcionId } = req.params;
-    const { fecha, hora, sala, precio, formato, asientosDisponibles, activo } = req.body;
-
-    // Verificar que la función existe
-    const funcionExists = await query(
-      `SELECT activo, COALESCE($2, sala) AS sala, COALESCE($3::date, fecha)::text AS fecha, COALESCE($4::time, hora)::text AS hora,
-              COALESCE($3::date, fecha) + COALESCE($4::time, hora) <> fecha + hora AS cambia_horario,
-              COALESCE($3::date, fecha) + COALESCE($4::time, hora) <= LOCALTIMESTAMP AS pasada
-         FROM funciones_cine WHERE id = $1`,
-      [funcionId, sala, fecha, hora]
-    );
-    
-    if (funcionExists.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        error: 'Función no encontrada'
-      });
-    }
-    
-    // Una función que ya pasó se puede corregir, pero no mover a otra fecha pasada
-    const final = funcionExists.rows[0];
-    if (final.cambia_horario && final.pasada) {
-      return res.status(400).json({ success: false, error: 'La función debe moverse a una fecha y hora futuras' });
-    }
-
-    // Conflictos con otra función activa, aunque solo cambie uno de los tres datos
-    if (activo ?? final.activo) {
-      const conflicto = await query(
-        'SELECT id FROM funciones_cine WHERE sala = $1 AND fecha = $2 AND hora = $3 AND id != $4 AND activo = true',
-        [final.sala, final.fecha, final.hora, funcionId]
-      );
-      
-      if (conflicto.rows.length > 0) {
-        return res.status(409).json({
-          success: false,
-          error: 'Ya existe otra función en esa sala, fecha y hora'
-        });
-      }
-    }
-    
-    //  CONSTRUIR QUERY DE ACTUALIZACIÓN DINÁMICAMENTE
-    const updates = [];
-    const values = [];
-    let paramCount = 1;
-    
-    if (fecha !== undefined) {
-      updates.push(`fecha = $${paramCount++}`);
-      values.push(fecha);
-    }
-    if (hora !== undefined) {
-      updates.push(`hora = $${paramCount++}`);
-      values.push(hora);
-    }
-    if (sala !== undefined) {
-      updates.push(`sala = $${paramCount++}`);
-      values.push(sala);
-    }
-    if (precio !== undefined) {
-      updates.push(`precio = $${paramCount++}`);
-      values.push(precio);
-    }
-    if (formato !== undefined) {
-      updates.push(`formato = $${paramCount++}`);
-      values.push(formato);
-    }
-    if (asientosDisponibles !== undefined) {
-      updates.push(`asientos_disponibles = $${paramCount++}`);
-      values.push(asientosDisponibles);
-    }
-    if (activo !== undefined) {
-      updates.push(`activo = $${paramCount++}`);
-      values.push(activo);
-    }
-    
-    if (updates.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'No se proporcionaron campos para actualizar'
-      });
-    }
-    
-    values.push(funcionId);
-    
-    //  QUERY SQL
-    const updateSql = `
-      UPDATE funciones_cine 
-      SET ${updates.join(', ')}
-      WHERE id = $${paramCount}
-      RETURNING id, pelicula_id, fecha, hora, sala, precio, formato, asientos_disponibles, activo
-    `;
-
-    const result = await query(updateSql, values);
-
-    res.json({
-      success: true,
-      message: 'Función actualizada exitosamente',
-      data: result.rows[0]
-    });
-  } catch (error) {
-    console.error('Error al actualizar función:', error);
-    console.error('Stack trace:', error.stack);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Eliminar función (solo admin)
-const deleteFunction = async (req, res) => {
-  try {
-    const { funcionId } = req.params;
-
-    // En lugar de eliminar, marcar como inactiva
-    const updateSql = `
-      UPDATE funciones_cine 
-      SET activo = false
-      WHERE id = $1
-      RETURNING id, sala, fecha, hora
-    `;
-    
-    const result = await query(updateSql, [funcionId]);
-    
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        error: 'Función no encontrada'
-      });
-    }
-
-    res.json({
-      success: true,
-      message: 'Función eliminada exitosamente',
-      data: result.rows[0]
-    });
-  } catch (error) {
-    console.error('Error al eliminar función:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// Obtener funciones por fecha
-const getFunctionsByDate = async (req, res) => {
-  try {
-    const { fecha } = req.params;
-
-    const sql = `
-      SELECT 
-        f.id,
-        f.pelicula_id,
-        f.fecha,
-        f.hora,
-        f.sala,
-        f.precio,
-        f.asientos_disponibles,
-        f.formato,
-        p.titulo as pelicula_titulo,
-        p.poster as pelicula_poster,
-        p.genero as pelicula_genero,
-        p.duracion as pelicula_duracion
-      FROM funciones_cine f
-      JOIN peliculas p ON f.pelicula_id = p.id
-      WHERE f.fecha = $1 AND f.activo = true AND p.activo = true
-      ORDER BY f.hora ASC, f.sala ASC
-    `;
-    
-    const result = await query(sql, [fecha]);
-
-    res.json({
-      success: true,
-      data: result.rows,
-      total: result.rows.length
-    });
-  } catch (error) {
-    console.error('Error al obtener funciones por fecha:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
+  res.json({ data: await showtimes.listSeats(funcionId) });
+});
 
 module.exports = {
-  getAllFunctions,
-  getFunctionsByMovie,
-  getFunctionById,
-  createFunction,
-  updateFunction,
-  deleteFunction,
-  getFunctionsByDate
+  getAllShowtimes,
+  getShowtimesByMovie,
+  getShowtimesByDate,
+  getShowtimeById,
+  createShowtime,
+  updateShowtime,
+  deleteShowtime,
+  getSeats
 };

@@ -1,235 +1,47 @@
-const ComingSoon = require('./coming-soon.repository');
+const comingSoon = require('./coming-soon.repository');
+const { asyncHandler } = require('../../shared/middleware/error-handler');
+const { badRequest, notFound, onDuplicate } = require('../../shared/errors');
 
-// ==================== OBTENER TODOS LOS PRÓXIMOS ESTRENOS ====================
-const getAllComingSoon = async (req, res) => {
-  try {
-    const estrenos = await ComingSoon.findAll();
-    
-    res.json({
-      success: true,
-      data: estrenos,
-      total: estrenos.length,
-      message: estrenos.length > 0 ? 'Próximos estrenos encontrados' : 'No hay próximos estrenos'
-    });
-
-  } catch (error) {
-    console.error('Error al obtener próximos estrenos:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
+const found = (estreno) => {
+  if (!estreno) throw notFound('Próximo estreno no encontrado');
+  return estreno;
 };
 
-// ==================== OBTENER PRÓXIMO ESTRENO POR ID ====================
-const getComingSoonById = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    // Validar ID
-    if (!id || isNaN(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de próximo estreno inválido'
-      });
-    }
+const getAllComingSoon = asyncHandler(async (req, res) => {
+  res.json({ data: await comingSoon.findAll() });
+});
 
-    const estreno = await ComingSoon.findById(parseInt(id));
-    
-    if (!estreno) {
-      return res.status(404).json({
-        success: false,
-        error: 'Próximo estreno no encontrado'
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: estreno
-    });
+const getComingSoonById = asyncHandler(async (req, res) => {
+  res.json({ data: found(await comingSoon.findById(req.params.id)) });
+});
 
-  } catch (error) {
-    console.error('Error al obtener próximo estreno:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
+const searchComingSoon = asyncHandler(async (req, res) => {
+  const term = req.query.q?.trim();
+  if (!term) throw badRequest('Término de búsqueda requerido');
+  res.json({ data: await comingSoon.search(term) });
+});
+
+const createComingSoon = asyncHandler(async (req, res) => {
+  const estreno = await comingSoon.create(req.body).catch(onDuplicate('Ya existe un próximo estreno con ese título'));
+  res.status(201).json({ data: estreno });
+});
+
+const updateComingSoon = asyncHandler(async (req, res) => {
+  if (!comingSoon.FIELDS.some((field) => req.body[field] !== undefined)) {
+    throw badRequest('No se proporcionaron campos para actualizar');
   }
-};
+  res.json({ data: found(await comingSoon.update(req.params.id, req.body)) });
+});
 
-// ==================== CREAR PRÓXIMO ESTRENO (ADMIN) ====================
-const createComingSoon = async (req, res) => {
-  try {
-    const estrenoData = req.body;
-
-    // Validar datos
-    const validation = ComingSoon.validateData(estrenoData, false);
-    if (!validation.valid) {
-      return res.status(400).json({
-        success: false,
-        error: 'Datos de próximo estreno inválidos',
-        details: validation.errors
-      });
-    }
-    
-    // Crear próximo estreno
-    const nuevoEstreno = await ComingSoon.create(estrenoData);
-    
-    res.status(201).json({
-      success: true,
-      data: nuevoEstreno,
-      message: 'Próximo estreno creado exitosamente'
-    });
-
-  } catch (error) {
-    console.error('Error al crear próximo estreno:', error);
-    
-    // Error de duplicado (título ya existe)
-    if (error.code === '23505') {
-      return res.status(409).json({
-        success: false,
-        error: 'Ya existe un próximo estreno con ese título'
-      });
-    }
-    
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// ==================== ACTUALIZAR PRÓXIMO ESTRENO (ADMIN) ====================
-const updateComingSoon = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const estrenoData = req.body;
-    
-    // Validar ID
-    if (!id || isNaN(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de próximo estreno inválido'
-      });
-    }
-
-    // Validar datos
-    const validation = ComingSoon.validateData(estrenoData, true);
-    if (!validation.valid) {
-      return res.status(400).json({
-        success: false,
-        error: 'Datos de próximo estreno inválidos',
-        details: validation.errors
-      });
-    }
-    
-    const campos = ['titulo', 'sinopsis', 'poster', 'fechaEstreno', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores'];
-    if (!campos.some(campo => estrenoData[campo] !== undefined)) {
-      return res.status(400).json({ success: false, error: 'No se proporcionaron campos para actualizar' });
-    }
-
-    // Actualizar próximo estreno
-    const estrenoActualizado = await ComingSoon.update(parseInt(id), estrenoData);
-    
-    if (!estrenoActualizado) {
-      return res.status(404).json({
-        success: false,
-        error: 'Próximo estreno no encontrado'
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: estrenoActualizado,
-      message: 'Próximo estreno actualizado exitosamente'
-    });
-
-  } catch (error) {
-    console.error('Error al actualizar próximo estreno:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// ==================== ELIMINAR PRÓXIMO ESTRENO (ADMIN) ====================
-const deleteComingSoon = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    // Validar ID
-    if (!id || isNaN(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de próximo estreno inválido'
-      });
-    }
-
-    // Eliminar próximo estreno (soft delete)
-    const estrenoEliminado = await ComingSoon.delete(parseInt(id));
-    
-    if (!estrenoEliminado) {
-      return res.status(404).json({
-        success: false,
-        error: 'Próximo estreno no encontrado'
-      });
-    }
-    
-    res.json({
-      success: true,
-      message: `Próximo estreno "${estrenoEliminado.titulo}" eliminado exitosamente`,
-      data: estrenoEliminado
-    });
-
-  } catch (error) {
-    console.error('Error al eliminar próximo estreno:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
-// ==================== BUSCAR PRÓXIMOS ESTRENOS ====================
-const searchComingSoon = async (req, res) => {
-  try {
-    const { q } = req.query;
-
-    // Validar término de búsqueda
-    if (!q || q.trim().length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'Término de búsqueda requerido'
-      });
-    }
-
-    const searchTerm = q.trim();
-
-    // Buscar en la base de datos
-    const estrenos = await ComingSoon.search(searchTerm);
-
-    res.json({
-      success: true,
-      data: estrenos,
-      total: estrenos.length,
-      searchTerm: searchTerm
-    });
-
-  } catch (error) {
-    console.error('Error en búsqueda de próximos estrenos:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
+const deleteComingSoon = asyncHandler(async (req, res) => {
+  res.json({ data: found(await comingSoon.remove(req.params.id)) });
+});
 
 module.exports = {
   getAllComingSoon,
   getComingSoonById,
+  searchComingSoon,
   createComingSoon,
   updateComingSoon,
-  deleteComingSoon,
-  searchComingSoon,
+  deleteComingSoon
 };

@@ -46,13 +46,13 @@
                     [style.--x]="j - (n - 1) / 2"
                     [class.libre]="isSeatAvailable(seat)"
                     [class.elegida]="seat.isSelected"
-                    [class.ocupada]="seat.esta_ocupado"
+                    [class.ocupada]="seat.estaOcupado"
                     [class.inactiva]="seat.isDisabled"
-                    [class.vip]="seat.es_vip"
-                    [disabled]="seat.esta_ocupado || seat.isDisabled"
+                    [class.vip]="seat.esVip"
+                    [disabled]="seat.estaOcupado || seat.isDisabled"
                     [attr.aria-pressed]="seat.isSelected"
                     [attr.aria-label]="
-                      'Asiento ' + row + seat.numero + (seat.es_vip ? ' VIP' : '') + ', ' + getSeatTooltip(seat)
+                      'Asiento ' + row + seat.numero + (seat.esVip ? ' VIP' : '') + ', ' + getSeatTooltip(seat)
                     "
                     [title]="getSeatTooltip(seat)"
                     (click)="toggleSeat(seat)"
@@ -80,8 +80,8 @@
             <p class="r-lista">
               @for (seat of selectedSeats; track seat) {
                 <span class="r-asiento"
-                  >{{ seat.seat_id }}
-                  @if (seat.es_vip) {
+                  >{{ seat.seatId }}
+                  @if (seat.esVip) {
                     <small> VIP</small>
                   }
                 </span>

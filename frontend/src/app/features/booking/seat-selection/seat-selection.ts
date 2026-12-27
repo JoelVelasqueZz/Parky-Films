@@ -16,11 +16,11 @@ interface Seat {
   id: number;
   fila: string;
   numero: number;
-  es_vip: boolean;
-  esta_ocupado: boolean;
-  esta_deshabilitado: boolean;
-  precio: string; // Viene como string de la BD
-  seat_id: string;
+  esVip: boolean;
+  estaOcupado: boolean;
+  estaDeshabilitado: boolean;
+  precio: number;
+  seatId: string;
 
   // Propiedades para el frontend
   isSelected?: boolean;
@@ -123,13 +123,12 @@ export class SeatSelection implements OnInit {
 
   private cargarAsientosReales(): void {
     this.functionService.getSeatsForFunction(this.funcionId).subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          // Mapear asientos de la BD al formato del frontend
-          this.seats = response.data.map((seat: any) => ({
+      next: (seats) => {
+        if (seats) {
+          this.seats = seats.map((seat) => ({
             ...seat,
             isSelected: false,
-            isDisabled: seat.esta_deshabilitado || false
+            isDisabled: seat.estaDeshabilitado
           }));
 
           this.cargando = false;
@@ -151,7 +150,7 @@ export class SeatSelection implements OnInit {
   // ==================== MANEJO DE ASIENTOS ====================
 
   toggleSeat(seat: Seat): void {
-    if (seat.esta_ocupado || seat.isDisabled) {
+    if (seat.estaOcupado || seat.isDisabled) {
       this.toastService.showWarning('Este asiento no está disponible');
       return;
     }
@@ -185,34 +184,34 @@ export class SeatSelection implements OnInit {
   }
 
   isSeatAvailable(seat: Seat): boolean {
-    return !seat.esta_ocupado && !seat.isDisabled && !seat.isSelected;
+    return !seat.estaOcupado && !seat.isDisabled && !seat.isSelected;
   }
 
   getSeatTooltip(seat: Seat): string {
     if (seat.isDisabled) return 'No disponible';
-    if (seat.esta_ocupado) return 'Ocupado';
-    if (seat.isSelected) return 'Seleccionado - ' + this.functionService.formatPrice(parseFloat(seat.precio));
-    if (seat.es_vip) return `VIP - ${this.functionService.formatPrice(parseFloat(seat.precio))}`;
-    return this.functionService.formatPrice(parseFloat(seat.precio));
+    if (seat.estaOcupado) return 'Ocupado';
+    if (seat.isSelected) return 'Seleccionado - ' + this.functionService.formatPrice(seat.precio);
+    if (seat.esVip) return `VIP - ${this.functionService.formatPrice(seat.precio)}`;
+    return this.functionService.formatPrice(seat.precio);
   }
 
   // ==================== CÁLCULOS DE PRECIOS ====================
 
   //   Usar precio real de cada asiento
   getTotalPrice(): number {
-    return this.selectedSeats.reduce((total, seat) => total + parseFloat(seat.precio), 0);
+    return this.selectedSeats.reduce((total, seat) => total + seat.precio, 0);
   }
 
   hasVipSeats(): boolean {
-    return this.selectedSeats.some((seat) => seat.es_vip);
+    return this.selectedSeats.some((seat) => seat.esVip);
   }
 
   getNormalSeats(): Seat[] {
-    return this.selectedSeats.filter((seat) => !seat.es_vip);
+    return this.selectedSeats.filter((seat) => !seat.esVip);
   }
 
   getVipSeats(): Seat[] {
-    return this.selectedSeats.filter((seat) => seat.es_vip);
+    return this.selectedSeats.filter((seat) => seat.esVip);
   }
 
   // Precio VIP base (función x multiplicador de la configuración) - solo para mostrar
@@ -267,12 +266,12 @@ export class SeatSelection implements OnInit {
       },
       cantidad: this.selectedSeats.length,
       //  INFORMACIÓN DETALLADA DE ASIENTOS
-      asientos_seleccionados: this.selectedSeats.map((s) => s.seat_id),
+      asientos_seleccionados: this.selectedSeats.map((s) => s.seatId),
       asientos_info: this.selectedSeats.map((s) => ({
         id: s.id,
-        seat_id: s.seat_id,
-        precio: parseFloat(s.precio),
-        es_vip: s.es_vip
+        seat_id: s.seatId,
+        precio: s.precio,
+        es_vip: s.esVip
       })),
       //  PRECIO TOTAL REAL
       precio_total_real: totalPrecio

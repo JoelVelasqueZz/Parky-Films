@@ -464,7 +464,7 @@ class PDFService {
             doc.fontSize(9)
                .fillColor('#2d3748')
                .font('Helvetica')
-               .text(new Date(venta.fecha).toLocaleDateString('es-ES'), 50, y)
+               .text(new Date(`${venta.fecha}T00:00:00`).toLocaleDateString('es-ES'), 50, y)
                .text((venta.total_ordenes || 0).toString(), 120, y)
                .text(`$${(parseFloat(venta.ingresos_total) || 0).toFixed(2)}`, 180, y)
                .text(`$${(parseFloat(venta.subtotal_total) || 0).toFixed(2)}`, 250, y)

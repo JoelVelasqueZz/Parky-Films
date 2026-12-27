@@ -1,360 +1,60 @@
-const { query } = require('../../shared/db');
+const { one, many } = require('../../shared/db');
 
-class ComingSoon {
-  // ==================== CREAR PRÓXIMO ESTRENO ====================
-  static async create(estrenoData) {
-    try {
-      //  SOPORTAR AMBOS FORMATOS: camelCase Y snake_case
-      const {
-        titulo,
-        sinopsis,
-        poster,
-        estudio,
-        genero,
-        director,
-        trailer,
-        duracion,
-        actores = []
-      } = estrenoData;
+// Campo de la API y columna donde se guarda
+const COLUMNS = {
+  titulo: 'titulo',
+  sinopsis: 'sinopsis',
+  poster: 'poster',
+  fechaEstreno: 'fecha_estreno',
+  estudio: 'estudio',
+  genero: 'genero',
+  director: 'director',
+  trailer: 'trailer',
+  duracion: 'duracion',
+  actores: 'actores'
+};
+const FIELDS = Object.keys(COLUMNS);
 
-      //  MANEJAR FECHA EN AMBOS FORMATOS
-      const fechaEstreno = estrenoData.fechaEstreno || estrenoData.fecha_estreno;
-      
-      const sql = `
-        INSERT INTO proximos_estrenos (
-          titulo, sinopsis, poster, fecha_estreno, estudio, genero, 
-          director, trailer, duracion, actores, activo
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true)
-        RETURNING *
-      `;
-      
-      const result = await query(sql, [
-        titulo,
-        sinopsis,
-        poster,
-        fechaEstreno,
-        estudio,
-        genero,
-        director,
-        trailer,
-        duracion,
-        actores
-      ]);
-      
-      return result.rows[0];
-      
-    } catch (error) {
-      console.error('Error al crear próximo estreno:', error);
-      throw error;
-    }
-  }
+const SELECT = `
+  SELECT id, titulo, sinopsis, poster, fecha_estreno, estudio, genero, director, trailer, duracion, actores, activo, fecha_creacion
+    FROM proximos_estrenos
+   WHERE activo = true`;
 
-  // ==================== OBTENER TODOS LOS PRÓXIMOS ESTRENOS ====================
-  static async findAll() {
-    try {
-      const sql = `
-        SELECT 
-          id,
-          titulo,
-          sinopsis,
-          poster,
-          fecha_estreno,
-          estudio,
-          genero,
-          director,
-          trailer,
-          duracion,
-          actores,
-          activo,
-          fecha_creacion
-        FROM proximos_estrenos
-        WHERE activo = true
-        ORDER BY fecha_estreno ASC
-      `;
-      
-      const result = await query(sql);
-      
-      return result.rows;
-      
-    } catch (error) {
-      console.error('Error al obtener próximos estrenos:', error);
-      throw error;
-    }
-  }
+const findAll = () => many(`${SELECT} ORDER BY fecha_estreno ASC`);
 
-  // ==================== OBTENER POR ID ====================
-  static async findById(id) {
-    try {
-      const sql = `
-        SELECT 
-          id,
-          titulo,
-          sinopsis,
-          poster,
-          fecha_estreno,
-          estudio,
-          genero,
-          director,
-          trailer,
-          duracion,
-          actores,
-          activo,
-          fecha_creacion
-        FROM proximos_estrenos
-        WHERE id = $1 AND activo = true
-      `;
-      
-      const result = await query(sql, [id]);
-      
-      if (result.rows.length === 0) {
-        return null;
-      }
-      
-      return result.rows[0];
-      
-    } catch (error) {
-      console.error('Error al buscar próximo estreno:', error);
-      throw error;
-    }
-  }
+const findById = (id) => one(`${SELECT} AND id = $1`, [id]);
 
-  // ==================== ACTUALIZAR PRÓXIMO ESTRENO ====================
-  static async update(id, estrenoData) {
-    try {
-      // Construir query dinámicamente
-      const updates = [];
-      const values = [];
-      let paramCount = 1;
-      
-      //  MAPEO DE CAMPOS PARA SOPORTAR AMBOS FORMATOS
-      const fieldMapping = {
-        'titulo': 'titulo',
-        'sinopsis': 'sinopsis', 
-        'poster': 'poster',
-        'fechaEstreno': 'fecha_estreno',
-        'fecha_estreno': 'fecha_estreno',
-        'estudio': 'estudio',
-        'genero': 'genero',
-        'director': 'director',
-        'trailer': 'trailer',
-        'duracion': 'duracion',
-        'actores': 'actores'
-      };
-      
-      Object.keys(estrenoData).forEach(field => {
-        const dbField = fieldMapping[field];
-        // La fecha puede llegar con dos nombres: solo se asigna una vez
-        if (dbField && estrenoData[field] !== undefined && !updates.some(u => u.startsWith(`${dbField} =`))) {
-          updates.push(`${dbField} = $${paramCount++}`);
-          values.push(estrenoData[field]);
-        }
-      });
-      
-      if (updates.length === 0) {
-        throw new Error('No hay campos para actualizar');
-      }
-      
-      values.push(id); // Para el WHERE
-      
-      const sql = `
-        UPDATE proximos_estrenos 
-        SET ${updates.join(', ')}
-        WHERE id = $${paramCount} AND activo = true
-        RETURNING *
-      `;
-      
-      const result = await query(sql, values);
-      
-      if (result.rows.length === 0) {
-        return null;
-      }
-      
-      return result.rows[0];
-      
-    } catch (error) {
-      console.error('Error al actualizar próximo estreno:', error);
-      throw error;
-    }
-  }
+const search = (term) =>
+  many(
+    `${SELECT}
+       AND (LOWER(titulo) LIKE LOWER($1) OR LOWER(director) LIKE LOWER($1)
+            OR LOWER(genero) LIKE LOWER($1) OR LOWER(sinopsis) LIKE LOWER($1))
+     ORDER BY fecha_estreno ASC`,
+    [`%${term}%`]
+  );
 
-  // ==================== ELIMINAR (SOFT DELETE) ====================
-  static async delete(id) {
-    try {
-      const sql = `
-        UPDATE proximos_estrenos 
-        SET activo = false
-        WHERE id = $1 AND activo = true
-        RETURNING id, titulo
-      `;
-      
-      const result = await query(sql, [id]);
-      
-      if (result.rows.length === 0) {
-        return null;
-      }
-      
-      return result.rows[0];
-      
-    } catch (error) {
-      console.error('Error al eliminar próximo estreno:', error);
-      throw error;
-    }
-  }
+const create = ({ actores = [], ...estreno }) =>
+  one(
+    `INSERT INTO proximos_estrenos (${Object.values(COLUMNS).join(', ')}, activo)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true)
+     RETURNING *`,
+    FIELDS.map((field) => (field === 'actores' ? actores : estreno[field]))
+  );
 
-  // ==================== BUSCAR POR TEXTO ====================
-  static async search(searchTerm) {
-    try {
-      const sql = `
-        SELECT 
-          id,
-          titulo,
-          sinopsis,
-          poster,
-          fecha_estreno,
-          estudio,
-          genero,
-          director,
-          trailer,
-          duracion,
-          actores,
-          activo
-        FROM proximos_estrenos
-        WHERE activo = true
-          AND (
-            LOWER(titulo) LIKE LOWER($1) OR
-            LOWER(director) LIKE LOWER($1) OR
-            LOWER(genero) LIKE LOWER($1) OR
-            LOWER(sinopsis) LIKE LOWER($1)
-          )
-        ORDER BY fecha_estreno ASC
-      `;
-      
-      const result = await query(sql, [`%${searchTerm}%`]);
-      
-      return result.rows;
-      
-    } catch (error) {
-      console.error('Error en búsqueda de próximos estrenos:', error);
-      throw error;
-    }
-  }
-static validateFechaEstreno(fechaEstreno, errors) {
-  const fechaEstrenoDate = new Date(fechaEstreno);
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  
-  if (isNaN(fechaEstrenoDate.getTime())) {
-    errors.push('La fecha de estreno tiene un formato inválido (use YYYY-MM-DD)');
-  } else if (fechaEstrenoDate < hoy) {
-    errors.push('La fecha de estreno debe ser futura');
-  }
-}
-  // ==================== VALIDACIONES ARREGLADAS ====================
-  static validateData(estrenoData, isUpdate = false) {
-  const errors = [];
-  
-  //  PARA CREACIÓN: Todos los campos son obligatorios
-  //  PARA ACTUALIZACIÓN: Solo validar campos que se envían
-  
-  if (!isUpdate) {
-    // VALIDACIONES PARA CREACIÓN (POST)
-    if (!estrenoData.titulo?.trim()) {
-      errors.push('El título es obligatorio');
-    }
-    
-    if (!estrenoData.sinopsis?.trim()) {
-      errors.push('La sinopsis es obligatoria');
-    }
-    
-    if (!estrenoData.director?.trim()) {
-      errors.push('El director es obligatorio');
-    }
-    
-    if (!estrenoData.genero?.trim()) {
-      errors.push('El género es obligatorio');
-    }
-    
-    // Fecha obligatoria en creación
-    const fechaEstreno = estrenoData.fechaEstreno || estrenoData.fecha_estreno;
-    if (!fechaEstreno) {
-      errors.push('La fecha de estreno es obligatoria');
-    } else {
-      this.validateFechaEstreno(fechaEstreno, errors);
-    }
-  } else {
-    // VALIDACIONES PARA ACTUALIZACIÓN (PUT)
-    // Solo validar campos que se están enviando
-    
-    if (estrenoData.titulo !== undefined && !estrenoData.titulo?.trim()) {
-      errors.push('El título no puede estar vacío');
-    }
-    
-    if (estrenoData.sinopsis !== undefined && !estrenoData.sinopsis?.trim()) {
-      errors.push('La sinopsis no puede estar vacía');
-    }
-    
-    if (estrenoData.director !== undefined && !estrenoData.director?.trim()) {
-      errors.push('El director no puede estar vacío');
-    }
-    
-    if (estrenoData.genero !== undefined && !estrenoData.genero?.trim()) {
-      errors.push('El género no puede estar vacío');
-    }
-    
-    // Solo validar fecha si se está enviando
-    const fechaEstreno = estrenoData.fechaEstreno || estrenoData.fecha_estreno;
-    if (fechaEstreno !== undefined) {
-      if (!fechaEstreno) {
-        errors.push('La fecha de estreno no puede estar vacía');
-      } else {
-        this.validateFechaEstreno(fechaEstreno, errors);
-      }
-    }
-  }
-  
-  // VALIDACIONES OPCIONALES (para ambos casos)
-  
-  // Validar URL del poster si se envía
-  if (estrenoData.poster && !this.isValidUrl(estrenoData.poster) && !this.isValidAssetPath(estrenoData.poster)) {
-    errors.push('El poster debe ser una URL válida o una ruta de assets válida');
-  }
-  
-  // Validar trailer de YouTube si se envía
-  if (estrenoData.trailer && !this.isValidYouTubeId(estrenoData.trailer)) {
-    errors.push('El trailer debe ser un ID válido de YouTube (11 caracteres)');
-  }
-  
-  // Validar array de actores si se envía
-  if (estrenoData.actores !== undefined && !Array.isArray(estrenoData.actores)) {
-    errors.push('Los actores deben ser un array');
-  }
-  
-  return {
-    valid: errors.length === 0,
-    errors
-  };
-}
-  
-  // ==================== MÉTODOS DE VALIDACIÓN AUXILIARES ====================
-  static isValidUrl(string) {
-    try {
-      const url = new URL(string);
-      return url.protocol === 'http:' || url.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  }
-  
-  static isValidAssetPath(path) {
-    return typeof path === 'string' && 
-           path.startsWith('assets/') && 
-           (path.endsWith('.jpg') || path.endsWith('.png') || path.endsWith('.jpeg') || path.endsWith('.webp'));
-  }
-  
-  static isValidYouTubeId(id) {
-    return typeof id === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(id);
-  }
-}
+/** Cambia solo los campos que llegan */
+const update = (id, estreno) => {
+  const changed = FIELDS.filter((field) => estreno[field] !== undefined);
+  return one(
+    `UPDATE proximos_estrenos
+        SET ${changed.map((field, i) => `${COLUMNS[field]} = $${i + 1}`).join(', ')}
+      WHERE id = $${changed.length + 1} AND activo = true
+      RETURNING *`,
+    [...changed.map((field) => estreno[field]), id]
+  );
+};
 
-module.exports = ComingSoon;
+/** El estreno no se borra: queda inactivo */
+const remove = (id) =>
+  one('UPDATE proximos_estrenos SET activo = false WHERE id = $1 AND activo = true RETURNING id, titulo', [id]);
+
+module.exports = { FIELDS, findAll, findById, search, create, update, remove };
