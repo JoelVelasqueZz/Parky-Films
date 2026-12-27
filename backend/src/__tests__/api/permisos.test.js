@@ -34,7 +34,8 @@ describe('Permisos de la API', () => {
 
   test.each(RUTAS.sesion)('%s: un cliente puede usarla', async (ruta) => {
     const [metodo, url] = partes(ruta);
-    const res = await e.pedir(metodo, url, 'cliente');
+    // Salir cierra la sesión: se prueba con la de otro usuario para no afectar al resto
+    const res = await e.pedir(metodo, url, url === '/auth/logout' ? 'temporal' : 'cliente');
     expect([401, 403]).not.toContain(res.status);
   });
 

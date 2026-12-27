@@ -7,7 +7,6 @@ const {
   register,
   login,
   verifyToken,
-  refreshToken,
   logout,
   changePassword
 } = require('../controllers/auth/authController');
@@ -60,9 +59,6 @@ router.get('/google/callback',
 
 // GET /api/auth/verify - Verificar token y obtener info del usuario
 router.get('/verify', authenticateToken, verifyToken);
-
-// POST /api/auth/refresh - Refrescar token ✅ CORREGIDO
-router.post('/refresh', authenticateToken, refreshToken);
 
 // POST /api/auth/logout - Cerrar sesión
 router.post('/logout', authenticateToken, logout);

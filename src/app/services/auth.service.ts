@@ -1,586 +1,82 @@
-import { Injectable, Inject, PLATFORM_ID, Optional } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
-import { map, catchError, delay, retry } from 'rxjs/operators';
+import { map, catchError, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ToastService } from './toast.service';
 
-// 🛡️ IMPORT OPCIONAL del ToastService para evitar dependencia circular
-// import { ToastService } from './toast.service';
+/** Motivo que dio el servidor al rechazar una petición */
+export function motivoDelRechazo(error: any, porDefecto: string): string {
+  const cuerpo = error?.error;
+  return cuerpo?.errors?.[0]?.message || cuerpo?.error || cuerpo?.message || porDefecto;
+}
 
+/**
+ * Sesión del usuario. La duración la decide el servidor: aquí solo se guarda el token
+ * y se reacciona cuando deja de servir.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  // 🔗 API Configuration
   private readonly API_URL = environment.apiUrl;
 
-  // 🔐 Estado de autenticación
   public isAuthenticated: boolean = false;
   private currentUser: Usuario | null = null;
   private authToken: string | null = null;
 
-  // 📡 Observable para el estado de autenticación
   private authStatusSubject = new BehaviorSubject<boolean>(false);
   public authStatus$ = this.authStatusSubject.asObservable();
 
   private currentUserSubject = new BehaviorSubject<Usuario | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  // 🆕 Variable para el intervalo de monitoreo
-  private tokenMonitorInterval: any = null;
-
-  // 🛡️ NUEVO: Flag para evitar inicialización múltiple
-  private isInitialized: boolean = false;
-
-  // 🛡️ NUEVO: Referencia opcional al ToastService
-  private toastService: any = null;
-
   constructor(
     private http: HttpClient,
-    @Inject(PLATFORM_ID) private platformId: Object
-    // 🛡️ REMOVER ToastService del constructor para evitar dependencia circular
-    // @Optional() private toastService?: ToastService
+    private router: Router,
+    private toastService: ToastService
   ) {
-    // 🛡️ SOLO inicializar en el navegador
-    if (isPlatformBrowser(this.platformId)) {
-      this.initializeService();
+    this.loadAuthFromStorage();
+    // Los datos guardados pueden haber cambiado: se confirman con el servidor al abrir la app
+    if (this.isLoggedIn()) {
+      setTimeout(() => this.verifyToken().subscribe());
     }
   }
 
-  // 🛡️ NUEVO: Método de inicialización segura
-  private initializeService(): void {
-    if (this.isInitialized) {
-      return;
-    }
+  // ==================== ENTRAR Y SALIR ====================
 
-    try {
-      // 🛡️ Prevenir inicialización múltiple
-      this.isInitialized = true;
-
-      // Usar setTimeout para permitir que Angular termine la hidratación
-      setTimeout(() => {
-        this.performInitialization();
-      }, 100);
-
-    } catch (error) {
-      console.error('❌ Error en inicialización:', error);
-      this.handleInitializationError();
-    }
-  }
-
-  // 🛡️ NUEVO: Realizar inicialización después de hidratación
-  private performInitialization(): void {
-    try {
-      // 1. Limpieza preventiva
-      this.preventiveCleanup();
-      
-      // 2. Cargar datos de autenticación
-      this.loadAuthFromStorage();
-      
-      // 3. Iniciar monitoreo si hay sesión
-      if (this.isLoggedIn()) {
-        this.startTokenMonitoring();
-      }
-
-    } catch (error) {
-      console.error('❌ Error en inicialización diferida:', error);
-      this.handleInitializationError();
-    }
-  }
-
-  // 🛡️ NUEVO: Manejar errores de inicialización
-  private handleInitializationError(): void {
-    this.clearAuthData();
-    this.isInitialized = false;
-  }
-
-  // 🛡️ NUEVO: Método para inyectar ToastService después de la inicialización
-  public setToastService(toastService: any): void {
-    this.toastService = toastService;
-  }
-
-  // 🛡️ MEJORADO: Verificación más robusta de plataforma
-  private isBrowser(): boolean {
-    return isPlatformBrowser(this.platformId) && typeof window !== 'undefined' && typeof localStorage !== 'undefined';
-  }
-
-  private preventiveCleanup(): void {
-    if (!this.isBrowser()) {
-      return;
-    }
-
-    try {
-      // 1. Verificar si hay tokens obviamente expirados
-      const token = this.getStorageItem('auth_token');
-      if (token) {
-        if (!this.isValidJWTFormat(token)) {
-          this.clearAuthData();
-          return;
-        }
-        
-        if (this.isTokenExpiredLocally(token)) {
-          this.clearAuthData();
-          return;
-        }
-      }
-      
-      // 2. Verificar consistencia de datos
-      const userStr = this.getStorageItem('current_user');
-      const isAuth = this.getStorageItem('is_authenticated');
-      
-      if ((token && !userStr) || (userStr && !token) || (token && isAuth !== 'true')) {
-        this.clearAuthData();
-        return;
-      }
-      
-      // 3. Verificar datos de usuario válidos
-      if (userStr) {
-        try {
-          const user = JSON.parse(userStr);
-          if (!user.id || !user.email || !user.nombre) {
-            this.clearAuthData();
-            return;
-          }
-        } catch (parseError) {
-          this.clearAuthData();
-          return;
-        }
-      }
-
-    } catch (error) {
-      console.error('❌ Error en limpieza preventiva:', error);
-      // En caso de error, limpiar por seguridad
-      this.clearAuthData();
-    }
-  }
-
-  // 🛡️ NUEVO: Método seguro para acceder a localStorage
-  private getStorageItem(key: string): string | null {
-    if (!this.isBrowser()) {
-      return null;
-    }
-    
-    try {
-      return localStorage.getItem(key);
-    } catch (error) {
-      console.error(`❌ Error accediendo a localStorage[${key}]:`, error);
-      return null;
-    }
-  }
-
-  // 🛡️ NUEVO: Método seguro para escribir a localStorage
-  private setStorageItem(key: string, value: string): boolean {
-    if (!this.isBrowser()) {
-      return false;
-    }
-    
-    try {
-      localStorage.setItem(key, value);
-      return true;
-    } catch (error) {
-      console.error(`❌ Error escribiendo a localStorage[${key}]:`, error);
-      return false;
-    }
-  }
-
-  // 🛡️ NUEVO: Método seguro para remover de localStorage
-  private removeStorageItem(key: string): boolean {
-    if (!this.isBrowser()) {
-      return false;
-    }
-    
-    try {
-      localStorage.removeItem(key);
-      return true;
-    } catch (error) {
-      console.error(`❌ Error removiendo localStorage[${key}]:`, error);
-      return false;
-    }
-  }
-
-  private isValidJWTFormat(token: string): boolean {
-    if (!token || typeof token !== 'string') {
-      return false;
-    }
-
-    const parts = token.split('.');
-    if (parts.length !== 3) {
-      return false;
-    }
-
-    // Verificar que cada parte no esté vacía
-    for (const part of parts) {
-      if (!part || part.trim() === '') {
-        return false;
-      }
-    }
-
-    // Intentar decodificar el payload
-    try {
-      atob(parts[1]);
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  private isTokenExpiredLocally(token: string): boolean {
-    try {
-      if (!this.isValidJWTFormat(token)) {
-        return true;
-      }
-
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      
-      if (!payload.exp) {
-        return false; // Sin expiración = válido
-      }
-
-      const currentTime = Date.now() / 1000;
-      const isExpired = payload.exp < currentTime;
-
-      return isExpired;
-    } catch (error) {
-      console.error('❌ Error verificando expiración:', error);
-      return true;
-    }
-  }
-
-  private setupAutoCleanup(): void {
-    const token = this.getToken();
-    if (!token) return;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      if (!payload.exp) return;
-
-      const expirationTime = payload.exp * 1000;
-      const now = Date.now();
-      const timeUntilExpiration = expirationTime - now;
-      
-      // 🔧 FIX: Ajustar umbral dinámicamente según duración del token
-      const tokenDuration = (payload.exp - payload.iat) * 1000; // Duración total del token
-      let cleanupThreshold;
-      
-      if (tokenDuration <= 300000) { // 5 minutos o menos
-        cleanupThreshold = Math.min(60000, tokenDuration * 0.3); // 1 minuto o 30% del token
-      } else if (tokenDuration <= 600000) { // 10 minutos o menos
-        cleanupThreshold = Math.min(120000, tokenDuration * 0.4); // 2 minutos o 40% del token
-      } else {
-        cleanupThreshold = 30 * 60 * 1000; // 30 minutos para tokens largos
-      }
-
-      // Si queda menos del umbral dinámico, limpiar ahora
-      if (timeUntilExpiration <= cleanupThreshold) {
-        this.handleTokenExpiration();
-        return;
-      }
-
-      // Configurar limpieza automática antes del umbral
-      const timeoutDuration = timeUntilExpiration - cleanupThreshold;
-      
-      setTimeout(() => {
-        this.handleTokenExpiration();
-      }, timeoutDuration);
-
-    } catch (error) {
-      console.error('❌ Error configurando auto-limpieza:', error);
-    }
-  }
-
-  private handleTokenExpiration(): void {
-    // Mostrar notificación al usuario SI tenemos ToastService
-    if (this.toastService && this.toastService.showWarning) {
-      this.toastService.showWarning('⏰ Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
-    }
-    
-    // Limpiar datos
-    this.clearAuthData();
-    
-    // Redirigir al login si estamos en una página protegida
-    if (this.isBrowser()) {
-      const currentUrl = window.location.pathname;
-      const protectedRoutes = ['/admin', '/profile', '/checkout', '/orders'];
-      
-      if (protectedRoutes.some(route => currentUrl.includes(route))) {
-        setTimeout(() => {
-          window.location.href = '/login';
-        }, 2000);
-      }
-    }
-  }
-
-  private checkEnvironmentTokenCompatibility(): void {
-    const token = this.getToken();
-    if (!token) return;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const tokenIssuer = payload.iss; // Emisor del token
-      
-      if (!this.isBrowser()) return;
-      const currentDomain = window.location.hostname;
-      
-      // Si el token fue emitido para un entorno diferente, limpiarlo
-      if (tokenIssuer && tokenIssuer !== 'parkyfilms-api') {
-        this.clearAuthData();
-        return;
-      }
-      
-      // Verificar dominio
-      if (currentDomain.includes('localhost') && payload.aud !== 'parkyfilms-app') {
-        this.clearAuthData();
-        return;
-      }
-      
-    } catch (error) {
-      console.error('❌ Error verificando compatibilidad:', error);
-    }
-  }
-
-  public checkAndCleanIfNeeded(): void {
-    this.preventiveCleanup();
-    
-    if (this.getToken()) {
-      this.setupAutoCleanup();
-      this.checkEnvironmentTokenCompatibility();
-    }
-  }
-
-  // ==================== 🆕 MÉTODOS DE RENOVACIÓN AUTOMÁTICA ====================
-
-  /**
-   * 🆕 Verificar si el token está próximo a expirar (30 minutos antes)
-   */
-  private isTokenExpiringSoon(): boolean {
-    const token = this.getToken();
-    if (!token) return false;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const exp = payload.exp * 1000; // Convertir a millisegundos
-      const now = Date.now();
-      const thirtyMinutes = 30 * 60 * 1000; // 30 minutos en ms
-      
-      return (exp - now) < thirtyMinutes;
-    } catch (error) {
-      console.error('Error al verificar expiración:', error);
-      return true; // Si hay error, asumir que expira
-    }
-  }
-
-  /**
-   * 🆕 Obtener tiempo restante del token en minutos
-   */
-  getTokenTimeRemaining(): number {
-    const token = this.getToken();
-    if (!token) return 0;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const exp = payload.exp * 1000;
-      const now = Date.now();
-      const minutesRemaining = Math.floor((exp - now) / (1000 * 60));
-      
-      return Math.max(0, minutesRemaining);
-    } catch (error) {
-      return 0;
-    }
-  }
-
-  /**
-   * 🆕 Iniciar monitoreo automático del token
-   */
-  private startTokenMonitoring(): void {
-    // Limpiar cualquier intervalo existente
-    if (this.tokenMonitorInterval) {
-      clearInterval(this.tokenMonitorInterval);
-    }
-
-    // Verificar cada 5 minutos
-    this.tokenMonitorInterval = setInterval(() => {
-      if (this.isLoggedIn()) {
-        const minutesLeft = this.getTokenTimeRemaining();
-
-        if (minutesLeft <= 30 && minutesLeft > 0) {
-          this.refreshTokenAutomatically();
-        } else if (minutesLeft <= 0) {
-          this.logout();
-        }
-      } else {
-        // Si no hay sesión, detener el monitoreo
-        this.stopTokenMonitoring();
-      }
-    }, 5 * 60 * 1000); // Cada 5 minutos
-
-  }
-
-  /**
-   * 🆕 Detener monitoreo del token
-   */
-  private stopTokenMonitoring(): void {
-    if (this.tokenMonitorInterval) {
-      clearInterval(this.tokenMonitorInterval);
-      this.tokenMonitorInterval = null;
-    }
-  }
-
-  /**
-   * 🆕 Renovar token automáticamente
-   */
-  private refreshTokenAutomatically(): void {
-    this.refreshToken().subscribe({
-      next: (response) => {
-        if (response.success && response.data?.token) {
-          // Actualizar el token
-          this.authToken = response.data.token;
-          this.saveAuthToStorage();
-        } else {
-          this.logout();
-        }
-      },
-      error: (error) => {
-        console.error('❌ Error al renovar token:', error);
-        this.logout();
-      }
-    });
-  }
-
-  /**
-   * 🆕 Método mejorado de refreshToken que retorna el nuevo token
-   */
-  refreshToken(): Observable<{success: boolean, data?: {token: string}, message?: string}> {
-    const token = this.getToken();
-    if (!token) return of({success: false, message: 'No hay token para renovar'});
-
-    const headers = this.getAuthHeaders();
-
-    return this.http.post<any>(`${this.API_URL}/auth/refresh`, {}, { headers }).pipe(
-      map(response => {
-        return response;
-      }),
-      catchError(error => {
-        console.error('❌ Error en refresh token:', error);
-        return of({
-          success: false,
-          message: error.error?.error || 'Error al renovar token'
-        });
-      })
-    );
-  }
-
-  // ==================== MÉTODOS DE AUTENTICACIÓN TRADICIONAL ====================
-
-  /**
-   * Registrar nuevo usuario
-   */
   register(registroData: RegistroUsuario): Observable<AuthResponse> {
-    const body = {
-      nombre: registroData.nombre,
-      email: registroData.email,
-      password: registroData.password,
-      confirmarPassword: registroData.confirmarPassword
-    };
+    const { nombre, email, password, confirmarPassword } = registroData;
+    return this.entrar('register', { nombre, email, password, confirmarPassword }, 'Error al registrar usuario');
+  }
 
-    return this.http.post<any>(`${this.API_URL}/auth/register`, body).pipe(
+  /** Con `recordar`, la sesión dura 30 días. Sin él, se cierra tras 2 horas sin actividad */
+  login(email: string, password: string, recordar = false): Observable<AuthResponse> {
+    return this.entrar('login', { email, password, recordar }, 'Error al iniciar sesión');
+  }
+
+  private entrar(ruta: string, cuerpo: object, porDefecto: string): Observable<AuthResponse> {
+    return this.http.post<any>(`${this.API_URL}/auth/${ruta}`, cuerpo).pipe(
       map(response => {
-        if (response.success && response.data) {
-          this.handleAuthSuccess(response.data);
-          return {
-            success: true,
-            message: response.message || '¡Usuario registrado exitosamente!',
-            user: this.convertApiUser(response.data.user)
-          };
-        }
-        throw new Error(response.error || 'Error en el registro');
+        this.guardarSesion(response.data.token, response.data.user);
+        return { success: true, message: response.message, user: this.currentUser! };
       }),
       catchError(error => {
-        console.error('❌ Error en registro:', error);
-        return of({
-          success: false,
-          message: error.error?.error || error.error?.message || 'Error al registrar usuario'
-        });
+        console.error('❌ Error de acceso:', error);
+        return of({ success: false, message: motivoDelRechazo(error, porDefecto) });
       })
     );
   }
 
-  /**
-   * Iniciar sesión
-   */
-  login(email: string, password: string): Observable<AuthResponse> {
-    const body = { email, password };
-
-    return this.http.post<any>(`${this.API_URL}/auth/login`, body).pipe(
-      map(response => {
-        if (response.success && response.data) {
-          this.handleAuthSuccess(response.data);
-          return {
-            success: true,
-            message: response.message || '¡Bienvenido de vuelta!',
-            user: this.convertApiUser(response.data.user)
-          };
-        }
-        throw new Error(response.error || 'Credenciales incorrectas');
-      }),
-      catchError(error => {
-        console.error('❌ Error en login:', error);
-        return of({
-          success: false,
-          message: error.error?.error || error.error?.message || 'Error al iniciar sesión'
-        });
-      })
-    );
-  }
-
-  // ==================== MÉTODOS DE OAUTH ====================
-
-  /**
-   * 🔗 Iniciar autenticación con Google
-   */
   loginWithGoogle(): void {
-    if (this.isBrowser()) {
-      window.location.href = `${this.API_URL}/auth/google`;
-    }
+    window.location.href = `${this.API_URL}/auth/google`;
   }
 
-  /**
-   * 🔗 Manejar callback de OAuth
-   */
   handleOAuthCallback(token: string, userData?: string): boolean {
     try {
-      if (!token) {
-        console.error('❌ No token received from OAuth callback');
-        return false;
-      }
-
-      this.authToken = token;
-      this.isAuthenticated = true;
-
-      // Si tenemos datos de usuario, parsearlos
-      if (userData) {
-        try {
-          const parsedUser = JSON.parse(decodeURIComponent(userData));
-          this.currentUser = this.convertApiUser(parsedUser);
-        } catch (parseError) {
-          console.warn('⚠️ Error parseando datos de usuario OAuth:', parseError);
-        }
-      }
-
-      // Guardar en localStorage
-      this.saveAuthToStorage();
-      
-      // Actualizar observables
-      this.updateAuthState();
-
-      // 🆕 INICIAR MONITOREO AUTOMÁTICO
-      this.startTokenMonitoring();
-
-      // Verificar token con el servidor si no tenemos datos completos
-      if (!this.currentUser) {
-        this.verifyToken().subscribe();
-      }
-
+      if (!token || !userData) return false;
+      this.guardarSesion(token, JSON.parse(userData));
       return true;
     } catch (error) {
       console.error('❌ Error en OAuth callback:', error);
@@ -588,241 +84,117 @@ export class AuthService {
     }
   }
 
-  // ==================== MÉTODOS DE RECUPERACIÓN DE CONTRASEÑA ====================
-
-  forgotPassword(email: string): Observable<AuthResponse> {
-    const body = { email };
-
-    return this.http.post<any>(`${this.API_URL}/auth/forgot-password`, body).pipe(
-      map(response => {
-        if (response.success) {
-          return {
-            success: true,
-            message: response.message || 'Se ha enviado un enlace de recuperación a tu email'
-          };
-        }
-        throw new Error(response.error || 'Error en la solicitud');
-      }),
-      catchError(error => {
-        console.error('❌ Error en forgot password:', error);
-        return of({
-          success: false,
-          message: error.error?.error || error.error?.message || 'Error al solicitar recuperación'
-        });
-      })
-    );
-  }
-
-  /**
-   * Validar token de recuperación
-   */
-  validateResetToken(token: string): Observable<{success: boolean, message: string, data?: any}> {
-    return this.http.get<any>(`${this.API_URL}/auth/validate-reset-token/${token}`).pipe(
-      map(response => {
-        return response;
-      }),
-      catchError(error => {
-        console.error('❌ Error validando token:', error);
-        return of({
-          success: false,
-          message: error.error?.error || 'Token inválido o expirado'
-        });
-      })
-    );
-  }
-
-  /**
-   * Restablecer contraseña
-   */
-  resetPassword(token: string, newPassword: string, confirmPassword: string): Observable<AuthResponse> {
-    const body = { token, newPassword, confirmPassword };
-
-    return this.http.post<any>(`${this.API_URL}/auth/reset-password`, body).pipe(
-      map(response => {
-        if (response.success) {
-          return {
-            success: true,
-            message: response.message || 'Contraseña restablecida exitosamente'
-          };
-        }
-        throw new Error(response.error || 'Error al restablecer');
-      }),
-      catchError(error => {
-        console.error('❌ Error en reset password:', error);
-        return of({
-          success: false,
-          message: error.error?.error || error.error?.message || 'Error al restablecer contraseña'
-        });
-      })
-    );
-  }
-
-  // ==================== MÉTODOS DE VERIFICACIÓN ====================
-
-  /**
-   * 🛡️ MEJORADO: Verificar token con retry y delay
-   */
-  verifyToken(): Observable<boolean> {
-    const token = this.getToken();
-    if (!token) return of(false);
-
-    const headers = this.getAuthHeaders();
-
-    return this.http.get<any>(`${this.API_URL}/auth/verify`, { headers }).pipe(
-      retry(2), // Reintentar 2 veces
-      delay(100), // Delay de 100ms
-      map(response => {
-        if (response.success && response.data) {
-          this.currentUser = this.convertApiUser(response.data.user);
-          this.isAuthenticated = true;
-          this.updateAuthState();
-          return true;
-        }
-        return false;
-      }),
-      catchError(error => {
-        console.error('❌ Token inválido:', error);
-        this.logout();
-        return of(false);
-      })
-    );
-  }
-
-  // ==================== MÉTODOS DE ESTADO ====================
-
-  /**
-   * Cerrar sesión
-   */
+  /** Cierra la sesión también en el servidor: el token deja de servir */
   logout(): void {
-    // 🆕 DETENER MONITOREO AUTOMÁTICO
-    this.stopTokenMonitoring();
-
-    // Llamar al endpoint de logout (opcional)
-    const headers = this.getAuthHeaders();
-    this.http.post(`${this.API_URL}/auth/logout`, {}, { headers }).subscribe({
-      error: (error) => console.error('⚠️ Error en logout:', error)
-    });
-
-    // Limpiar estado local
+    if (this.authToken) {
+      this.http.post(`${this.API_URL}/auth/logout`, {}, { headers: this.getAuthHeaders() }).subscribe({
+        error: (error) => console.error('⚠️ Error en logout:', error)
+      });
+    }
     this.clearAuthData();
   }
 
-  /**
-   * Cambiar contraseña
-   */
-  changePassword(currentPassword: string, newPassword: string, confirmNewPassword: string): Observable<boolean> {
-    const headers = this.getAuthHeaders();
-    const body = {
-      currentPassword,
-      newPassword,
-      confirmNewPassword
-    };
-
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/auth/change-password`, body, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          return true;
-        }
-        throw new Error(response.message || 'Error al cambiar contraseña');
-      }),
-      catchError(error => {
-        console.error('❌ Error al cambiar contraseña:', error);
-        return of(false);
-      })
+  /** Si el servidor la rechaza, el error lleva el motivo */
+  changePassword(currentPassword: string, newPassword: string, confirmNewPassword: string): Observable<string> {
+    const cuerpo = { currentPassword, newPassword, confirmNewPassword };
+    return this.http.put<any>(`${this.API_URL}/auth/change-password`, cuerpo).pipe(
+      map(response => response.message),
+      catchError(error => throwError(() => new Error(motivoDelRechazo(error, 'No se pudo cambiar la contraseña'))))
     );
   }
 
+  // ==================== SESIÓN ====================
+
+  /** Actualiza los datos y el rol con lo que dice el servidor. Un fallo de conexión no cierra la sesión */
+  verifyToken(): Observable<boolean> {
+    if (!this.authToken) return of(false);
+    const token = this.authToken;
+
+    return this.http.get<any>(`${this.API_URL}/auth/verify`).pipe(
+      tap(response => {
+        // Mientras respondía pudo salir o entrar con otra cuenta
+        if (token === this.authToken) this.guardarSesion(token, response.data.user);
+      }),
+      map(() => true),
+      catchError(() => of(false))
+    );
+  }
+
+  /** Vuelve a consultar los datos después de cambiarlos en el perfil */
+  actualizarUsuario(usuario: Partial<Usuario>): void {
+    if (this.authToken && this.currentUser) {
+      this.guardarSesion(this.authToken, { ...this.currentUser, ...usuario });
+    }
+  }
+
   /**
-   * Verificar si el usuario está logueado
+   * El servidor dio la sesión por terminada. En una página que la necesita, o al intentar una acción,
+   * lleva al login y después se vuelve a la misma página.
    */
+  sesionTerminada(error: HttpErrorResponse): void {
+    this.clearAuthData();
+    this.toastService.showWarning(motivoDelRechazo(error, 'Tu sesión terminó. Vuelve a iniciar sesión.'));
+
+    const alAbrir = error.url?.endsWith('/auth/verify');
+    if (!alAbrir || this.exigeSesion(this.router.routerState.snapshot.root)) {
+      if (!this.router.url.startsWith('/login')) localStorage.setItem('redirectUrl', this.router.url);
+      this.router.navigate(['/login']);
+    }
+  }
+
+  private exigeSesion(ruta: ActivatedRouteSnapshot | null): boolean {
+    for (let r = ruta; r; r = r.firstChild) {
+      if (r.routeConfig?.canActivate?.length) return true;
+    }
+    return false;
+  }
+
+  /** Otra pestaña pudo iniciar sesión: los guards lo comprueban antes de decidir */
+  public restoreSessionIfNeeded(): void {
+    if (!this.isLoggedIn()) {
+      this.loadAuthFromStorage();
+    }
+  }
+
+  // ==================== CONSULTAS ====================
+
   isLoggedIn(): boolean {
     return this.isAuthenticated && this.currentUser !== null && this.authToken !== null;
   }
 
-  /**
-   * Verificar si el usuario es admin
-   */
   isAdmin(): boolean {
     return this.isLoggedIn() && this.currentUser?.role === 'admin';
   }
 
-  /**
-   * Obtener usuario actual
-   */
   getCurrentUser(): Usuario | null {
     return this.currentUser;
   }
 
-  /**
-   * Obtener token de autenticación
-   */
   getToken(): string | null {
-    return this.authToken || this.getStorageItem('auth_token');
+    return this.authToken;
   }
 
   getCurrentUserName(): string {
     return this.currentUser?.nombre || 'Usuario';
   }
 
-  /**
-   * Obtener email del usuario actual
-   */
-  getCurrentUserEmail(): string {
-    return this.currentUser?.email || '';
-  }
-
-  /**
-   * Obtener avatar del usuario actual
-   */
-  getCurrentUserAvatar(): string {
-    return this.currentUser?.avatar || 'https://ui-avatars.com/api/?name=User&background=6c757d&color=fff&size=128';
-  }
-
-  /**
-   * Verificar si el usuario es cliente
-   */
-  isCliente(): boolean {
-    return this.isLoggedIn() && this.currentUser?.role === 'cliente';
-  }
-
-  /**
-   * 🆕 Verificar si el usuario usó OAuth
-   */
-  isOAuthUser(): boolean {
-    return this.isLoggedIn() && !!this.currentUser?.oauthProvider;
-  }
-
-  /**
-   * 🆕 Obtener proveedor OAuth
-   */
-  getOAuthProvider(): string | null {
-    return this.currentUser?.oauthProvider || null;
-  }
-
   // ==================== MÉTODOS PRIVADOS ====================
 
-  /**
-   * Manejar éxito de autenticación
-   */
-  private handleAuthSuccess(authData: AuthData): void {
-    this.currentUser = this.convertApiUser(authData.user);
-    this.authToken = authData.token || null;
+  private guardarSesion(token: string, usuario: any): void {
+    this.authToken = token;
+    this.currentUser = this.convertApiUser(usuario);
     this.isAuthenticated = true;
 
-    // Guardar en localStorage
-    this.saveAuthToStorage();
-    
-    // Actualizar observables
+    try {
+      localStorage.setItem('auth_token', token);
+      localStorage.setItem('current_user', JSON.stringify(this.currentUser));
+      localStorage.setItem('is_authenticated', 'true');
+    } catch (error) {
+      console.error('❌ Error al guardar la sesión:', error);
+    }
     this.updateAuthState();
-
-    // 🛡️ NUEVO: Configurar auto-limpieza para el nuevo token
-    this.setupAutoCleanup();
-
   }
 
-  /**
-   * Convertir usuario de API a formato local
-   */
   private convertApiUser(apiUser: any): Usuario {
     return {
       id: apiUser.id,
@@ -830,197 +202,44 @@ export class AuthService {
       email: apiUser.email,
       role: apiUser.role as 'admin' | 'cliente',
       avatar: apiUser.avatar,
-      fechaRegistro: apiUser.fecha_registro || apiUser.fechaRegistro,
-      isActive: apiUser.is_active !== false,
-      oauthProvider: apiUser.oauthProvider || apiUser.oauth_provider // 🆕 NUEVO CAMPO
+      fechaRegistro: apiUser.fechaRegistro,
+      isActive: true,
+      oauthProvider: apiUser.oauthProvider,
+      tienePassword: apiUser.tienePassword
     };
   }
 
-  /**
-   * Obtener headers con token de autenticación
-   */
   private getAuthHeaders(): HttpHeaders {
-    const token = this.getToken();
-    
-    if (!token) {
-      console.warn('⚠️ No hay token de autenticación');
-      return new HttpHeaders();
-    }
-
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    });
+    return new HttpHeaders({ 'Authorization': `Bearer ${this.authToken}` });
   }
 
-  /**
-   * Actualizar estado de autenticación en observables
-   */
   private updateAuthState(): void {
     this.authStatusSubject.next(this.isAuthenticated);
     this.currentUserSubject.next(this.currentUser);
   }
 
-  /**
-   * 🛡️ MEJORADO: Guardar datos de autenticación en localStorage con verificación
-   */
-  private saveAuthToStorage(): void {
-    if (!this.isBrowser()) {
-      console.warn('⚠️ No es navegador, saltando guardado en localStorage');
-      return;
-    }
-
-    try {
-      if (this.authToken) {
-        this.setStorageItem('auth_token', this.authToken);
-      }
-      if (this.currentUser) {
-        this.setStorageItem('current_user', JSON.stringify(this.currentUser));
-      }
-      this.setStorageItem('is_authenticated', 'true');
-      
-    } catch (error) {
-      console.error('❌ Error al guardar datos de auth:', error);
-    }
-  }
-
-  /**
-   * 🛡️ MEJORADO: Cargar datos de autenticación desde localStorage con verificación
-   */
-  /**
-   * Restaura la sesión guardada si todavía no se cargó. Los guards de rutas lo llaman
-   * antes de decidir, porque la inicialización diferida (setTimeout) puede no haber corrido
-   * aún cuando se recarga una página protegida.
-   */
-  public restoreSessionIfNeeded(): void {
-    if (!this.isLoggedIn()) {
-      this.loadAuthFromStorage();
-    }
-  }
-
   private loadAuthFromStorage(): void {
-    if (!this.isBrowser()) {
-      console.warn('⚠️ No es navegador, saltando carga desde localStorage');
-      return;
-    }
-
     try {
-      const token = this.getStorageItem('auth_token');
-      const userStr = this.getStorageItem('current_user');
-      const isAuth = this.getStorageItem('is_authenticated') === 'true';
+      const token = localStorage.getItem('auth_token');
+      const usuario = JSON.parse(localStorage.getItem('current_user') || 'null');
+      if (!token || !usuario?.id) return;
 
-      if (token && userStr && isAuth) {
-        this.authToken = token;
-        this.currentUser = JSON.parse(userStr);
-        this.isAuthenticated = true;
-        this.updateAuthState();
-
-        // 🛡️ VERIFICACIÓN DIFERIDA: Verificar token con el servidor después de un delay
-        setTimeout(() => {
-          this.verifyToken().subscribe({
-            error: (error) => {
-              console.warn('⚠️ Error en verificación diferida:', error);
-            }
-          });
-        }, 1000); // Verificar después de 1 segundo
-
-      }
+      this.authToken = token;
+      this.currentUser = usuario;
+      this.isAuthenticated = true;
+      this.updateAuthState();
     } catch (error) {
-      console.error('❌ Error al cargar datos de auth:', error);
+      console.error('❌ Error al cargar la sesión:', error);
       this.clearAuthData();
     }
   }
 
-  /**
-   * 🛡️ MEJORADO: Limpiar todos los datos de autenticación
-   */
   private clearAuthData(): void {
     this.currentUser = null;
     this.authToken = null;
     this.isAuthenticated = false;
-
-    // 🆕 DETENER MONITOREO
-    this.stopTokenMonitoring();
-
-    // 🛡️ Limpiar localStorage de forma segura
-    if (this.isBrowser()) {
-      this.removeStorageItem('auth_token');
-      this.removeStorageItem('current_user');
-      this.removeStorageItem('is_authenticated');
-      this.removeStorageItem('redirectUrl');
-    }
-
-    // Actualizar observables
+    ['auth_token', 'current_user', 'is_authenticated', 'redirectUrl'].forEach((clave) => localStorage.removeItem(clave));
     this.updateAuthState();
-
-  }
-
-  // ==================== MÉTODOS DE COMPATIBILIDAD ====================
-
-  /**
-   * Método legacy para compatibilidad con código existente
-   */
-  loginSync(email: string, password: string): boolean {
-    console.warn('⚠️ loginSync() es obsoleto. Usa login() Observable');
-    
-    this.login(email, password).subscribe({
-      error: (error) => {
-        console.error('❌ Error en login (sync):', error);
-      }
-    });
-
-    return false; // Siempre retorna false ya que es asíncrono
-  }
-
-  // ==================== 🛡️ MÉTODOS PÚBLICOS PARA DEBUGGING ====================
-
-  /**
-   * 🛡️ NUEVO: Forzar re-inicialización
-   */
-  public forceReinitialization(): void {
-    this.isInitialized = false;
-    this.stopTokenMonitoring();
-    
-    setTimeout(() => {
-      this.initializeService();
-    }, 200);
-  }
-
-  /**
-   * 🛡️ NUEVO: Verificación manual de salud del servicio
-   */
-  public healthCheck(): {status: string, issues: string[]} {
-    const issues: string[] = [];
-    
-    if (!this.isBrowser()) {
-      issues.push('No ejecutándose en navegador');
-    }
-    
-    if (!this.isInitialized) {
-      issues.push('Servicio no inicializado');
-    }
-    
-    const token = this.getToken();
-    if (token && !this.isValidJWTFormat(token)) {
-      issues.push('Token con formato inválido');
-    }
-    
-    if (token && this.isTokenExpiredLocally(token)) {
-      issues.push('Token expirado');
-    }
-    
-    if (this.isAuthenticated && !this.currentUser) {
-      issues.push('Autenticado pero sin datos de usuario');
-    }
-    
-    if (this.currentUser && !this.authToken) {
-      issues.push('Datos de usuario pero sin token');
-    }
-    
-    return {
-      status: issues.length === 0 ? 'healthy' : 'issues_detected',
-      issues
-    };
   }
 }
 
@@ -1034,7 +253,8 @@ export interface Usuario {
   avatar: string;
   fechaRegistro?: string;
   isActive?: boolean;
-  oauthProvider?: string; // 🆕 NUEVO CAMPO
+  oauthProvider?: string | null;
+  tienePassword?: boolean;
 }
 
 export interface RegistroUsuario {
@@ -1048,19 +268,4 @@ export interface AuthResponse {
   success: boolean;
   message: string;
   user?: Usuario;
-}
-
-interface AuthData {
-  user: any;
-  accessToken?: string;
-  token?: string;
-  refreshToken?: string;
-  expiresIn?: string;
-}
-
-interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  message?: string;
-  error?: string;
 }

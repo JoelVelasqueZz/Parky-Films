@@ -1,5 +1,6 @@
-const { query } = require('../config/database');
+const { query, transaction } = require('../config/database');
 const bcrypt = require('bcryptjs');
+const Sesion = require('./Sesion');
 
 // Hash de una contraseña aleatoria que nadie conoce. Se compara contra él cuando no hay cuenta,
 // para que un login fallido tarde lo mismo exista o no el correo.
@@ -150,20 +151,22 @@ class User {
     return result.rows[0];
   }
 
-  // Cambiar contraseña
-  static async updatePassword(id, newPassword) {
-    const saltRounds = 12;
-    const password_hash = await bcrypt.hash(newPassword, saltRounds);
+  // Cambiar contraseña. Cierra las demás sesiones y anula los enlaces de recuperación pendientes
+  static async updatePassword(id, newPassword, sesionActual = null) {
+    const password_hash = await bcrypt.hash(newPassword, 12);
 
-    const sql = `
-      UPDATE usuarios 
-      SET password_hash = $1, fecha_actualizacion = CURRENT_TIMESTAMP
-      WHERE id = $2 AND is_active = true
-      RETURNING id
-    `;
+    return transaction(async (db) => {
+      const { rows } = await db.query(`
+        UPDATE usuarios
+        SET password_hash = $1, fecha_actualizacion = CURRENT_TIMESTAMP
+        WHERE id = $2 AND is_active = true
+        RETURNING id
+      `, [password_hash, id]);
 
-    const result = await query(sql, [password_hash, id]);
-    return result.rows[0];
+      await Sesion.cerrarTodas(db, id, sesionActual);
+      await db.query('UPDATE password_reset_tokens SET used = true WHERE usuario_id = $1 AND used = false', [id]);
+      return rows[0];
+    });
   }
 
   // Desactivar usuario (soft delete)

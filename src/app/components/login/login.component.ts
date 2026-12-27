@@ -45,7 +45,7 @@ export class LoginComponent implements OnInit {
     }
 
     // Usar el método Observable
-    this.authService.login(this.loginData.email, this.loginData.password).subscribe({
+    this.authService.login(this.loginData.email, this.loginData.password, this.recordarSesion).subscribe({
       next: (response) => {
         if (response.success) {
           this.toastService.showSuccess(response.message || '¡Bienvenido de vuelta!');

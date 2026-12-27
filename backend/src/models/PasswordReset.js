@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { query, transaction } = require('../config/database');
+const Sesion = require('./Sesion');
 
 // En la base solo queda la huella del token: quien lea la tabla no puede usarla para entrar
 const huella = (token) => crypto.createHash('sha256').update(token).digest('hex');
@@ -56,7 +57,7 @@ class PasswordReset {
 
     /**
      * Gasta el token y cambia la contraseña en una sola operación: dos peticiones a la vez no pueden usar
-     * el mismo enlace, y si algo falla el enlace sigue sirviendo. Devuelve false si el token ya no vale.
+     * el mismo enlace, y si algo falla el enlace sigue sirviendo. Cierra todas las sesiones. Devuelve false si el token ya no vale.
      */
     static async consumeToken(token, newPassword, ipAddress = null) {
         return transaction(async (db) => {
@@ -77,6 +78,7 @@ class PasswordReset {
                 'UPDATE usuarios SET password_hash = $1, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id = $2',
                 [await bcrypt.hash(newPassword, 12), rows[0].usuario_id]
             );
+            await Sesion.cerrarTodas(db, rows[0].usuario_id);
             return true;
         });
     }

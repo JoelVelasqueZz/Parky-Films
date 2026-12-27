@@ -30,18 +30,18 @@ async function crearEntorno(variables = {}) {
   const request = require('supertest');
   const { createApp } = require('../../app');
   const { query, closeDB } = require('../../config/database');
-  const JWTUtils = require('../../utils/jwt');
+  const Sesion = require('../../models/Sesion');
   const app = createApp();
 
   const fila = async (sql, params) => (await query(sql, params)).rows[0];
   const hash = await bcrypt.hash(CLAVE, 4);
   const usuarios = {};
-  for (const [clave, role] of [['admin', 'admin'], ['admin2', 'admin'], ['cliente', 'cliente'], ['otro', 'cliente']]) {
+  for (const [clave, role] of [['admin', 'admin'], ['admin2', 'admin'], ['cliente', 'cliente'], ['otro', 'cliente'], ['temporal', 'cliente']]) {
     usuarios[clave] = await fila(
       'INSERT INTO usuarios (nombre, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING *',
       [`Usuario ${clave}`, `${clave}@cine.test`, hash, role]
     );
-    usuarios[clave].token = JWTUtils.generateToken(usuarios[clave]);
+    usuarios[clave].token = await Sesion.abrir(usuarios[clave].id);
   }
 
   const ids = {};

@@ -1,11 +1,12 @@
 # Base de datos local
 
-`schema.sql` es el esquema completo (PostgreSQL 17). Ya incluye las migraciones `migrations/001` a `004`, que sirven para poner al día una base creada antes de ellas:
+`schema.sql` es el esquema completo (PostgreSQL 17). Ya incluye las migraciones `migrations/001` a `005`, que sirven para poner al día una base creada antes de ellas:
 
 - 001: columnas y tablas que el código usa y el esquema antiguo no tenía.
 - 002: `alertas_sistema`, `auditoria_sistema` y sus funciones/triggers (auditoría, alertas, validación de órdenes, métricas del resumen). Sin esto el panel de administración da error al cargar alertas.
 - 003: umbrales de alertas configurables (ver abajo) y alerta de cliente con compras acumuladas altas.
 - 004: corrige tres vistas de reportes que inflaban las cifras (gasto por cliente, películas y productos más vendidos).
+- 005: tabla `sesiones`, que permite cerrar sesiones desde el servidor, y una sola cuenta por usuario de Google. Sin ella el backend no arranca.
 
 `003` hace que las alertas dependan de la tabla `configuracion_sistema` (claves `alerta_orden_monto`, `alerta_cliente_monto`, `alerta_cliente_dias`): el administrador cambia los umbrales desde Configuración y el trigger los lee en cada orden.
 

@@ -17,7 +17,7 @@ const RUTAS = {
     'GET /comments/movie/:pelicula_id/with-reactions', 'GET /comments/:comentario_id/replies', 'GET /comments/:id/reactions'
   ],
   sesion: [
-    'GET /auth/verify', 'POST /auth/refresh', 'POST /auth/logout', 'PUT /auth/change-password',
+    'GET /auth/verify', 'POST /auth/logout', 'PUT /auth/change-password',
     'GET /movies/recommendations',
     'GET /favorites/', 'GET /favorites/stats', 'GET /favorites/check/:peliculaId', 'POST /favorites/', 'DELETE /favorites/clear', 'DELETE /favorites/:peliculaId',
     'GET /history/', 'GET /history/stats', 'POST /history/', 'DELETE /history/clear',

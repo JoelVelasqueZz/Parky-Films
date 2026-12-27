@@ -84,6 +84,39 @@
           <button type="button" (click)="goToRewards()"><i class="fas fa-gift" aria-hidden="true"></i>Recompensas <span class="cuenta">{{ userPoints }}</span></button>
           <a [routerLink]="['/suggestions']"><i class="fas fa-lightbulb" aria-hidden="true"></i>Enviar sugerencias</a>
         </nav>
+
+        <section class="panel-pf">
+          <h2 class="panel-titulo">Contraseña</h2>
+
+          <ng-container *ngIf="currentUser?.tienePassword === false">
+            <p>Entras con Google, así que esta cuenta no tiene contraseña. Si quieres una, te enviamos un enlace para crearla.</p>
+            <a class="btn btn-outline-secondary" [routerLink]="['/forgot-password']">Crear una contraseña</a>
+          </ng-container>
+
+          <form *ngIf="currentUser?.tienePassword !== false" (ngSubmit)="cambiarPassword()" novalidate>
+            <div class="alert alert-danger" role="alert" *ngIf="errorPassword">{{ errorPassword }}</div>
+            <div class="mb-3">
+              <label for="passwordActual" class="form-label">Contraseña actual</label>
+              <input type="password" class="form-control" id="passwordActual" name="passwordActual"
+                     [(ngModel)]="cambioPassword.actual" autocomplete="current-password">
+            </div>
+            <div class="mb-3">
+              <label for="passwordNueva" class="form-label">Contraseña nueva</label>
+              <input type="password" class="form-control" id="passwordNueva" name="passwordNueva"
+                     [(ngModel)]="cambioPassword.nueva" autocomplete="new-password" aria-describedby="passwordAyuda">
+              <small id="passwordAyuda" class="text-muted">Al menos 8 caracteres.</small>
+            </div>
+            <div class="mb-4">
+              <label for="passwordConfirmar" class="form-label">Repite la contraseña nueva</label>
+              <input type="password" class="form-control" id="passwordConfirmar" name="passwordConfirmar"
+                     [(ngModel)]="cambioPassword.confirmar" autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="guardandoPassword">
+              {{ guardandoPassword ? 'Guardando…' : 'Cambiar contraseña' }}
+            </button>
+            <p class="text-muted mt-3 mb-0"><small>Al cambiarla se cierran tus sesiones en otros navegadores.</small></p>
+          </form>
+        </section>
       </div>
     </div>
 

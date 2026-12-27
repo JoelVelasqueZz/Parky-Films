@@ -3,7 +3,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FunctionService, FuncionCine, CreateFunctionData } from '../../../services/function.service';
 import { MovieService, Pelicula } from '../../../services/movie.service';
-import { AuthService } from '../../../services/auth.service';
+import { AuthService, motivoDelRechazo } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 
 @Component({
@@ -207,7 +207,7 @@ export class FunctionAdminComponent implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          this.toastService.showError(this.motivoDelRechazo(error, 'Error al actualizar la función'));
+          this.toastService.showError(motivoDelRechazo(error, 'Error al actualizar la función'));
         }
       });
     } else {
@@ -226,15 +226,10 @@ export class FunctionAdminComponent implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          this.toastService.showError(this.motivoDelRechazo(error, 'Error al crear la función'));
+          this.toastService.showError(motivoDelRechazo(error, 'Error al crear la función'));
         }
       });
     }
-  }
-
-  // El servidor explica por qué no acepta los datos: fecha pasada, sala ocupada...
-  private motivoDelRechazo(error: any, mensaje: string): string {
-    return error.error?.errors?.[0]?.message || error.error?.error || mensaje;
   }
 
   deleteFunction(funcion: FuncionCine): void {

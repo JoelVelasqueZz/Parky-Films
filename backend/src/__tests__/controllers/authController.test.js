@@ -7,11 +7,11 @@
 
 const authController = require('../../controllers/auth/authController');
 const User = require('../../models/User');
-const JWTUtils = require('../../utils/jwt');
+const Sesion = require('../../models/Sesion');
 
 // Mocks
 jest.mock('../../models/User');
-jest.mock('../../utils/jwt');
+jest.mock('../../models/Sesion');
 
 describe('AuthController - Pruebas Unitarias', () => {
   let mockReq;
@@ -124,7 +124,7 @@ describe('AuthController - Pruebas Unitarias', () => {
         avatar: 'https://ui-avatars.com/api/?name=TU&background=4CAF50&color=fff&size=128&bold=true',
         fecha_registro: new Date()
       });
-      JWTUtils.generateToken.mockReturnValue('fake-jwt-token');
+      Sesion.abrir.mockResolvedValue('fake-jwt-token');
 
       await authController.register(mockReq, mockRes);
 
@@ -247,12 +247,13 @@ describe('AuthController - Pruebas Unitarias', () => {
 
       User.findByEmail.mockResolvedValue(mockUser);
       User.verifyPassword.mockResolvedValue(true);
-      JWTUtils.generateToken.mockReturnValue('fake-jwt-token');
+      Sesion.abrir.mockResolvedValue('fake-jwt-token');
 
       await authController.login(mockReq, mockRes);
 
       expect(User.findByEmail).toHaveBeenCalledWith('test@example.com');
       expect(User.verifyPassword).toHaveBeenCalledWith('password123', 'hashed_password');
+      expect(Sesion.abrir).toHaveBeenCalledWith(1, { recordar: false, passwordHash: 'hashed_password' });
       expect(mockRes.json).toHaveBeenCalledWith({
         success: true,
         message: 'Login exitoso',
@@ -263,7 +264,9 @@ describe('AuthController - Pruebas Unitarias', () => {
             email: 'test@example.com',
             role: 'cliente',
             avatar: 'avatar-url',
-            fechaRegistro: mockUser.fecha_registro
+            fechaRegistro: mockUser.fecha_registro,
+            oauthProvider: null,
+            tienePassword: true
           },
           token: 'fake-jwt-token'
         }
@@ -283,6 +286,7 @@ describe('AuthController - Pruebas Unitarias', () => {
         id: 1,
         email: 'test@example.com'
       };
+      mockReq.sesionId = 'sesion-actual';
     });
 
     test('Debe rechazar si faltan campos', async () => {
@@ -369,69 +373,12 @@ describe('AuthController - Pruebas Unitarias', () => {
 
       await authController.changePassword(mockReq, mockRes);
 
-      expect(User.updatePassword).toHaveBeenCalledWith(1, 'newpass123');
+      expect(User.updatePassword).toHaveBeenCalledWith(1, 'newpass123', 'sesion-actual');
       expect(mockRes.json).toHaveBeenCalledWith({
         success: true,
-        message: 'Contraseña actualizada exitosamente'
+        message: 'Contraseña actualizada. Cerramos tus otras sesiones.'
       });
     });
   });
 
-  /**
-   * ID: PU-13
-   * Tipo: Unitaria
-   * Objetivo: Verificar refresh token
-   * Requisito: Sistema debe permitir renovar tokens expirados
-   */
-  describe('PU-13: refreshToken', () => {
-    test('Debe generar nuevo token para usuario autenticado', async () => {
-      // Silenciar console.log para esta prueba
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-
-      mockReq.user = {
-        id: 1,
-        email: 'test@example.com',
-        nombre: 'Test User',
-        role: 'cliente',
-        avatar: 'avatar-url'
-      };
-
-      JWTUtils.generateToken.mockReturnValue('new-jwt-token');
-
-      await authController.refreshToken(mockReq, mockRes);
-
-      expect(JWTUtils.generateToken).toHaveBeenCalledWith({
-        id: 1,
-        email: 'test@example.com',
-        nombre: 'Test User',
-        role: 'cliente'
-      });
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: true,
-        message: 'Token refrescado exitosamente',
-        data: {
-          token: 'new-jwt-token',
-          user: expect.objectContaining({
-            id: 1,
-            email: 'test@example.com'
-          })
-        }
-      });
-
-      // Restaurar console.log
-      consoleLogSpy.mockRestore();
-    });
-
-    test('Debe rechazar si no hay usuario autenticado', async () => {
-      mockReq.user = null;
-
-      await authController.refreshToken(mockReq, mockRes);
-
-      expect(mockRes.status).toHaveBeenCalledWith(401);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Usuario no autenticado'
-      });
-    });
-  });
 });

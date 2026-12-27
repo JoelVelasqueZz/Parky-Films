@@ -6,6 +6,7 @@ import { PointsService, PointsStats } from '../../services/points.service';
 import { ToastService } from '../../services/toast.service';
 import { CommentService } from '../../services/comment.service';
 import { TarifasService } from '../../services/tarifas.service';
+import { PasswordResetService } from '../../services/password-reset.service';
 
 @Component({
   selector: 'app-profile',
@@ -36,6 +37,9 @@ export class ProfileComponent implements OnInit {
   
   // Control de estados
   loading: boolean = false;
+  cambioPassword = { actual: '', nueva: '', confirmar: '' };
+  errorPassword = '';
+  guardandoPassword = false;
   showAvatarOptions: boolean = false;
   
   // 🆕 NUEVAS PROPIEDADES PARA PUNTOS
@@ -58,7 +62,8 @@ export class ProfileComponent implements OnInit {
     private toastService: ToastService,
     private router: Router, // 🆕 AGREGAR ROUTER
     private commentService: CommentService, // 🆕 AGREGAR COMMENT SERVICE
-    private tarifasService: TarifasService
+    private tarifasService: TarifasService,
+    private passwordResetService: PasswordResetService
   ) {}
 
   ngOnInit(): void {
@@ -314,6 +319,33 @@ getCommentStatusText(estado: string): string {
         console.error('❌ Error al actualizar perfil:', error);
         this.toastService.showError('Error al actualizar el perfil');
         this.loading = false;
+      }
+    });
+  }
+
+  cambiarPassword(): void {
+    const { actual, nueva, confirmar } = this.cambioPassword;
+    this.errorPassword = '';
+
+    if (!actual) {
+      this.errorPassword = 'Escribe tu contraseña actual.';
+    } else if (!this.passwordResetService.validatePasswordStrength(nueva).valid) {
+      this.errorPassword = 'Usa una contraseña nueva de entre 8 y 72 caracteres.';
+    } else if (nueva !== confirmar) {
+      this.errorPassword = 'Las contraseñas nuevas no coinciden.';
+    }
+    if (this.errorPassword) return;
+
+    this.guardandoPassword = true;
+    this.authService.changePassword(actual, nueva, confirmar).subscribe({
+      next: (mensaje) => {
+        this.toastService.showSuccess(mensaje);
+        this.cambioPassword = { actual: '', nueva: '', confirmar: '' };
+        this.guardandoPassword = false;
+      },
+      error: (error: Error) => {
+        this.errorPassword = error.message;
+        this.guardandoPassword = false;
       }
     });
   }

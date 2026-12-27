@@ -1,98 +1,33 @@
 const JWTUtils = require('../utils/jwt');
-const User = require('../models/User');
+const Sesion = require('../models/Sesion');
 
-// Middleware para verificar autenticación
+const sinSesion = (res, code, error) => res.status(401).json({ success: false, error, code });
+
+// Middleware para verificar autenticación: el token debe ser válido y su sesión seguir abierta
 const authenticateToken = async (req, res, next) => {
+  const token = req.headers['authorization']?.split(' ')[1]; // Bearer TOKEN
+  if (!token) return sinSesion(res, 'NO_TOKEN', 'Token de acceso requerido');
+
+  let datos;
   try {
-    // Obtener token del header Authorization
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        error: 'Token de acceso requerido',
-        code: 'NO_TOKEN'
-      });
-    }
-
-    // Verificar token
-    const decoded = JWTUtils.verifyToken(token);
-
-    // Verificar que el usuario aún existe en la BD
-    const user = await User.findById(decoded.id);
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        error: 'Usuario no encontrado o inactivo',
-        code: 'USER_NOT_FOUND'
-      });
-    }
-
-    // Agregar información del usuario al request
-    req.user = {
-      id: user.id,
-      nombre: user.nombre,
-      email: user.email,
-      role: user.role,
-      avatar: user.avatar
-    };
-
-    next();
-  } catch (error) {
-    console.error('Error en autenticación:', error);
-    
-    // Diferentes tipos de errores de JWT
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({
-        success: false,
-        error: 'Token expirado',
-        code: 'TOKEN_EXPIRED'
-      });
-    }
-    
-    if (error.name === 'JsonWebTokenError') {
-      return res.status(401).json({
-        success: false,
-        error: 'Token inválido',
-        code: 'INVALID_TOKEN'
-      });
-    }
-
-    return res.status(401).json({
-      success: false,
-      error: 'Error de autenticación',
-      code: 'AUTH_ERROR'
-    });
+    datos = JWTUtils.verifyToken(token);
+  } catch {
+    return sinSesion(res, 'INVALID_TOKEN', 'Tu sesión terminó. Vuelve a iniciar sesión.');
   }
-};
+  // Los tokens anteriores a la tabla de sesiones no la llevan
+  if (!datos.sesion) return sinSesion(res, 'INVALID_TOKEN', 'Tu sesión terminó. Vuelve a iniciar sesión.');
 
-// Middleware opcional (no falla si no hay token)
-const optionalAuth = async (req, res, next) => {
   try {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    const usuario = await Sesion.usuario(datos.sesion, datos.id);
+    if (!usuario) return sinSesion(res, 'SESSION_CLOSED', 'Tu sesión terminó. Vuelve a iniciar sesión.');
 
-    if (token) {
-      const decoded = JWTUtils.verifyToken(token);
-      const user = await User.findById(decoded.id);
-      
-      if (user) {
-        req.user = {
-          id: user.id,
-          nombre: user.nombre,
-          email: user.email,
-          role: user.role,
-          avatar: user.avatar
-        };
-      }
-    }
-
+    req.user = usuario;
+    req.sesionId = datos.sesion;
     next();
   } catch (error) {
-    // En autenticación opcional, continuamos sin usuario
-    req.user = null;
-    next();
+    // Un fallo de la base no significa que la sesión sea inválida
+    console.error('Error en autenticación:', error);
+    res.status(500).json({ success: false, error: 'Error interno del servidor' });
   }
 };
 
@@ -127,9 +62,6 @@ const requireRole = (roles) => {
 // Middleware específico para admin
 const requireAdmin = requireRole('admin');
 
-// Middleware específico para cliente
-const requireCliente = requireRole('cliente');
-
 // Middleware para admin o el propio usuario
 const requireAdminOrSelf = (req, res, next) => {
   if (!req.user) {
@@ -155,9 +87,7 @@ const requireAdminOrSelf = (req, res, next) => {
 
 module.exports = {
   authenticateToken,
-  optionalAuth,
   requireRole,
   requireAdmin,
-  requireCliente,
   requireAdminOrSelf
 };
