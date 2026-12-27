@@ -1,0 +1,615 @@
+import { Component,OnInit,OnDestroy,ChangeDetectionStrategy } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { AuthService } from '../../../core/auth/auth-session';
+import { PointsService } from '../points-api';
+import { RewardsService,Reward,RedemptionCode } from '../reward-api';
+import { ToastService } from '../../../shared/toast/toaster';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { AlVerDirective } from '../../../shared/motion';
+import { DecimalPipe, CurrencyPipe } from '@angular/common';
+
+@Component({
+    selector: 'app-rewards',
+    templateUrl: './rewards.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrls: ['./rewards.css'],
+    imports: [ReactiveFormsModule, FormsModule, AlVerDirective, DecimalPipe, CurrencyPipe]
+})
+export class RewardsComponent implements OnInit, OnDestroy {
+  // Estados del componente
+  cargando: boolean = true;
+  canjeando: boolean = false;
+  
+  // Datos del usuario
+  userPoints: number = 0;
+  
+  // Recompensas
+  allRewards: Reward[] = [];
+  filteredRewards: Reward[] = [];
+  categories: string[] = [];
+  
+  // Filtros
+  selectedCategory: string = 'todas';
+  sortBy: string = 'puntos-asc';
+  searchTerm: string = '';
+  showOnlyAffordable: boolean = false;
+  
+  // Canjes del usuario
+  userRedemptions: RedemptionCode[] = [];
+  activeRedemptions: RedemptionCode[] = [];
+  
+  // Vista actual
+  currentView: 'catalog' | 'my-rewards' = 'catalog';
+  
+  // Recompensa seleccionada para modal
+  selectedReward: Reward | null = null;
+  
+  // Suscripciones
+  private subscriptions = new Subscription();
+
+  constructor(
+    public authService: AuthService,
+    private pointsService: PointsService,
+    private rewardsService: RewardsService,
+    private toastService: ToastService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    if (!this.authService.isLoggedIn()) {
+      this.toastService.showError('Debes iniciar sesión para ver las recompensas');
+      this.router.navigate(['/login']);
+      return;
+    }
+    
+    this.loadInitialData();
+    this.setupSubscriptions();
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
+
+  // ==================== INICIALIZACIÓN ====================
+  
+  private loadInitialData(): void {
+    this.cargando = true;
+    
+    // Cargar puntos del usuario
+    this.loadUserPoints();
+    
+    // Cargar recompensas
+    this.loadRewards();
+    
+    // Cargar categorías
+    this.loadCategories();
+    
+    // Cargar canjes del usuario
+    this.loadUserRedemptions();
+  }
+
+  private setupSubscriptions(): void {
+    // Suscribirse a cambios en puntos
+    this.subscriptions.add(
+      this.pointsService.userPoints$.subscribe(points => {
+        this.userPoints = points;
+        this.applyFilters(); // Reaplica filtros cuando cambian los puntos
+      })
+    );
+  }
+
+  // ==================== CARGA DE DATOS ====================
+  
+  private loadUserPoints(): void {
+    this.subscriptions.add(
+      this.pointsService.getUserPoints().subscribe({
+        next: (response) => {
+          this.userPoints = response.puntosActuales;
+        },
+        error: (error) => {
+          console.error('Error cargando puntos:', error);
+          this.userPoints = 0;
+        }
+      })
+    );
+  }
+
+  private loadRewards(): void {
+    this.subscriptions.add(
+      this.rewardsService.getAllRewards().subscribe({
+        next: (rewards) => {
+          //   Procesar recompensas para normalizar tipos de datos
+          this.allRewards = this.processRewards(rewards);
+          this.applyFilters();
+          this.cargando = false;
+        },
+        error: (error) => {
+          console.error('Error cargando recompensas:', error);
+          this.cargando = false;
+          this.toastService.showError('Error al cargar las recompensas');
+        }
+      })
+    );
+  }
+
+  //   Procesar recompensas para normalizar tipos de datos
+  private processRewards(rawRewards: any[]): Reward[] {
+    if (!Array.isArray(rawRewards)) {
+      console.warn('Las recompensas no son un array:', rawRewards);
+      return [];
+    }
+
+    return rawRewards.map(reward => {
+      const processed: Reward = {
+        ...reward,
+        //   Convertir valores string a number donde sea necesario
+        puntos_requeridos: this.ensureNumber(reward.puntos_requeridos),
+        valor: this.ensureNumber(reward.valor),
+        stock: reward.stock !== null ? this.ensureNumber(reward.stock) : null,
+        limite_por_usuario: this.ensureNumber(reward.limite_por_usuario, 1),
+        validez_dias: this.ensureNumber(reward.validez_dias, 30),
+        disponible: Boolean(reward.disponible)
+      };
+
+      return processed;
+    });
+  }
+
+  //   Asegurar que un valor sea número
+  private ensureNumber(value: any, defaultValue: number = 0): number {
+    if (value === null || value === undefined) {
+      return defaultValue;
+    }
+
+    if (typeof value === 'number') {
+      return isNaN(value) ? defaultValue : value;
+    }
+
+    if (typeof value === 'string') {
+      const parsed = parseFloat(value);
+      return isNaN(parsed) ? defaultValue : parsed;
+    }
+
+    return defaultValue;
+  }
+
+  private loadCategories(): void {
+    this.subscriptions.add(
+      this.rewardsService.getCategories().subscribe({
+        next: (categories) => {
+          this.categories = ['todas', ...categories];
+        },
+        error: (error) => {
+          console.error('Error cargando categorías:', error);
+          this.categories = ['todas', 'peliculas', 'bar', 'especial', 'descuentos'];
+        }
+      })
+    );
+  }
+
+  private loadUserRedemptions(): void {
+    this.subscriptions.add(
+      this.rewardsService.getUserRedemptions().subscribe({
+        next: (redemptions) => {
+          this.userRedemptions = redemptions;
+          this.activeRedemptions = redemptions.filter(r => !r.usado && !this.isExpired(r.fecha_vencimiento));
+        },
+        error: (error) => {
+          console.error('Error cargando canjes:', error);
+        }
+      })
+    );
+  }
+
+  // ==================== FILTRADO Y BÚSQUEDA ====================
+  
+  applyFilters(): void {
+    let filtered = [...this.allRewards];
+
+    // Filtro por categoría
+    if (this.selectedCategory !== 'todas') {
+      filtered = filtered.filter(reward => reward.categoria === this.selectedCategory);
+    }
+
+    // Filtro por término de búsqueda
+    if (this.searchTerm.trim()) {
+      const searchTerm = this.searchTerm.toLowerCase();
+      filtered = filtered.filter(reward => 
+        reward.nombre.toLowerCase().includes(searchTerm) ||
+        reward.descripcion.toLowerCase().includes(searchTerm)
+      );
+    }
+
+    // Filtro por asequibles
+    if (this.showOnlyAffordable) {
+      filtered = filtered.filter(reward => reward.puntos_requeridos <= this.userPoints);
+    }
+
+    // Solo mostrar recompensas disponibles
+    filtered = filtered.filter(reward => reward.disponible);
+
+    // Ordenamiento
+    switch (this.sortBy) {
+      case 'puntos-asc':
+        filtered.sort((a, b) => a.puntos_requeridos - b.puntos_requeridos);
+        break;
+      case 'puntos-desc':
+        filtered.sort((a, b) => b.puntos_requeridos - a.puntos_requeridos);
+        break;
+      case 'nombre':
+        filtered.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        break;
+      case 'categoria':
+        filtered.sort((a, b) => a.categoria.localeCompare(b.categoria));
+        break;
+    }
+
+    this.filteredRewards = filtered;
+  }
+
+  onSearchChange(): void {
+    this.applyFilters();
+  }
+
+  onCategoryChange(): void {
+    this.applyFilters();
+  }
+
+  onSortChange(): void {
+    this.applyFilters();
+  }
+
+  toggleAffordableFilter(): void {
+    this.showOnlyAffordable = !this.showOnlyAffordable;
+    this.applyFilters();
+  }
+
+  clearFilters(): void {
+    this.selectedCategory = 'todas';
+    this.sortBy = 'puntos-asc';
+    this.searchTerm = '';
+    this.showOnlyAffordable = false;
+    this.applyFilters();
+  }
+
+  // ==================== GESTIÓN DE RECOMPENSAS ====================
+  
+  canAffordReward(reward: Reward): boolean {
+    return this.userPoints >= reward.puntos_requeridos;
+  }
+
+  openRewardModal(reward: Reward): void {
+    this.selectedReward = reward;
+    const modalElement = document.getElementById('rewardModal');
+    if (modalElement) {
+      const modal = new (window as any).bootstrap.Modal(modalElement);
+      modal.show();
+    }
+  }
+
+  confirmRedeem(): void {
+    if (!this.selectedReward) return;
+
+    const confirmation = confirm(
+      `¿Estás seguro de canjear "${this.selectedReward.nombre}" por ${this.selectedReward.puntos_requeridos} puntos?\n\n` +
+      `Esta acción no se puede deshacer.`
+    );
+
+    if (confirmation) {
+      this.redeemReward(this.selectedReward);
+    }
+  }
+
+  redeemReward(reward: Reward): void {
+    this.canjeando = true;
+    
+    this.subscriptions.add(
+      this.rewardsService.redeemReward(reward.id!).subscribe({
+        next: (result) => {
+          this.canjeando = false;
+          
+          if (result.success) {
+            this.toastService.showSuccess(result.message);
+            
+            // Cerrar modal
+            this.closeRewardModal();
+            
+            // Mostrar información del canje
+            if (result.codigo) {
+              this.showRedemptionDetails(result.codigo);
+            }
+            
+            // Recargar datos
+            this.loadUserPoints();
+            this.loadUserRedemptions();
+            
+            // Cambiar a la vista de mis canjes
+            setTimeout(() => {
+              this.switchView('my-rewards');
+            }, 2000);
+          } else {
+            this.toastService.showError(result.message);
+          }
+        },
+        error: (error) => {
+          console.error('Error canjeando recompensa:', error);
+          this.canjeando = false;
+          this.toastService.showError('Error al canjear la recompensa');
+        }
+      })
+    );
+  }
+
+  closeRewardModal(): void {
+    const modalElement = document.getElementById('rewardModal');
+    if (modalElement) {
+      const modal = (window as any).bootstrap.Modal.getInstance(modalElement);
+      if (modal) {
+        modal.hide();
+      }
+    }
+    this.selectedReward = null;
+  }
+
+  showRedemptionDetails(codigo: string): void {
+    const message = `¡Canje exitoso!\n\n` +
+                   `Código: ${codigo}\n\n` +
+                   `Guarda este código para usar tu recompensa.`;
+    
+    setTimeout(() => {
+      alert(message);
+    }, 500);
+  }
+
+  // ==================== MÉTODOS DE VISTA ====================
+  
+  switchView(view: 'catalog' | 'my-rewards'): void {
+    this.currentView = view;
+  }
+
+  useRedemption(canje: RedemptionCode): void {
+    const confirmed = confirm(
+      `¿Marcar como usado el canje "${canje.recompensa.nombre}"?\n\n` +
+      `Código: ${canje.codigo}`
+    );
+    
+    if (confirmed) {
+      this.subscriptions.add(
+        this.rewardsService.markCodeAsUsed(canje.codigo).subscribe({
+          next: (result) => {
+            if (result.success) {
+              this.toastService.showSuccess('Canje marcado como usado');
+              this.loadUserRedemptions(); // Recargar canjes
+            } else {
+              this.toastService.showError(result.message);
+            }
+          },
+          error: (error) => {
+            console.error('Error marcando canje como usado:', error);
+            this.toastService.showError('Error al marcar canje como usado');
+          }
+        })
+      );
+    }
+  }
+
+  copyRedemptionCode(code: string): void {
+    navigator.clipboard.writeText(code).then(() => {
+      this.toastService.showSuccess('Código copiado al portapapeles');
+    }).catch(() => {
+      // Fallback para navegadores sin soporte
+      const textArea = document.createElement('textarea');
+      textArea.value = code;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      
+      this.toastService.showSuccess('Código copiado al portapapeles');
+    });
+  }
+
+  // ==================== MÉTODOS AUXILIARES ====================
+  
+  formatDate(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+
+  getCategoryName(category: string): string {
+    const names: { [key: string]: string } = {
+      'peliculas': 'Películas',
+      'bar': 'Bar & Snacks',
+      'especial': 'Especiales',
+      'descuentos': 'Descuentos',
+      'todas': 'Todas las categorías'
+    };
+    return names[category] || category;
+  }
+
+  getRedeemButtonText(reward: Reward): string {
+    if (!this.canAffordReward(reward)) {
+      const missing = reward.puntos_requeridos - this.userPoints;
+      return `Faltan ${missing} puntos`;
+    }
+    
+    if (reward.stock !== null && reward.stock !== undefined && reward.stock <= 0) {
+      return 'Agotado';
+    }
+    
+    return `Canjear por ${reward.puntos_requeridos} puntos`;
+  }
+
+  isRedeemButtonDisabled(reward: Reward): boolean {
+    return !this.canAffordReward(reward) || 
+           (reward.stock !== null && reward.stock !== undefined && reward.stock <= 0) || 
+           this.canjeando ||
+           !reward.disponible;
+  }
+
+  getProgressToReward(reward: Reward): number {
+    if (this.userPoints >= reward.puntos_requeridos) return 100;
+    return Math.round((this.userPoints / reward.puntos_requeridos) * 100);
+  }
+
+  // ==================== FILTROS AUXILIARES ====================
+  
+  hasActiveFilters(): boolean {
+    return this.selectedCategory !== 'todas' || 
+           this.searchTerm.trim() !== '' || 
+           this.showOnlyAffordable ||
+           this.sortBy !== 'puntos-asc';
+  }
+
+  // ==================== MÉTODOS PARA FECHAS ====================
+  
+  isExpired(fechaExpiracion: string): boolean {
+    return new Date(fechaExpiracion) <= new Date();
+  }
+
+  isActive(canje: RedemptionCode): boolean {
+    return !canje.usado && !this.isExpired(canje.fecha_vencimiento);
+  }
+
+  isUsed(canje: RedemptionCode): boolean {
+    return canje.usado;
+  }
+
+  getCanjeStatusText(canje: RedemptionCode): string {
+    if (this.isUsed(canje)) return 'Usado';
+    if (this.isActive(canje)) return 'Activo';
+    return 'Expirado';
+  }
+
+  goToPointsHistory(): void {
+    this.router.navigate(['/points-history']);
+  }
+
+  // ==================== MÉTODOS DE VALIDACIÓN ====================
+  
+  validateRewardAccess(reward: Reward): boolean {
+    return reward.disponible && 
+           (reward.stock === null || reward.stock === undefined || reward.stock > 0);
+  }
+
+  // ==================== MÉTODOS AUXILIARES PARA RECOMPENSAS ====================
+
+  /**
+   *   Formatea el valor de una recompensa de manera segura
+   * @param valor - El valor opcional de la recompensa (number, string, null, undefined)
+   * @returns String formateado con el valor o mensaje alternativo
+   */
+  getFormattedValue(valor?: number | string | null): string {
+    const numericValue = this.ensureNumber(valor);
+    
+    if (numericValue <= 0) {
+      return 'Sin valor específico';
+    }
+    
+    return `$${numericValue.toFixed(2)}`;
+  }
+
+  /**
+   *   Obtiene el valor formateado con validación de tipo
+   * @param reward - La recompensa
+   * @returns String con el valor formateado
+   */
+  getRewardValue(reward: Reward): string {
+    return this.getFormattedValue(reward.valor);
+  }
+
+  /**
+   *   Verifica si una recompensa tiene valor monetario válido
+   * @param reward - La recompensa a verificar
+   * @returns true si tiene valor válido
+   */
+  hasValidValue(reward: Reward): boolean {
+    const numericValue = this.ensureNumber(reward.valor);
+    return numericValue > 0;
+  }
+
+  /**
+   *   Verifica si debe mostrar la sección de valor
+   * @param reward - La recompensa
+   * @returns true si debe mostrar la sección
+   */
+  shouldShowValue(reward: Reward): boolean {
+    return this.hasValidValue(reward);
+  }
+
+  /**
+   * Maneja errores de imagen de recompensa
+   * @param event - Evento de error de imagen
+   */
+  onRewardImageError(event: any): void {
+  // Sin imagen: queda el fondo de la tarjeta
+  event.target.style.visibility = 'hidden';
+}
+irAAdminRewards(): void {
+  if (!this.authService.isAdmin()) {
+    return;
+  }
+  this.router.navigate(['/admin/rewards']);
+}
+
+  /**
+   * Obtiene el texto del badge de puntos
+   * @param reward - La recompensa
+   * @returns String con el texto del badge
+   */
+  getPointsBadgeText(reward: Reward): string {
+    if (reward.stock !== null && reward.stock !== undefined && reward.stock <= 0) {
+      return 'Agotado';
+    }
+    return `${reward.puntos_requeridos} puntos`;
+  }
+
+  /**
+   * Verifica si una recompensa está en stock bajo
+   * @param reward - La recompensa
+   * @returns true si el stock es bajo
+   */
+  isLowStock(reward: Reward): boolean {
+    return reward.stock !== null && 
+           reward.stock !== undefined && 
+           reward.stock <= 10 && 
+           reward.stock > 0;
+  }
+
+  /**
+   * Obtiene el mensaje de stock bajo
+   * @param reward - La recompensa
+   * @returns String con el mensaje
+   */
+  getLowStockMessage(reward: Reward): string {
+    if (!this.isLowStock(reward)) return '';
+    return `¡Solo ${reward.stock} disponibles!`;
+  }
+getRewardImageUrl(reward: Reward): string {
+  // Si tiene imagen específica, intentar usarla
+  if (reward.imagen_url && reward.imagen_url.trim()) {
+    return reward.imagen_url;
+  }
+  
+  // Si tiene imagen pero sin _url, usar esa
+  if ((reward as any).imagen && (reward as any).imagen.trim()) {
+    return (reward as any).imagen;
+  }
+  
+  return '';
+}
+
+  /**
+   * Calcula el ahorro en dólares de los puntos
+   * @param puntos - Cantidad de puntos
+   * @returns Valor en dólares
+   */
+  getPointsValueInDollars(puntos: number): number {
+    // Asumiendo que 100 puntos = $1
+    return puntos / 100;
+  }
+}

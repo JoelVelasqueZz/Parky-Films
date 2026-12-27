@@ -1,0 +1,462 @@
+// movie.service.ts - VERSIÓN COMPLETA CON RECOMENDACIONES
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable,of } from 'rxjs';
+import { map,catchError } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MovieService {
+  //  API Configuration
+  private readonly API_URL = environment.apiUrl;
+
+  // Sin datos de respaldo: si la API falla es mejor decirlo que anunciar estrenos que ya pasaron
+  private proximosEstrenos: ProximoEstreno[] = [];
+
+  constructor(private http: HttpClient) {
+  }
+
+  // ==================== MÉTODOS DE RECOMENDACIONES ====================
+
+  /**
+   *  Obtener recomendaciones personalizadas para el usuario
+   */
+  getRecommendations(): Observable<Pelicula[]> {
+    
+    return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies/recommendations`).pipe(
+      map(response => {
+        return (response.data || []).map(pelicula => this.convertApiToLocal(pelicula));
+      }),
+      catchError(error => {
+        console.error('Error al obtener recomendaciones:', error);
+        // Fallback: retornar películas destacadas si falla
+        return this.getFallbackRecommendations();
+      })
+    );
+  }
+
+  /**
+   * Obtener recomendaciones de fallback (películas destacadas)
+   */
+  private getFallbackRecommendations(): Observable<Pelicula[]> {
+    return this.getPeliculas().pipe(
+      map(peliculas => {
+        // Filtrar y ordenar por rating para fallback
+        return peliculas
+          .filter(p => p.rating >= 7.0)
+          .sort((a, b) => b.rating - a.rating)
+          .slice(0, 8);
+      })
+    );
+  }
+
+  // ==================== MÉTODOS DE API (PELÍCULAS) ====================
+
+  /**
+   * Obtener todas las películas desde la API PostgreSQL
+   */
+  getPeliculas(): Observable<Pelicula[]> {
+    return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies`).pipe(
+      map(response => {
+        return (response.data || []).map(pelicula => this.convertApiToLocal(pelicula));
+      }),
+      catchError(error => {
+        console.error('Error al obtener películas:', error);
+        return of([]);
+      })
+    );
+  }
+
+  /**
+   * Obtener película por ID
+   */
+  getPeliculaById(id: number): Observable<Pelicula | null> {
+    return this.http.get<ApiResponse<any>>(`${this.API_URL}/movies/${id}`).pipe(
+      map(response => {
+        if (response.success && response.data) {
+          return this.convertApiToLocal(response.data);
+        }
+        return null;
+      }),
+      catchError(error => {
+        console.error('Error al obtener película:', error);
+        return of(null);
+      })
+    );
+  }
+
+  /**
+   * Buscar películas por término
+   */
+  buscarPeliculas(termino: string): Observable<Pelicula[]> {
+    const encodedTerm = encodeURIComponent(termino);
+    return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies/search?q=${encodedTerm}`).pipe(
+      map(response => {
+        return (response.data || []).map(pelicula => this.convertApiToLocal(pelicula));
+      }),
+      catchError(error => {
+        console.error('Error en búsqueda:', error);
+        return of([]);
+      })
+    );
+  }
+
+  /**
+   * Agregar nueva película (solo admin)
+   */
+  addPelicula(peliculaData: Omit<Pelicula, 'id' | 'idx'>): Observable<boolean> {
+    
+    // Convertir formato local a formato API
+    const apiData = this.convertLocalToApi(peliculaData);
+    
+    return this.http.post<ApiResponse<any>>(`${this.API_URL}/movies`, apiData).pipe(
+      map(response => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError(error => {
+        console.error('Error al crear película:', error);
+        return of(false);
+      })
+    );
+  }
+
+  /**
+   * Actualizar película existente (solo admin)
+   */
+  updatePelicula(id: number, peliculaData: Partial<Pelicula>): Observable<boolean> {
+    const apiData = this.convertLocalToApi(peliculaData);
+    
+    return this.http.put<ApiResponse<any>>(`${this.API_URL}/movies/${id}`, apiData).pipe(
+      map(response => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError(error => {
+        console.error('Error al actualizar película:', error);
+        return of(false);
+      })
+    );
+  }
+
+  /**
+   * Eliminar película (solo admin)
+   */
+  deletePelicula(id: number): Observable<boolean> {
+    
+    return this.http.delete<ApiResponse<any>>(`${this.API_URL}/movies/${id}`).pipe(
+      map(response => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError(error => {
+        console.error('Error al eliminar película:', error);
+        return of(false);
+      })
+    );
+  }
+
+  // ==================== MÉTODOS DE CONVERSIÓN ====================
+
+  /**
+   * Convertir película de API a formato local
+   */
+  private convertApiToLocal(apiPelicula: any): Pelicula {
+    return {
+      id: apiPelicula.id,
+      titulo: apiPelicula.titulo,
+      sinopsis: apiPelicula.sinopsis,
+      poster: apiPelicula.poster,
+      fechaEstreno: apiPelicula.fecha_estreno,
+      estudio: apiPelicula.estudio,
+      genero: apiPelicula.genero,
+      anio: apiPelicula.anio,
+      duracion: apiPelicula.duracion,
+      rating: parseFloat(apiPelicula.rating?.toString() || '0'),
+      director: apiPelicula.director,
+      trailer: apiPelicula.trailer,
+      idx: apiPelicula.id // Para compatibilidad
+    };
+  }
+
+  /**
+   * Convertir película de formato local a API
+   */
+  private convertLocalToApi(localPelicula: any): any {
+    return {
+      titulo: localPelicula.titulo,
+      sinopsis: localPelicula.sinopsis,
+      poster: localPelicula.poster,
+      fecha_estreno: localPelicula.fechaEstreno,
+      estudio: localPelicula.estudio,
+      genero: localPelicula.genero,
+      anio: localPelicula.anio,
+      duracion: localPelicula.duracion,
+      rating: localPelicula.rating,
+      director: localPelicula.director,
+      trailer: localPelicula.trailer
+    };
+  }
+
+  getProximosEstrenosFromAPI(): Observable<ProximoEstreno[]> {
+    return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/coming-soon`).pipe(
+      map(response => {
+        return (response.data || []).map((estreno, index) => ({
+          ...this.convertApiEstrenoToLocal(estreno),
+          idx: estreno.id || index
+        }));
+      }),
+      catchError(error => {
+        console.error('Error al obtener próximos estrenos:', error);
+        // Fallback a datos locales
+        return of(this.proximosEstrenos.map((estreno, index) => ({
+          ...estreno,
+          idx: estreno.id || index
+        })));
+      })
+    );
+  }
+
+  getProximoEstrenoByIdFromAPI(id: number): Observable<ProximoEstreno | null> {
+    return this.http.get<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`).pipe(
+      map(response => {
+        if (response.success && response.data) {
+          return this.convertApiEstrenoToLocal(response.data);
+        }
+        return null;
+      }),
+      catchError(error => {
+        console.error('Error al obtener próximo estreno:', error);
+        // Fallback a datos locales
+        return of(this.getProximoEstreno(id));
+      })
+    );
+  }
+
+  addProximoEstreno(estrenoData: Omit<ProximoEstreno, 'id'>): Observable<boolean> {
+    
+    // Convertir formato local a formato API
+    const apiData = this.convertLocalEstrenoToApi(estrenoData);
+    
+    return this.http.post<ApiResponse<any>>(`${this.API_URL}/coming-soon`, apiData).pipe(
+      map(response => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError(error => {
+        console.error('Error al crear próximo estreno:', error);
+        return of(false);
+      })
+    );
+  }
+
+  private convertLocalEstrenoToApi(localEstreno: any): any {
+    return {
+      titulo: localEstreno.titulo,
+      sinopsis: localEstreno.sinopsis,
+      poster: localEstreno.poster,
+      fecha_estreno: localEstreno.fechaEstreno,
+      estudio: localEstreno.estudio,
+      genero: localEstreno.genero,
+      director: localEstreno.director,
+      trailer: localEstreno.trailer,
+      duracion: localEstreno.duracion,
+      actores: localEstreno.actores || []
+    };
+  }
+
+  updateProximoEstreno(id: number, estrenoData: Partial<ProximoEstreno>): Observable<boolean> {
+    const apiData = this.convertLocalEstrenoToApi(estrenoData);
+    
+    return this.http.put<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`, apiData).pipe(
+      map(response => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError(error => {
+        console.error('Error al actualizar próximo estreno:', error);
+        return of(false);
+      })
+    );
+  }
+
+  deleteProximoEstreno(id: number): Observable<boolean> {
+    
+    return this.http.delete<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`).pipe(
+      map(response => {
+        if (response.success) {
+          return true;
+        }
+        return false;
+      }),
+      catchError(error => {
+        console.error('Error al eliminar próximo estreno:', error);
+        return of(false);
+      })
+    );
+  }
+
+  private convertApiEstrenoToLocal(apiEstreno: any): ProximoEstreno {
+    return {
+      id: apiEstreno.id,
+      idx: apiEstreno.id,
+      titulo: apiEstreno.titulo,
+      sinopsis: apiEstreno.sinopsis,
+      poster: apiEstreno.poster,
+      fechaEstreno: apiEstreno.fecha_estreno,
+      estudio: apiEstreno.estudio,
+      genero: apiEstreno.genero,
+      director: apiEstreno.director,
+      trailer: apiEstreno.trailer,
+      duracion: apiEstreno.duracion,
+      actores: apiEstreno.actores || []
+    };
+  }
+
+  getProximosEstrenos(): ProximoEstreno[] {
+    // Este método sigue siendo síncrono para compatibilidad
+    // Para nuevos desarrollos, usar getProximosEstrenosFromAPI()
+    return this.proximosEstrenos
+      .map((estreno, index) => ({
+        ...estreno,
+        idx: estreno.id || index
+      }))
+      .sort((a, b) => {
+        return new Date(a.fechaEstreno).getTime() - new Date(b.fechaEstreno).getTime();
+      });
+  }
+
+  getProximosEstrenosHybrid(): Observable<ProximoEstreno[]> {
+    return this.getProximosEstrenosFromAPI().pipe(
+      catchError(() => {
+        return of(this.getProximosEstrenos());
+      })
+    );
+  }
+
+  validateProximoEstrenoData(estreno: Partial<ProximoEstreno>): { valid: boolean; errors: string[] } {
+    const errors: string[] = [];
+
+    if (!estreno.titulo?.trim()) errors.push('El título es requerido');
+    if (!estreno.director?.trim()) errors.push('El director es requerido');
+    if (!estreno.sinopsis?.trim()) errors.push('La sinopsis es requerida');
+    if (!estreno.genero?.trim()) errors.push('El género es requerido');
+    if (!estreno.poster?.trim()) errors.push('La URL del poster es requerida');
+    if (!estreno.fechaEstreno?.trim()) errors.push('La fecha de estreno es requerida');
+    
+    // Validar que la fecha sea futura
+    if (estreno.fechaEstreno) {
+      const fechaEstreno = new Date(estreno.fechaEstreno);
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      
+      if (fechaEstreno < hoy) {
+        errors.push('La fecha de estreno debe ser futura');
+      }
+    }
+
+    // Validar trailer de YouTube
+    if (estreno.trailer && !/^[a-zA-Z0-9_-]{11}$/.test(estreno.trailer)) {
+      errors.push('El trailer debe ser un ID válido de YouTube (11 caracteres)');
+    }
+
+    return { valid: errors.length === 0, errors };
+  }
+
+  getProximoEstreno(id: number): ProximoEstreno | null {
+    const estreno = this.proximosEstrenos.find(estreno => estreno.id === id);
+    if (estreno) {
+      return {
+        ...estreno,
+        idx: estreno.id
+      };
+    }
+    return null;
+  }
+
+  // ==================== VALIDACIÓN ====================
+
+  validatePeliculaData(pelicula: Partial<Pelicula>): { valid: boolean; errors: string[] } {
+    const errors: string[] = [];
+
+    if (!pelicula.titulo?.trim()) errors.push('El título es requerido');
+    if (!pelicula.director?.trim()) errors.push('El director es requerido');
+    if (!pelicula.sinopsis?.trim()) errors.push('La sinopsis es requerida');
+    if (!pelicula.genero?.trim()) errors.push('El género es requerido');
+    if (!pelicula.anio || pelicula.anio < 1900 || pelicula.anio > new Date().getFullYear() + 5) {
+      errors.push('El año debe ser válido');
+    }
+    if (!pelicula.rating || pelicula.rating < 0 || pelicula.rating > 10) {
+      errors.push('El rating debe estar entre 0 y 10');
+    }
+    if (!pelicula.poster?.trim()) errors.push('La URL del poster es requerida');
+    if (!pelicula.fechaEstreno?.trim()) errors.push('La fecha de estreno es requerida');
+    if (!pelicula.duracion?.trim()) errors.push('La duración es requerida');
+
+    return { valid: errors.length === 0, errors };
+  }
+}
+
+// ==================== INTERFACES ====================
+
+export interface Pelicula {
+  id?: number;          // ID de la base de datos
+  idx?: number;         // Para compatibilidad con código existente
+  titulo: string;
+  sinopsis: string;
+  poster: string;
+  fechaEstreno: string;
+  estudio: string;
+  genero: string;
+  anio: number;
+  duracion: string;
+  rating: number;
+  director: string;
+  trailer?: string;
+}
+
+export interface FuncionCine {
+  id: string;
+  fecha: string;
+  hora: string;
+  sala: string;
+  precio: number;
+  asientosDisponibles: number;
+  formato: string;
+}
+
+export interface ProximoEstreno {
+  id?: number;          //  Hacer opcional para nuevos registros
+  idx?: number;
+  titulo: string;
+  sinopsis: string;
+  poster: string;
+  fechaEstreno: string;
+  estudio: string;
+  genero: string;
+  director: string;
+  trailer: string;
+  duracion: string;
+  actores: string[];
+}
+
+interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  total?: number;
+  message?: string;
+  error?: string;
+  meta?: any; // Permite que la respuesta tenga un campo meta opcional
+}
