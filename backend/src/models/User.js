@@ -55,15 +55,15 @@ class User {
 
       const { rows: [existente] } = await db.query(`
         SELECT id, is_active, oauth_provider_id, password_hash IS NOT NULL AS tiene_password
-        FROM usuarios WHERE LOWER(email) = LOWER($1)
+        FROM usuarios WHERE LOWER(email) = $1
         ORDER BY is_active DESC, email = $1 DESC, id LIMIT 1 FOR UPDATE
-      `, [email]);
+      `, [email.toLowerCase()]);
 
       if (!existente) {
         const { rows: [nueva] } = await db.query(`
           INSERT INTO usuarios (nombre, email, role, avatar, is_active, oauth_provider, oauth_provider_id)
-          VALUES ($1, LOWER($2), 'cliente', $3, true, 'google', $4) RETURNING id
-        `, [(nombre || email.split('@')[0]).slice(0, 255), email, avatar || null, providerId]);
+          VALUES ($1, $2, 'cliente', $3, true, 'google', $4) RETURNING id
+        `, [(nombre || email.split('@')[0]).slice(0, 255), email.toLowerCase(), avatar || null, providerId]);
         return { id: nueva.id };
       }
 
@@ -88,17 +88,18 @@ class User {
   }
 
   // Buscar usuario por email (para entrar con contraseña). Una cuenta de Google no tiene hasta que crea una.
-  // Sin distinguir mayúsculas: las cuentas antiguas pueden tenerlas
+  // Sin distinguir mayúsculas: las cuentas antiguas pueden tenerlas. Las minúsculas se calculan aquí, igual que en el
+  // límite de intentos: PostgreSQL convierte "İ" en "i" y JavaScript no, y así se podría esquivar
   static async findByEmail(email) {
     const sql = `
       SELECT id, nombre, email, password_hash, role, avatar, is_active, fecha_registro, oauth_provider
       FROM usuarios 
-      WHERE LOWER(email) = LOWER($1) AND is_active = true
+      WHERE LOWER(email) = $2 AND is_active = true
       ORDER BY email = $1 DESC, id
       LIMIT 1
     `;
 
-    const result = await query(sql, [email]);
+    const result = await query(sql, [email, email.toLowerCase()]);
     return result.rows[0];
   }
 
@@ -118,8 +119,9 @@ class User {
   /**
    * Cambia los datos indicados de una cuenta (nombre, email, avatar, role, is_active). Desactivarla cierra sus sesiones.
    * No permite quedarse sin administradores activos: bloquea sus filas para que dos cambios simultáneos no lo consigan.
+   * Con `passwordHash`, solo cambia si la contraseña sigue siendo la que se comprobó.
    */
-  static async cambiar(id, cambios) {
+  static async cambiar(id, cambios, { passwordHash = null } = {}) {
     try {
       return await transaction(async (db) => {
         let administradores = [];
@@ -129,8 +131,11 @@ class User {
         }
 
         const { rows: [actual] } = await db.query(
-          'SELECT nombre, email, avatar, role, is_active FROM usuarios WHERE id = $1 FOR UPDATE', [id]);
+          'SELECT nombre, email, avatar, role, is_active, password_hash FROM usuarios WHERE id = $1 FOR UPDATE', [id]);
         if (!actual) return null;
+        const { password_hash: hashActual } = actual;
+        delete actual.password_hash;
+        if (passwordHash && hashActual !== passwordHash) throw rechazo(409, 'Tu contraseña cambió mientras guardabas. Inténtalo de nuevo.');
 
         const nuevo = { ...actual };
         for (const clave of Object.keys(actual)) if (cambios[clave] !== undefined) nuevo[clave] = cambios[clave];
@@ -143,10 +148,13 @@ class User {
 
         const { rows } = await db.query(`
           UPDATE usuarios
-          SET nombre = $1, email = $2, avatar = $3, role = $4, is_active = $5, fecha_actualizacion = CURRENT_TIMESTAMP
+          SET nombre = $1, email = $2, avatar = $3, role = $4, is_active = $5, fecha_actualizacion = CURRENT_TIMESTAMP,
+            -- El vínculo con Google era del correo anterior: si quedara, su dueño seguiría entrando
+            oauth_provider = CASE WHEN $7 THEN NULL ELSE oauth_provider END,
+            oauth_provider_id = CASE WHEN $7 THEN NULL ELSE oauth_provider_id END
           WHERE id = $6
           RETURNING ${COLUMNAS}
-        `, [nuevo.nombre, nuevo.email, nuevo.avatar, nuevo.role, nuevo.is_active, id]);
+        `, [nuevo.nombre, nuevo.email, nuevo.avatar, nuevo.role, nuevo.is_active, id, nuevo.email !== actual.email]);
 
         if (!nuevo.is_active) await Sesion.cerrarTodas(db, id);
         // Un enlace enviado al correo anterior no debe seguir abriendo la cuenta
@@ -161,17 +169,21 @@ class User {
     }
   }
 
-  // Cambiar contraseña. Cierra las demás sesiones y anula los enlaces de recuperación pendientes
-  static async updatePassword(id, newPassword, sesionActual = null) {
+  /**
+   * Cambiar contraseña. Cierra las demás sesiones y anula los enlaces de recuperación pendientes.
+   * No hace nada si la contraseña ya no es la comprobada: la recuperación pudo cambiarla mientras tanto.
+   */
+  static async updatePassword(id, newPassword, { passwordHash, sesionActual }) {
     const password_hash = await bcrypt.hash(newPassword, 12);
 
     return transaction(async (db) => {
       const { rows } = await db.query(`
         UPDATE usuarios
         SET password_hash = $1, fecha_actualizacion = CURRENT_TIMESTAMP
-        WHERE id = $2 AND is_active = true
+        WHERE id = $2 AND is_active = true AND password_hash = $3
         RETURNING id
-      `, [password_hash, id]);
+      `, [password_hash, id, passwordHash]);
+      if (!rows[0]) return undefined;
 
       await Sesion.cerrarTodas(db, id, sesionActual);
       await db.query('UPDATE password_reset_tokens SET used = true WHERE usuario_id = $1 AND used = false', [id]);

@@ -29,7 +29,7 @@ if (googleDisponible()) {
         nombre: profile.displayName,
         avatar: profile.photos?.[0]?.value
       });
-      done(null, motivo ? false : cuenta, { motivo });
+      done(null, motivo ? false : { ...cuenta, googleId: profile.id }, { motivo });
     } catch (error) {
       done(error);
     }

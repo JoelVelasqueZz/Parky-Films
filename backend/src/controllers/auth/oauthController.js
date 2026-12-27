@@ -52,7 +52,7 @@ const completarGoogle = async (req, res) => {
     if (entrada) await new Promise((resolve, reject) => req.session.destroy((e) => e ? reject(e) : resolve()));
 
     const token = entrada && entrada.vence > Date.now() &&
-      await Sesion.abrir(entrada.id, { recordar: entrada.recordar });
+      await Sesion.abrir(entrada.id, { recordar: entrada.recordar, googleId: entrada.googleId });
     if (!token) {
       return res.status(400).json({ success: false, error: 'No se pudo completar el acceso con Google. Inténtalo de nuevo.' });
     }

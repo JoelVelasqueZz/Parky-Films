@@ -373,7 +373,8 @@ describe('AuthController - Pruebas Unitarias', () => {
 
       await authController.changePassword(mockReq, mockRes);
 
-      expect(User.updatePassword).toHaveBeenCalledWith(1, 'newpass123', 'sesion-actual');
+      expect(User.updatePassword).toHaveBeenCalledWith(1, 'newpass123',
+        { passwordHash: 'hashed', sesionActual: 'sesion-actual' });
       expect(mockRes.json).toHaveBeenCalledWith({
         success: true,
         message: 'Contraseña actualizada. Cerramos tus otras sesiones.'

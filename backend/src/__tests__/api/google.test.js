@@ -145,4 +145,20 @@ describe('Entrar con Google', () => {
     expect(await duracion('')).toBe(12);
     expect(await duracion('?recordar=1')).toBe(30 * 24);
   });
+
+  test('al cambiar el correo se quita el vínculo: el Google anterior deja de abrir la cuenta', async () => {
+    const antes = await cuenta('cliente@cine.test');
+    const pendiente = await entrar({ id: 'g-cliente', email: 'cliente@cine.test' });
+    const { nav } = await entrar({ id: 'g-cliente', email: 'cliente@cine.test' });
+    const { token } = (await completar(nav)).body.data;
+    const cambio = await e.request(e.app).put(`/api/users/${antes.id}`).set('Authorization', `Bearer ${token}`)
+      .send({ email: 'victima@cine.test', passwordActual: 'clave-elegida' });
+    expect(cambio.status).toBe(200);
+    expect(await cuenta('victima@cine.test')).toMatchObject({ id: antes.id, oauth_provider: null, oauth_provider_id: null });
+
+    // Una entrada a medias tampoco vale, y el mismo Google abre ahora una cuenta distinta
+    expect((await completar(pendiente.nav)).status).toBe(400);
+    const otra = await entrar({ id: 'g-cliente', email: 'cliente@cine.test' });
+    expect((await completar(otra.nav)).body.data.user.id).not.toBe(antes.id);
+  });
 });

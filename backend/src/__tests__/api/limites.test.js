@@ -87,4 +87,12 @@ describe('Límites, cabeceras y registros', () => {
       expect(salida).not.toContain(secreto);
     }
   });
+
+  test('cambiar una letra por su parecida en Unicode no abre otra cuenta de intentos', async () => {
+    const User = require('../../models/User');
+    const PasswordReset = require('../../models/PasswordReset');
+    expect(await User.findByEmail('CLIENTE@cine.test')).toBeTruthy();
+    expect(await User.findByEmail('clİente@cine.test')).toBeUndefined();
+    expect(await PasswordReset.createToken('clİente@cine.test')).toBeNull();
+  });
 });

@@ -10,10 +10,10 @@ const DURACION = { normal: 12 * HORA, recordada: 30 * 24 * HORA };
 class Sesion {
   /**
    * Abre una sesión y devuelve su token, o null si la cuenta dejó de estar activa.
-   * Con `passwordHash`, solo la abre si la contraseña sigue siendo la que se comprobó. El bloqueo de la fila evita
+   * Con `passwordHash` o `googleId`, solo la abre si la contraseña o el usuario de Google siguen siendo los comprobados. El bloqueo de la fila evita
    * que un cambio de contraseña o una desactivación simultáneos dejen viva una sesión recién creada.
    */
-  static async abrir(usuarioId, { recordar = false, passwordHash = null } = {}) {
+  static async abrir(usuarioId, { recordar = false, passwordHash = null, googleId = null } = {}) {
     const segundos = recordar ? DURACION.recordada : DURACION.normal;
 
     await query('DELETE FROM sesiones WHERE usuario_id = $1 AND expira < CURRENT_TIMESTAMP', [usuarioId]);
@@ -21,12 +21,13 @@ class Sesion {
       WITH cuenta AS (
         SELECT id FROM usuarios
         WHERE id = $1 AND is_active = true AND ($4::text IS NULL OR password_hash = $4)
+          AND ($5::text IS NULL OR oauth_provider_id = $5)
         FOR SHARE
       )
       INSERT INTO sesiones (usuario_id, recordar, expira)
       SELECT id, $2, CURRENT_TIMESTAMP + make_interval(secs => $3) FROM cuenta
       RETURNING id
-    `, [usuarioId, recordar, segundos, passwordHash]);
+    `, [usuarioId, recordar, segundos, passwordHash, googleId]);
 
     return rows[0] ? JWTUtils.generateToken({ id: usuarioId, sesion: rows[0].id }, segundos) : null;
   }

@@ -57,7 +57,7 @@
               <label for="passwordCorreo" class="form-label">Contraseña actual</label>
               <input type="password" class="form-control" id="passwordCorreo" name="passwordCorreo"
                      [(ngModel)]="profileForm.passwordActual" autocomplete="current-password" aria-describedby="passwordCorreoAyuda">
-              <small id="passwordCorreoAyuda" class="text-muted">La pedimos para cambiar el correo.</small>
+              <small id="passwordCorreoAyuda" class="text-muted">La pedimos para cambiar el correo.<ng-container *ngIf="currentUser?.oauthProvider"> Tu cuenta dejará de estar enlazada con Google.</ng-container></small>
             </div>
             <div class="mb-4">
               <span class="form-label d-block">Avatar</span>

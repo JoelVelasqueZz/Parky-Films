@@ -237,7 +237,10 @@ const changePassword = async (req, res) => {
     }
 
     // Cierra las demás sesiones; esta sigue abierta
-    await User.updatePassword(user.id, newPassword, req.sesionId);
+    const cambiada = await User.updatePassword(user.id, newPassword, { passwordHash: user.password_hash, sesionActual: req.sesionId });
+    if (!cambiada) {
+      return res.status(401).json({ success: false, error: 'Contraseña actual incorrecta' });
+    }
 
     res.json({
       success: true,

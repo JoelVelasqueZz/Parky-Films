@@ -79,6 +79,7 @@ const updateUser = async (req, res) => {
       return res.status(403).json({ success: false, error: 'No tienes permisos para cambiar roles' });
     }
 
+    let hashComprobado = null;
     const cambios = { nombre: nombre?.trim(), avatar: avatar ?? undefined, role: role ?? undefined };
 
     if (email && email.toLowerCase() !== existingUser.email.toLowerCase()) {
@@ -91,6 +92,7 @@ const updateUser = async (req, res) => {
         if (!await User.verifyPassword(passwordActual, password_hash)) {
           return res.status(401).json({ success: false, error: 'Escribe tu contraseña actual para cambiar el correo' });
         }
+        hashComprobado = password_hash;
       }
       if (await User.emailExists(email, userId)) {
         return res.status(409).json({ success: false, error: 'Ese correo no está disponible' });
@@ -98,7 +100,7 @@ const updateUser = async (req, res) => {
       cambios.email = email.toLowerCase();
     }
 
-    const data = await User.cambiar(userId, cambios);
+    const data = await User.cambiar(userId, cambios, { passwordHash: hashComprobado });
     if (!data) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
 
     res.json({ success: true, message: 'Usuario actualizado exitosamente', data });

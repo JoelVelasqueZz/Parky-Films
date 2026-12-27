@@ -102,4 +102,16 @@ describe('Sesiones', () => {
     expect(body.data.user.fechaRegistro).toBeTruthy();
     expect(JSON.stringify(body)).not.toContain('$2');
   });
+
+  test('un cambio de contraseña o de correo a medias no pisa una recuperación', async () => {
+    const User = require('../../models/User');
+    const PasswordReset = require('../../models/PasswordReset');
+    const { id, password_hash: comprobado } = await User.findByEmail('temporal@cine.test');
+    const { token } = await PasswordReset.createToken('temporal@cine.test');
+    await PasswordReset.consumeToken(token, 'clave-del-dueno');
+
+    expect(await User.updatePassword(id, 'clave-del-intruso', { passwordHash: comprobado, sesionActual: null })).toBeUndefined();
+    await expect(User.cambiar(id, { email: 'intruso@cine.test' }, { passwordHash: comprobado })).rejects.toMatchObject({ status: 409 });
+    expect(await vive(await entrar('temporal', {}, 'clave-del-dueno'))).toBe(true);
+  });
 });

@@ -118,6 +118,7 @@ class Comment {
             SELECT r.*, u.nombre as usuario_nombre, u.avatar as usuario_avatar
             FROM ${this.repliesTableName} r
             LEFT JOIN usuarios u ON r.usuario_id = u.id
+            JOIN comentarios c ON c.id = r.comentario_id AND c.estado = 'activo'
             WHERE r.comentario_id = $1
             ORDER BY r.fecha_creacion ASC
             LIMIT $2 OFFSET $3
