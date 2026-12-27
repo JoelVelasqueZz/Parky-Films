@@ -159,8 +159,8 @@ export class BarList implements OnInit, OnDestroy {
         break;
       case 'combos':
         this.productos = productosBase.sort((a, b) => {
-          if (a.es_combo && !b.es_combo) return -1;
-          if (!a.es_combo && b.es_combo) return 1;
+          if (a.esCombo && !b.esCombo) return -1;
+          if (!a.esCombo && b.esCombo) return 1;
           return 0;
         });
         break;
@@ -176,7 +176,7 @@ export class BarList implements OnInit, OnDestroy {
   private agrupar(): void {
     if (this.categoriaSeleccionada !== 'Todas' || this.filtroActivo !== 'ninguno') {
       const lista = this.productos;
-      this.grupos = lista.length ? [{ titulo: '', combos: lista.every((p) => p.es_combo), productos: lista }] : [];
+      this.grupos = lista.length ? [{ titulo: '', combos: lista.every((p) => p.esCombo), productos: lista }] : [];
       return;
     }
     const secciones = new Map<string, ProductoBar[]>(SECCIONES.map(([titulo]) => [titulo, []]));
@@ -189,7 +189,7 @@ export class BarList implements OnInit, OnDestroy {
     }
     this.grupos = [...secciones]
       .filter(([, productos]) => productos.length)
-      .map(([titulo, productos]) => ({ titulo, combos: productos.every((p) => p.es_combo), productos }));
+      .map(([titulo, productos]) => ({ titulo, combos: productos.every((p) => p.esCombo), productos }));
   }
 
   /** «4 tamaños» o «3 extras», para saber qué se puede elegir antes de entrar. */
@@ -314,7 +314,7 @@ export class BarList implements OnInit, OnDestroy {
    * Verificar si es un combo
    */
   esCombo(producto: ProductoBar): boolean {
-    return producto.es_combo;
+    return producto.esCombo;
   }
 
   /**
@@ -335,7 +335,7 @@ export class BarList implements OnInit, OnDestroy {
    * Verificar si el producto tiene descuento
    */
   tieneDescuento(producto: ProductoBar): boolean {
-    return producto.es_combo && !!producto.descuento;
+    return producto.esCombo && !!producto.descuento;
   }
 
   /**

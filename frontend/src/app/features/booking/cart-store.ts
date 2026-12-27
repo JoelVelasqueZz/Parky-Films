@@ -290,13 +290,19 @@ export class CartStore {
     const savedCart = localStorage.getItem('movieCart');
     if (savedCart) {
       try {
-        this.cartItems = JSON.parse(savedCart);
+        const items: CartItem[] = JSON.parse(savedCart);
+        this.cartItems = items.some((item) => this.usaNombresAnteriores(item)) ? [] : items;
         this.updateCart();
       } catch (error) {
         console.error('Error cargando carrito:', error);
         this.cartItems = [];
       }
     }
+  }
+
+  /** Guardado cuando la API todavía nombraba los campos como la base de datos */
+  private usaNombresAnteriores(item: CartItem): boolean {
+    return !!item.barProduct && !('esCombo' in item.barProduct);
   }
 
   private generateId(): string {

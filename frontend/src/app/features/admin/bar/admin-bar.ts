@@ -183,11 +183,11 @@ export class AdminBar implements OnInit, OnDestroy {
       categoria: producto.categoria,
       imagen: producto.imagen || undefined,
       disponible: producto.disponible,
-      es_combo: producto.es_combo,
+      esCombo: producto.esCombo,
       descuento: producto.descuento,
       tamanos: producto.tamanos?.map((t) => ({ nombre: t.nombre, precio: t.precio })) || [],
       extras: producto.extras?.map((e) => ({ nombre: e.nombre, precio: e.precio })) || [],
-      combo_items: producto.combo_items?.map((c) => ({ item_nombre: c.item_nombre })) || []
+      comboItems: producto.comboItems?.map((c) => ({ itemNombre: c.itemNombre })) || []
     };
   }
 
@@ -456,7 +456,7 @@ export class AdminBar implements OnInit, OnDestroy {
         acc.total++;
         if (producto.disponible) acc.disponibles++;
         else acc.noDisponibles++;
-        if (producto.es_combo) acc.combos++;
+        if (producto.esCombo) acc.combos++;
 
         acc.porCategoria[producto.categoria] = (acc.porCategoria[producto.categoria] || 0) + 1;
 
@@ -484,11 +484,11 @@ export class AdminBar implements OnInit, OnDestroy {
       categoria: '',
       imagen: '',
       disponible: true,
-      es_combo: false,
+      esCombo: false,
       descuento: 0,
       tamanos: [],
       extras: [],
-      combo_items: []
+      comboItems: []
     };
     this.productoEditandoId = -1;
     this.erroresValidacion = [];
@@ -509,20 +509,20 @@ export class AdminBar implements OnInit, OnDestroy {
       precio: Number(form.precio) || 0,
       categoria: (form.categoria || '').trim(),
       disponible: Boolean(form.disponible !== false),
-      es_combo: Boolean(form.es_combo)
+      esCombo: Boolean(form.esCombo)
     };
 
     if (form.imagen && form.imagen.trim()) {
       resultado.imagen = form.imagen.trim();
     }
 
-    if (form.es_combo && form.descuento !== undefined && Number(form.descuento) >= 0) {
+    if (form.esCombo && form.descuento !== undefined && Number(form.descuento) >= 0) {
       resultado.descuento = Number(form.descuento);
     }
 
     resultado.tamanos = this.limpiarTamanos(form.tamanos || []);
     resultado.extras = this.limpiarExtras(form.extras || []);
-    resultado.combo_items = this.limpiarComboItems(form.combo_items || []);
+    resultado.comboItems = this.limpiarComboItems(form.comboItems || []);
 
     return resultado;
   }
@@ -573,20 +573,20 @@ export class AdminBar implements OnInit, OnDestroy {
 
   private limpiarComboItems(comboItems: any[]): any[] {
     if (!Array.isArray(comboItems)) {
-      console.warn('combo_items no es un array:', comboItems);
+      console.warn('comboItems no es un array:', comboItems);
       return [];
     }
 
     const result = comboItems
       .filter((c) => {
-        const isValid = c && c.item_nombre && c.item_nombre.trim();
+        const isValid = c && c.itemNombre && c.itemNombre.trim();
         if (!isValid) {
           console.warn('Combo item inválido filtrado:', c);
         }
         return isValid;
       })
       .map((c) => ({
-        item_nombre: String(c.item_nombre).trim()
+        itemNombre: String(c.itemNombre).trim()
       }));
 
     return result;
@@ -617,14 +617,14 @@ export class AdminBar implements OnInit, OnDestroy {
   }
 
   agregarItemCombo(): void {
-    if (!this.productoForm.combo_items) {
-      this.productoForm.combo_items = [];
+    if (!this.productoForm.comboItems) {
+      this.productoForm.comboItems = [];
     }
-    this.productoForm.combo_items.push({ item_nombre: '' });
+    this.productoForm.comboItems.push({ itemNombre: '' });
   }
 
   removerItemCombo(index: number): void {
-    this.productoForm.combo_items?.splice(index, 1);
+    this.productoForm.comboItems?.splice(index, 1);
   }
 
   // ==================== UTILIDADES DE VISTA ====================
@@ -730,7 +730,7 @@ export class AdminBar implements OnInit, OnDestroy {
       producto.nombre.length > 25 ? producto.nombre.substring(0, 25) + '...' : producto.nombre,
       producto.categoria,
       `$${producto.precio.toFixed(2)}`,
-      producto.es_combo ? 'Sí' : 'No',
+      producto.esCombo ? 'Sí' : 'No',
       producto.disponible ? 'Disponible' : 'No disponible',
       producto.descuento ? `$${producto.descuento.toFixed(2)}` : 'N/A'
     ]);

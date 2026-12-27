@@ -125,7 +125,7 @@ export class TicketEmail {
           }
         }
 
-        if (item.barProduct!.es_combo) {
+        if (item.barProduct!.esCombo) {
           details += '\n   🎁 COMBO ESPECIAL';
         }
 

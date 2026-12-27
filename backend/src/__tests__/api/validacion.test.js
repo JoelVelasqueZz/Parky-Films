@@ -20,7 +20,7 @@ describe('Datos inválidos', () => {
   const cuerpos = () => {
     const pelicula = { titulo: 'Otra', sinopsis: 'Texto', director: 'Alguien', genero: 'Drama', anio: 2026, fechaEstreno: '2026-05-03T05:00:00.000Z', rating: 7.5, poster: 'assets/x.png', estudio: '', duracion: '2h', trailer: '' };
     const estreno = { titulo: 'Estreno', sinopsis: 'Texto', director: 'Alguien', genero: 'Drama', fechaEstreno: fecha, poster: 'assets/x.png', estudio: '', trailer: '', duracion: '2h', actores: ['Una'] };
-    const producto = { nombre: 'Combo', descripcion: 'Texto', precio: 5, categoria: 'Combos', imagen: null, descuento: null, disponible: true, es_combo: true, tamanos: [{ nombre: 'Grande', precio: 6 }], extras: [{ nombre: 'Queso', precio: '1.50' }], combo_items: [{ item_nombre: 'Canguil' }] };
+    const producto = { nombre: 'Combo', descripcion: 'Texto', precio: 5, categoria: 'Combos', imagen: null, descuento: null, disponible: true, esCombo: true, tamanos: [{ nombre: 'Grande', precio: 6 }], extras: [{ nombre: 'Queso', precio: '1.50' }], comboItems: [{ itemNombre: 'Canguil' }] };
     const funcion = { peliculaId: e.ids.pelicula, fecha, hora: '18:30', sala: 'Sala VIP', precio: 7.5, formato: '3D', asientosDisponibles: 5 };
     const recompensa = { nombre: 'Premio', descripcion: 'Una descripción', categoria: 'bar', puntos_requeridos: 10, tipo: 'producto', valor: 5, stock: 3, limite_por_usuario: 1, validez_dias: 30, imagen_url: 'assets/x.png', disponible: true, terminos: ['Uno'] };
     const cartItems = [

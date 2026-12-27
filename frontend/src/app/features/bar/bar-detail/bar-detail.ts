@@ -122,8 +122,8 @@ export class BarDetail implements OnInit, OnDestroy {
     if (!this.producto) return 0;
     if (this.tamanoSeleccionado) return this.tamanoSeleccionado.precio;
 
-    // Usar es_combo en lugar de esCombo
-    return this.producto.es_combo && this.producto.descuento
+    // Usar esCombo en lugar de esCombo
+    return this.producto.esCombo && this.producto.descuento
       ? this.producto.precio - this.producto.descuento
       : this.producto.precio;
   }
@@ -141,8 +141,8 @@ export class BarDetail implements OnInit, OnDestroy {
   }
 
   tieneDescuento(): boolean {
-    // Cambiar esCombo por es_combo
-    return !!(this.producto?.es_combo && this.producto?.descuento);
+    // Cambiar esCombo por esCombo
+    return !!(this.producto?.esCombo && this.producto?.descuento);
   }
 
   getPrecioOriginal(): number {
@@ -255,7 +255,7 @@ export class BarDetail implements OnInit, OnDestroy {
       categoria: this.productoEditando.categoria,
       imagen: this.productoEditando.imagen || undefined,
       disponible: this.productoEditando.disponible,
-      es_combo: this.productoEditando.es_combo,
+      esCombo: this.productoEditando.esCombo,
       descuento: this.productoEditando.descuento,
       tamanos:
         this.productoEditando.tamanos?.map((t) => ({
@@ -267,9 +267,9 @@ export class BarDetail implements OnInit, OnDestroy {
           nombre: e.nombre,
           precio: e.precio
         })) || [],
-      combo_items:
-        this.productoEditando.combo_items?.map((c) => ({
-          item_nombre: c.item_nombre
+      comboItems:
+        this.productoEditando.comboItems?.map((c) => ({
+          itemNombre: c.itemNombre
         })) || []
     };
 

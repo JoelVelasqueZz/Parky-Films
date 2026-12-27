@@ -103,10 +103,10 @@
             }
             <div class="cuerpo">
               <h3 class="nombre" (click)="verProducto(producto.id)">{{ producto.nombre }}</h3>
-              @if (esCombo(producto) && producto.combo_items?.length) {
+              @if (esCombo(producto) && producto.comboItems?.length) {
                 <ul class="incluye">
-                  @for (item of producto.combo_items; track item) {
-                    <li>{{ item.item_nombre }}</li>
+                  @for (item of producto.comboItems; track item) {
+                    <li>{{ item.itemNombre }}</li>
                   }
                 </ul>
               }

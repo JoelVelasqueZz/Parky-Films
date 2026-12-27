@@ -288,7 +288,7 @@
                     <p class="it-datos">{{ getItemDescription(cartItem) }}</p>
                   }
                   <p class="it-datos">
-                    Cantidad: {{ cartItem.cantidad }}{{ cartItem.barProduct.es_combo ? ', combo' : '' }}
+                    Cantidad: {{ cartItem.cantidad }}{{ cartItem.barProduct.esCombo ? ', combo' : '' }}
                   </p>
                 }
                 @if (!cartItem.tipo || (cartItem.tipo !== 'pelicula' && cartItem.tipo !== 'bar')) {

@@ -254,7 +254,7 @@
                         <td>
                           <div>
                             <span class="fw-bold text-success">${{ formatearPrecio(producto.precio) }}</span>
-                            @if (producto.es_combo && producto.descuento) {
+                            @if (producto.esCombo && producto.descuento) {
                               <div class="small">
                                 <span class="text-decoration-line-through text-muted">
                                   ${{ formatearPrecio(producto.precio + producto.descuento) }}
@@ -283,7 +283,7 @@
                         <!-- Columna Tipo -->
                         <td>
                           <div class="d-flex flex-column gap-1">
-                            @if (producto.es_combo) {
+                            @if (producto.esCombo) {
                               <span class="badge bg-info"> <i class="fas fa-gift me-1"></i>Combo </span>
                             }
                             @if (producto.tamanos?.length) {
@@ -644,7 +644,7 @@
                     <input
                       class="form-check-input"
                       type="checkbox"
-                      [(ngModel)]="productoForm.es_combo"
+                      [(ngModel)]="productoForm.esCombo"
                       name="esCombo"
                       id="esComboCheck"
                     />
@@ -656,7 +656,7 @@
                 </div>
               </div>
               <!-- Configuración de Combo -->
-              @if (productoForm.es_combo) {
+              @if (productoForm.esCombo) {
                 <div class="row g-3 mb-4">
                   <div class="col-12">
                     <h6 class="text-danger border-bottom pb-2">
@@ -690,13 +690,13 @@
                       Items Incluidos en el Combo
                     </label>
                     <div class="combo-items">
-                      @for (item of productoForm.combo_items; track item; let i = $index) {
+                      @for (item of productoForm.comboItems; track item; let i = $index) {
                         <div class="row g-2 mb-2">
                           <div class="col-10">
                             <input
                               type="text"
                               class="form-control"
-                              [(ngModel)]="productoForm.combo_items![i].item_nombre"
+                              [(ngModel)]="productoForm.comboItems![i].itemNombre"
                               [name]="'combo_item_' + i"
                               placeholder="Ej: Palomitas medianas"
                             />

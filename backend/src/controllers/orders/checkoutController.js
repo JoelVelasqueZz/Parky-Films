@@ -400,7 +400,7 @@ class CheckoutController {
     detalles: {
       nombre: item.barProduct.nombre,
       categoria: item.barProduct.categoria,
-      es_combo: item.barProduct.es_combo || false
+      es_combo: item.barProduct.esCombo || false
     }
   };
 }

@@ -14,4 +14,29 @@ describe('CartStore', () => {
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
+
+  it('descarta sin error un carrito guardado con los nombres anteriores de la API', () => {
+    localStorage.setItem(
+      'movieCart',
+      JSON.stringify([
+        { id: '1', tipo: 'bar', barProduct: { id: 3, es_combo: false }, cantidad: 1, precio: 4, subtotal: 4 }
+      ])
+    );
+
+    TestBed.resetTestingModule().configureTestingModule(appTestingModule);
+
+    expect(TestBed.inject(CartStore).getCartItems()).toEqual([]);
+  });
+
+  it('conserva un carrito con los nombres actuales', () => {
+    const items = [
+      { id: '1', tipo: 'bar', barProduct: { id: 3, esCombo: false }, cantidad: 1, precio: 4, subtotal: 4 }
+    ];
+    localStorage.setItem('movieCart', JSON.stringify(items));
+
+    TestBed.resetTestingModule().configureTestingModule(appTestingModule);
+
+    expect(TestBed.inject(CartStore).getCartItems().length).toBe(1);
+    localStorage.removeItem('movieCart');
+  });
 });
