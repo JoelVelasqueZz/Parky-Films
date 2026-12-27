@@ -6,13 +6,13 @@ import { Observable,firstValueFrom,of } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
-import { AdminGuard } from './admin.guard';
+import { adminGuard } from './admin.guard';
 
-describe('AdminGuard', () => {
+describe('adminGuard', () => {
   let auth: Record<keyof Pick<AuthService, 'restoreSessionIfNeeded' | 'isLoggedIn' | 'isAdmin' | 'verifyToken'>, Mock>;
   let router: Record<keyof Pick<Router, 'navigate'>, Mock>;
-  let guard: AdminGuard;
-  const enter = () => guard.canActivate({} as ActivatedRouteSnapshot, { url: '/admin' } as RouterStateSnapshot);
+  const enter = () =>
+    TestBed.runInInjectionContext(() => adminGuard({} as ActivatedRouteSnapshot, { url: '/admin' } as RouterStateSnapshot));
 
   beforeEach(() => {
     localStorage.removeItem('redirectUrl');
@@ -25,7 +25,6 @@ describe('AdminGuard', () => {
         { provide: ToastService, useValue: { showWarning: vi.fn(), showError: vi.fn() } }
       ]
     });
-    guard = TestBed.inject(AdminGuard);
   });
   afterEach(() => localStorage.removeItem('redirectUrl'));
 

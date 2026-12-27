@@ -1,33 +1,20 @@
-import { Injectable } from '@angular/core';
-import { CanActivate,Router,ActivatedRouteSnapshot,RouterStateSnapshot } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthGuard implements CanActivate {
+/** Deja pasar solo con sesión. Sin ella, recuerda la página pedida y lleva al login */
+export const authGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const toast = inject(ToastService);
 
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private toastService: ToastService
-  ) {}
+  auth.restoreSessionIfNeeded();
+  if (auth.isLoggedIn()) return true;
 
-  canActivate(
-    route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot
-  ): boolean {
-    this.authService.restoreSessionIfNeeded();
-
-    if (this.authService.isLoggedIn()) {
-      return true;
-    } else {
-      this.toastService.showWarning('Debes iniciar sesión para seleccionar asientos y comprar entradas.');
-      
-      localStorage.setItem('redirectUrl', state.url);
-      this.router.navigate(['/login']);
-      return false;
-    }
-  }
-}
+  toast.showWarning('Debes iniciar sesión para seleccionar asientos y comprar entradas.');
+  localStorage.setItem('redirectUrl', state.url);
+  router.navigate(['/login']);
+  return false;
+};

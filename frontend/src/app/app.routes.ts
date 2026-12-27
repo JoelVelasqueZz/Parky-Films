@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
-import { AdminGuard } from './guards/admin.guard';
-import { AuthGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'home', loadComponent: () => import('./components/home/home.component').then((m) => m.HomeComponent) },
@@ -11,7 +11,7 @@ export const routes: Routes = [
   {
     path: 'seat-selection/:movieId/:funcionId/:cantidad',
     loadComponent: () => import('./components/seat-selection/seat-selection.component').then((m) => m.SeatSelectionComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   { path: 'coming-soon', loadComponent: () => import('./components/coming-soon/coming-soon.component').then((m) => m.ComingSoonComponent) },
   { path: 'coming-soon/:id', loadComponent: () => import('./components/coming-soon-detail/coming-soon-detail.component').then((m) => m.ComingSoonDetailComponent) },
@@ -20,48 +20,48 @@ export const routes: Routes = [
   {
     path: 'cart',
     loadComponent: () => import('./components/shopping-cart/shopping-cart.component').then((m) => m.ShoppingCartComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   {
     path: 'checkout',
     loadComponent: () => import('./components/checkout/checkout.component').then((m) => m.CheckoutComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   {
     path: 'suggestions',
     loadComponent: () => import('./components/suggestions/suggestions.component').then((m) => m.SuggestionsComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   {
     path: 'rewards',
     loadComponent: () => import('./components/rewards/rewards.component').then((m) => m.RewardsComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   {
     path: 'order-history',
     loadComponent: () => import('./components/order-history/order-history.component').then((m) => m.OrderHistoryComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   { path: 'orders', redirectTo: 'order-history', pathMatch: 'full' },
   {
     path: 'points-history',
     loadComponent: () => import('./components/points-history/points-history.component').then((m) => m.PointsHistoryComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   {
     path: 'profile',
     loadComponent: () => import('./components/profile/profile.component').then((m) => m.ProfileComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   {
     path: 'favorites',
     loadComponent: () => import('./components/favorites/favorites.component').then((m) => m.FavoritesComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   {
     path: 'history',
     loadComponent: () => import('./components/history/history.component').then((m) => m.HistoryComponent),
-    canActivate: [AuthGuard]
+    canActivate: [authGuard]
   },
   { path: 'buscar/:termino', loadComponent: () => import('./components/search/search.component').then((m) => m.SearchComponent) },
   { path: 'login', loadComponent: () => import('./components/login/login.component').then((m) => m.LoginComponent) },
@@ -71,7 +71,7 @@ export const routes: Routes = [
   { path: 'auth/oauth/callback', loadComponent: () => import('./components/oauth-callback/oauth-callback.component').then((m) => m.OAuthCallbackComponent) },
   {
     path: 'admin',
-    canActivate: [AuthGuard, AdminGuard],
+    canActivate: [authGuard, adminGuard],
     loadChildren: () => import('./admin.routes').then((m) => m.adminRoutes)
   },
   { path: '', redirectTo: '/home', pathMatch: 'full' },

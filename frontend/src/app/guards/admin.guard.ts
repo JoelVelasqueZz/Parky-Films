@@ -1,46 +1,35 @@
-// guards/admin.guard.ts
-import { Injectable } from '@angular/core';
-import { CanActivate,Router,ActivatedRouteSnapshot,RouterStateSnapshot } from '@angular/router';
-import { Observable,map } from 'rxjs';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { map } from 'rxjs';
+
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AdminGuard implements CanActivate {
-  
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private toastService: ToastService
-  ) {}
+/** Deja pasar solo a los administradores */
+export const adminGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const toast = inject(ToastService);
 
-  canActivate(
-    route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot
-  ): boolean | Observable<boolean> {
-    
-    this.authService.restoreSessionIfNeeded();
+  auth.restoreSessionIfNeeded();
+  if (!auth.isLoggedIn()) {
+    toast.showWarning('Debes iniciar sesión para acceder a esta sección.');
+    localStorage.setItem('redirectUrl', state.url);
+    router.navigate(['/login']);
+    return false;
+  }
 
-    // Primero verificar si está logueado
-    if (!this.authService.isLoggedIn()) {
-      this.toastService.showWarning('Debes iniciar sesión para acceder a esta sección.');
-      localStorage.setItem('redirectUrl', state.url);
-      this.router.navigate(['/login']);
-      return false;
-    }
-    
-    if (this.authService.isAdmin()) return true;
+  if (auth.isAdmin()) return true;
 
-    // El rol pudo cambiar desde que inició sesión: se consulta antes de negarle el paso
-    return this.authService.verifyToken().pipe(map(() => {
-      if (this.authService.isAdmin()) return true;
-      if (this.authService.isLoggedIn()) {
-        this.toastService.showError('Acceso denegado. Esta sección es solo para administradores.');
-        this.router.navigate(['/home']);
+  // El rol pudo cambiar desde que inició sesión: se consulta antes de negarle el paso
+  return auth.verifyToken().pipe(
+    map(() => {
+      if (auth.isAdmin()) return true;
+      if (auth.isLoggedIn()) {
+        toast.showError('Acceso denegado. Esta sección es solo para administradores.');
+        router.navigate(['/home']);
       }
       return false;
-    }));
-  }
-}
+    })
+  );
+};

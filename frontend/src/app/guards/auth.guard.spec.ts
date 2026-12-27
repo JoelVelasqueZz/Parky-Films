@@ -4,13 +4,13 @@ import { ActivatedRouteSnapshot,Router,RouterStateSnapshot } from '@angular/rout
 
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
-import { AuthGuard } from './auth.guard';
+import { authGuard } from './auth.guard';
 
-describe('AuthGuard', () => {
+describe('authGuard', () => {
   let auth: Record<keyof Pick<AuthService, 'restoreSessionIfNeeded' | 'isLoggedIn' | 'isAdmin'>, Mock>;
   let router: Record<keyof Pick<Router, 'navigate'>, Mock>;
-  let guard: AuthGuard;
-  const enter = () => guard.canActivate({} as ActivatedRouteSnapshot, { url: '/checkout' } as RouterStateSnapshot);
+  const enter = () =>
+    TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, { url: '/checkout' } as RouterStateSnapshot));
 
   beforeEach(() => {
     localStorage.removeItem('redirectUrl');
@@ -23,7 +23,6 @@ describe('AuthGuard', () => {
         { provide: ToastService, useValue: { showWarning: vi.fn(), showError: vi.fn() } }
       ]
     });
-    guard = TestBed.inject(AuthGuard);
   });
   afterEach(() => localStorage.removeItem('redirectUrl'));
 
