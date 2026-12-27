@@ -243,7 +243,7 @@
                             <li class="page-item" [class.disabled]="userCommentsCurrentPage === 1">
                               <button class="page-link" (click)="changeUserCommentsPage(userCommentsCurrentPage - 1)" [disabled]="userCommentsCurrentPage === 1" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button>
                             </li>
-                            @for (page of [].constructor(userCommentsTotalPages); track page; let i = $index) {
+                            @for (page of [].constructor(userCommentsTotalPages); track $index; let i = $index) {
                               <li class="page-item" [class.active]="i + 1 === userCommentsCurrentPage">
                                 <button class="page-link" (click)="changeUserCommentsPage(i + 1)">{{ i + 1 }}</button>
                               </li>

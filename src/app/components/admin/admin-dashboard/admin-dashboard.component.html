@@ -90,7 +90,7 @@
         <table class="tabla">
           <thead><tr><th>Producto</th><th class="num">Ventas</th><th class="num">Ingresos</th></tr></thead>
           <tbody>
-            @for (producto of getTopBarProducts(); track producto) {
+            @for (producto of getTopBarProducts(); track producto.ranking) {
               <tr>
                 <td>{{ producto.nombre }}<small>{{ producto.categoria }}</small></td>
                 <td class="num">{{ producto.ventas }}</td>
@@ -156,7 +156,7 @@
       }
       @if (getActividadRecienteCombinada().length > 0 && getActividadRecienteCombinada()[0]?.tipo !== 'sin_actividad') {
         <ul class="actividad">
-          @for (actividad of getActividadRecienteCombinada(); track actividad) {
+          @for (actividad of getActividadRecienteCombinada(); track $index) {
             <li>
               <span>{{ actividad.descripcion }}</span>
               <small>{{ formatActivityDate(actividad.fecha) }}@if (actividad.monto) {

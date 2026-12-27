@@ -31,7 +31,7 @@
     </div>
     <!-- Estadísticas rápidas -->
     <div class="row mb-4 g-3">
-      @for (stat of getStatsArray(); track stat) {
+      @for (stat of getStatsArray(); track stat.label) {
         <div class="col-lg-3 col-md-6">
           <div class="card stat-card h-100 border-0 shadow" [ngClass]="stat.bgClass">
             <div class="card-body">
@@ -175,7 +175,7 @@
                 <table class="table table-hover mb-0">
                   <thead class="bg-light">
                     <tr>
-                      @for (col of getTableColumns(); track col) {
+                      @for (col of getTableColumns(); track col.name) {
                         <th [width]="col.width">{{ col.name }}</th>
                       }
                     </tr>
@@ -223,7 +223,7 @@
                         <!-- Acciones -->
                         <td>
                           <div class="btn-group btn-group-sm" role="group">
-                            @for (action of getActions(pelicula); track action) {
+                            @for (action of getActions(pelicula); track action.title) {
                               <button
                                 [class]="'btn ' + action.class"
                                 (click)="action.action()"
@@ -541,7 +541,7 @@
                     <div class="mt-2">
                       <small class="text-muted"><strong>Ejemplos:</strong></small>
                       <div class="d-flex flex-wrap gap-2 mt-1">
-                        @for (ejemplo of getPosterExamples(); track ejemplo) {
+                        @for (ejemplo of getPosterExamples(); track ejemplo.url) {
                           <button
                             type="button"
                             class="btn btn-outline-secondary btn-sm"

@@ -5,7 +5,7 @@
     <div class="resumen">
       <div>
         <p class="nota-media">{{ estadisticas.puntuacion_promedio || 0 }}</p>
-        <p class="estrellas" aria-hidden="true">@for (star of getStars(estadisticas.puntuacion_promedio || 0); track star) {
+        <p class="estrellas" aria-hidden="true">@for (star of getStars(estadisticas.puntuacion_promedio || 0); track $index) {
           <i class="fas fa-star" [class.on]="star.filled"></i>
         }</p>
         <p class="tenue">{{ estadisticas.total_comentarios }} {{ estadisticas.total_comentarios === 1 ? 'reseña' : 'reseñas' }}</p>
@@ -106,7 +106,7 @@
             }</small>
           </div>
           @if (comentario.puntuacion) {
-            <span class="estrellas" role="img" [attr.aria-label]="comentario.puntuacion + ' de 5 estrellas'">@for (star of getStars(comentario.puntuacion); track star) {
+            <span class="estrellas" role="img" [attr.aria-label]="comentario.puntuacion + ' de 5 estrellas'">@for (star of getStars(comentario.puntuacion); track $index) {
               <i class="fas fa-star" [class.on]="star.filled"></i>
             }</span>
           }
@@ -208,7 +208,7 @@
             <i class="fas fa-chevron-left"></i>
           </button>
         </li>
-        @for (page of [].constructor(totalPages); track page; let i = $index) {
+        @for (page of [].constructor(totalPages); track $index; let i = $index) {
           <li
             class="page-item"
             [class.active]="i + 1 === currentPage">
