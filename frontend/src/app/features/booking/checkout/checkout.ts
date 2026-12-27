@@ -126,7 +126,7 @@ export class Checkout implements OnInit {
     this.taxes = t.taxes;
     this.total = t.total;
     // Puntos por dólar según la configuración del sistema
-    this.pointsToEarn = Math.floor(this.total * this.tarifasService.tarifas.puntos_por_dolar);
+    this.pointsToEarn = Math.floor(this.total * this.tarifasService.tarifas.puntosPorDolar);
   }
 
   private loadUserData(): void {
@@ -397,26 +397,24 @@ export class Checkout implements OnInit {
         return {
           ...item,
           //   Formatear asientos correctamente
-          asientos_seleccionados: this.formatSeatsForAPI(item.asientos_seleccionados),
-          funcion_id: item.funcion?.id,
-          tipo_asiento: (item as any).tipo_asiento || 'estandar'
+          asientosSeleccionados: this.formatSeatsForAPI(item.asientosSeleccionados)
         };
       }
       return item;
     });
 
     const paymentData: PaymentData = {
-      nombre_cliente: this.datosCheckout.nombre,
-      email_cliente: this.datosCheckout.email,
-      telefono_cliente: this.datosCheckout.telefono?.trim() || undefined, // vacío no pasa la validación del servidor
-      metodo_pago: this.datosCheckout.metodoPago as 'tarjeta' | 'paypal',
+      nombreCliente: this.datosCheckout.nombre,
+      emailCliente: this.datosCheckout.email,
+      telefonoCliente: this.datosCheckout.telefono?.trim() || undefined, // vacío no pasa la validación del servidor
+      metodoPago: this.datosCheckout.metodoPago as 'tarjeta' | 'paypal',
       cartItems: processedCartItems //   Usar cartItems procesados
     };
 
     if (paypalData) {
       paymentData.paypal = {
-        transaction_id: paypalData.transactionId,
-        payer_id: paypalData.payerId,
+        transactionId: paypalData.transactionId,
+        payerId: paypalData.payerId,
         status: paypalData.paymentStatus
       };
     }

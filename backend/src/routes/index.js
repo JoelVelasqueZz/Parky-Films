@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { getRates } = require('../shared/settings/settings.controller');
 
 //   RUTA: Health check para monitoreo
 router.get('/health', (req, res) => {
@@ -13,29 +14,12 @@ router.get('/health', (req, res) => {
 
 // ==================== RUTAS DE MÓDULOS EXISTENTES ====================
 // Rutas de autenticación
-// Tarifas públicas (impuestos, cargo por servicio, multiplicador VIP, puntos por dólar): el cliente las usa para mostrar precios
-router.get('/config/tarifas', async (req, res) => {
-  try {
-    const a = await require('../shared/settings/settings.service').obtenerAjustes();
-    res.json({
-      success: true,
-      data: {
-        impuesto_porcentaje: a.impuesto_porcentaje,
-        cargo_servicio_porcentaje: a.cargo_servicio_porcentaje,
-        precio_vip_multiplicador: a.precio_vip_multiplicador,
-        puntos_por_dolar: a.puntos_por_dolar,
-        puntos_bienvenida: a.puntos_bienvenida,
-        precio_entrada_base: a.precio_entrada_base
-      }
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, error: 'No se pudieron leer las tarifas' });
-  }
-});
+// Tarifas públicas (impuestos, cargo por servicio, multiplicador VIP, puntos por dólar)
+router.get('/config/tarifas', getRates);
 
 router.use('/auth', require('./auth'));
 
-// Rutas de usuarios 
+// Rutas de usuarios
 router.use('/users', require('./users'));
 
 // Rutas de películas

@@ -48,17 +48,10 @@ export class PointsApi {
       return of({ puntosActuales: 0, totalGanados: 0, totalUsados: 0 });
     }
 
-    return this.http.get<ApiResponse<UserPointsData>>(`${this.API_URL}`).pipe(
-      map((response) => {
-        if (response.success && response.data) {
-          this.userPointsSubject.next(response.data.puntos_actuales || 0);
-          return {
-            puntosActuales: response.data.puntos_actuales || 0,
-            totalGanados: response.data.total_ganados || 0,
-            totalUsados: response.data.total_usados || 0
-          };
-        }
-        return { puntosActuales: 0, totalGanados: 0, totalUsados: 0 };
+    return this.http.get<ApiResponse<UserPointsResponse>>(`${this.API_URL}`).pipe(
+      map(({ data }) => {
+        this.userPointsSubject.next(data.puntosActuales);
+        return data;
       }),
       catchError((error) => {
         console.error('Error al obtener puntos del usuario:', error);
@@ -93,7 +86,7 @@ export class PointsApi {
         params
       })
       .pipe(
-        map((response) => (response.success ? response.data : [])),
+        map((response) => response.data),
         catchError((error) => {
           console.error('Error al obtener historial de puntos:', error);
           return of([]);
@@ -111,13 +104,10 @@ export class PointsApi {
       return of(false);
     }
 
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/welcome`, {}).pipe(
-      map((response) => {
-        if (response.success) {
-          this.loadUserPoints(); // Recargar puntos después de otorgar bienvenida
-          return true;
-        }
-        return false;
+    return this.http.post<ApiResponse<unknown>>(`${this.API_URL}/welcome`, {}).pipe(
+      map(() => {
+        this.loadUserPoints(); // Recargar puntos después de otorgar bienvenida
+        return true;
       }),
       catchError((error) => {
         console.error('Error al otorgar puntos de bienvenida:', error);
@@ -146,16 +136,7 @@ export class PointsApi {
 // ==================== INTERFACES ====================
 
 export interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
   data: T;
-  pagination?: any;
-}
-
-export interface UserPointsData {
-  puntos_actuales: number;
-  total_ganados: number;
-  total_usados: number;
 }
 
 export interface UserPointsResponse {

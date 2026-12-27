@@ -1,6 +1,6 @@
 /** Plano de asientos de una función: se crea según la sala y la cantidad que se ofrece */
 const showtimes = require('./showtimes.repository');
-const { obtenerAjustes } = require('../../shared/settings/settings.service');
+const { getSettings } = require('../../shared/settings/settings.service');
 
 // Tamaño habitual de cada sala
 const SALAS = {
@@ -21,7 +21,11 @@ function getSalaConfiguration(nombreSala, totalAsientos) {
   let mejor = null;
   let menorPuntuacion = Infinity;
   for (let filas = Math.max(4, configBase.baseFilas - 2); filas <= configBase.baseFilas + 3; filas++) {
-    for (let porFila = Math.max(4, configBase.baseAsientosPorFila - 3); porFila <= configBase.baseAsientosPorFila + 4; porFila++) {
+    for (
+      let porFila = Math.max(4, configBase.baseAsientosPorFila - 3);
+      porFila <= configBase.baseAsientosPorFila + 4;
+      porFila++
+    ) {
       if (filas * porFila < totalAsientos) continue;
       // Pesan los asientos que sobran y la distancia a la forma habitual
       const distancia = Math.abs(filas - configBase.baseFilas) + Math.abs(porFila - configBase.baseAsientosPorFila);
@@ -38,7 +42,9 @@ function getSalaConfiguration(nombreSala, totalAsientos) {
   }
 
   // Las últimas filas son VIP: un tercio de la sala, hasta tres
-  const filasVip = Array.from({ length: mejor.filas }, (_, i) => letra(i)).slice(-Math.min(3, Math.ceil(mejor.filas / 3)));
+  const filasVip = Array.from({ length: mejor.filas }, (_, i) => letra(i)).slice(
+    -Math.min(3, Math.ceil(mejor.filas / 3))
+  );
   return { ...mejor, filasVip };
 }
 
@@ -49,7 +55,7 @@ const generateSeats = async (funcionId) => {
   if ((await showtimes.countSeats(funcionId)) > 0) throw new Error('Esta función ya tiene asientos generados');
 
   const configuracion = getSalaConfiguration(funcion.sala, funcion.asientosDisponibles);
-  const { precio_vip_multiplicador: multiplicadorVip } = await obtenerAjustes();
+  const { precioVipMultiplicador: multiplicadorVip } = await getSettings();
   let total = 0;
   let disponibles = 0;
   let vip = 0;

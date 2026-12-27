@@ -52,12 +52,12 @@ export class AdminRewards implements OnInit {
     descripcion: '',
     categoria: 'peliculas',
     tipo: 'descuento',
-    puntos_requeridos: 0,
+    puntosRequeridos: 0,
     valor: 0,
     stock: 0, //  Campo stock agregado
-    limite_por_usuario: 1,
-    validez_dias: 30,
-    imagen_url: '',
+    limitePorUsuario: 1,
+    validezDias: 30,
+    imagenUrl: '',
     disponible: true
   };
 
@@ -284,7 +284,7 @@ export class AdminRewards implements OnInit {
    * Establece una imagen de ejemplo para la recompensa
    */
   setRewardExampleImage(url: string): void {
-    this.rewardForm.imagen_url = url;
+    this.rewardForm.imagenUrl = url;
     this.onImageUrlChange();
   }
 
@@ -315,12 +315,12 @@ export class AdminRewards implements OnInit {
       descripcion: '',
       categoria: 'peliculas',
       tipo: 'descuento',
-      puntos_requeridos: 0,
+      puntosRequeridos: 0,
       valor: 0,
       stock: 0, //   Incluir stock en reset
-      limite_por_usuario: 1,
-      validez_dias: 30,
-      imagen_url: '',
+      limitePorUsuario: 1,
+      validezDias: 30,
+      imagenUrl: '',
       disponible: true
     };
     this.formErrors = {};
@@ -361,8 +361,8 @@ export class AdminRewards implements OnInit {
     }
 
     // Puntos requeridos
-    if (!this.rewardForm.puntos_requeridos || this.rewardForm.puntos_requeridos <= 0) {
-      this.formErrors['puntos_requeridos'] = 'Los puntos requeridos deben ser mayor a 0';
+    if (!this.rewardForm.puntosRequeridos || this.rewardForm.puntosRequeridos <= 0) {
+      this.formErrors['puntosRequeridos'] = 'Los puntos requeridos deben ser mayor a 0';
       isValid = false;
     }
 
@@ -381,14 +381,14 @@ export class AdminRewards implements OnInit {
     }
 
     //  Validación de imagen URL
-    if (!this.rewardForm.imagen_url?.trim()) {
-      this.formErrors['imagen_url'] = 'La URL de la imagen es obligatoria';
+    if (!this.rewardForm.imagenUrl?.trim()) {
+      this.formErrors['imagenUrl'] = 'La URL de la imagen es obligatoria';
       isValid = false;
     } else {
       // Validar formato básico de URL
       const urlPattern = /^(https?:\/\/|assets\/)/;
-      if (!urlPattern.test(this.rewardForm.imagen_url)) {
-        this.formErrors['imagen_url'] = 'Debe ser una URL válida (http/https) o ruta local (assets/)';
+      if (!urlPattern.test(this.rewardForm.imagenUrl)) {
+        this.formErrors['imagenUrl'] = 'Debe ser una URL válida (http/https) o ruta local (assets/)';
         isValid = false;
       }
     }
@@ -448,11 +448,11 @@ export class AdminRewards implements OnInit {
         descripcion: this.rewardForm.descripcion?.trim(),
         categoria: this.rewardForm.categoria,
         tipo: this.rewardForm.tipo,
-        puntos_requeridos: Number(this.rewardForm.puntos_requeridos),
-        imagen_url: this.rewardForm.imagen_url?.trim(),
+        puntosRequeridos: Number(this.rewardForm.puntosRequeridos),
+        imagenUrl: this.rewardForm.imagenUrl?.trim(),
         disponible: this.rewardForm.disponible !== false, // Asegurar boolean
-        limite_por_usuario: Number(this.rewardForm.limite_por_usuario) || 1,
-        validez_dias: Number(this.rewardForm.validez_dias) || 30
+        limitePorUsuario: Number(this.rewardForm.limitePorUsuario) || 1,
+        validezDias: Number(this.rewardForm.validezDias) || 30
       };
 
       //   Manejo inteligente de valor

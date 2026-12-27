@@ -206,15 +206,15 @@
                   </td>
                   <td>
                     <div class="d-flex align-items-center">
-                      @if (reward?.imagen_url) {
+                      @if (reward?.imagenUrl) {
                         <img
-                          [src]="reward.imagen_url"
+                          [src]="reward.imagenUrl"
                           [alt]="reward.nombre"
                           class="rounded me-3"
                           style="width: 50px; height: 50px; object-fit: cover"
                         />
                       }
-                      @if (!reward?.imagen_url) {
+                      @if (!reward?.imagenUrl) {
                         <div
                           class="bg-light rounded me-3 d-flex align-items-center justify-content-center"
                           style="width: 50px; height: 50px"
@@ -255,7 +255,7 @@
                   <td>
                     <span class="fw-bold text-warning">
                       <i class="fas fa-coins me-1"></i>
-                      {{ reward?.puntos_requeridos || 0 }}
+                      {{ reward?.puntosRequeridos || 0 }}
                     </span>
                   </td>
                   <!-- COLUMNA PARA EVITAR ERRORES TYPESCRIPT -->
@@ -442,7 +442,7 @@
 
             <!-- Puntos requeridos -->
             <div class="col-md-4 mb-3">
-              <label for="puntos_requeridos" class="form-label">
+              <label for="puntosRequeridos" class="form-label">
                 Puntos requeridos <span class="text-danger">*</span>
               </label>
               <div class="input-group">
@@ -452,17 +452,17 @@
                 <input
                   type="number"
                   class="form-control"
-                  id="puntos_requeridos"
-                  name="puntos_requeridos"
-                  [(ngModel)]="rewardForm.puntos_requeridos"
-                  [class.is-invalid]="formErrors['puntos_requeridos']"
+                  id="puntosRequeridos"
+                  name="puntosRequeridos"
+                  [(ngModel)]="rewardForm.puntosRequeridos"
+                  [class.is-invalid]="formErrors['puntosRequeridos']"
                   min="1"
                   required
                 />
               </div>
-              @if (formErrors['puntos_requeridos']) {
+              @if (formErrors['puntosRequeridos']) {
                 <div class="invalid-feedback">
-                  {{ formErrors['puntos_requeridos'] }}
+                  {{ formErrors['puntosRequeridos'] }}
                 </div>
               }
             </div>
@@ -572,13 +572,13 @@
 
             <!-- Límite por usuario -->
             <div class="col-md-4 mb-3">
-              <label for="limite_por_usuario" class="form-label">Límite por usuario</label>
+              <label for="limitePorUsuario" class="form-label">Límite por usuario</label>
               <input
                 type="number"
                 class="form-control"
-                id="limite_por_usuario"
-                name="limite_por_usuario"
-                [(ngModel)]="rewardForm.limite_por_usuario"
+                id="limitePorUsuario"
+                name="limitePorUsuario"
+                [(ngModel)]="rewardForm.limitePorUsuario"
                 min="1"
                 value="1"
               />
@@ -589,13 +589,13 @@
           <div class="row">
             <!-- Validez en días -->
             <div class="col-md-6 mb-3">
-              <label for="validez_dias" class="form-label">Validez (días)</label>
+              <label for="validezDias" class="form-label">Validez (días)</label>
               <input
                 type="number"
                 class="form-control"
-                id="validez_dias"
-                name="validez_dias"
-                [(ngModel)]="rewardForm.validez_dias"
+                id="validezDias"
+                name="validezDias"
+                [(ngModel)]="rewardForm.validezDias"
                 min="1"
                 value="30"
               />
@@ -604,36 +604,36 @@
 
             <!-- Campo de imagen URL -->
             <div class="col-md-6 mb-3">
-              <label for="imagen_url" class="form-label fw-semibold">
+              <label for="imagenUrl" class="form-label fw-semibold">
                 <i class="fas fa-image me-1 text-warning"></i>
                 URL de la Imagen *
               </label>
               <input
                 type="url"
                 class="form-control"
-                id="imagen_url"
-                name="imagen_url"
-                [(ngModel)]="rewardForm.imagen_url"
-                [class.is-invalid]="formErrors['imagen_url']"
+                id="imagenUrl"
+                name="imagenUrl"
+                [(ngModel)]="rewardForm.imagenUrl"
+                [class.is-invalid]="formErrors['imagenUrl']"
                 placeholder="https://ejemplo.com/recompensa.jpg"
                 (input)="onImageUrlChange()"
               />
               <small class="form-text text-muted"> URL de la imagen de la recompensa </small>
-              @if (formErrors['imagen_url']) {
+              @if (formErrors['imagenUrl']) {
                 <div class="invalid-feedback">
-                  {{ formErrors['imagen_url'] }}
+                  {{ formErrors['imagenUrl'] }}
                 </div>
               }
             </div>
           </div>
 
           <!-- Vista previa de imagen -->
-          @if (rewardForm.imagen_url?.trim()) {
+          @if (rewardForm.imagenUrl?.trim()) {
             <div class="mb-3">
               <label class="form-label">Vista previa de la imagen</label>
               <div class="border rounded p-2 bg-light text-center">
                 <img
-                  [src]="rewardForm.imagen_url"
+                  [src]="rewardForm.imagenUrl"
                   class="img-fluid rounded"
                   style="max-height: 150px; max-width: 100%; object-fit: cover"
                   [alt]="rewardForm.nombre || 'Vista previa de recompensa'"

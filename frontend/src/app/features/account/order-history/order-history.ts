@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { OrderApi, Order, OrderDetails, OrderStats } from '../../booking/order-api';
 import { AuthSession } from '../../../core/auth/auth-session';
+import { soloDia } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
@@ -219,7 +220,7 @@ export class OrderHistory implements OnInit, OnDestroy {
     // Filtro por método de pago
     if (this.filterPaymentMethod !== 'all') {
       filtered = filtered.filter((order) =>
-        order.metodo_pago.toLowerCase().includes(this.filterPaymentMethod.toLowerCase())
+        order.metodoPago.toLowerCase().includes(this.filterPaymentMethod.toLowerCase())
       );
     }
 
@@ -243,7 +244,7 @@ export class OrderHistory implements OnInit, OnDestroy {
           break;
       }
 
-      filtered = filtered.filter((order) => new Date(order.fecha_creacion) >= startDate);
+      filtered = filtered.filter((order) => new Date(order.fechaCreacion) >= startDate);
     }
 
     return filtered;
@@ -265,6 +266,11 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   formatDate(dateString: string): string {
     return this.orderService.formatDate(dateString);
+  }
+
+  formatShowtimeDate(fecha: string | null): string {
+    if (!fecha) return 'Fecha no disponible';
+    return soloDia(fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   formatCurrency(amount: number): string {
@@ -343,10 +349,10 @@ export class OrderHistory implements OnInit, OnDestroy {
       const csvHeaders = ['Fecha', 'ID Orden', 'Estado', 'Método de Pago', 'Items', 'Subtotal', 'Total'];
 
       const csvData = filteredOrders.map((order) => [
-        this.formatDate(order.fecha_creacion),
+        this.formatDate(order.fechaCreacion),
         order.id.substring(0, 8),
         this.getStatusText(order.estado),
-        order.metodo_pago,
+        order.metodoPago,
         this.getTotalItems(order).toString(),
         order.subtotal.toFixed(2),
         order.total.toFixed(2)
@@ -371,11 +377,11 @@ export class OrderHistory implements OnInit, OnDestroy {
   }
 
   hasMovieItems(order: OrderDetails): boolean {
-    return order.items_peliculas && order.items_peliculas.length > 0;
+    return order.itemsPeliculas && order.itemsPeliculas.length > 0;
   }
 
   hasBarItems(order: OrderDetails): boolean {
-    return order.items_bar && order.items_bar.length > 0;
+    return order.itemsBar && order.itemsBar.length > 0;
   }
 
   // ==================== TRACKBY FUNCTIONS ====================

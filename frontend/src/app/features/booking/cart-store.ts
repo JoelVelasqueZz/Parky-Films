@@ -26,9 +26,9 @@ export class CartStore {
   addToCart(item: any): Observable<boolean> {
     try {
       if (item.tipo === 'pelicula' || (item.pelicula && item.funcion)) {
-        const asientosSeleccionados = item.asientos_seleccionados || [];
-        const asientosInfo = item.asientos_info || [];
-        const precioTotalReal = item.precio_total_real;
+        const asientosSeleccionados = item.asientosSeleccionados || [];
+        const asientosInfo = item.asientosInfo || [];
+        const precioTotalReal = item.precioTotalReal;
 
         return this.addMovieToCartValidated(
           item.pelicula,
@@ -74,7 +74,7 @@ export class CartStore {
           item.tipo === 'pelicula' &&
           item.pelicula?.id === pelicula.id &&
           item.funcion?.id === funcion.id &&
-          JSON.stringify(item.asientos_seleccionados) === JSON.stringify(asientosSeleccionados)
+          JSON.stringify(item.asientosSeleccionados) === JSON.stringify(asientosSeleccionados)
       );
 
       if (existingItem) {
@@ -106,8 +106,8 @@ export class CartStore {
         cantidad: cantidad,
         precio: precioUnitario, //  PRECIO UNITARIO CORRECTO
         subtotal: subtotal, //  SUBTOTAL CORRECTO
-        asientos_seleccionados: asientosSeleccionados || [],
-        asientos_info: asientosInfo || [] //  INFORMACIÓN DETALLADA DE ASIENTOS
+        asientosSeleccionados: asientosSeleccionados || [],
+        asientosInfo: asientosInfo || [] //  INFORMACIÓN DETALLADA DE ASIENTOS
       };
 
       this.cartItems.push(cartItem);
@@ -302,7 +302,7 @@ export class CartStore {
 
   /** Guardado cuando la API todavía nombraba los campos como la base de datos */
   private usaNombresAnteriores(item: CartItem): boolean {
-    return !!item.barProduct && !('esCombo' in item.barProduct);
+    return 'asientos_seleccionados' in item || (!!item.barProduct && !('esCombo' in item.barProduct));
   }
 
   private generateId(): string {
@@ -319,8 +319,8 @@ export interface CartItem {
   // Para películas
   pelicula?: Pelicula;
   funcion?: FuncionCine;
-  asientos_seleccionados?: string[];
-  asientos_info?: any[]; //  INFORMACIÓN DETALLADA DE ASIENTOS
+  asientosSeleccionados?: string[];
+  asientosInfo?: any[]; //  INFORMACIÓN DETALLADA DE ASIENTOS
 
   // Para productos del bar
   barProduct?: ProductoBar;

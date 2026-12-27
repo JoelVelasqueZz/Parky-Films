@@ -108,8 +108,8 @@
               @if (shouldShowValue(reward)) {
                 Valor {{ getRewardValue(reward) }}.
               }
-              @if (reward.validez_dias) {
-                Válido {{ reward.validez_dias }} días.
+              @if (reward.validezDias) {
+                Válido {{ reward.validezDias }} días.
               }
             </p>
             <div class="premio-pie">
@@ -134,7 +134,7 @@
                 >
                   <i [style.width.%]="getProgressToReward(reward)"></i>
                 </div>
-                <p class="falta">Te faltan {{ reward.puntos_requeridos - userPoints }} puntos</p>
+                <p class="falta">Te faltan {{ reward.puntosRequeridos - userPoints }} puntos</p>
               }
             </div>
           </article>
@@ -165,7 +165,7 @@
         @for (canje of activeRedemptions; track canje) {
           <article class="cupon boleto">
             <h2>{{ canje.recompensa.nombre }}</h2>
-            <p>Vence el {{ formatDate(canje.fecha_vencimiento) }}</p>
+            <p>Vence el {{ formatDate(canje.fechaVencimiento) }}</p>
             <div class="cupon-talon">
               <code>{{ canje.codigo }}</code>
               <button class="btn btn-dark" (click)="copyRedemptionCode(canje.codigo)">Copiar código</button>
@@ -185,9 +185,9 @@
             <div class="fila-c-cuerpo">
               <h3 class="fila-c-titulo">{{ canje.recompensa.nombre }}</h3>
               <p class="fila-c-meta">
-                Canjeado el {{ formatDate(canje.fecha_canje) }}.
-                {{ isExpired(canje.fecha_vencimiento) ? 'Venció' : 'Vence' }} el
-                {{ formatDate(canje.fecha_vencimiento) }}.
+                Canjeado el {{ formatDate(canje.fechaCanje) }}.
+                {{ isExpired(canje.fechaVencimiento) ? 'Venció' : 'Vence' }} el
+                {{ formatDate(canje.fechaVencimiento) }}.
               </p>
             </div>
             <div class="fila-c-fin">
@@ -234,17 +234,17 @@
             </div>
             <div>
               <dt>Cuesta</dt>
-              <dd>{{ selectedReward.puntos_requeridos | number }} puntos</dd>
+              <dd>{{ selectedReward.puntosRequeridos | number }} puntos</dd>
             </div>
             @if (canAffordReward(selectedReward)) {
               <div class="queda">
                 <dt>Te quedan</dt>
-                <dd>{{ userPoints - selectedReward.puntos_requeridos | number }} puntos</dd>
+                <dd>{{ userPoints - selectedReward.puntosRequeridos | number }} puntos</dd>
               </div>
             }
           </dl>
-          @if (selectedReward.validez_dias) {
-            <p class="premio-dato">Tendrás {{ selectedReward.validez_dias }} días para usarlo.</p>
+          @if (selectedReward.validezDias) {
+            <p class="premio-dato">Tendrás {{ selectedReward.validezDias }} días para usarlo.</p>
           }
         </div>
         <div class="modal-footer">
@@ -255,7 +255,7 @@
             [disabled]="isRedeemButtonDisabled(selectedReward)"
             (click)="confirmRedeem()"
           >
-            {{ canjeando ? 'Canjeando…' : 'Canjear por ' + selectedReward.puntos_requeridos + ' puntos' }}
+            {{ canjeando ? 'Canjeando…' : 'Canjear por ' + selectedReward.puntosRequeridos + ' puntos' }}
           </button>
         </div>
       </div>

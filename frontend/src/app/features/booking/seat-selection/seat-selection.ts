@@ -266,15 +266,15 @@ export class SeatSelection implements OnInit {
       },
       cantidad: this.selectedSeats.length,
       //  INFORMACIÓN DETALLADA DE ASIENTOS
-      asientos_seleccionados: this.selectedSeats.map((s) => s.seatId),
-      asientos_info: this.selectedSeats.map((s) => ({
+      asientosSeleccionados: this.selectedSeats.map((s) => s.seatId),
+      asientosInfo: this.selectedSeats.map((s) => ({
         id: s.id,
-        seat_id: s.seatId,
+        seatId: s.seatId,
         precio: s.precio,
-        es_vip: s.esVip
+        esVip: s.esVip
       })),
       //  PRECIO TOTAL REAL
-      precio_total_real: totalPrecio
+      precioTotalReal: totalPrecio
     };
 
     this.cartService.addToCart(itemParaCarrito).subscribe({

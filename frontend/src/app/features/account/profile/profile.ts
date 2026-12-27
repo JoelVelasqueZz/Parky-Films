@@ -395,8 +395,8 @@ export class Profile implements OnInit {
   getPointsConfig() {
     const t = this.tarifasService.tarifas;
     return {
-      puntosPorDolar: t.puntos_por_dolar,
-      puntosBienvenida: t.puntos_bienvenida
+      puntosPorDolar: t.puntosPorDolar,
+      puntosBienvenida: t.puntosBienvenida
     };
   }
 

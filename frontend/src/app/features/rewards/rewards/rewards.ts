@@ -144,11 +144,11 @@ export class Rewards implements OnInit, OnDestroy {
       const processed: Reward = {
         ...reward,
         //   Convertir valores string a number donde sea necesario
-        puntos_requeridos: this.ensureNumber(reward.puntos_requeridos),
+        puntosRequeridos: this.ensureNumber(reward.puntosRequeridos),
         valor: this.ensureNumber(reward.valor),
         stock: reward.stock !== null ? this.ensureNumber(reward.stock) : null,
-        limite_por_usuario: this.ensureNumber(reward.limite_por_usuario, 1),
-        validez_dias: this.ensureNumber(reward.validez_dias, 30),
+        limitePorUsuario: this.ensureNumber(reward.limitePorUsuario, 1),
+        validezDias: this.ensureNumber(reward.validezDias, 30),
         disponible: Boolean(reward.disponible)
       };
 
@@ -193,7 +193,7 @@ export class Rewards implements OnInit, OnDestroy {
       this.rewardsService.getUserRedemptions().subscribe({
         next: (redemptions) => {
           this.userRedemptions = redemptions;
-          this.activeRedemptions = redemptions.filter((r) => !r.usado && !this.isExpired(r.fecha_vencimiento));
+          this.activeRedemptions = redemptions.filter((r) => !r.usado && !this.isExpired(r.fechaVencimiento));
         },
         error: (error) => {
           console.error('Error cargando canjes:', error);
@@ -223,7 +223,7 @@ export class Rewards implements OnInit, OnDestroy {
 
     // Filtro por asequibles
     if (this.showOnlyAffordable) {
-      filtered = filtered.filter((reward) => reward.puntos_requeridos <= this.userPoints);
+      filtered = filtered.filter((reward) => reward.puntosRequeridos <= this.userPoints);
     }
 
     // Solo mostrar recompensas disponibles
@@ -232,10 +232,10 @@ export class Rewards implements OnInit, OnDestroy {
     // Ordenamiento
     switch (this.sortBy) {
       case 'puntos-asc':
-        filtered.sort((a, b) => a.puntos_requeridos - b.puntos_requeridos);
+        filtered.sort((a, b) => a.puntosRequeridos - b.puntosRequeridos);
         break;
       case 'puntos-desc':
-        filtered.sort((a, b) => b.puntos_requeridos - a.puntos_requeridos);
+        filtered.sort((a, b) => b.puntosRequeridos - a.puntosRequeridos);
         break;
       case 'nombre':
         filtered.sort((a, b) => a.nombre.localeCompare(b.nombre));
@@ -276,7 +276,7 @@ export class Rewards implements OnInit, OnDestroy {
   // ==================== GESTIÓN DE RECOMPENSAS ====================
 
   canAffordReward(reward: Reward): boolean {
-    return this.userPoints >= reward.puntos_requeridos;
+    return this.userPoints >= reward.puntosRequeridos;
   }
 
   openRewardModal(reward: Reward): void {
@@ -292,7 +292,7 @@ export class Rewards implements OnInit, OnDestroy {
     if (!this.selectedReward) return;
 
     const confirmation = confirm(
-      `¿Estás seguro de canjear "${this.selectedReward.nombre}" por ${this.selectedReward.puntos_requeridos} puntos?\n\n` +
+      `¿Estás seguro de canjear "${this.selectedReward.nombre}" por ${this.selectedReward.puntosRequeridos} puntos?\n\n` +
         `Esta acción no se puede deshacer.`
     );
 
@@ -433,7 +433,7 @@ export class Rewards implements OnInit, OnDestroy {
 
   getRedeemButtonText(reward: Reward): string {
     if (!this.canAffordReward(reward)) {
-      const missing = reward.puntos_requeridos - this.userPoints;
+      const missing = reward.puntosRequeridos - this.userPoints;
       return `Faltan ${missing} puntos`;
     }
 
@@ -441,7 +441,7 @@ export class Rewards implements OnInit, OnDestroy {
       return 'Agotado';
     }
 
-    return `Canjear por ${reward.puntos_requeridos} puntos`;
+    return `Canjear por ${reward.puntosRequeridos} puntos`;
   }
 
   isRedeemButtonDisabled(reward: Reward): boolean {
@@ -454,8 +454,8 @@ export class Rewards implements OnInit, OnDestroy {
   }
 
   getProgressToReward(reward: Reward): number {
-    if (this.userPoints >= reward.puntos_requeridos) return 100;
-    return Math.round((this.userPoints / reward.puntos_requeridos) * 100);
+    if (this.userPoints >= reward.puntosRequeridos) return 100;
+    return Math.round((this.userPoints / reward.puntosRequeridos) * 100);
   }
 
   // ==================== FILTROS AUXILIARES ====================
@@ -476,7 +476,7 @@ export class Rewards implements OnInit, OnDestroy {
   }
 
   isActive(canje: RedemptionCode): boolean {
-    return !canje.usado && !this.isExpired(canje.fecha_vencimiento);
+    return !canje.usado && !this.isExpired(canje.fechaVencimiento);
   }
 
   isUsed(canje: RedemptionCode): boolean {
@@ -568,7 +568,7 @@ export class Rewards implements OnInit, OnDestroy {
     if (reward.stock !== null && reward.stock !== undefined && reward.stock <= 0) {
       return 'Agotado';
     }
-    return `${reward.puntos_requeridos} puntos`;
+    return `${reward.puntosRequeridos} puntos`;
   }
 
   /**
@@ -591,8 +591,8 @@ export class Rewards implements OnInit, OnDestroy {
   }
   getRewardImageUrl(reward: Reward): string {
     // Si tiene imagen específica, intentar usarla
-    if (reward.imagen_url && reward.imagen_url.trim()) {
-      return reward.imagen_url;
+    if (reward.imagenUrl && reward.imagenUrl.trim()) {
+      return reward.imagenUrl;
     }
 
     // Si tiene imagen pero sin _url, usar esa

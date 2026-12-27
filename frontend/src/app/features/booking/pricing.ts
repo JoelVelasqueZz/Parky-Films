@@ -3,12 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
 export interface Tarifas {
-  impuesto_porcentaje: number;
-  cargo_servicio_porcentaje: number;
-  precio_vip_multiplicador: number;
-  puntos_por_dolar: number;
-  puntos_bienvenida: number;
-  precio_entrada_base: number;
+  impuestoPorcentaje: number;
+  cargoServicioPorcentaje: number;
+  precioVipMultiplicador: number;
+  puntosPorDolar: number;
+  puntosBienvenida: number;
+  precioEntradaBase: number;
 }
 
 export interface TotalesCalculados {
@@ -25,12 +25,12 @@ export interface TotalesCalculados {
 @Injectable({ providedIn: 'root' })
 export class Pricing {
   private _tarifas: Tarifas = {
-    impuesto_porcentaje: 8,
-    cargo_servicio_porcentaje: 5,
-    precio_vip_multiplicador: 1.5,
-    puntos_por_dolar: 1,
-    puntos_bienvenida: 50,
-    precio_entrada_base: 8.5
+    impuestoPorcentaje: 8,
+    cargoServicioPorcentaje: 5,
+    precioVipMultiplicador: 1.5,
+    puntosPorDolar: 1,
+    puntosBienvenida: 50,
+    precioEntradaBase: 8.5
   };
 
   constructor(private http: HttpClient) {
@@ -42,9 +42,9 @@ export class Pricing {
   }
 
   refrescar(): void {
-    this.http.get<{ success: boolean; data: Tarifas }>(`${environment.apiUrl}/config/tarifas`).subscribe({
+    this.http.get<{ data: Tarifas }>(`${environment.apiUrl}/config/tarifas`).subscribe({
       next: (r) => {
-        if (r?.success && r.data) this._tarifas = { ...this._tarifas, ...r.data };
+        if (r?.data) this._tarifas = { ...this._tarifas, ...r.data };
       },
       error: () => {
         /* se conservan los valores por defecto */
@@ -53,11 +53,11 @@ export class Pricing {
   }
 
   cargoServicio(subtotal: number): number {
-    return subtotal * (this._tarifas.cargo_servicio_porcentaje / 100);
+    return subtotal * (this._tarifas.cargoServicioPorcentaje / 100);
   }
 
   impuestos(subtotal: number): number {
-    return (subtotal + this.cargoServicio(subtotal)) * (this._tarifas.impuesto_porcentaje / 100);
+    return (subtotal + this.cargoServicio(subtotal)) * (this._tarifas.impuestoPorcentaje / 100);
   }
 
   calcular(subtotal: number): TotalesCalculados {
@@ -68,6 +68,6 @@ export class Pricing {
   }
 
   precioVip(precioBase: number): number {
-    return Math.round(precioBase * this._tarifas.precio_vip_multiplicador * 100) / 100;
+    return Math.round(precioBase * this._tarifas.precioVipMultiplicador * 100) / 100;
   }
 }

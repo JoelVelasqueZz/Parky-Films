@@ -13,15 +13,15 @@ export interface Reward {
   descripcion: string;
   categoria: 'peliculas' | 'bar' | 'especial' | 'descuentos';
   tipo: 'descuento' | 'producto' | 'paquete' | 'experiencia' | 'codigo' | 'bonus';
-  puntos_requeridos: number;
+  puntosRequeridos: number;
   valor?: number;
   stock?: number | null;
-  limite_por_usuario?: number;
-  validez_dias?: number;
-  imagen_url?: string;
+  limitePorUsuario?: number;
+  validezDias?: number;
+  imagenUrl?: string;
   disponible: boolean;
-  fecha_creacion?: string;
-  fecha_actualizacion?: string;
+  fechaCreacion?: string;
+  fechaActualizacion?: string;
 }
 
 export interface RewardsStats {
@@ -35,18 +35,15 @@ export interface RedemptionCode {
   id: number;
   codigo: string;
   recompensa: Reward;
-  usuario_id: number;
-  fecha_canje: string;
-  fecha_vencimiento: string;
+  usuarioId: number;
+  fechaCanje: string;
+  fechaVencimiento: string;
   usado: boolean;
-  fecha_uso?: string;
+  fechaUso?: string;
 }
 
 export interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
   data: T;
-  pagination?: any;
 }
 
 @Injectable({
@@ -84,45 +81,18 @@ export class RewardApi {
    *   Obtener todas las recompensas
    */
   getAllRewards(): Observable<Reward[]> {
-    return this.http.get<any>(this.API_URL).pipe(
-      map((response) => {
-        //  MANEJO INTELIGENTE DE RESPUESTA
-        let rewards: Reward[] = [];
-
-        if (Array.isArray(response)) {
-          rewards = response;
-        } else if (response && response.data && Array.isArray(response.data)) {
-          rewards = response.data;
-        } else {
-          console.warn('Formato de respuesta inesperado:', response);
-          rewards = [];
-        }
-
-        //  PROCESAR CADA RECOMPENSA
-        const processedRewards = rewards.map((reward) => ({
+    return this.http.get<ApiResponse<Reward[]>>(this.API_URL).pipe(
+      map(({ data }) =>
+        data.map((reward) => ({
           ...reward,
-          // Normalizar tipos numéricos
-          puntos_requeridos: Number(reward.puntos_requeridos) || 0,
-          valor: Number(reward.valor) || 0,
-          stock: reward.stock !== null ? Number(reward.stock) : null,
-          limite_por_usuario: Number(reward.limite_por_usuario) || 1,
-          validez_dias: Number(reward.validez_dias) || 30,
-          disponible: Boolean(reward.disponible),
-          //  MAPEAR IMAGEN
-          imagen_url: reward.imagen_url !== null && reward.imagen_url !== undefined ? reward.imagen_url : undefined
-        }));
-
-        return processedRewards;
-      }),
+          valor: reward.valor ?? 0,
+          limitePorUsuario: reward.limitePorUsuario || 1,
+          validezDias: reward.validezDias || 30,
+          imagenUrl: reward.imagenUrl ?? undefined
+        }))
+      ),
       catchError((error) => {
         console.error('Error al obtener recompensas:', error);
-        console.error('URL que falló:', this.API_URL);
-
-        //  LOG DE DIAGNÓSTICO
-        if (error.status === 0) {
-          console.error('CONEXIÓN RECHAZADA - Verificar backend y CORS');
-        }
-
         return of([]);
       })
     );
@@ -134,21 +104,8 @@ export class RewardApi {
   getCategories(): Observable<string[]> {
     const url = `${this.API_URL}/categories`;
 
-    return this.http.get<any>(url).pipe(
-      map((response) => {
-        //  MANEJO INTELIGENTE
-        let categories: string[] = [];
-
-        if (Array.isArray(response)) {
-          categories = response;
-        } else if (response && response.data && Array.isArray(response.data)) {
-          categories = response.data;
-        } else {
-          categories = ['peliculas', 'bar', 'especial', 'descuentos'];
-        }
-
-        return categories;
-      }),
+    return this.http.get<ApiResponse<string[]>>(url).pipe(
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error al obtener categorías:', error);
         return of(['peliculas', 'bar', 'especial', 'descuentos']);
@@ -160,22 +117,11 @@ export class RewardApi {
    *   Obtener canjes del usuario
    */
   getUserRedemptions(incluirUsados = true): Observable<RedemptionCode[]> {
-    const params = { incluir_usados: incluirUsados.toString() };
+    const params = { incluirUsados: incluirUsados.toString() };
     const url = `${this.API_URL}/my/redemptions`;
 
-    return this.http.get<any>(url, { params }).pipe(
-      map((response) => {
-        //  MANEJO INTELIGENTE
-        let redemptions: RedemptionCode[] = [];
-
-        if (Array.isArray(response)) {
-          redemptions = response;
-        } else if (response && response.data && Array.isArray(response.data)) {
-          redemptions = response.data;
-        }
-
-        return redemptions;
-      }),
+    return this.http.get<ApiResponse<RedemptionCode[]>>(url, { params }).pipe(
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error al obtener canjes:', error);
         return of([]);
@@ -189,15 +135,8 @@ export class RewardApi {
   redeemReward(rewardId: number): Observable<{ success: boolean; codigo?: string; message: string }> {
     const url = `${this.API_URL}/redeem/${rewardId}`;
 
-    return this.http.post<any>(url, {}).pipe(
-      map((response) => {
-        return {
-          success: response.success || false,
-          codigo: response.codigo || response.data?.codigo_canje || response.data?.codigo,
-          message:
-            response.message || (response.success ? 'Recompensa canjeada exitosamente' : 'Error al canjear recompensa')
-        };
-      }),
+    return this.http.post<ApiResponse<{ codigoCanje: string }>>(url, {}).pipe(
+      map(({ data }) => ({ success: true, codigo: data.codigoCanje, message: '¡Recompensa canjeada exitosamente!' })),
       catchError((error) => {
         console.error('Error al canjear recompensa:', error);
         return of({
@@ -213,10 +152,7 @@ export class RewardApi {
    */
   markCodeAsUsed(codigo: string): Observable<{ success: boolean; message: string }> {
     return this.http.patch<ApiResponse<any>>(`${this.API_URL}/use/${codigo}`, {}).pipe(
-      map((response) => ({
-        success: response.success,
-        message: response.message || (response.success ? 'Código marcado como usado' : 'Error al usar código')
-      })),
+      map(() => ({ success: true, message: 'Código marcado como utilizado' })),
       catchError((error) => {
         console.error('Error al marcar código como usado:', error);
         return of({
@@ -236,7 +172,7 @@ export class RewardApi {
     }
 
     return this.http.post<ApiResponse<any>>(this.API_URL, rewardData).pipe(
-      map((response) => response.success),
+      map(() => true),
       catchError((error) => {
         console.error('Error al crear recompensa:', error);
         return of(false);
@@ -251,7 +187,7 @@ export class RewardApi {
     }
 
     return this.http.put<ApiResponse<any>>(`${this.API_URL}/${id}`, rewardData).pipe(
-      map((response) => response.success),
+      map(() => true),
       catchError((error) => {
         console.error('Error al actualizar recompensa:', error);
         return of(false);
@@ -266,7 +202,7 @@ export class RewardApi {
     }
 
     return this.http.delete<ApiResponse<any>>(`${this.API_URL}/${id}`).pipe(
-      map((response) => response.success),
+      map(() => true),
       catchError((error) => {
         console.error('Error al eliminar recompensa:', error);
         return of(false);
@@ -276,7 +212,7 @@ export class RewardApi {
 
   getRewardsStats(): Observable<RewardsStats> {
     return this.http.get<ApiResponse<RewardsStats>>(`${this.API_URL}/admin/stats`).pipe(
-      map((response) => (response.success ? response.data : this.getDefaultStats())),
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error al obtener estadísticas:', error);
         return of(this.getDefaultStats());

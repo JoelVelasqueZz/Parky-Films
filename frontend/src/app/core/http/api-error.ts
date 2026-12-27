@@ -10,8 +10,8 @@ export interface ApiErrorBody {
 
 export const apiError = (error: unknown): Partial<ApiErrorBody> => (error as HttpErrorResponse)?.error ?? {};
 
-/** El motivo que da el servidor, o el texto de respaldo */
+/** El motivo que da el servidor, o el texto de respaldo. Ante un fallo interno, el de respaldo dice más */
 export const errorMessage = (error: unknown, fallback: string): string => {
   const body = apiError(error);
-  return body.message || body.error || fallback;
+  return body.code === 'INTERNAL_ERROR' ? fallback : body.message || body.error || fallback;
 };

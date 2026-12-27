@@ -95,9 +95,9 @@
                   }}</span>
                 </h2>
                 <p class="fila-c-meta">
-                  {{ formatDate(order.fecha_creacion) }}, {{ getTotalItems(order) }} producto{{
+                  {{ formatDate(order.fechaCreacion) }}, {{ getTotalItems(order) }} producto{{
                     getTotalItems(order) === 1 ? '' : 's'
-                  }}, pagado con {{ order.metodo_pago }}
+                  }}, pagado con {{ order.metodoPago }}
                 </p>
               </div>
               <div class="fila-c-fin">
@@ -153,7 +153,7 @@
                 </div>
                 <div>
                   <dt>Fecha</dt>
-                  <dd>{{ formatDate(selectedOrder.fecha_creacion) }}</dd>
+                  <dd>{{ formatDate(selectedOrder.fechaCreacion) }}</dd>
                 </div>
                 <div>
                   <dt>Estado</dt>
@@ -165,15 +165,15 @@
                 </div>
                 <div>
                   <dt>Pago</dt>
-                  <dd>{{ selectedOrder.metodo_pago }}</dd>
+                  <dd>{{ selectedOrder.metodoPago }}</dd>
                 </div>
                 <div>
                   <dt>Cliente</dt>
-                  <dd>{{ selectedOrder.nombre_cliente }}</dd>
+                  <dd>{{ selectedOrder.nombreCliente }}</dd>
                 </div>
                 <div>
                   <dt>Correo</dt>
-                  <dd>{{ selectedOrder.email_cliente }}</dd>
+                  <dd>{{ selectedOrder.emailCliente }}</dd>
                 </div>
               </dl>
               @if (hasMovieItems(selectedOrder)) {
@@ -191,12 +191,13 @@
                         </tr>
                       </thead>
                       <tbody>
-                        @for (item of selectedOrder.items_peliculas; track item) {
+                        @for (item of selectedOrder.itemsPeliculas; track item) {
                           <tr>
                             <td>{{ item.peliculaTitulo }}</td>
                             <td>
                               {{ item.funcionSala }}<br /><small class="text-muted"
-                                >{{ item.funcionFecha }}, {{ item.funcionHora }}</small
+                                >{{ formatShowtimeDate(item.funcionFecha) }},
+                                {{ item.funcionHora || 'Hora no disponible' }}</small
                               >
                             </td>
                             <td>{{ item.cantidad }}</td>
@@ -223,7 +224,7 @@
                         </tr>
                       </thead>
                       <tbody>
-                        @for (item of selectedOrder.items_bar; track item) {
+                        @for (item of selectedOrder.itemsBar; track item) {
                           <tr>
                             <td>
                               {{ item.productoNombre }}<br /><small class="text-muted">{{
@@ -245,7 +246,7 @@
                   <span>Subtotal</span><span>{{ formatCurrency(selectedOrder.subtotal) }}</span>
                 </div>
                 <div>
-                  <span>Cargo por servicio</span><span>{{ formatCurrency(selectedOrder.cargo_servicio) }}</span>
+                  <span>Cargo por servicio</span><span>{{ formatCurrency(selectedOrder.cargoServicio) }}</span>
                 </div>
                 <div>
                   <span>Impuestos</span><span>{{ formatCurrency(selectedOrder.impuestos) }}</span>

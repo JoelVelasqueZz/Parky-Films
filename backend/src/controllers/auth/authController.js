@@ -1,6 +1,6 @@
 const User = require('../../models/User');
 const Sesion = require('../../models/Sesion');
-const Points = require('../../modules/points/points.service');
+const points = require('../../modules/points/points.service');
 const { errorDeContrasena } = require('../../utils/password');
 const { esCorreo, esTexto } = require('../../shared/middleware/validators');
 
@@ -63,11 +63,12 @@ const register = async (req, res) => {
 
     // Generar avatar automático
     const nombreLimpio = nombre.trim();
-    const iniciales = nombreLimpio.split(' ')
-      .map(palabra => palabra.charAt(0).toUpperCase())
+    const iniciales = nombreLimpio
+      .split(' ')
+      .map((palabra) => palabra.charAt(0).toUpperCase())
       .join('')
       .substring(0, 2);
-    
+
     const colores = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4', 'FFC107', '795548'];
     const colorAleatorio = colores[Math.floor(Math.random() * colores.length)];
     const avatar = `https://ui-avatars.com/api/?name=${iniciales}&background=${colorAleatorio}&color=fff&size=128&bold=true`;
@@ -83,7 +84,7 @@ const register = async (req, res) => {
 
     // Puntos de bienvenida (valor configurable). Si falla, el registro igual se completa.
     try {
-      await new Points().giveWelcomePoints(newUser.id);
+      await points.giveWelcomePoints(newUser.id);
     } catch (errorPuntos) {
       console.error('No se pudieron otorgar los puntos de bienvenida:', errorPuntos.message);
     }
@@ -98,7 +99,6 @@ const register = async (req, res) => {
         token
       }
     });
-
   } catch (error) {
     // Dos registros a la vez con el mismo correo
     if (error.code === '23505') {
@@ -128,8 +128,10 @@ const login = async (req, res) => {
     // Se verifica la contraseña aunque no haya cuenta: el tiempo de respuesta no revela si el correo existe
     const user = await User.findByEmail(String(email));
     const isValidPassword = await User.verifyPassword(password, user?.password_hash);
-    const token = user && isValidPassword &&
-      await Sesion.abrir(user.id, { recordar: req.body.recordar === true, passwordHash: user.password_hash });
+    const token =
+      user &&
+      isValidPassword &&
+      (await Sesion.abrir(user.id, { recordar: req.body.recordar === true, passwordHash: user.password_hash }));
     if (!token) {
       return res.status(401).json({
         success: false,
@@ -145,7 +147,6 @@ const login = async (req, res) => {
         token
       }
     });
-
   } catch (error) {
     console.error('Error en login:', error);
     res.status(500).json({
@@ -237,7 +238,10 @@ const changePassword = async (req, res) => {
     }
 
     // Cierra las demás sesiones; esta sigue abierta
-    const cambiada = await User.updatePassword(user.id, newPassword, { passwordHash: user.password_hash, sesionActual: req.sesionId });
+    const cambiada = await User.updatePassword(user.id, newPassword, {
+      passwordHash: user.password_hash,
+      sesionActual: req.sesionId
+    });
     if (!cambiada) {
       return res.status(401).json({ success: false, error: 'Contraseña actual incorrecta' });
     }
@@ -246,7 +250,6 @@ const changePassword = async (req, res) => {
       success: true,
       message: 'Contraseña actualizada. Cerramos tus otras sesiones.'
     });
-
   } catch (error) {
     console.error('Error al cambiar contraseña:', error);
     res.status(500).json({

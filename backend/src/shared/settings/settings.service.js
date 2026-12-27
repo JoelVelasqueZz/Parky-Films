@@ -1,8 +1,12 @@
-// Ajustes numéricos del sistema (tabla configuracion_sistema), con valores por defecto.
-// El panel de administración los cambia y todo el backend los lee desde aquí.
-const { query } = require('../db');
+/**
+ * Ajustes de tarifas y puntos que el administrador cambia desde el panel.
+ * Se leen de la base con una caché corta para no consultarla en cada cálculo.
+ */
+const repository = require('./settings.repository');
+const { camelCase } = require('../db');
 
-const DEFECTOS = {
+// Las claves son las de la tabla configuracion_sistema; quien los lee los recibe en camelCase
+const DEFAULTS = {
   puntos_por_dolar: 1,
   puntos_bienvenida: 50,
   precio_entrada_base: 8.5,
@@ -11,52 +15,48 @@ const DEFECTOS = {
   cargo_servicio_porcentaje: 5
 };
 
-const VIGENCIA_MS = 15000;
+const CACHE_MS = 15000;
 let cache = null;
-let cacheHasta = 0;
+let cacheUntil = 0;
 
-async function obtenerAjustes() {
-  if (cache && Date.now() < cacheHasta) return cache;
+const getSettings = async () => {
+  if (cache && Date.now() < cacheUntil) return cache;
 
-  const ajustes = { ...DEFECTOS };
+  const values = { ...DEFAULTS };
   try {
-    const { rows } = await query(
-      "SELECT clave, valor FROM configuracion_sistema WHERE tipo = 'number' AND clave = ANY($1)",
-      [Object.keys(DEFECTOS)]
-    );
-    for (const { clave, valor } of rows) {
-      const numero = parseFloat(valor);
-      // Cero es un valor válido (por ejemplo, impuesto 0%); solo se descartan los datos inválidos
-      if (Number.isFinite(numero) && numero >= 0) ajustes[clave] = numero;
+    for (const { clave, valor } of await repository.findNumbers(Object.keys(DEFAULTS))) {
+      const number = parseFloat(valor);
+      if (Number.isFinite(number) && number >= 0) values[clave] = number;
     }
   } catch (error) {
     console.error('No se pudieron leer los ajustes, se usan los valores por defecto:', error.message);
-    return ajustes;
+    return camelCase(values);
   }
 
-  cache = ajustes;
-  cacheHasta = Date.now() + VIGENCIA_MS;
-  return ajustes;
-}
+  cache = camelCase(values);
+  cacheUntil = Date.now() + CACHE_MS;
+  return cache;
+};
 
-// Se llama al guardar un cambio de configuración para que se aplique de inmediato
-function invalidarAjustes() {
+/** Olvida la caché para que los cambios del administrador apliquen al momento */
+const clearSettingsCache = () => {
   cache = null;
-  cacheHasta = 0;
-}
+  cacheUntil = 0;
+};
 
-// Subtotal -> cargo por servicio, impuestos y total, con los porcentajes configurados
-async function calcularTotales(subtotal) {
-  const a = await obtenerAjustes();
-  const cargo = subtotal * (a.cargo_servicio_porcentaje / 100);
-  const impuestos = (subtotal + cargo) * (a.impuesto_porcentaje / 100);
-  const redondear = (n) => Math.round(n * 100) / 100;
+const toCents = (amount) => Math.round(amount * 100) / 100;
+
+/** Total de una compra: el cargo por servicio va sobre el subtotal y el impuesto sobre ambos */
+const calculateTotals = async (subtotal) => {
+  const settings = await getSettings();
+  const serviceFee = subtotal * (settings.cargoServicioPorcentaje / 100);
+  const taxes = (subtotal + serviceFee) * (settings.impuestoPorcentaje / 100);
   return {
-    subtotal: redondear(subtotal),
-    cargoServicio: redondear(cargo),
-    impuestos: redondear(impuestos),
-    total: redondear(subtotal + cargo + impuestos)
+    subtotal: toCents(subtotal),
+    serviceFee: toCents(serviceFee),
+    taxes: toCents(taxes),
+    total: toCents(subtotal + serviceFee + taxes)
   };
-}
+};
 
-module.exports = { obtenerAjustes, invalidarAjustes, calcularTotales, DEFECTOS };
+module.exports = { getSettings, clearSettingsCache, calculateTotals };

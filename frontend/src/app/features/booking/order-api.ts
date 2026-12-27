@@ -23,20 +23,7 @@ export class OrderApi {
     const payload = { cartItems: this.formatCartItemsForAPI(cartItems) };
 
     return this.http.post<ApiResponse<CheckoutData>>(`${this.API_URL}/checkout/initialize`, payload).pipe(
-      map((response) => {
-        if (response.success) {
-          return {
-            success: true,
-            data: response.data,
-            message: 'Checkout inicializado'
-          };
-        }
-        return {
-          success: false,
-          data: null,
-          message: response.message || 'Error al inicializar checkout'
-        };
-      }),
+      map(({ data }) => ({ success: true, data, message: 'Checkout inicializado' })),
       catchError((error) => {
         console.error('Error al inicializar checkout:', error);
         return of({
@@ -55,11 +42,11 @@ export class OrderApi {
     const payload = { cartItems: this.formatCartItemsForAPI(cartItems) };
 
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/validate`, payload).pipe(
-      map((response) => ({
-        success: response.success,
-        available: response.data?.available || false,
-        items: response.data?.items || [],
-        errors: response.data?.errors || []
+      map(({ data }) => ({
+        success: data.available,
+        available: data.available,
+        items: data.items,
+        errors: data.errors
       })),
       catchError((error) => {
         console.error('Error al validar disponibilidad:', error);
@@ -80,24 +67,13 @@ export class OrderApi {
     const payload = { puntosAUsar, total };
 
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/apply-points`, payload).pipe(
-      map((response) => {
-        if (response.success) {
-          return {
-            success: true,
-            puntosAplicados: response.data.puntosAplicados,
-            descuento: response.data.descuento,
-            nuevoTotal: response.data.nuevoTotal,
-            message: 'Puntos aplicados correctamente'
-          };
-        }
-        return {
-          success: false,
-          puntosAplicados: 0,
-          descuento: 0,
-          nuevoTotal: total,
-          message: response.message || 'Error al aplicar puntos'
-        };
-      }),
+      map(({ data }) => ({
+        success: true,
+        puntosAplicados: data.puntosAplicados,
+        descuento: data.descuento,
+        nuevoTotal: data.nuevoTotal,
+        message: 'Puntos aplicados correctamente'
+      })),
       catchError((error) => {
         console.error('Error al aplicar puntos:', error);
         return of({
@@ -116,28 +92,15 @@ export class OrderApi {
    */
   processPayment(paymentData: PaymentData): Observable<PaymentResponse> {
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/process`, paymentData).pipe(
-      map((response) => {
-        if (response.success) {
-          return {
-            success: true,
-            orderId: response.data.orderId,
-            total: response.data.total,
-            fecha: response.data.fechaCreacion,
-            puntos: response.data.puntos,
-            confirmacion: response.data.confirmacion,
-            message: response.message || 'Pago procesado exitosamente'
-          };
-        }
-        return {
-          success: false,
-          orderId: '',
-          total: 0,
-          fecha: '',
-          puntos: null,
-          confirmacion: null,
-          message: response.message || 'Error al procesar pago'
-        };
-      }),
+      map(({ data }) => ({
+        success: true,
+        orderId: data.orderId,
+        total: data.total,
+        fecha: data.fechaCreacion,
+        puntos: data.puntos,
+        confirmacion: data.confirmacion,
+        message: 'Pago procesado exitosamente'
+      })),
       catchError((error) => {
         console.error('Error al procesar pago:', error);
         return of({
@@ -162,7 +125,7 @@ export class OrderApi {
     const params = { page: page.toString(), limit: limit.toString() };
 
     return this.http.get<ApiResponse<Order[]>>(`${this.API_URL}`, { params }).pipe(
-      map((response) => (response.success ? response.data : [])),
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error al obtener órdenes:', error);
         return throwError(() => error);
@@ -175,7 +138,7 @@ export class OrderApi {
    */
   getOrderById(orderId: string): Observable<OrderDetails | null> {
     return this.http.get<ApiResponse<OrderDetails>>(`${this.API_URL}/${orderId}`).pipe(
-      map((response) => (response.success ? response.data : null)),
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error al obtener orden:', error);
         return of(null);
@@ -188,7 +151,7 @@ export class OrderApi {
    */
   getOrderStats(): Observable<OrderStats> {
     return this.http.get<ApiResponse<OrderStats>>(`${this.API_URL}/stats`).pipe(
-      map((response) => (response.success ? response.data : this.getDefaultOrderStats())),
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error al obtener estadísticas de órdenes:', error);
         return of(this.getDefaultOrderStats());
@@ -201,7 +164,7 @@ export class OrderApi {
    */
   cancelOrder(orderId: string): Observable<boolean> {
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/${orderId}/cancel`, {}).pipe(
-      map((response) => response.success),
+      map(() => true),
       catchError((error) => {
         console.error('Error al cancelar orden:', error);
         return of(false);
@@ -235,8 +198,8 @@ export class OrderApi {
    */
   getTotalItems(order: Order): number {
     //   Sumar las cantidades reales, no contar registros
-    const totalEntradas = order.total_entradas || 0;
-    const totalProductosBar = order.total_productos_bar || 0;
+    const totalEntradas = order.totalEntradas || 0;
+    const totalProductosBar = order.totalProductosBar || 0;
 
     return totalEntradas + totalProductosBar;
   }
@@ -290,13 +253,13 @@ export class OrderApi {
           sala: item.funcion.sala,
           precio: item.funcion.precio
         };
-        if ('asientos_seleccionados' in item) {
-          formattedItem.asientos_seleccionados = item.asientos_seleccionados || [];
+        if ('asientosSeleccionados' in item) {
+          formattedItem.asientosSeleccionados = item.asientosSeleccionados || [];
         }
       }
 
       if (item.tipo === 'bar' && item.barProduct) {
-        formattedItem.producto_id = item.barProduct.id;
+        formattedItem.productoId = item.barProduct.id;
         formattedItem.barProduct = {
           id: item.barProduct.id,
           nombre: item.barProduct.nombre,
@@ -335,10 +298,7 @@ export class OrderApi {
 // ==================== INTERFACES ====================
 
 export interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
   data: T;
-  errors?: string[];
 }
 
 export interface CheckoutData {
@@ -385,16 +345,16 @@ export interface PointsApplicationResponse {
 }
 
 export interface PaymentData {
-  nombre_cliente: string;
-  email_cliente: string;
-  telefono_cliente?: string;
-  metodo_pago: 'tarjeta' | 'paypal';
+  nombreCliente: string;
+  emailCliente: string;
+  telefonoCliente?: string;
+  metodoPago: 'tarjeta' | 'paypal';
   cartItems: any[];
 
   // Para PayPal
   paypal?: {
-    transaction_id: string;
-    payer_id: string;
+    transactionId: string;
+    payerId: string;
     status: string;
   };
 }
@@ -424,20 +384,20 @@ export interface Order {
   subtotal: number;
   impuestos?: number; //   campo opcional para impuestos
   estado: 'pendiente' | 'completada' | 'cancelada' | 'reembolsada';
-  metodo_pago: string;
-  fecha_creacion: string;
-  total_entradas: number;
-  total_productos_bar: number;
+  metodoPago: string;
+  fechaCreacion: string;
+  totalEntradas: number;
+  totalProductosBar: number;
 }
 
 export interface OrderDetails extends Order {
   impuestos: number;
-  cargo_servicio: number;
-  email_cliente: string;
-  nombre_cliente: string;
-  telefono_cliente?: string;
-  items_peliculas: OrderItemPelicula[];
-  items_bar: OrderItemBar[];
+  cargoServicio: number;
+  emailCliente: string;
+  nombreCliente: string;
+  telefonoCliente?: string;
+  itemsPeliculas: OrderItemPelicula[];
+  itemsBar: OrderItemBar[];
 }
 
 export interface OrderStats {
@@ -461,8 +421,8 @@ export interface OrderItemPelicula {
   funcionId: string;
   peliculaTitulo: string;
   funcionSala: string;
-  funcionFecha: string;
-  funcionHora: string;
+  funcionFecha: string | null;
+  funcionHora: string | null;
   funcionPrecio: number;
   cantidad: number;
   precioUnitario: number;

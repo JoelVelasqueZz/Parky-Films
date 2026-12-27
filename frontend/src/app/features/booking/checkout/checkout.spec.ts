@@ -38,7 +38,7 @@ describe('Checkout', () => {
     const peticion = TestBed.inject(HttpTestingController).expectOne((req) =>
       req.url.endsWith('/orders/checkout/process')
     );
-    expect(peticion.request.body.metodo_pago).toBe('tarjeta');
+    expect(peticion.request.body.metodoPago).toBe('tarjeta');
     expect(peticion.request.body.tarjeta).toBeUndefined();
     expect(JSON.stringify(peticion.request.body)).not.toMatch(/4111|987/);
   });

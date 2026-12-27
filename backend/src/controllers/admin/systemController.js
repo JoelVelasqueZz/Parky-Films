@@ -1,16 +1,16 @@
 const { query } = require('../../shared/db');
-const { invalidarAjustes } = require('../../shared/settings/settings.service');
+const { clearSettingsCache } = require('../../shared/settings/settings.service');
 const { esEntero, esDecimal } = require('../../shared/middleware/validators');
 
 class SystemController {
   // ==================== MÉTRICAS DEL DASHBOARD ====================
-  
+
   async getDashboardMetrics(req, res) {
     try {
       // Usar la función que creamos con los triggers
       const result = await query('SELECT obtener_metricas_basicas() as metricas');
       const metricas = result.rows[0].metricas;
-      
+
       res.json({
         success: true,
         data: {
@@ -20,7 +20,6 @@ class SystemController {
           ultima_actualizacion: metricas.ultima_actualizacion
         }
       });
-      
     } catch (error) {
       console.error('Error obteniendo métricas:', error);
       res.status(500).json({
@@ -32,7 +31,7 @@ class SystemController {
   }
 
   // ==================== GESTIÓN DE ALERTAS ====================
-  
+
   async getSystemAlerts(req, res) {
     try {
       const { page = 1, limit = 20, severidad, revisada } = req.query;
@@ -40,17 +39,17 @@ class SystemController {
       let whereClause = 'WHERE 1=1';
       const params = [];
       let paramCount = 1;
-      
+
       if (severidad) {
         whereClause += ` AND severidad = $${paramCount++}`;
         params.push(severidad);
       }
-      
+
       if (revisada !== undefined) {
         whereClause += ` AND revisada = $${paramCount++}`;
         params.push(revisada === 'true');
       }
-      
+
       const sql = `
         SELECT 
           id,
@@ -65,11 +64,11 @@ class SystemController {
         ORDER BY fecha_creacion DESC 
         LIMIT $${paramCount++} OFFSET $${paramCount++}
       `;
-      
+
       params.push(limit, (page - 1) * limit);
-      
+
       const result = await query(sql, params);
-      
+
       res.json({
         success: true,
         data: result.rows,
@@ -79,7 +78,6 @@ class SystemController {
           total: result.rows.length
         }
       });
-      
     } catch (error) {
       console.error('Error obteniendo alertas:', error);
       res.status(500).json({
@@ -92,7 +90,7 @@ class SystemController {
   async markAlertsAsReviewed(req, res) {
     try {
       const { alertIds } = req.body;
-      
+
       if (!Array.isArray(alertIds) || alertIds.length === 0 || !alertIds.every((id) => esEntero(id))) {
         return res.status(400).json({
           success: false,
@@ -101,13 +99,10 @@ class SystemController {
       }
 
       // Usar la función que creamos
-      const result = await query(
-        'SELECT marcar_alertas_revisadas($1) as updated_count',
-        [alertIds]
-      );
-      
+      const result = await query('SELECT marcar_alertas_revisadas($1) as updated_count', [alertIds]);
+
       const updatedCount = result.rows[0].updated_count;
-      
+
       res.json({
         success: true,
         message: `${updatedCount} alertas marcadas como revisadas`,
@@ -115,7 +110,6 @@ class SystemController {
           updatedCount: updatedCount
         }
       });
-      
     } catch (error) {
       console.error('Error marcando alertas:', error);
       res.status(500).json({
@@ -126,7 +120,7 @@ class SystemController {
   }
 
   // ==================== ESTADÍSTICAS AVANZADAS ====================
-  
+
   async getSystemStats(req, res) {
     try {
       // Combinar varias consultas para un reporte completo
@@ -147,7 +141,7 @@ class SystemController {
           ORDER BY cambios DESC
         `)
       ]);
-      
+
       res.json({
         success: true,
         data: {
@@ -156,7 +150,6 @@ class SystemController {
           actividad_semana: auditoriaReciente.rows
         }
       });
-      
     } catch (error) {
       console.error('Error obteniendo estadísticas:', error);
       res.status(500).json({
@@ -167,7 +160,7 @@ class SystemController {
   }
 
   // ==================== MÉTODOS DE UTILIDAD ====================
-  
+
   async getAlertsSummary(req, res) {
     try {
       const sql = `
@@ -185,14 +178,13 @@ class SystemController {
             WHEN 'baja' THEN 4
           END
       `;
-      
+
       const result = await query(sql);
-      
+
       res.json({
         success: true,
         data: result.rows
       });
-      
     } catch (error) {
       console.error('Error obteniendo resumen de alertas:', error);
       res.status(500).json({
@@ -217,7 +209,7 @@ class SystemController {
           'obtener_metricas_basicas'
         )
       `);
-      
+
       // Verificar que los triggers existen
       const triggersResult = await query(`
         SELECT trigger_name, event_object_table
@@ -227,10 +219,10 @@ class SystemController {
         OR trigger_name LIKE '%deteccion%' 
         OR trigger_name LIKE '%validar%')
       `);
-      
+
       // Obtener métricas de prueba
       const metricas = await query('SELECT obtener_metricas_basicas() as metricas');
-      
+
       res.json({
         success: true,
         message: 'Sistema de triggers funcionando correctamente',
@@ -238,11 +230,10 @@ class SystemController {
           funciones_activas: funcionesResult.rows.length,
           triggers_activos: triggersResult.rows.length,
           metricas_funcionando: metricas.rows.length > 0,
-          funciones: funcionesResult.rows.map(f => f.routine_name),
-          triggers: triggersResult.rows.map(t => `${t.trigger_name} en ${t.event_object_table}`)
+          funciones: funcionesResult.rows.map((f) => f.routine_name),
+          triggers: triggersResult.rows.map((t) => `${t.trigger_name} en ${t.event_object_table}`)
         }
       });
-      
     } catch (error) {
       console.error('Error probando triggers:', error);
       res.status(500).json({
@@ -282,7 +273,11 @@ class SystemController {
       } else if (tipo === 'boolean' && !['true', 'false'].includes(valor.toLowerCase())) {
         error = 'El valor debe ser true o false';
       } else if (tipo === 'json') {
-        try { JSON.parse(valor); } catch (e) { error = 'El valor no es un JSON válido'; }
+        try {
+          JSON.parse(valor);
+        } catch (e) {
+          error = 'El valor no es un JSON válido';
+        }
       } else if (tipo === 'string' && valor === '') {
         error = 'El valor no puede estar vacío';
       }
@@ -292,7 +287,7 @@ class SystemController {
         'UPDATE configuracion_sistema SET valor = $1, fecha_actualizacion = CURRENT_TIMESTAMP WHERE clave = $2 RETURNING id, clave, valor, descripcion, tipo, fecha_actualizacion',
         [tipo === 'boolean' ? valor.toLowerCase() : valor, clave]
       );
-      invalidarAjustes();
+      clearSettingsCache();
 
       // El multiplicador VIP se guarda en el precio de cada asiento al generarlo: se actualizan los asientos VIP
       // libres de funciones que aún no pasaron. Los ya vendidos conservan el precio que pagó el cliente.
