@@ -33,6 +33,8 @@ const esFechaHora = (v) => typeof v === 'string' && esFecha(v.slice(0, 10)) &&
 
 const esHora = (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v);
 
+const esCorreo = (v) => esTexto(v, 255) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
 /** Regla para un campo del cuerpo. Con `opcional`, admite que falte o sea null */
 const campo = (nombre, prueba, mensaje, { opcional = false } = {}) => {
   const regla = opcional ? body(nombre).optional({ nullable: true }) : body(nombre);
@@ -105,6 +107,6 @@ const validarConsulta = (req, res, next) => {
 
 module.exports = {
   MAX_ENTERO, MAX_PRECIO, SALAS, FORMATOS,
-  esEntero, esDecimal, esTexto, esUUID, esFecha, esFechaHora, esHora,
+  esEntero, esDecimal, esTexto, esUUID, esFecha, esFechaHora, esHora, esCorreo,
   campo, validarParametros, validarConsulta
 };

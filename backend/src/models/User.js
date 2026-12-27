@@ -6,6 +6,11 @@ const Sesion = require('./Sesion');
 // para que un login fallido tarde lo mismo exista o no el correo.
 const HASH_DE_RELLENO = '$2a$12$uqUjW6Ur2rCcK.vloCqg/eWmdpGlbNGOKjQS2tGpNb/bewDHW8yya';
 
+const COLUMNAS = `id, nombre, email, role, avatar, is_active, fecha_registro, fecha_actualizacion, oauth_provider,
+  password_hash IS NOT NULL AS tiene_password`;
+
+const rechazo = (status, mensaje) => Object.assign(new Error(mensaje), { status });
+
 class User {
   // Crear un nuevo usuario (tradicional)
   static async create(userData) {
@@ -84,40 +89,30 @@ class User {
     return result.rows[0];
   }
 
-  // Obtener todos los usuarios activos
+  // Obtener todos los usuarios, también los desactivados
   static async findAll() {
-    const sql = `
-      SELECT id, nombre, email, role, avatar, is_active, fecha_registro, fecha_actualizacion, oauth_provider
-      FROM usuarios 
-      WHERE is_active = true
-      ORDER BY fecha_registro DESC
-    `;
-
-    const result = await query(sql);
+    const result = await query(`SELECT ${COLUMNAS} FROM usuarios ORDER BY fecha_registro DESC`);
     return result.rows;
   }
 
-  // Buscar usuario por email (para entrar con contraseña). Una cuenta de Google no tiene hasta que crea una
+  // Buscar usuario por email (para entrar con contraseña). Una cuenta de Google no tiene hasta que crea una.
+  // Sin distinguir mayúsculas: las cuentas antiguas pueden tenerlas
   static async findByEmail(email) {
     const sql = `
-      SELECT id, nombre, email, password_hash, role, avatar, is_active, fecha_registro
+      SELECT id, nombre, email, password_hash, role, avatar, is_active, fecha_registro, oauth_provider
       FROM usuarios 
-      WHERE email = $1 AND is_active = true
+      WHERE LOWER(email) = LOWER($1) AND is_active = true
+      ORDER BY email = $1 DESC, id
+      LIMIT 1
     `;
 
     const result = await query(sql, [email]);
     return result.rows[0];
   }
 
-  // Buscar usuario por ID
-  static async findById(id) {
-    const sql = `
-      SELECT id, nombre, email, role, avatar, is_active, fecha_registro, fecha_actualizacion, oauth_provider
-      FROM usuarios 
-      WHERE id = $1 AND is_active = true
-    `;
-
-    const result = await query(sql, [id]);
+  // Buscar usuario por ID. Los desactivados solo si se piden
+  static async findById(id, { inactivos = false } = {}) {
+    const result = await query(`SELECT ${COLUMNAS} FROM usuarios WHERE id = $1 AND (is_active = true OR $2)`, [id, inactivos]);
     return result.rows[0];
   }
 
@@ -128,27 +123,50 @@ class User {
     return coincide && Boolean(hashedPassword);
   }
 
-  // Actualizar usuario
-  static async update(id, userData) {
-    const {
-      nombre,
-      email,
-      avatar,
-      role
-    } = userData;
+  /**
+   * Cambia los datos indicados de una cuenta (nombre, email, avatar, role, is_active). Desactivarla cierra sus sesiones.
+   * No permite quedarse sin administradores activos: bloquea sus filas para que dos cambios simultáneos no lo consigan.
+   */
+  static async cambiar(id, cambios) {
+    try {
+      return await transaction(async (db) => {
+        let administradores = [];
+        if (cambios.role !== undefined || cambios.is_active !== undefined) {
+          ({ rows: administradores } = await db.query(
+            "SELECT id FROM usuarios WHERE role = 'admin' AND is_active = true ORDER BY id FOR UPDATE"));
+        }
 
-    const sql = `
-      UPDATE usuarios 
-      SET nombre = $1, email = $2, avatar = $3, role = $4,
-          fecha_actualizacion = CURRENT_TIMESTAMP
-      WHERE id = $5 AND is_active = true
-      RETURNING id, nombre, email, role, avatar, is_active, fecha_registro, fecha_actualizacion, oauth_provider
-    `;
+        const { rows: [actual] } = await db.query(
+          'SELECT nombre, email, avatar, role, is_active FROM usuarios WHERE id = $1 FOR UPDATE', [id]);
+        if (!actual) return null;
 
-    const values = [nombre, email, avatar, role, id];
+        const nuevo = { ...actual };
+        for (const clave of Object.keys(actual)) if (cambios[clave] !== undefined) nuevo[clave] = cambios[clave];
 
-    const result = await query(sql, values);
-    return result.rows[0];
+        const mandaba = actual.role === 'admin' && actual.is_active;
+        const manda = nuevo.role === 'admin' && nuevo.is_active;
+        if (mandaba && !manda && administradores.length <= 1) {
+          throw rechazo(409, 'Debe quedar al menos un administrador activo');
+        }
+
+        const { rows } = await db.query(`
+          UPDATE usuarios
+          SET nombre = $1, email = $2, avatar = $3, role = $4, is_active = $5, fecha_actualizacion = CURRENT_TIMESTAMP
+          WHERE id = $6
+          RETURNING ${COLUMNAS}
+        `, [nuevo.nombre, nuevo.email, nuevo.avatar, nuevo.role, nuevo.is_active, id]);
+
+        if (!nuevo.is_active) await Sesion.cerrarTodas(db, id);
+        // Un enlace enviado al correo anterior no debe seguir abriendo la cuenta
+        if (!nuevo.is_active || nuevo.email !== actual.email) {
+          await db.query('UPDATE password_reset_tokens SET used = true WHERE usuario_id = $1 AND used = false', [id]);
+        }
+        return rows[0];
+      });
+    } catch (error) {
+      if (error.code === '23505') throw rechazo(409, 'Ese correo no está disponible');
+      throw error;
+    }
   }
 
   // Cambiar contraseña. Cierra las demás sesiones y anula los enlaces de recuperación pendientes
@@ -169,31 +187,11 @@ class User {
     });
   }
 
-  // Desactivar usuario (soft delete)
-  static async delete(id) {
-    const sql = `
-      UPDATE usuarios 
-      SET is_active = false, fecha_actualizacion = CURRENT_TIMESTAMP
-      WHERE id = $1 
-      RETURNING id, nombre, email
-    `;
-
-    const result = await query(sql, [id]);
-    return result.rows[0];
-  }
-
-  // Verificar si email ya existe
+  // Verificar si email ya existe. Cuenta también las cuentas desactivadas: conservan su correo
   static async emailExists(email, excludeId = null) {
-    let sql = 'SELECT id FROM usuarios WHERE email = $1 AND is_active = true';
-    let values = [email];
-
-    if (excludeId) {
-      sql += ' AND id != $2';
-      values.push(excludeId);
-    }
-
-    const result = await query(sql, values);
-    return result.rows.length > 0;
+    const { rowCount } = await query(
+      'SELECT 1 FROM usuarios WHERE LOWER(email) = LOWER($1) AND ($2::int IS NULL OR id <> $2)', [email, excludeId]);
+    return rowCount > 0;
   }
 
   // Obtener estadísticas de usuarios
@@ -211,19 +209,6 @@ class User {
     `;
 
     const result = await query(sql);
-    return result.rows[0];
-  }
-
-  // Cambiar solo el estado del usuario
-  static async updateStatus(id, isActive) {
-    const sql = `
-      UPDATE usuarios 
-      SET is_active = $1, fecha_actualizacion = CURRENT_TIMESTAMP
-      WHERE id = $2 AND is_active IS NOT NULL
-      RETURNING id, nombre, email, role, avatar, is_active, fecha_registro, fecha_actualizacion, oauth_provider
-    `;
-
-    const result = await query(sql, [isActive, id]);
     return result.rows[0];
   }
 

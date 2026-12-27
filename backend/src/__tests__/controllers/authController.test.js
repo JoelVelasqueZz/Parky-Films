@@ -158,7 +158,7 @@ describe('AuthController - Pruebas Unitarias', () => {
       expect(mockRes.status).toHaveBeenCalledWith(409);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'El email ya está registrado'
+        error: 'Ese correo no está disponible'
       });
     });
   });

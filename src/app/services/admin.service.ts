@@ -306,30 +306,6 @@ export class AdminService {
     return this.movieService.validatePeliculaData(pelicula);
   }
 
-  getAllUsersObservable(): Observable<Usuario[]> {
-    return this.userService.getAllUsers();
-  }
-
-  changeUserRole(userId: number, nuevoRol: 'cliente' | 'admin'): Observable<boolean> {
-    return this.userService.changeUserRole(userId, nuevoRol).pipe(
-      tap(success => {
-        if (success) {
-          this.invalidateCache();
-        }
-      })
-    );
-  }
-
-  toggleUserStatus(userId: number): Observable<boolean> {
-    return this.userService.toggleUserStatus(userId).pipe(
-      tap(success => {
-        if (success) {
-          this.invalidateCache();
-        }
-      })
-    );
-  }
-
   refreshStats(): Observable<AdminStats> {
     this.invalidateCache();
     return this.getAdminStats();

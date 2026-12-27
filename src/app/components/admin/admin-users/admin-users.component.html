@@ -118,7 +118,7 @@
               </select>
             </div>
             
-            <!-- Filtro por estado - COMENTADO
+            <!-- Filtro por estado -->
             <div class="col-lg-2 col-md-3">
               <label class="form-label fw-semibold">
                 <i class="fas fa-toggle-on me-1"></i>Estado
@@ -131,7 +131,6 @@
                 <option value="false">Inactivos</option>
               </select>
             </div>
-            -->
             
             <!-- Ordenamiento -->
             <div class="col-lg-2 col-md-6">
@@ -182,7 +181,16 @@
                     [disabled]="processing">
               <i class="fas fa-user me-1"></i>Hacer Cliente
             </button>
-            <!-- Botones de activar/desactivar eliminados -->
+            <button class="btn btn-success btn-sm" 
+                    (click)="bulkActivate(true)"
+                    [disabled]="processing">
+              <i class="fas fa-user-check me-1"></i>Activar
+            </button>
+            <button class="btn btn-danger btn-sm" 
+                    (click)="bulkActivate(false)"
+                    [disabled]="processing">
+              <i class="fas fa-user-slash me-1"></i>Desactivar
+            </button>
             <button class="btn btn-outline-secondary btn-sm" 
                     (click)="clearSelection()">
               <i class="fas fa-times me-1"></i>Cancelar
@@ -295,16 +303,11 @@
                     </div>
                   </td>
                   
-                  <!-- Estado (sin toggle - solo mostrar) -->
+                  <!-- Estado -->
                   <td>
-                    <span class="badge bg-success">
-                      <i class="fas fa-check-circle me-1"></i>
-                      Activo
+                    <span class="badge" [class.bg-success]="user.isActive" [class.bg-secondary]="!user.isActive">
+                      {{ user.isActive ? 'Activo' : 'Inactivo' }}
                     </span>
-                    <!-- Opcional: Mostrar tooltip explicando que solo se puede eliminar -->
-                    <small class="d-block text-muted mt-1">
-                      Solo eliminación disponible
-                    </small>
                   </td>
                   
                   <!-- Fecha Registro -->
@@ -347,11 +350,21 @@
                             title="Ver historial de actividad">
                       <i class="fas fa-history"></i>
                     </button>
-                    <button class="btn btn-outline-danger" 
-                            (click)="confirmDeleteUser(user)"
-                            [disabled]="user.id === currentUserId"
-                            title="Eliminar usuario">
-                      <i class="fas fa-trash"></i>
+                    <button class="btn btn-outline-primary" 
+                            (click)="editUser(user)"
+                            [disabled]="user.id === currentUserId || processing"
+                            [title]="user.id === currentUserId ? 'Edita tu cuenta en Mi perfil' : 'Editar usuario'"
+                            aria-label="Editar usuario">
+                      <i class="fas fa-pen"></i>
+                    </button>
+                    <button class="btn" 
+                            [class.btn-outline-danger]="user.isActive"
+                            [class.btn-outline-success]="!user.isActive"
+                            (click)="toggleUserStatus(user)"
+                            [disabled]="user.id === currentUserId || processing"
+                            [title]="user.isActive ? 'Desactivar cuenta' : 'Activar cuenta'"
+                            [attr.aria-label]="user.isActive ? 'Desactivar cuenta' : 'Activar cuenta'">
+                      <i class="fas" [class.fa-user-slash]="user.isActive" [class.fa-user-check]="!user.isActive"></i>
                     </button>
                   </div>
                 </td>
@@ -385,6 +398,42 @@
     </div>
   </div>
 
+</div>
+
+<!-- Modal para editar usuario -->
+<div class="modal fade" id="userEditModal" tabindex="-1" aria-labelledby="userEditTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" *ngIf="editingUser" (ngSubmit)="saveUser()" #formEdicion="ngForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="userEditTitle">Editar usuario</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger" role="alert" *ngIf="editError">{{ editError }}</div>
+        <div class="mb-3">
+          <label for="editNombre" class="form-label">Nombre</label>
+          <input type="text" class="form-control" id="editNombre" name="nombre" [(ngModel)]="editForm.nombre" required maxlength="255">
+        </div>
+        <div class="mb-3">
+          <label for="editEmail" class="form-label">Correo electrónico</label>
+          <input type="email" class="form-control" id="editEmail" name="email" [(ngModel)]="editForm.email" required email maxlength="255">
+        </div>
+        <div>
+          <label for="editRole" class="form-label">Rol</label>
+          <select class="form-select" id="editRole" name="role" [(ngModel)]="editForm.role">
+            <option value="cliente">Cliente</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="processing || formEdicion.invalid">
+          {{ processing ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- Modal para detalles de usuario -->
@@ -427,9 +476,8 @@
               <tr>
                 <td class="fw-semibold">Estado:</td>
                 <td>
-                  <span class="badge bg-success">
-                    <i class="fas fa-check-circle me-1"></i>
-                    Activo
+                  <span class="badge" [class.bg-success]="selectedUserDetails.isActive" [class.bg-secondary]="!selectedUserDetails.isActive">
+                    {{ selectedUserDetails.isActive ? 'Activo' : 'Inactivo' }}
                   </span>
                 </td>
               </tr>

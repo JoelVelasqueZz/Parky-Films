@@ -1,5 +1,12 @@
 const User = require('../../models/User');
 
+// Los rechazos con motivo (status) se muestran; el resto es un error interno
+const responderError = (res, error, contexto) => {
+  if (error.status) return res.status(error.status).json({ success: false, error: error.message });
+  console.error(`❌ Error al ${contexto}:`, error);
+  res.status(500).json({ success: false, error: 'Error interno del servidor' });
+};
+
 // Obtener todos los usuarios (solo admin)
 const getAllUsers = async (req, res) => {
   try {
@@ -33,7 +40,7 @@ const getUserById = async (req, res) => {
       });
     }
 
-    const user = await User.findById(parseInt(id));
+    const user = await User.findById(parseInt(id), { inactivos: true });
     
     if (!user) {
       return res.status(404).json({
@@ -56,191 +63,71 @@ const getUserById = async (req, res) => {
   }
 };
 
-// Actualizar usuario (admin o el mismo usuario)
+// Actualizar usuario (admin o el mismo usuario). La ruta ya comprobó los permisos y los datos
 const updateUser = async (req, res) => {
   try {
-    const { id } = req.params;
-    const { nombre, email, avatar, role } = req.body;
-    
-    // Validar ID
-    if (!id || isNaN(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de usuario inválido'
-      });
-    }
+    const userId = parseInt(req.params.id);
+    const { nombre, email, avatar, role, passwordActual } = req.body;
+    const esPropia = req.user.id === userId;
 
-    const userId = parseInt(id);
-    
-    // Verificar que el usuario existe
-    const existingUser = await User.findById(userId);
+    const existingUser = await User.findById(userId, { inactivos: true });
     if (!existingUser) {
-      return res.status(404).json({
-        success: false,
-        error: 'Usuario no encontrado'
-      });
+      return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
     }
 
-    // Verificar permisos: admin o el mismo usuario
-    const isAdmin = req.user.role === 'admin';
-    const isSelf = req.user.id === userId;
-    
-    if (!isAdmin && !isSelf) {
-      return res.status(403).json({
-        success: false,
-        error: 'No tienes permisos para actualizar este usuario'
-      });
+    if (req.user.role !== 'admin' && role && role !== existingUser.role) {
+      return res.status(403).json({ success: false, error: 'No tienes permisos para cambiar roles' });
     }
 
-    // Si no es admin, no puede cambiar el rol
-    if (!isAdmin && role && role !== existingUser.role) {
-      return res.status(403).json({
-        success: false,
-        error: 'No tienes permisos para cambiar roles'
-      });
-    }
+    const cambios = { nombre: nombre?.trim(), avatar: avatar ?? undefined, role: role ?? undefined };
 
-    // Validar email si se está cambiando
-    if (email && email !== existingUser.email) {
-      const emailExists = await User.emailExists(email, userId);
-      if (emailExists) {
-        return res.status(409).json({
-          success: false,
-          error: 'El email ya está en uso por otro usuario'
-        });
+    if (email && email.toLowerCase() !== existingUser.email.toLowerCase()) {
+      // El correo permite recuperar la cuenta: no basta con encontrar la sesión abierta
+      if (esPropia) {
+        if (!existingUser.tiene_password) {
+          return res.status(409).json({ success: false, error: 'Para cambiar tu correo, primero crea una contraseña' });
+        }
+        const { password_hash } = await User.findByEmail(existingUser.email);
+        if (!await User.verifyPassword(passwordActual, password_hash)) {
+          return res.status(401).json({ success: false, error: 'Escribe tu contraseña actual para cambiar el correo' });
+        }
       }
+      if (await User.emailExists(email, userId)) {
+        return res.status(409).json({ success: false, error: 'Ese correo no está disponible' });
+      }
+      cambios.email = email.toLowerCase();
     }
 
-    // Actualizar usuario
-    const updatedUser = await User.update(userId, {
-      nombre: nombre || existingUser.nombre,
-      email: email || existingUser.email,
-      avatar: avatar || existingUser.avatar,
-      role: (isAdmin && role) ? role : existingUser.role
-    });
+    const data = await User.cambiar(userId, cambios);
+    if (!data) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
 
-    if (updatedUser) {
-      res.json({
-        success: true,
-        message: 'Usuario actualizado exitosamente',
-        data: updatedUser
-      });
-    } else {
-      throw new Error('No se pudo actualizar el usuario');
-    }
-
+    res.json({ success: true, message: 'Usuario actualizado exitosamente', data });
   } catch (error) {
-    console.error('❌ Error al actualizar usuario:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
+    responderError(res, error, 'actualizar usuario');
   }
 };
 
-// Cambiar estado de usuario (activar/desactivar) - solo admin
-const toggleUserStatus = async (req, res) => {
+const cambiarEstado = async (req, res, activo) => {
   try {
-    const { id } = req.params;
-    
-    if (!id || isNaN(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de usuario inválido'
-      });
-    }
-
-    const userId = parseInt(id);
-    
+    const userId = parseInt(req.params.id);
     if (req.user.id === userId) {
-      return res.status(400).json({
-        success: false,
-        error: 'No puedes desactivar tu propia cuenta'
-      });
+      return res.status(400).json({ success: false, error: 'No puedes desactivar tu propia cuenta' });
     }
 
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: 'Usuario no encontrado'
-      });
-    }
+    const data = await User.cambiar(userId, { is_active: activo });
+    if (!data) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
 
-    // ✅ USAR EL NUEVO MÉTODO ESPECÍFICO
-    const updatedUser = await User.updateStatus(userId, !user.is_active);
-
-    if (updatedUser) {
-      res.json({
-        success: true,
-        message: `Usuario ${updatedUser.is_active ? 'activado' : 'desactivado'} exitosamente`,
-        data: updatedUser
-      });
-    } else {
-      throw new Error('No se pudo actualizar el estado');
-    }
-
+    res.json({ success: true, message: `Usuario ${activo ? 'activado' : 'desactivado'} exitosamente`, data });
   } catch (error) {
-    console.error('❌ Error al cambiar estado:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
+    responderError(res, error, 'cambiar estado');
   }
 };
-// Eliminar usuario (soft delete) - solo admin
-const deleteUser = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    // Validar ID
-    if (!id || isNaN(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID de usuario inválido'
-      });
-    }
 
-    const userId = parseInt(id);
-    
-    // No puede eliminarse a sí mismo
-    if (req.user.id === userId) {
-      return res.status(400).json({
-        success: false,
-        error: 'No puedes eliminar tu propia cuenta'
-      });
-    }
+// Activar o desactivar una cuenta - solo admin. Desactivarla cierra sus sesiones
+const setUserStatus = (req, res) => cambiarEstado(req, res, req.body.activo);
 
-    // Buscar usuario
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: 'Usuario no encontrado'
-      });
-    }
-
-    // Soft delete
-    const deletedUser = await User.delete(userId);
-
-    if (deletedUser) {
-      res.json({
-        success: true,
-        message: 'Usuario eliminado exitosamente',
-        data: deletedUser
-      });
-    } else {
-      throw new Error('No se pudo eliminar el usuario');
-    }
-
-  } catch (error) {
-    console.error('❌ Error al eliminar usuario:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
+// La API no borra cuentas: las compras y los puntos dependen de ellas
+const deleteUser = (req, res) => cambiarEstado(req, res, false);
 
 // Buscar usuarios
 const searchUsers = async (req, res) => {
@@ -297,7 +184,7 @@ module.exports = {
   getAllUsers,
   getUserById,
   updateUser,
-  toggleUserStatus,
+  setUserStatus,
   deleteUser,
   searchUsers,
   getUserStats

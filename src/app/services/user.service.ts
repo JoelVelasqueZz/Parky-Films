@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
-import { Usuario } from './auth.service';
+import { Usuario, motivoDelRechazo } from './auth.service';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -55,87 +55,24 @@ export class UserService {
   }
 
   /**
-   * Actualizar perfil de usuario
+   * Actualizar una cuenta: la propia o, si es administrador, la de otra persona.
+   * Si el servidor lo rechaza, el error lleva el motivo.
    */
-  updateProfile(userId: number, profileData: UpdateProfileData): Observable<boolean> {
-    const headers = this.getAuthHeaders();
-    const body = {
-      nombre: profileData.nombre,
-      email: profileData.email,
-      avatar: profileData.avatar
-    };
-
-    return this.http.put<any>(`${this.API_URL}/users/${userId}`, body, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
-      catchError(error => {
-        console.error('❌ Error al actualizar perfil:', error);
-        return of(false);
-      })
-    );
+  updateUser(userId: number, datos: UpdateUserData): Observable<Usuario> {
+    return this.guardar(this.http.put<any>(`${this.API_URL}/users/${userId}`, datos, { headers: this.getAuthHeaders() }));
   }
 
-  /**
-   * Cambiar rol de usuario (solo admin)
-   */
-  changeUserRole(userId: number, newRole: 'admin' | 'cliente'): Observable<boolean> {
-    const headers = this.getAuthHeaders();
-    const body = { role: newRole };
-
-    return this.http.put<any>(`${this.API_URL}/users/${userId}`, body, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
-      catchError(error => {
-        console.error('❌ Error al cambiar rol:', error);
-        return of(false);
-      })
-    );
+  /** Activar o desactivar una cuenta (solo admin). Desactivarla cierra sus sesiones y conserva sus datos */
+  setUserStatus(userId: number, activo: boolean): Observable<Usuario> {
+    return this.guardar(this.http.patch<any>(`${this.API_URL}/users/${userId}/status`, { activo }, { headers: this.getAuthHeaders() }));
   }
 
-  /**
-   * Cambiar estado de usuario (solo admin)
-   */
-  toggleUserStatus(userId: number): Observable<boolean> {
-    const headers = this.getAuthHeaders();
-
-    return this.http.patch<any>(`${this.API_URL}/users/${userId}/status`, {}, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
+  private guardar(peticion: Observable<any>): Observable<Usuario> {
+    return peticion.pipe(
+      map(response => this.convertApiToLocal(response.data)),
       catchError(error => {
-        console.error('❌ Error al cambiar estado:', error);
-        return of(false);
-      })
-    );
-  }
-
-  /**
-   * Eliminar usuario (solo admin)
-   */
-  deleteUser(userId: number): Observable<boolean> {
-    const headers = this.getAuthHeaders();
-
-    return this.http.delete<any>(`${this.API_URL}/users/${userId}`, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          return true;
-        }
-        return false;
-      }),
-      catchError(error => {
-        console.error('❌ Error al eliminar usuario:', error);
-        return of(false);
+        console.error('❌ Error al guardar el usuario:', error);
+        return throwError(() => new Error(motivoDelRechazo(error, 'No se pudieron guardar los cambios')));
       })
     );
   }
@@ -296,20 +233,6 @@ getUserFavoritesById(userId: number): Observable<PeliculaFavorita[]> {
       return of(false);
     })
   );
-}
-private getCurrentUserId(): number {
-  // Obtener desde AuthService o token
-  const token = localStorage.getItem('auth_token');
-  if (token) {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.id || payload.userId || 0;
-    } catch (error) {
-      console.error('Error al obtener usuario ID del token:', error);
-      return 0;
-    }
-  }
-  return 0;
 }
 
   // ==================== MÉTODOS DE HISTORIAL (ACTUALIZADOS PARA API) ====================
@@ -676,7 +599,9 @@ getUserHistory(options?: HistoryOptions): Observable<HistorialItem[]> {
       role: apiUser.role as 'admin' | 'cliente',
       avatar: apiUser.avatar,
       fechaRegistro: apiUser.fecha_registro,
-      isActive: apiUser.is_active
+      isActive: apiUser.is_active,
+      oauthProvider: apiUser.oauth_provider,
+      tienePassword: apiUser.tiene_password
     };
   }
 
@@ -696,6 +621,11 @@ export interface UpdateProfileData {
   nombre?: string;
   email?: string;
   avatar?: string;
+  passwordActual?: string;
+}
+
+export interface UpdateUserData extends UpdateProfileData {
+  role?: 'admin' | 'cliente';
 }
 
 export interface PeliculaFavorita {

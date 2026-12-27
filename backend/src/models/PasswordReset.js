@@ -15,7 +15,8 @@ class PasswordReset {
      */
     static async createToken(email, ipAddress = null, userAgent = null) {
         const { rows } = await query(
-            'SELECT id, nombre, email FROM usuarios WHERE email = $1 AND is_active = true',
+            `SELECT id, nombre, email FROM usuarios WHERE LOWER(email) = LOWER($1) AND is_active = true
+             ORDER BY email = $1 DESC, id LIMIT 1`,
             [email]
         );
         const usuario = rows[0];

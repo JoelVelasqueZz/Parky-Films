@@ -1,6 +1,7 @@
 // guards/admin.guard.ts
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Observable, map } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 
@@ -18,7 +19,7 @@ export class AdminGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): boolean {
+  ): boolean | Observable<boolean> {
     
     this.authService.restoreSessionIfNeeded();
 
@@ -30,13 +31,16 @@ export class AdminGuard implements CanActivate {
       return false;
     }
     
-    // Luego verificar si es admin
-    if (this.authService.isAdmin()) {
-      return true;
-    } else {
-      this.toastService.showError('Acceso denegado. Esta sección es solo para administradores.');
-      this.router.navigate(['/home']);
+    if (this.authService.isAdmin()) return true;
+
+    // El rol pudo cambiar desde que inició sesión: se consulta antes de negarle el paso
+    return this.authService.verifyToken().pipe(map(() => {
+      if (this.authService.isAdmin()) return true;
+      if (this.authService.isLoggedIn()) {
+        this.toastService.showError('Acceso denegado. Esta sección es solo para administradores.');
+        this.router.navigate(['/home']);
+      }
       return false;
-    }
+    }));
   }
 }

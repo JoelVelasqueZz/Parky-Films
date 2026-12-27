@@ -49,7 +49,15 @@
             </div>
             <div class="mb-3">
               <label for="email" class="form-label">Correo electrónico</label>
-              <input type="email" class="form-control" id="email" [(ngModel)]="profileForm.email" name="email" required>
+              <input type="email" class="form-control" id="email" [(ngModel)]="profileForm.email" name="email" required
+                     [readonly]="currentUser?.tienePassword === false" aria-describedby="emailAyuda">
+              <small id="emailAyuda" class="text-muted" *ngIf="currentUser?.tienePassword === false">Para cambiarlo, primero crea una contraseña.</small>
+            </div>
+            <div class="mb-3" *ngIf="cambiaCorreo">
+              <label for="passwordCorreo" class="form-label">Contraseña actual</label>
+              <input type="password" class="form-control" id="passwordCorreo" name="passwordCorreo"
+                     [(ngModel)]="profileForm.passwordActual" autocomplete="current-password" aria-describedby="passwordCorreoAyuda">
+              <small id="passwordCorreoAyuda" class="text-muted">La pedimos para cambiar el correo.</small>
             </div>
             <div class="mb-4">
               <span class="form-label d-block">Avatar</span>

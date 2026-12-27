@@ -78,4 +78,18 @@ describe('Sesión en el navegador', () => {
     servidor.expectOne(`${API}/auth/verify`).error(new ProgressEvent('error'));
     expect(auth.isLoggedIn()).toBeTrue();
   });
+
+  it('si a un administrador le quitan el rol, el panel se cierra', () => {
+    auth.actualizarUsuario({ role: 'admin' });
+    spyOnProperty(TestBed.inject(Router), 'url').and.returnValue('/admin/users');
+    http.get(`${API}/users`).subscribe({ error: () => {} });
+    http.get(`${API}/logs`).subscribe({ error: () => {} });
+    const negada = { status: 403, statusText: 'Forbidden' };
+    servidor.expectOne(`${API}/users`).flush({}, negada);
+    servidor.expectOne(`${API}/logs`).flush({}, negada);
+    servidor.expectOne(`${API}/auth/verify`).flush({ success: true, data: { user: usuario } });
+    expect(auth.isAdmin()).toBeFalse();
+    expect(auth.isLoggedIn()).toBeTrue();
+    expect(navegar).toHaveBeenCalledOnceWith(['/home']);
+  });
 });

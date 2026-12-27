@@ -128,7 +128,7 @@ describe('Permisos de la API', () => {
 
     test('una cuenta desactivada queda fuera en la siguiente petición', async () => {
       expect((await e.pedir('get', '/orders/', 'otro')).status).toBe(200);
-      expect((await e.pedir('patch', `/users/${e.usuarios.otro.id}/status`, 'admin')).status).toBe(200);
+      expect((await e.pedir('patch', `/users/${e.usuarios.otro.id}/status`, 'admin', { activo: false })).status).toBe(200);
       expect((await e.pedir('get', '/orders/', 'otro')).status).toBe(401);
     });
   });

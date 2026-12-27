@@ -142,6 +142,22 @@ export class AuthService {
     }
   }
 
+  private revisandoRol = false;
+
+  /** El servidor negó algo a un administrador: si ya no lo es, deja el panel */
+  revisarRol(): void {
+    if (this.revisandoRol) return;
+    this.revisandoRol = true;
+
+    this.verifyToken().subscribe(() => {
+      this.revisandoRol = false;
+      if (this.isLoggedIn() && !this.isAdmin() && this.router.url.startsWith('/admin')) {
+        this.toastService.showWarning('Tu cuenta ya no tiene permisos de administrador.');
+        this.router.navigate(['/home']);
+      }
+    });
+  }
+
   private exigeSesion(ruta: ActivatedRouteSnapshot | null): boolean {
     for (let r = ruta; r; r = r.firstChild) {
       if (r.routeConfig?.canActivate?.length) return true;

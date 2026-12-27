@@ -1,6 +1,7 @@
 // src/controllers/auth/passwordResetController.js
 const PasswordReset = require('../../models/PasswordReset');
 const { errorDeContrasena } = require('../../utils/password');
+const { esCorreo } = require('../../middleware/validadores');
 const nodemailer = require('nodemailer');
 
 const MENSAJE_GENERICO = 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.';
@@ -81,15 +82,14 @@ const requestPasswordReset = (req, res) => {
         return res.status(400).json({ success: false, error: 'El email es obligatorio' });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (typeof email !== 'string' || !emailRegex.test(email)) {
+    if (!esCorreo(email)) {
         return res.status(400).json({ success: false, error: 'Formato de email inválido' });
     }
 
     res.json({ success: true, message: MENSAJE_GENERICO });
 
     // Solo el código del error: el mensaje del servidor de correo puede incluir la dirección
-    enviarEnlace(email.toLowerCase(), req.ip, req.get('User-Agent'))
+    enviarEnlace(email, req.ip, req.get('User-Agent'))
         .catch((error) => console.error('No se pudo enviar el correo de recuperación:', error.code || error.name));
 };
 

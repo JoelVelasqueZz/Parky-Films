@@ -23,6 +23,8 @@ export class AuthInterceptor implements HttpInterceptor {
           if (token !== this.authService.getToken()) return;
           if (error.status === 401 && SESION_TERMINADA.includes(error.error?.code)) {
             this.authService.sesionTerminada(error);
+          } else if (error.status === 403 && this.authService.isAdmin()) {
+            this.authService.revisarRol();
           }
         }
       })

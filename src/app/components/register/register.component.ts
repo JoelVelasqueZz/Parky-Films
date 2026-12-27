@@ -40,13 +40,6 @@ export class RegisterComponent {
     if (!emailRegex.test(email)) {
       return { valid: false, message: 'Ingresa un email válido (ejemplo: usuario@dominio.com)' };
     }
-    // Verificar dominios comunes válidos
-    const dominiosValidos = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com'];
-    const dominio = email.split('@')[1]?.toLowerCase();
-    
-    if (dominio && !dominiosValidos.includes(dominio) && !dominio.includes('.edu') && !dominio.includes('.org')) {
-      return { valid: false, message: 'Usa un email de un proveedor conocido (Gmail, Yahoo, Outlook, etc.)' };
-    }
     return { valid: true, message: 'Email válido' };
   }
 
@@ -116,9 +109,10 @@ export class RegisterComponent {
         this.toastService.showSuccess(response.message || '¡Cuenta creada exitosamente! 🎉');
         this.mensajeExito = response.message || '¡Cuenta creada exitosamente!';
         
-        setTimeout(() => {
-          this.router.navigate(['/login']);
-        }, 2000);
+        // La sesión ya queda abierta: sigue donde estaba
+        const destino = localStorage.getItem('redirectUrl') || '/home';
+        localStorage.removeItem('redirectUrl');
+        this.router.navigateByUrl(destino);
       } else {
         this.toastService.showError(response.message || 'Error al crear la cuenta');
         this.mensajeError = response.message || 'Error al crear la cuenta';

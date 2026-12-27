@@ -2,6 +2,7 @@ const User = require('../../models/User');
 const Sesion = require('../../models/Sesion');
 const Points = require('../../models/Points');
 const { errorDeContrasena } = require('../../utils/password');
+const { esCorreo, esTexto } = require('../../middleware/validadores');
 
 // Lo que la app necesita saber de una cuenta
 const datosDeUsuario = (user) => ({
@@ -40,9 +41,11 @@ const register = async (req, res) => {
       return res.status(400).json({ success: false, error: errorPassword });
     }
 
-    // Validar email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (typeof email !== 'string' || !emailRegex.test(email)) {
+    if (!esTexto(nombre, 255)) {
+      return res.status(400).json({ success: false, error: 'Escribe un nombre de hasta 255 caracteres' });
+    }
+
+    if (!esCorreo(email)) {
       return res.status(400).json({
         success: false,
         error: 'Formato de email inválido'
@@ -54,12 +57,12 @@ const register = async (req, res) => {
     if (emailExists) {
       return res.status(409).json({
         success: false,
-        error: 'El email ya está registrado'
+        error: 'Ese correo no está disponible'
       });
     }
 
     // Generar avatar automático
-    const nombreLimpio = String(nombre).trim();
+    const nombreLimpio = nombre.trim();
     const iniciales = nombreLimpio.split(' ')
       .map(palabra => palabra.charAt(0).toUpperCase())
       .join('')
@@ -97,6 +100,10 @@ const register = async (req, res) => {
     });
 
   } catch (error) {
+    // Dos registros a la vez con el mismo correo
+    if (error.code === '23505') {
+      return res.status(409).json({ success: false, error: 'Ese correo no está disponible' });
+    }
     console.error('Error en registro:', error);
     res.status(500).json({
       success: false,
@@ -119,7 +126,7 @@ const login = async (req, res) => {
     }
 
     // Se verifica la contraseña aunque no haya cuenta: el tiempo de respuesta no revela si el correo existe
-    const user = await User.findByEmail(String(email).toLowerCase());
+    const user = await User.findByEmail(String(email));
     const isValidPassword = await User.verifyPassword(password, user?.password_hash);
     const token = user && isValidPassword &&
       await Sesion.abrir(user.id, { recordar: req.body.recordar === true, passwordHash: user.password_hash });
