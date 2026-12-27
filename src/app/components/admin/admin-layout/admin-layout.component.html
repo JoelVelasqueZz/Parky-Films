@@ -46,7 +46,9 @@
     </header>
 
     <div class="contenido">
-      <p class="cargando" *ngIf="loading" aria-busy="true">Cargando datos…</p>
+      @if (loading) {
+        <p class="cargando" aria-busy="true">Cargando datos…</p>
+      }
       <router-outlet></router-outlet>
     </div>
   </div>

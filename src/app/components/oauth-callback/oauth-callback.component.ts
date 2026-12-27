@@ -8,12 +8,12 @@ import { ToastService } from '../../services/toast.service';
   standalone: false,
   template: `
     <main class="container py-5 aviso">
-      <ng-container *ngIf="procesando">
+      @if (procesando) {
         <h1>Entrando con Google…</h1>
         <p aria-busy="true">Un momento.</p>
-      </ng-container>
-
-      <ng-container *ngIf="contrasenaAnulada">
+      }
+    
+      @if (contrasenaAnulada) {
         <h1>Enlazamos tu cuenta con Google</h1>
         <p>Ya tenías una cuenta con este correo. Tus compras y tus puntos siguen ahí.</p>
         <div class="alert alert-warning" role="alert">
@@ -21,15 +21,15 @@ import { ToastService } from '../../services/toast.service';
           Desde ahora entras con Google. Si también quieres usar una contraseña, crea una nueva desde Mi perfil.
         </div>
         <button type="button" class="btn btn-primary" (click)="continuar()">Entendido, continuar</button>
-      </ng-container>
-
-      <ng-container *ngIf="mensajeError">
+      }
+    
+      @if (mensajeError) {
         <h1>No pudimos iniciar tu sesión</h1>
         <div class="alert alert-danger" role="alert">{{ mensajeError }}</div>
         <a class="btn btn-primary" [routerLink]="['/login']">Volver a iniciar sesión</a>
-      </ng-container>
+      }
     </main>
-  `,
+    `,
   styles: [`.aviso { max-width: 36rem; }`]
 })
 export class OAuthCallbackComponent implements OnInit {

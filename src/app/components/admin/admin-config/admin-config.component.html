@@ -12,93 +12,107 @@
     </div>
   </header>
 
-  <div class="text-center py-5" *ngIf="cargando">
-    <div class="spinner-border mb-3"></div>
-    <p class="text-muted mb-0">Cargando configuración…</p>
-  </div>
-
-  <div class="config-cuerpo" *ngIf="!cargando">
-
-    <div class="config-grupos">
-      <ng-container *ngFor="let g of grupos">
-        <section class="grupo" *ngIf="filasDeGrupo(g.id).length > 0" [attr.aria-labelledby]="'g-' + g.id">
-          <h2 class="grupo-titulo" [id]="'g-' + g.id"><i class="fas {{ g.icono }} me-2" aria-hidden="true"></i>{{ g.titulo }}</h2>
-          <p class="grupo-texto" *ngIf="g.texto">{{ g.texto }}</p>
-
-          <div class="ajuste" *ngFor="let c of filasDeGrupo(g.id); trackBy: trackConfig"
-               [class.ajuste-modificado]="modificada(c)">
-            <div class="ajuste-texto">
-              <label class="ajuste-nombre" [for]="'aj-' + c.clave">{{ meta(c.clave)?.etiqueta || c.clave }}</label>
-              <p class="ajuste-ayuda">{{ meta(c.clave)?.ayuda || c.descripcion }}</p>
-              <p class="ajuste-error" *ngIf="errorDe(c)" role="alert">{{ errorDe(c) }}</p>
-            </div>
-
-            <div class="ajuste-control">
-              <div class="input-group" *ngIf="c.tipo === 'number' || c.tipo === 'string'">
-                <input class="form-control" [id]="'aj-' + c.clave"
-                       [type]="c.tipo === 'number' ? 'number' : 'text'"
-                       [attr.step]="meta(c.clave)?.paso || null" [attr.min]="meta(c.clave)?.min ?? null" [attr.max]="meta(c.clave)?.max ?? null"
-                       [class.is-invalid]="!!errorDe(c)"
-                       [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)"
-                       (keydown.enter)="guardar(c)" [name]="c.clave">
-                <span class="input-group-text" *ngIf="meta(c.clave)?.unidad">{{ meta(c.clave)?.unidad }}</span>
-              </div>
-
-              <select class="form-select" *ngIf="c.tipo === 'boolean'" [id]="'aj-' + c.clave"
-                      [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)" [name]="c.clave">
-                <option value="true">Activado</option>
-                <option value="false">Desactivado</option>
-              </select>
-
-              <textarea class="form-control" rows="2" *ngIf="c.tipo === 'json'" [id]="'aj-' + c.clave"
-                        [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)" [name]="c.clave"></textarea>
-
-              <div class="ajuste-acciones">
-                <ng-container *ngIf="modificada(c)">
-                  <button class="btn btn-primary btn-sm" (click)="guardar(c)" [disabled]="!!errorDe(c) || guardando[c.clave]">
-                    {{ guardando[c.clave] ? 'Guardando…' : 'Guardar' }}
-                  </button>
-                  <button class="btn btn-outline-secondary btn-sm" (click)="descartar(c)">Descartar</button>
-                </ng-container>
-                <button class="btn btn-link btn-sm px-0" *ngIf="!modificada(c) && esDistintoDelDefecto(c)"
-                        (click)="restablecer(c)">Volver a {{ meta(c.clave)?.defecto }}</button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </ng-container>
+  @if (cargando) {
+    <div class="text-center py-5">
+      <div class="spinner-border mb-3"></div>
+      <p class="text-muted mb-0">Cargando configuración…</p>
     </div>
+  }
 
-    <aside class="simulador" aria-labelledby="sim-titulo">
-      <h2 class="grupo-titulo" id="sim-titulo"><i class="fas fa-calculator me-2" aria-hidden="true"></i>Así quedaría una compra</h2>
-      <p class="grupo-texto">Usa los valores de la pantalla, incluso los que aún no guardaste.</p>
-
-      <label class="ajuste-nombre" for="sim-subtotal">Subtotal de la compra</label>
-      <div class="input-group mb-3">
-        <span class="input-group-text">US$</span>
-        <input id="sim-subtotal" type="number" min="0" step="1" class="form-control" [(ngModel)]="simSubtotal" name="sim-subtotal">
+  @if (!cargando) {
+    <div class="config-cuerpo">
+      <div class="config-grupos">
+        @for (g of grupos; track g) {
+          @if (filasDeGrupo(g.id).length > 0) {
+            <section class="grupo" [attr.aria-labelledby]="'g-' + g.id">
+              <h2 class="grupo-titulo" [id]="'g-' + g.id"><i class="fas {{ g.icono }} me-2" aria-hidden="true"></i>{{ g.titulo }}</h2>
+              @if (g.texto) {
+                <p class="grupo-texto">{{ g.texto }}</p>
+              }
+              @for (c of filasDeGrupo(g.id); track trackConfig($index, c)) {
+                <div class="ajuste"
+                  [class.ajuste-modificado]="modificada(c)">
+                  <div class="ajuste-texto">
+                    <label class="ajuste-nombre" [for]="'aj-' + c.clave">{{ meta(c.clave)?.etiqueta || c.clave }}</label>
+                    <p class="ajuste-ayuda">{{ meta(c.clave)?.ayuda || c.descripcion }}</p>
+                    @if (errorDe(c)) {
+                      <p class="ajuste-error" role="alert">{{ errorDe(c) }}</p>
+                    }
+                  </div>
+                  <div class="ajuste-control">
+                    @if (c.tipo === 'number' || c.tipo === 'string') {
+                      <div class="input-group">
+                        <input class="form-control" [id]="'aj-' + c.clave"
+                          [type]="c.tipo === 'number' ? 'number' : 'text'"
+                          [attr.step]="meta(c.clave)?.paso || null" [attr.min]="meta(c.clave)?.min ?? null" [attr.max]="meta(c.clave)?.max ?? null"
+                          [class.is-invalid]="!!errorDe(c)"
+                          [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)"
+                          (keydown.enter)="guardar(c)" [name]="c.clave">
+                          @if (meta(c.clave)?.unidad) {
+                            <span class="input-group-text">{{ meta(c.clave)?.unidad }}</span>
+                          }
+                        </div>
+                      }
+                      @if (c.tipo === 'boolean') {
+                        <select class="form-select" [id]="'aj-' + c.clave"
+                          [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)" [name]="c.clave">
+                          <option value="true">Activado</option>
+                          <option value="false">Desactivado</option>
+                        </select>
+                      }
+                      @if (c.tipo === 'json') {
+                        <textarea class="form-control" rows="2" [id]="'aj-' + c.clave"
+                        [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)" [name]="c.clave"></textarea>
+                      }
+                      <div class="ajuste-acciones">
+                        @if (modificada(c)) {
+                          <button class="btn btn-primary btn-sm" (click)="guardar(c)" [disabled]="!!errorDe(c) || guardando[c.clave]">
+                            {{ guardando[c.clave] ? 'Guardando…' : 'Guardar' }}
+                          </button>
+                          <button class="btn btn-outline-secondary btn-sm" (click)="descartar(c)">Descartar</button>
+                        }
+                        @if (!modificada(c) && esDistintoDelDefecto(c)) {
+                          <button class="btn btn-link btn-sm px-0"
+                          (click)="restablecer(c)">Volver a {{ meta(c.clave)?.defecto }}</button>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </section>
+            }
+          }
+        </div>
+        <aside class="simulador" aria-labelledby="sim-titulo">
+          <h2 class="grupo-titulo" id="sim-titulo"><i class="fas fa-calculator me-2" aria-hidden="true"></i>Así quedaría una compra</h2>
+          <p class="grupo-texto">Usa los valores de la pantalla, incluso los que aún no guardaste.</p>
+          <label class="ajuste-nombre" for="sim-subtotal">Subtotal de la compra</label>
+          <div class="input-group mb-3">
+            <span class="input-group-text">US$</span>
+            <input id="sim-subtotal" type="number" min="0" step="1" class="form-control" [(ngModel)]="simSubtotal" name="sim-subtotal">
+          </div>
+          <dl class="sim-lista">
+            <div><dt>Subtotal</dt><dd>{{ simulacion.subtotal | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+            <div><dt>Cargo por servicio</dt><dd>{{ simulacion.cargo | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+            <div><dt>Impuestos</dt><dd>{{ simulacion.impuestos | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+            <div class="sim-total"><dt>El cliente paga</dt><dd>{{ simulacion.total | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+            <div><dt>Puntos que gana</dt><dd>{{ simulacion.puntos }} pts</dd></div>
+          </dl>
+          <p class="sim-nota">
+            Entrada estándar {{ simulacion.entrada | currency:'USD':'symbol':'1.2-2' }} ·
+            asiento VIP {{ simulacion.entradaVip | currency:'USD':'symbol':'1.2-2' }}
+          </p>
+        </aside>
       </div>
+    }
 
-      <dl class="sim-lista">
-        <div><dt>Subtotal</dt><dd>{{ simulacion.subtotal | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-        <div><dt>Cargo por servicio</dt><dd>{{ simulacion.cargo | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-        <div><dt>Impuestos</dt><dd>{{ simulacion.impuestos | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-        <div class="sim-total"><dt>El cliente paga</dt><dd>{{ simulacion.total | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-        <div><dt>Puntos que gana</dt><dd>{{ simulacion.puntos }} pts</dd></div>
-      </dl>
-
-      <p class="sim-nota">
-        Entrada estándar {{ simulacion.entrada | currency:'USD':'symbol':'1.2-2' }} ·
-        asiento VIP {{ simulacion.entradaVip | currency:'USD':'symbol':'1.2-2' }}
-      </p>
-    </aside>
+    @if (cantidadModificadas > 0) {
+      <div class="barra-guardado" role="status">
+        <span>{{ cantidadModificadas }} {{ cantidadModificadas === 1 ? 'cambio sin guardar' : 'cambios sin guardar' }}</span>
+        <span class="d-flex gap-2">
+          <button class="btn btn-outline-light btn-sm" (click)="descartarTodo()">Descartar todo</button>
+          <button class="btn btn-primary btn-sm" (click)="guardarTodo()" [disabled]="hayErrores()">Guardar todo</button>
+        </span>
+      </div>
+    }
   </div>
-
-  <div class="barra-guardado" *ngIf="cantidadModificadas > 0" role="status">
-    <span>{{ cantidadModificadas }} {{ cantidadModificadas === 1 ? 'cambio sin guardar' : 'cambios sin guardar' }}</span>
-    <span class="d-flex gap-2">
-      <button class="btn btn-outline-light btn-sm" (click)="descartarTodo()">Descartar todo</button>
-      <button class="btn btn-primary btn-sm" (click)="guardarTodo()" [disabled]="hayErrores()">Guardar todo</button>
-    </span>
-  </div>
-</div>

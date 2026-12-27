@@ -1,10 +1,14 @@
 <div class="pagina pf">
   <header class="perfil-cab">
-    <span class="perfil-avatar">{{ (currentUser?.nombre || '?').charAt(0) }}<img *ngIf="currentUser?.avatar" [src]="currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'"></span>
+    <span class="perfil-avatar">{{ (currentUser?.nombre || '?').charAt(0) }}@if (currentUser?.avatar) {
+      <img [src]="currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
+    }</span>
     <div class="perfil-quien">
       <h1>{{ currentUser?.nombre }}</h1>
       <p class="perfil-correo">{{ currentUser?.email }}</p>
-      <p class="perfil-rol" *ngIf="currentUser?.role">{{ isAdmin() ? 'Administrador' : 'Cliente' }}</p>
+      @if (currentUser?.role) {
+        <p class="perfil-rol">{{ isAdmin() ? 'Administrador' : 'Cliente' }}</p>
+      }
     </div>
     <button class="btn btn-outline-secondary" (click)="toggleEditMode()" [disabled]="loading">
       {{ editMode ? 'Cancelar' : 'Editar perfil' }}
@@ -34,227 +38,270 @@
         <section class="panel-pf">
           <h2 class="panel-titulo">{{ editMode ? 'Editar información' : 'Datos de la cuenta' }}</h2>
 
-          <dl class="ficha" *ngIf="!editMode">
-            <div><dt>Nombre</dt><dd>{{ currentUser?.nombre }}</dd></div>
-            <div><dt>Correo</dt><dd>{{ currentUser?.email }}</dd></div>
-            <div><dt>Miembro desde</dt><dd>{{ fecha(currentUser?.fechaRegistro, false) }}</dd></div>
-            <div><dt>Tiempo en la plataforma</dt><dd>{{ getAccountAge() }}</dd></div>
-            <div><dt>Estado</dt><dd><span class="estado-ok">Cuenta activa</span></dd></div>
-          </dl>
-
-          <form *ngIf="editMode" (ngSubmit)="saveProfile()">
-            <div class="mb-3">
-              <label for="nombre" class="form-label">Nombre completo</label>
-              <input type="text" class="form-control" id="nombre" [(ngModel)]="profileForm.nombre" name="nombre" required>
-            </div>
-            <div class="mb-3">
-              <label for="email" class="form-label">Correo electrónico</label>
-              <input type="email" class="form-control" id="email" [(ngModel)]="profileForm.email" name="email" required
-                     [readonly]="currentUser?.tienePassword === false" aria-describedby="emailAyuda">
-              <small id="emailAyuda" class="text-muted" *ngIf="currentUser?.tienePassword === false">Para cambiarlo, primero crea una contraseña.</small>
-            </div>
-            <div class="mb-3" *ngIf="cambiaCorreo">
-              <label for="passwordCorreo" class="form-label">Contraseña actual</label>
-              <input type="password" class="form-control" id="passwordCorreo" name="passwordCorreo"
-                     [(ngModel)]="profileForm.passwordActual" autocomplete="current-password" aria-describedby="passwordCorreoAyuda">
-              <small id="passwordCorreoAyuda" class="text-muted">La pedimos para cambiar el correo.<ng-container *ngIf="currentUser?.oauthProvider"> Tu cuenta dejará de estar enlazada con Google.</ng-container></small>
-            </div>
-            <div class="mb-4">
-              <span class="form-label d-block">Avatar</span>
-              <div class="d-flex align-items-center gap-3 mb-2">
-                <img [src]="profileForm.avatar" class="avatar-vista" alt="Avatar actual">
-                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="showAvatarOptions = !showAvatarOptions">
-                  {{ showAvatarOptions ? 'Ocultar opciones' : 'Cambiar avatar' }}
-                </button>
-              </div>
-              <div class="avatar-opciones" *ngIf="showAvatarOptions">
-                <button type="button" class="avatar-opcion" *ngFor="let avatar of avatarOptions"
-                        [class.activo]="profileForm.avatar === avatar" (click)="selectAvatar(avatar)" aria-label="Elegir este avatar">
-                  <img [src]="avatar" alt="">
-                </button>
-              </div>
-            </div>
-            <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary" [disabled]="loading">
-                {{ loading ? 'Guardando…' : 'Guardar cambios' }}
-              </button>
-              <button type="button" class="btn btn-outline-secondary" (click)="toggleEditMode()" [disabled]="loading">Cancelar</button>
-            </div>
-          </form>
-        </section>
-
-        <nav class="panel-pf atajos" aria-label="Atajos">
-          <h2 class="panel-titulo">Atajos</h2>
-          <a [routerLink]="['/favorites']"><i class="fas fa-heart" aria-hidden="true"></i>Mis favoritas</a>
-          <a [routerLink]="['/history']"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i>Mi historial</a>
-          <a [routerLink]="['/order-history']"><i class="fas fa-ticket" aria-hidden="true"></i>Mis compras</a>
-          <a [routerLink]="['/movies']"><i class="fas fa-film" aria-hidden="true"></i>Explorar cartelera</a>
-          <button type="button" (click)="goToRewards()"><i class="fas fa-gift" aria-hidden="true"></i>Recompensas <span class="cuenta">{{ userPoints }}</span></button>
-          <a [routerLink]="['/suggestions']"><i class="fas fa-lightbulb" aria-hidden="true"></i>Enviar sugerencias</a>
-        </nav>
-
-        <section class="panel-pf">
-          <h2 class="panel-titulo">Contraseña</h2>
-
-          <ng-container *ngIf="currentUser?.tienePassword === false">
-            <p>Entras con Google, así que esta cuenta no tiene contraseña. Si quieres una, te enviamos un enlace para crearla.</p>
-            <a class="btn btn-outline-secondary" [routerLink]="['/forgot-password']">Crear una contraseña</a>
-          </ng-container>
-
-          <form *ngIf="currentUser?.tienePassword !== false" (ngSubmit)="cambiarPassword()" novalidate>
-            <div class="alert alert-danger" role="alert" *ngIf="errorPassword">{{ errorPassword }}</div>
-            <div class="mb-3">
-              <label for="passwordActual" class="form-label">Contraseña actual</label>
-              <input type="password" class="form-control" id="passwordActual" name="passwordActual"
-                     [(ngModel)]="cambioPassword.actual" autocomplete="current-password">
-            </div>
-            <div class="mb-3">
-              <label for="passwordNueva" class="form-label">Contraseña nueva</label>
-              <input type="password" class="form-control" id="passwordNueva" name="passwordNueva"
-                     [(ngModel)]="cambioPassword.nueva" autocomplete="new-password" aria-describedby="passwordAyuda">
-              <small id="passwordAyuda" class="text-muted">Al menos 8 caracteres.</small>
-            </div>
-            <div class="mb-4">
-              <label for="passwordConfirmar" class="form-label">Repite la contraseña nueva</label>
-              <input type="password" class="form-control" id="passwordConfirmar" name="passwordConfirmar"
-                     [(ngModel)]="cambioPassword.confirmar" autocomplete="new-password">
-            </div>
-            <button type="submit" class="btn btn-primary" [disabled]="guardandoPassword">
-              {{ guardandoPassword ? 'Guardando…' : 'Cambiar contraseña' }}
-            </button>
-            <p class="text-muted mt-3 mb-0"><small>Al cambiarla se cierran tus sesiones en otros navegadores.</small></p>
-          </form>
-        </section>
-      </div>
-    </div>
-
-    <!-- PUNTOS -->
-    <div class="tab-pane fade" id="points" role="tabpanel" aria-labelledby="points-tab">
-      <section class="panel-pf">
-        <div class="cifras">
-          <div class="cifra">
-            <span class="cifra-valor">{{ userPoints }}<small class="vip" *ngIf="userPoints >= 1000">VIP</small></span>
-            <span class="cifra-etiqueta">Puntos disponibles</span>
-            <span class="cifra-nota">Equivalen a ${{ getPointsValue().toFixed(2) }}</span>
-          </div>
-        </div>
-
-        <div class="progreso">
-          <div class="progreso-cab">
-            <span>Progreso hacia tu próxima recompensa</span>
-            <b>{{ getProgressToNextReward() }}%</b>
-          </div>
-          <div class="barra" role="progressbar" [attr.aria-valuenow]="getProgressToNextReward()" aria-valuemin="0" aria-valuemax="100">
-            <i [style.width.%]="getProgressToNextReward()"></i>
-          </div>
-          <p class="progreso-nota">Te faltan <b>{{ getNextRewardPoints() - userPoints }}</b> puntos.</p>
-        </div>
-      </section>
-
-      <div class="acciones-pf">
-        <button type="button" class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
-        <button type="button" class="btn btn-outline-secondary" (click)="goToPointsHistory()">Historial de puntos</button>
-        <button type="button" class="btn btn-outline-secondary" (click)="showEarnPointsInfo()">¿Cómo ganar más puntos?</button>
-      </div>
-    </div>
-
-    <!-- COMENTARIOS -->
-    <div class="tab-pane fade" id="comments" role="tabpanel" aria-labelledby="comments-tab">
-      <section class="panel-pf">
-        <div class="panel-cab">
-          <h2 class="panel-titulo">Mis comentarios y reseñas</h2>
-          <button class="btn btn-outline-secondary btn-sm" (click)="refreshUserComments()">Actualizar</button>
-        </div>
-
-        <div *ngIf="loadingUserComments" class="text-center py-4">
-          <div class="spinner-border" role="status"><span class="visually-hidden">Cargando comentarios…</span></div>
-        </div>
-
-        <div *ngIf="!loadingUserComments && userComments.length > 0">
-          <article class="comentario" *ngFor="let comment of userComments; trackBy: trackByCommentId">
-            <span class="comentario-avatar" aria-hidden="true">{{ (currentUser?.nombre || '?').charAt(0) }}<img *ngIf="comment.usuario_avatar || currentUser?.avatar" [src]="comment.usuario_avatar || currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'"></span>
-            <div class="comentario-cuerpo">
-              <header class="comentario-cab">
-                <h3 class="comentario-titulo">{{ comment.titulo }}</h3>
-                <span class="etiqueta">{{ comment.tipo === 'pelicula' ? 'Reseña' : 'Sugerencia' }}</span>
-                <span class="etiqueta etiqueta-suave" *ngIf="comment.fecha_creacion !== comment.fecha_actualizacion">Editado</span>
-                <span class="comentario-fecha">{{ formatDate(comment.fecha_creacion) }}</span>
-                <span class="estrellas" *ngIf="comment.puntuacion" [attr.aria-label]="comment.puntuacion + ' de 5'">
-                  <i *ngFor="let i of [1,2,3,4,5]" class="fas fa-star" [class.on]="i <= comment.puntuacion"></i>
-                </span>
-              </header>
-              <p class="comentario-texto">{{ comment.contenido }}</p>
-              <p class="comentario-peli" *ngIf="comment.pelicula_titulo">Sobre <b>{{ comment.pelicula_titulo }}</b></p>
-              <footer class="comentario-pie">
-                <button type="button" class="btn btn-sm reaction-btn" [class]="getReactionButtonClass(comment, 'like')"
-                        (click)="toggleUserCommentReaction(comment.id, 'like')" title="Me gusta">
-                  <i class="fas fa-thumbs-up me-1" aria-hidden="true"></i>{{ comment.total_likes || 0 }}
-                </button>
-                <button type="button" class="btn btn-sm reaction-btn" [class]="getReactionButtonClass(comment, 'dislike')"
-                        (click)="toggleUserCommentReaction(comment.id, 'dislike')" title="No me gusta">
-                  <i class="fas fa-thumbs-down me-1" aria-hidden="true"></i>{{ comment.total_dislikes || 0 }}
-                </button>
-                <span class="estado-com" [attr.data-estado]="comment.estado">{{ getCommentStatusText(comment.estado) }}</span>
-              </footer>
-            </div>
-          </article>
-
-          <nav *ngIf="userCommentsTotalPages > 1" aria-label="Paginación de mis comentarios">
-            <ul class="pagination justify-content-center mb-0">
-              <li class="page-item" [class.disabled]="userCommentsCurrentPage === 1">
-                <button class="page-link" (click)="changeUserCommentsPage(userCommentsCurrentPage - 1)" [disabled]="userCommentsCurrentPage === 1" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button>
-              </li>
-              <li *ngFor="let page of [].constructor(userCommentsTotalPages); let i = index" class="page-item" [class.active]="i + 1 === userCommentsCurrentPage">
-                <button class="page-link" (click)="changeUserCommentsPage(i + 1)">{{ i + 1 }}</button>
-              </li>
-              <li class="page-item" [class.disabled]="userCommentsCurrentPage === userCommentsTotalPages">
-                <button class="page-link" (click)="changeUserCommentsPage(userCommentsCurrentPage + 1)" [disabled]="userCommentsCurrentPage === userCommentsTotalPages" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button>
-              </li>
-            </ul>
-          </nav>
-        </div>
-
-        <div *ngIf="!loadingUserComments && userComments.length === 0" class="vacio">
-          <h3>Aún no has comentado</h3>
-          <p>Escribe una reseña de una película que hayas visto o envíanos una sugerencia.</p>
-          <div class="d-flex gap-2 justify-content-center flex-wrap">
-            <a [routerLink]="['/movies']" class="btn btn-primary">Ver cartelera</a>
-            <a [routerLink]="['/suggestions']" class="btn btn-outline-secondary">Enviar sugerencia</a>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ESTADÍSTICAS -->
-    <div class="tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats-tab">
-      <div class="info-grid iguales">
-        <section class="panel-pf">
-          <h2 class="panel-titulo">Puntos</h2>
-          <div class="cifras cifras-4">
-            <div class="cifra"><span class="cifra-valor">{{ userPoints }}</span><span class="cifra-etiqueta">Disponibles</span></div>
-            <div class="cifra"><span class="cifra-valor">{{ pointsStats?.totalGanados || 0 }}</span><span class="cifra-etiqueta">Ganados</span></div>
-            <div class="cifra"><span class="cifra-valor">{{ pointsStats?.totalUsados || 0 }}</span><span class="cifra-etiqueta">Usados</span></div>
-          </div>
-          <div class="progreso">
-            <div class="progreso-cab"><span>Siguiente recompensa</span><b>{{ getProgressToNextReward() }}%</b></div>
-            <div class="barra"><i [style.width.%]="getProgressToNextReward()"></i></div>
-          </div>
-        </section>
-
-        <section class="panel-pf">
-          <h2 class="panel-titulo">Películas</h2>
-          <ng-container *ngIf="userStats">
-            <div class="cifras">
-              <div class="cifra"><span class="cifra-valor">{{ getFavoritesCount() }}</span><span class="cifra-etiqueta">Favoritas</span></div>
-              <div class="cifra"><span class="cifra-valor">{{ userStats.totalVistas }}</span><span class="cifra-etiqueta">Vistas</span></div>
-            </div>
+          @if (!editMode) {
             <dl class="ficha">
-              <div><dt>Género favorito</dt><dd>{{ userStats.generoFavorito }}</dd></div>
-              <div *ngIf="userStats?.ultimaActividad"><dt>Última actividad</dt><dd>{{ fecha(userStats?.ultimaActividad, true) }}</dd></div>
+              <div><dt>Nombre</dt><dd>{{ currentUser?.nombre }}</dd></div>
+              <div><dt>Correo</dt><dd>{{ currentUser?.email }}</dd></div>
+              <div><dt>Miembro desde</dt><dd>{{ fecha(currentUser?.fechaRegistro, false) }}</dd></div>
+              <div><dt>Tiempo en la plataforma</dt><dd>{{ getAccountAge() }}</dd></div>
+              <div><dt>Estado</dt><dd><span class="estado-ok">Cuenta activa</span></dd></div>
             </dl>
-          </ng-container>
-        </section>
-      </div>
-    </div>
-  </div>
-</div>
+          }
+
+          @if (editMode) {
+            <form (ngSubmit)="saveProfile()">
+              <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre completo</label>
+                <input type="text" class="form-control" id="nombre" [(ngModel)]="profileForm.nombre" name="nombre" required>
+              </div>
+              <div class="mb-3">
+                <label for="email" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="email" [(ngModel)]="profileForm.email" name="email" required
+                  [readonly]="currentUser?.tienePassword === false" aria-describedby="emailAyuda">
+                  @if (currentUser?.tienePassword === false) {
+                    <small id="emailAyuda" class="text-muted">Para cambiarlo, primero crea una contraseña.</small>
+                  }
+                </div>
+                @if (cambiaCorreo) {
+                  <div class="mb-3">
+                    <label for="passwordCorreo" class="form-label">Contraseña actual</label>
+                    <input type="password" class="form-control" id="passwordCorreo" name="passwordCorreo"
+                      [(ngModel)]="profileForm.passwordActual" autocomplete="current-password" aria-describedby="passwordCorreoAyuda">
+                      <small id="passwordCorreoAyuda" class="text-muted">La pedimos para cambiar el correo.@if (currentUser?.oauthProvider) {
+                        Tu cuenta dejará de estar enlazada con Google.
+                      }</small>
+                    </div>
+                  }
+                  <div class="mb-4">
+                    <span class="form-label d-block">Avatar</span>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                      <img [src]="profileForm.avatar" class="avatar-vista" alt="Avatar actual">
+                      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="showAvatarOptions = !showAvatarOptions">
+                        {{ showAvatarOptions ? 'Ocultar opciones' : 'Cambiar avatar' }}
+                      </button>
+                    </div>
+                    @if (showAvatarOptions) {
+                      <div class="avatar-opciones">
+                        @for (avatar of avatarOptions; track avatar) {
+                          <button type="button" class="avatar-opcion"
+                            [class.activo]="profileForm.avatar === avatar" (click)="selectAvatar(avatar)" aria-label="Elegir este avatar">
+                            <img [src]="avatar" alt="">
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" [disabled]="loading">
+                      {{ loading ? 'Guardando…' : 'Guardar cambios' }}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" (click)="toggleEditMode()" [disabled]="loading">Cancelar</button>
+                  </div>
+                </form>
+              }
+            </section>
+
+            <nav class="panel-pf atajos" aria-label="Atajos">
+              <h2 class="panel-titulo">Atajos</h2>
+              <a [routerLink]="['/favorites']"><i class="fas fa-heart" aria-hidden="true"></i>Mis favoritas</a>
+              <a [routerLink]="['/history']"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i>Mi historial</a>
+              <a [routerLink]="['/order-history']"><i class="fas fa-ticket" aria-hidden="true"></i>Mis compras</a>
+              <a [routerLink]="['/movies']"><i class="fas fa-film" aria-hidden="true"></i>Explorar cartelera</a>
+              <button type="button" (click)="goToRewards()"><i class="fas fa-gift" aria-hidden="true"></i>Recompensas <span class="cuenta">{{ userPoints }}</span></button>
+              <a [routerLink]="['/suggestions']"><i class="fas fa-lightbulb" aria-hidden="true"></i>Enviar sugerencias</a>
+            </nav>
+
+            <section class="panel-pf">
+              <h2 class="panel-titulo">Contraseña</h2>
+
+              @if (currentUser?.tienePassword === false) {
+                <p>Entras con Google, así que esta cuenta no tiene contraseña. Si quieres una, te enviamos un enlace para crearla.</p>
+                <a class="btn btn-outline-secondary" [routerLink]="['/forgot-password']">Crear una contraseña</a>
+              }
+
+              @if (currentUser?.tienePassword !== false) {
+                <form (ngSubmit)="cambiarPassword()" novalidate>
+                  @if (errorPassword) {
+                    <div class="alert alert-danger" role="alert">{{ errorPassword }}</div>
+                  }
+                  <div class="mb-3">
+                    <label for="passwordActual" class="form-label">Contraseña actual</label>
+                    <input type="password" class="form-control" id="passwordActual" name="passwordActual"
+                      [(ngModel)]="cambioPassword.actual" autocomplete="current-password">
+                    </div>
+                    <div class="mb-3">
+                      <label for="passwordNueva" class="form-label">Contraseña nueva</label>
+                      <input type="password" class="form-control" id="passwordNueva" name="passwordNueva"
+                        [(ngModel)]="cambioPassword.nueva" autocomplete="new-password" aria-describedby="passwordAyuda">
+                        <small id="passwordAyuda" class="text-muted">Al menos 8 caracteres.</small>
+                      </div>
+                      <div class="mb-4">
+                        <label for="passwordConfirmar" class="form-label">Repite la contraseña nueva</label>
+                        <input type="password" class="form-control" id="passwordConfirmar" name="passwordConfirmar"
+                          [(ngModel)]="cambioPassword.confirmar" autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" [disabled]="guardandoPassword">
+                          {{ guardandoPassword ? 'Guardando…' : 'Cambiar contraseña' }}
+                        </button>
+                        <p class="text-muted mt-3 mb-0"><small>Al cambiarla se cierran tus sesiones en otros navegadores.</small></p>
+                      </form>
+                    }
+                  </section>
+                </div>
+              </div>
+
+              <!-- PUNTOS -->
+              <div class="tab-pane fade" id="points" role="tabpanel" aria-labelledby="points-tab">
+                <section class="panel-pf">
+                  <div class="cifras">
+                    <div class="cifra">
+                      <span class="cifra-valor">{{ userPoints }}@if (userPoints >= 1000) {
+                        <small class="vip">VIP</small>
+                      }</span>
+                      <span class="cifra-etiqueta">Puntos disponibles</span>
+                      <span class="cifra-nota">Equivalen a ${{ getPointsValue().toFixed(2) }}</span>
+                    </div>
+                  </div>
+
+                  <div class="progreso">
+                    <div class="progreso-cab">
+                      <span>Progreso hacia tu próxima recompensa</span>
+                      <b>{{ getProgressToNextReward() }}%</b>
+                    </div>
+                    <div class="barra" role="progressbar" [attr.aria-valuenow]="getProgressToNextReward()" aria-valuemin="0" aria-valuemax="100">
+                      <i [style.width.%]="getProgressToNextReward()"></i>
+                    </div>
+                    <p class="progreso-nota">Te faltan <b>{{ getNextRewardPoints() - userPoints }}</b> puntos.</p>
+                  </div>
+                </section>
+
+                <div class="acciones-pf">
+                  <button type="button" class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
+                  <button type="button" class="btn btn-outline-secondary" (click)="goToPointsHistory()">Historial de puntos</button>
+                  <button type="button" class="btn btn-outline-secondary" (click)="showEarnPointsInfo()">¿Cómo ganar más puntos?</button>
+                </div>
+              </div>
+
+              <!-- COMENTARIOS -->
+              <div class="tab-pane fade" id="comments" role="tabpanel" aria-labelledby="comments-tab">
+                <section class="panel-pf">
+                  <div class="panel-cab">
+                    <h2 class="panel-titulo">Mis comentarios y reseñas</h2>
+                    <button class="btn btn-outline-secondary btn-sm" (click)="refreshUserComments()">Actualizar</button>
+                  </div>
+
+                  @if (loadingUserComments) {
+                    <div class="text-center py-4">
+                      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando comentarios…</span></div>
+                    </div>
+                  }
+
+                  @if (!loadingUserComments && userComments.length > 0) {
+                    <div>
+                      @for (comment of userComments; track trackByCommentId($index, comment)) {
+                        <article class="comentario">
+                          <span class="comentario-avatar" aria-hidden="true">{{ (currentUser?.nombre || '?').charAt(0) }}@if (comment.usuario_avatar || currentUser?.avatar) {
+                            <img [src]="comment.usuario_avatar || currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
+                          }</span>
+                          <div class="comentario-cuerpo">
+                            <header class="comentario-cab">
+                              <h3 class="comentario-titulo">{{ comment.titulo }}</h3>
+                              <span class="etiqueta">{{ comment.tipo === 'pelicula' ? 'Reseña' : 'Sugerencia' }}</span>
+                              @if (comment.fecha_creacion !== comment.fecha_actualizacion) {
+                                <span class="etiqueta etiqueta-suave">Editado</span>
+                              }
+                              <span class="comentario-fecha">{{ formatDate(comment.fecha_creacion) }}</span>
+                              @if (comment.puntuacion) {
+                                <span class="estrellas" [attr.aria-label]="comment.puntuacion + ' de 5'">
+                                  @for (i of [1,2,3,4,5]; track i) {
+                                    <i class="fas fa-star" [class.on]="i <= comment.puntuacion"></i>
+                                  }
+                                </span>
+                              }
+                            </header>
+                            <p class="comentario-texto">{{ comment.contenido }}</p>
+                            @if (comment.pelicula_titulo) {
+                              <p class="comentario-peli">Sobre <b>{{ comment.pelicula_titulo }}</b></p>
+                            }
+                            <footer class="comentario-pie">
+                              <button type="button" class="btn btn-sm reaction-btn" [class]="getReactionButtonClass(comment, 'like')"
+                                (click)="toggleUserCommentReaction(comment.id, 'like')" title="Me gusta">
+                                <i class="fas fa-thumbs-up me-1" aria-hidden="true"></i>{{ comment.total_likes || 0 }}
+                              </button>
+                              <button type="button" class="btn btn-sm reaction-btn" [class]="getReactionButtonClass(comment, 'dislike')"
+                                (click)="toggleUserCommentReaction(comment.id, 'dislike')" title="No me gusta">
+                                <i class="fas fa-thumbs-down me-1" aria-hidden="true"></i>{{ comment.total_dislikes || 0 }}
+                              </button>
+                              <span class="estado-com" [attr.data-estado]="comment.estado">{{ getCommentStatusText(comment.estado) }}</span>
+                            </footer>
+                          </div>
+                        </article>
+                      }
+                      @if (userCommentsTotalPages > 1) {
+                        <nav aria-label="Paginación de mis comentarios">
+                          <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item" [class.disabled]="userCommentsCurrentPage === 1">
+                              <button class="page-link" (click)="changeUserCommentsPage(userCommentsCurrentPage - 1)" [disabled]="userCommentsCurrentPage === 1" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button>
+                            </li>
+                            @for (page of [].constructor(userCommentsTotalPages); track page; let i = $index) {
+                              <li class="page-item" [class.active]="i + 1 === userCommentsCurrentPage">
+                                <button class="page-link" (click)="changeUserCommentsPage(i + 1)">{{ i + 1 }}</button>
+                              </li>
+                            }
+                            <li class="page-item" [class.disabled]="userCommentsCurrentPage === userCommentsTotalPages">
+                              <button class="page-link" (click)="changeUserCommentsPage(userCommentsCurrentPage + 1)" [disabled]="userCommentsCurrentPage === userCommentsTotalPages" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button>
+                            </li>
+                          </ul>
+                        </nav>
+                      }
+                    </div>
+                  }
+
+                  @if (!loadingUserComments && userComments.length === 0) {
+                    <div class="vacio">
+                      <h3>Aún no has comentado</h3>
+                      <p>Escribe una reseña de una película que hayas visto o envíanos una sugerencia.</p>
+                      <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        <a [routerLink]="['/movies']" class="btn btn-primary">Ver cartelera</a>
+                        <a [routerLink]="['/suggestions']" class="btn btn-outline-secondary">Enviar sugerencia</a>
+                      </div>
+                    </div>
+                  }
+                </section>
+              </div>
+
+              <!-- ESTADÍSTICAS -->
+              <div class="tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats-tab">
+                <div class="info-grid iguales">
+                  <section class="panel-pf">
+                    <h2 class="panel-titulo">Puntos</h2>
+                    <div class="cifras cifras-4">
+                      <div class="cifra"><span class="cifra-valor">{{ userPoints }}</span><span class="cifra-etiqueta">Disponibles</span></div>
+                      <div class="cifra"><span class="cifra-valor">{{ pointsStats?.totalGanados || 0 }}</span><span class="cifra-etiqueta">Ganados</span></div>
+                      <div class="cifra"><span class="cifra-valor">{{ pointsStats?.totalUsados || 0 }}</span><span class="cifra-etiqueta">Usados</span></div>
+                    </div>
+                    <div class="progreso">
+                      <div class="progreso-cab"><span>Siguiente recompensa</span><b>{{ getProgressToNextReward() }}%</b></div>
+                      <div class="barra"><i [style.width.%]="getProgressToNextReward()"></i></div>
+                    </div>
+                  </section>
+
+                  <section class="panel-pf">
+                    <h2 class="panel-titulo">Películas</h2>
+                    @if (userStats) {
+                      <div class="cifras">
+                        <div class="cifra"><span class="cifra-valor">{{ getFavoritesCount() }}</span><span class="cifra-etiqueta">Favoritas</span></div>
+                        <div class="cifra"><span class="cifra-valor">{{ userStats.totalVistas }}</span><span class="cifra-etiqueta">Vistas</span></div>
+                      </div>
+                      <dl class="ficha">
+                        <div><dt>Género favorito</dt><dd>{{ userStats.generoFavorito }}</dd></div>
+                        @if (userStats?.ultimaActividad) {
+                          <div><dt>Última actividad</dt><dd>{{ fecha(userStats?.ultimaActividad, true) }}</dd></div>
+                        }
+                      </dl>
+                    }
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
