@@ -31,7 +31,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 
 ## Probarlo en tu computador
 
-Necesitas **Node.js 22.22.3 o superior de la 22, 24.15 o superior de la 24, o 26** y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
+Necesitas **Node.js 22.22.3 o superior** (también sirven la 24, desde la 24.15, y la 26) y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
 
 ### 1. Descargar e instalar
 
