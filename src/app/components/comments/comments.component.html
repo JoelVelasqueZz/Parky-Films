@@ -101,9 +101,7 @@
           }
           <div>
             <b>{{ comentario.usuario_nombre }}</b>
-            <small class="tenue">{{ formatDate(comentario.fecha_creacion) }}@if (comentario.fecha_creacion !== comentario.fecha_actualizacion) {
-              , editado
-            }</small>
+            <small class="tenue">{{ formatDate(comentario.fecha_creacion) }}@if (comentario.fecha_creacion !== comentario.fecha_actualizacion) {, editado}</small>
           </div>
           @if (comentario.puntuacion) {
             <span class="estrellas" role="img" [attr.aria-label]="comentario.puntuacion + ' de 5 estrellas'">@for (star of getStars(comentario.puntuacion); track $index) {

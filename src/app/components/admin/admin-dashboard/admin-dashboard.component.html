@@ -159,9 +159,7 @@
           @for (actividad of getActividadRecienteCombinada(); track $index) {
             <li>
               <span>{{ actividad.descripcion }}</span>
-              <small>{{ formatActivityDate(actividad.fecha) }}@if (actividad.monto) {
-                , {{ actividad.monto | currency:'USD' }}
-              }</small>
+              <small>{{ formatActivityDate(actividad.fecha) }}@if (actividad.monto) {, {{ actividad.monto | currency:'USD' }}}</small>
             </li>
           }
         </ul>
