@@ -100,6 +100,12 @@ describe('Recuperación de contraseña', () => {
       expect(correo.text).toMatch(/http:\/\/localhost:4200\/reset-password\/[0-9a-f]{64}/);
       expect(correo.html).toContain('Usuario admin');
       expect(avisos).not.toHaveBeenCalled();
+
+      // Nodemailer arma el mensaje de verdad, pero lo devuelve en vez de enviarlo
+      const { message } = await jest.requireActual('nodemailer')
+        .createTransport({ streamTransport: true, buffer: true }).sendMail(correo);
+      expect(message.toString()).toMatch(/^To: admin@cine\.test\r?$/m);
+      expect(message.toString()).toContain('multipart/alternative');
     });
 
     test('si el envío falla, la respuesta es la misma y el registro no muestra la dirección', async () => {
