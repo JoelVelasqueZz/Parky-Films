@@ -232,7 +232,7 @@
                       />
                     </th>
                     <th>Usuario</th>
-                    <th>Email</th>
+                    <th class="d-none d-xl-table-cell">Email</th>
                     <th>Rol</th>
                     <th>Estado</th>
                     <th class="d-none d-xl-table-cell">Registro</th>
@@ -258,19 +258,20 @@
                           <img
                             appImagen
                             [src]="user.avatar"
-                            class="rounded-circle me-3"
+                            class="rounded-circle me-3 d-none d-xl-block"
                             width="40"
                             height="40"
                             [alt]="user.nombre"
                           />
                           <div>
                             <div class="fw-semibold">{{ user.nombre }}</div>
-                            <small class="text-muted">ID: {{ user.id }}</small>
+                            <small class="text-muted correo d-xl-none">{{ user.email }}</small>
+                            <small class="text-muted d-none d-xl-block">ID: {{ user.id }}</small>
                           </div>
                         </div>
                       </td>
                       <!-- Email -->
-                      <td class="correo">{{ user.email }}</td>
+                      <td class="correo d-none d-xl-table-cell">{{ user.email }}</td>
                       <!-- Rol -->
                       <td>
                         <div class="btn-group btn-group-sm">
