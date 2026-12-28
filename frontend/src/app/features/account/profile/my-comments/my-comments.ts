@@ -28,7 +28,7 @@ function withReaction(comment: Comment, reaction: Reaction): Comment {
   };
 }
 
-/** Reseñas y sugerencias de quien tiene la sesión. Se piden con «Actualizar» */
+/** Reseñas y sugerencias de quien tiene la sesión */
 @Component({
   selector: 'app-my-comments',
   templateUrl: './my-comments.html',
@@ -49,6 +49,10 @@ export class MyComments {
 
   protected readonly statusText = STATUS_TEXT;
   protected readonly formatDate = formatDateTime;
+
+  constructor() {
+    this.load();
+  }
 
   protected refresh(): void {
     this.page.set(1);

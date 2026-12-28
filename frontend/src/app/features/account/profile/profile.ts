@@ -6,6 +6,7 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Pricing } from '../../booking/pricing';
 import { PointsApi, UserPointsResponse } from '../../rewards/points-api';
+import { FavoritesApi } from '../favorites-api';
 import { HistoryApi, UserStats } from '../history-api';
 import { UserApi } from '../user-api';
 import { MyComments } from './my-comments/my-comments';
@@ -25,6 +26,7 @@ const REWARD_STEPS = [200, 300, 450, 650, 850];
 export class Profile implements OnInit {
   private userApi = inject(UserApi);
   private historyApi = inject(HistoryApi);
+  private favoritesApi = inject(FavoritesApi);
   private pointsApi = inject(PointsApi);
   private pricing = inject(Pricing);
   private toaster = inject(Toaster);
@@ -32,8 +34,7 @@ export class Profile implements OnInit {
 
   protected readonly user = this.auth.user;
   protected readonly stats = signal<UserStats | null>(null);
-  /** Nunca se llega a cargar */
-  protected readonly favoritesCount = 0;
+  protected readonly favoritesCount = signal(0);
 
   private readonly balance = signal<UserPointsResponse | null>(null);
   protected readonly points = computed(() => this.balance()?.puntosActuales ?? 0);
@@ -65,6 +66,7 @@ export class Profile implements OnInit {
     if (!user) return;
 
     this.historyApi.getStats(user.id).subscribe((stats) => this.stats.set(stats));
+    this.favoritesApi.getMine().subscribe((favorites) => this.favoritesCount.set(favorites.length));
     this.pointsApi.getUserPoints().subscribe((balance) => this.balance.set(balance));
     this.pointsApi.giveWelcomePoints().subscribe();
   }
