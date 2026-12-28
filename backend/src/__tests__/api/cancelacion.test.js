@@ -60,6 +60,17 @@ describe('Cancelación', () => {
     expect((await cancelar(ordenId)).status).toBe(200);
   });
 
+  test('la entrada pierde su código QR', async () => {
+    const { ordenId } = await comprar();
+    const codigo = async () => {
+      const { codigoEntrada, codigoQr } = (await e.pedir('get', `/orders/${ordenId}`, 'cliente')).body.data;
+      return [codigoEntrada, codigoQr];
+    };
+    expect(await codigo()).toEqual([expect.any(String), expect.stringMatching(/^data:image\/png/)]);
+    await cancelar(ordenId);
+    expect(await codigo()).toEqual([null, null]);
+  });
+
   test('libera los asientos y otra persona los puede comprar', async () => {
     const { ordenId } = await comprar();
     await cancelar(ordenId);

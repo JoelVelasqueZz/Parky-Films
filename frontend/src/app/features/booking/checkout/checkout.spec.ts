@@ -135,7 +135,7 @@ describe('Checkout', () => {
     expect(demo.textContent).toContain('Conectando con PayPal');
     await vi.waitFor(() => expect(demo.textContent).toContain('Completar compra'), 4000);
     expect(demo.textContent).toContain('$4.54');
-    expect(demo.textContent).toContain('Simulación');
+    expect(demo.textContent).toContain('No se cobra dinero real');
     expect(demo.querySelector('input')).toBeNull();
     http.expectNone((req) => req.url.endsWith('/checkout/payments')); // abrirla no cobra
 

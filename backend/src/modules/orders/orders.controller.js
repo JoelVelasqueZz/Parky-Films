@@ -1,5 +1,6 @@
 const orders = require('./orders.repository');
 const cancellation = require('./cancellation.service');
+const { qrDataUrl } = require('../../shared/ticket-code');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
 const { forbidden, notFound } = require('../../shared/errors');
@@ -27,7 +28,9 @@ const getOrderById = asyncHandler(async (req, res) => {
   if (req.user.role !== 'admin' && order.usuarioId !== req.user.id) {
     throw forbidden('No tienes permisos para ver esta orden');
   }
-  res.json({ data: order });
+  // Una compra cancelada ya no tiene con qué entrar
+  const code = order.estado === 'completada' ? order.codigoEntrada : null;
+  res.json({ data: { ...order, codigoEntrada: code, codigoQr: code && (await qrDataUrl(code)) } });
 });
 
 const getCancellation = asyncHandler(async (req, res) => {

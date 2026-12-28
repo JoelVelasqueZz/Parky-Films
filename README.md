@@ -14,7 +14,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 - Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
 - Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar.
 - Perfil, favoritas, historial de actividad, historial de compras y de puntos, sugerencias.
-- Comprobante de compra y recuperación de contraseña por correo.
+- Código QR en cada compra con entradas, y comprobante de compra y recuperación de contraseña por correo.
 
 **Para el administrador** (`/admin`)
 - Resumen con métricas y alertas generadas por triggers de la base de datos (por ejemplo, un cliente que supera cierto monto de compras).

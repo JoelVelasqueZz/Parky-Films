@@ -5,8 +5,9 @@ const insertOrder = (order, db) =>
   one(
     `INSERT INTO ordenes (
        usuario_id, total, subtotal, impuestos, cargo_servicio, puntos_usados, descuento_puntos, metodo_pago, estado,
-       email_cliente, nombre_cliente, telefono_cliente, paypal_transaction_id, paypal_payer_id, paypal_status
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'completada', $9, $10, $11, $12, $13, $14)
+       email_cliente, nombre_cliente, telefono_cliente, paypal_transaction_id, paypal_payer_id, paypal_status,
+       codigo_entrada
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'completada', $9, $10, $11, $12, $13, $14, $15)
      RETURNING id, fecha_creacion`,
     [
       order.userId,
@@ -22,7 +23,8 @@ const insertOrder = (order, db) =>
       order.phone,
       order.paypalCaptureId,
       order.paypalPayerId,
-      order.paypalStatus
+      order.paypalStatus,
+      order.code
     ],
     db
   );

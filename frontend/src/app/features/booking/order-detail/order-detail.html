@@ -1,3 +1,13 @@
+@if (order().codigoQr; as qr) {
+  <div class="codigo">
+    <img [src]="qr" width="180" height="180" alt="Código QR de tu entrada" />
+    <div>
+      <p>Código de entrada</p>
+      <strong>{{ order().codigoEntrada }}</strong>
+      <p>Muéstralo en la entrada del cine. Vale para todo el grupo.</p>
+    </div>
+  </div>
+}
 <dl class="datos-orden">
   <div>
     <dt>Orden</dt>

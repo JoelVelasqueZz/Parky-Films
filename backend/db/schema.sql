@@ -1953,7 +1953,9 @@ ALTER TABLE ordenes
   ADD COLUMN IF NOT EXISTS descuento_puntos NUMERIC(10,2) NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS fecha_cancelacion TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS reembolso_monto NUMERIC(10,2),
-  ADD COLUMN IF NOT EXISTS reembolso_estado VARCHAR(20) CHECK (reembolso_estado IN ('pendiente', 'completado'));
+  ADD COLUMN IF NOT EXISTS reembolso_estado VARCHAR(20) CHECK (reembolso_estado IN ('pendiente', 'completado')),
+  -- Lo que lleva el QR de la entrada. Las compras anteriores y las del bar no tienen
+  ADD COLUMN IF NOT EXISTS codigo_entrada VARCHAR(10) UNIQUE;
 
 ALTER TABLE orden_items_peliculas
   ADD COLUMN IF NOT EXISTS tipo_entrada VARCHAR(20) NOT NULL DEFAULT 'adulto'

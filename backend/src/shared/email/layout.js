@@ -2,7 +2,17 @@
  * Diseño común de los correos, con los colores de la web. Usa tablas y estilos en línea,
  * que es lo que los programas de correo soportan bien
  */
-const COLORS = { ink: '#10261d', mist: '#56665e', paper: '#ffffff', lobby: '#f1f4f0', seat: '#0b5c3f', soft: '#dcefe4' };
+const COLORS = {
+  ink: '#10261d',
+  mist: '#56665e',
+  paper: '#ffffff',
+  lobby: '#f1f4f0',
+  line: '#d5ddd6',
+  seat: '#0b5c3f',
+  soft: '#dcefe4',
+  marquee: '#fff1c2',
+  amber: '#6b4e00'
+};
 
 const escapeHtml = (text) =>
   String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -13,18 +23,16 @@ const layout = (title, content) => `<!DOCTYPE html>
 <body style="margin:0;padding:0;background:${COLORS.lobby};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${COLORS.lobby};padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
   <tr><td align="center">
-    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:${COLORS.paper};border-radius:12px;overflow:hidden;">
-      <tr><td style="background:${COLORS.ink};padding:20px 32px;">
-        <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-          <td><img src="cid:logo" width="40" height="40" alt="" style="display:block;border-radius:10px;"></td>
-          <td style="padding-left:12px;color:#ffffff;font-size:22px;font-weight:bold;">Parky Films</td>
-        </tr></table>
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:${COLORS.paper};border-radius:20px;overflow:hidden;">
+      <tr><td align="center" style="background:${COLORS.ink};padding:28px 24px 24px;">
+        <img src="cid:logo" width="64" height="64" alt="" style="display:block;border-radius:16px;">
+        <p style="margin:12px 0 0;color:#ffffff;font-size:22px;font-weight:bold;">Parky Films</p>
       </td></tr>
-      <tr><td style="padding:32px;color:${COLORS.ink};font-size:15px;line-height:1.6;">
-        <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;">${escapeHtml(title)}</h1>
+      <tr><td align="center" style="padding:32px 24px 24px;color:${COLORS.ink};font-size:15px;line-height:1.6;text-align:center;">
+        <h1 style="margin:0 0 12px;font-size:26px;line-height:1.25;">${escapeHtml(title)}</h1>
         ${content}
       </td></tr>
-      <tr><td style="background:${COLORS.lobby};padding:16px 32px;font-size:12px;color:${COLORS.mist};">© ${new Date().getFullYear()} Parky Films</td></tr>
+      <tr><td style="background:${COLORS.lobby};padding:16px 24px;font-size:12px;text-align:center;color:${COLORS.mist};">© ${new Date().getFullYear()} Parky Films</td></tr>
     </table>
   </td></tr>
 </table>

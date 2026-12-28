@@ -18,8 +18,8 @@ const createTransporter = () =>
     ...TIMEOUTS
   });
 
-/** `content` es el HTML del cuerpo; la cabecera con el logo y el pie se agregan aquí */
-const send = ({ to, subject, text, title, content }) =>
+/** `content` es el HTML del cuerpo; la cabecera con el logo y el pie se agregan aquí. `images` se ven con cid: */
+const send = ({ to, subject, text, title, content, images = [] }) =>
   createTransporter().sendMail({
     from: `"Parky Films" <${process.env.EMAIL_USER}>`,
     to,
@@ -27,7 +27,10 @@ const send = ({ to, subject, text, title, content }) =>
     text,
     html: layout(title, content),
     // Va dentro del correo: así se ve aunque el cine solo exista en este equipo
-    attachments: [{ filename: 'parky-films.png', path: path.join(__dirname, 'logo.png'), cid: 'logo', contentDisposition: 'inline' }]
+    attachments: [{ filename: 'parky-films.png', path: path.join(__dirname, 'logo.png'), cid: 'logo' }, ...images].map((image) => ({
+      ...image,
+      contentDisposition: 'inline'
+    }))
   });
 
 module.exports = { isConfigured, send };

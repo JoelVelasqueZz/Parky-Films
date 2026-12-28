@@ -69,15 +69,15 @@ const complete = async (userId, key, capture = null) => {
   const sale = await transaction(async (db) => {
     const payment = await lockAll(userId, key, db);
     if (payment.estado !== 'en_proceso') return null;
-    const orderId = await sales.register(payment, capture, db);
+    const { orderId, code } = await sales.register(payment, capture, db);
     if (payment.reservaId) await holds.finish(payment.reservaId, 'pagada', db);
     await payments.update(payment.id, { state: 'aprobado', orderId, paypalCaptureId: capture?.id ?? null, reason: null }, db);
-    return { orderId, payment };
+    return { orderId, code, payment };
   });
   if (!sale) return;
   // Nadie espera al correo. El error se registra sin la dirección
   receipt
-    .send(sale.orderId, sale.payment)
+    .send(sale.orderId, sale.code, sale.payment)
     .catch((error) => console.error('No se pudo enviar el comprobante:', error.code || error.name));
 };
 

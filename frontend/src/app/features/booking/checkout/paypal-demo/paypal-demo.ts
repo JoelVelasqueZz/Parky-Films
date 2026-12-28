@@ -16,7 +16,7 @@ export type PaypalDemoStep = 'review' | 'paying' | 'approved';
 
 const CONNECTING = 1500;
 
-/** Ventana que imita el recorrido de PayPal. Nunca pide una contraseña y avisa que es una simulación */
+/** Ventana que imita el recorrido de PayPal. Nunca pide una contraseña y avisa que no se cobra dinero real */
 @Component({
   selector: 'app-paypal-demo',
   templateUrl: './paypal-demo.html',

@@ -2,6 +2,7 @@
 const sales = require('./sales.repository');
 const history = require('../history/history.repository');
 const points = require('../points/points.service');
+const { newCode } = require('../../shared/ticket-code');
 
 const METHOD_NAMES = { tarjeta: 'Tarjeta de prueba', paypal_demo: 'PayPal (simulado)', paypal: 'PayPal', puntos: 'Puntos' };
 
@@ -20,12 +21,15 @@ const groupTickets = (tickets) => {
   }));
 };
 
-/** `payment.compra` es el desglose que se guardó al empezar a cobrar: se vende exactamente eso */
+/** `payment.compra` es el desglose que se guardó al empezar a cobrar: se vende exactamente eso. Devuelve la orden y su código de entrada */
 const register = async (payment, capture, db) => {
   const { compra: purchase, usuarioId: userId } = payment;
+  // El código es de la compra entera: el grupo entra junto. Lo del bar no lleva
+  const code = purchase.entradas.length > 0 ? newCode() : null;
   const { id } = await sales.insertOrder(
     {
       userId,
+      code,
       total: purchase.total,
       subtotal: purchase.subtotal,
       taxes: purchase.impuestos,
@@ -66,7 +70,7 @@ const register = async (payment, capture, db) => {
     },
     db
   );
-  return id;
+  return { orderId: id, code };
 };
 
 module.exports = { register };

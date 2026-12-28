@@ -29,6 +29,10 @@ export interface OrderDetails extends Order {
   puntosUsados: number;
   descuentoPuntos: number;
   fechaCancelacion: string | null;
+  /** Lo que se muestra en la entrada. `null` en compras del bar, canceladas o anteriores al código */
+  codigoEntrada: string | null;
+  /** El QR de ese código, como imagen */
+  codigoQr: string | null;
   emailCliente: string;
   nombreCliente: string;
   telefonoCliente?: string;

@@ -1,6 +1,10 @@
 /** Comprobante de compra. Sale después de guardar la compra: si falla, la compra no cambia */
+const fs = require('fs');
+const path = require('path');
 const mailer = require('../../shared/email/mailer');
 const { COLORS, escapeHtml } = require('../../shared/email/layout');
+const { getSettings } = require('../../shared/settings/settings.service');
+const { qrPng } = require('../../shared/ticket-code');
 const { ticketName } = require('../holds/tickets');
 
 const METHODS = {
@@ -9,8 +13,10 @@ const METHODS = {
   paypal: 'PayPal (entorno de pruebas)',
   puntos: 'Puntos'
 };
+const SHOW_CODE = 'Muestra este código QR en la entrada del cine. Vale para todo el grupo.';
+const PICK_UP = 'Recoge tu pedido en el bar del cine.';
 const NOT_AN_INVOICE = 'Este comprobante no es una factura ni tiene valor tributario.';
-const SHOW_ID = 'Si compraste entradas con tarifa reducida, muestra la identificación en la entrada del cine.';
+const SHOW_ID = 'Compraste entradas con tarifa reducida: te pediremos la identificación en la entrada del cine.';
 
 const money = (amount) => `$${amount.toFixed(2)}`;
 const longDate = (date) =>
@@ -22,21 +28,18 @@ const productName = (line) =>
   [line.nombre, line.tamano?.nombre, ...line.extras.map((extra) => `+ ${extra.nombre}`)].filter(Boolean).join(' ');
 
 /** El contenido como datos: de aquí salen la versión HTML y la de texto */
-const summarize = (orderId, payment) => {
+const summarize = (orderId, code, payment, minutes) => {
   const { funcion: showtime, ...purchase } = payment.compra;
   return {
-    details: [
-      ['Pedido', orderId],
-      ...(showtime
-        ? [
-            ['Película', showtime.peliculaTitulo],
-            ['Función', `${longDate(showtime.fecha)}, ${showtime.hora}`],
-            ['Sala', showtime.sala],
-            ['Asientos', purchase.entradas.map((ticket) => ticket.asiento).join(', ')]
-          ]
-        : []),
-      ['Pago', METHODS[payment.metodo]]
-    ],
+    code,
+    movie: showtime?.peliculaTitulo,
+    details: showtime
+      ? [
+          ['Función', `${longDate(showtime.fecha)}, ${showtime.hora}`],
+          ['Sala', showtime.sala],
+          [purchase.entradas.length === 1 ? 'Asiento' : 'Asientos', purchase.entradas.map((ticket) => ticket.asiento).join(', ')]
+        ]
+      : [],
     lines: [
       ...purchase.entradas.map((ticket) => [
         `Entrada ${ticketName(ticket.tipoEntrada)}, asiento ${ticket.asiento}${ticket.esVip ? ' VIP' : ''}`,
@@ -53,55 +56,129 @@ const summarize = (orderId, payment) => {
         : [])
     ],
     total: money(purchase.total),
-    earned: purchase.puntos.porGanar,
-    reduced: purchase.entradas.some((ticket) => ticket.tipoEntrada !== 'adulto')
+    reference: [
+      ['Pago', METHODS[payment.metodo]],
+      ['Pedido', orderId]
+    ],
+    alert: purchase.entradas.some((ticket) => ticket.tipoEntrada !== 'adulto') ? SHOW_ID : null,
+    notes: [
+      ...(purchase.puntos.porGanar > 0 ? [`Ganaste ${purchase.puntos.porGanar} puntos con esta compra.`] : []),
+      ...(showtime ? [`Puedes cancelar desde Mis compras hasta ${minutes} minutos antes de la función.`] : []),
+      NOT_AN_INVOICE
+    ]
   };
 };
+
+// ==================== HTML ====================
+
+const table = (rows, style) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${style}">${rows}</table>`;
+const CARD = `background:${COLORS.lobby};border-radius:16px;margin:0 0 20px;text-align:left;`;
+const heading = (text) => `<p style="margin:0 0 12px;font-size:17px;font-weight:bold;">${text}</p>`;
+
+const codeCard = (code) =>
+  table(
+    `<tr><td align="center" style="padding:28px 16px;">
+      <img src="cid:qr" width="220" height="220" alt="Código QR de tu entrada" style="display:block;border-radius:12px;background:#ffffff;">
+      <p style="margin:18px 0 0;font-size:13px;color:${COLORS.mist};">Código de entrada</p>
+      <p style="margin:2px 0 0;font-family:'Courier New',monospace;font-size:26px;font-weight:bold;letter-spacing:3px;">${code}</p>
+    </td></tr>`,
+    `background:${COLORS.soft};border-radius:16px;margin:0 0 20px;`
+  );
+
+const alertCard = (text) =>
+  table(
+    `<tr><td style="padding:14px 18px;font-size:14px;font-weight:bold;color:${COLORS.amber};">${text}</td></tr>`,
+    `background:${COLORS.marquee};border-radius:16px;margin:0 0 20px;text-align:left;`
+  );
+
+const detail = ([label, value]) =>
+  `<p style="margin:0 0 10px;"><span style="font-size:13px;color:${COLORS.mist};">${label}</span><br><strong>${escapeHtml(value)}</strong></p>`;
+
+const ticketCard = (movie, details, hasPoster) =>
+  table(
+    `<tr>
+      ${hasPoster ? `<td width="130" valign="top" style="padding:18px 0 18px 18px;"><img src="cid:poster" width="130" alt="" style="display:block;width:130px;border-radius:10px;"></td>` : ''}
+      <td valign="top" style="padding:18px;">
+        <p style="margin:0 0 14px;font-size:19px;line-height:1.25;font-weight:bold;">${escapeHtml(movie)}</p>
+        ${details.map(detail).join('')}
+      </td>
+    </tr>`,
+    CARD
+  );
 
 const row = ([label, value], style = '') =>
   `<tr><td style="padding:6px 0;${style}">${escapeHtml(label)}</td><td align="right" style="padding:6px 0 6px 16px;white-space:nowrap;${style}">${escapeHtml(value)}</td></tr>`;
 
-const detailRow = ([label, value]) =>
-  `<tr><td valign="top" style="padding:4px 16px 4px 0;color:${COLORS.mist};">${label}</td><td style="padding:4px 0;font-weight:bold;">${escapeHtml(value)}</td></tr>`;
+const purchaseCard = ({ lines, totals, total, reference }) =>
+  table(
+    `<tr><td style="padding:18px;">
+      ${heading('Detalle de la compra')}
+      ${table(
+        lines.map((line) => row(line)).join('') +
+          totals.map((line, i) => row(line, `color:${COLORS.mist};${i === 0 ? `border-top:1px solid ${COLORS.line};` : ''}`)).join('') +
+          row(['Total', total], `border-top:2px solid ${COLORS.ink};font-size:20px;font-weight:bold;`),
+        'font-size:14px;'
+      )}
+      <p style="margin:14px 0 0;font-size:12px;line-height:1.7;color:${COLORS.mist};word-break:break-all;">${reference
+        .map(([label, value]) => `${label}: ${escapeHtml(value)}`)
+        .join('<br>')}</p>
+    </td></tr>`,
+    CARD
+  );
 
-const table = (rows, style) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${style}">${rows}</table>`;
+const toHtml = (summary, hasPoster) => {
+  const { code, movie, details, alert, notes } = summary;
+  return `
+<p style="margin:0 0 20px;">${code ? SHOW_CODE : PICK_UP}</p>
+${code ? codeCard(code) : ''}
+${alert ? alertCard(alert) : ''}
+${movie ? ticketCard(movie, details, hasPoster) : ''}
+${purchaseCard(summary)}
+${notes.map((note) => `<p style="margin:0 0 8px;font-size:13px;color:${COLORS.mist};">${note}</p>`).join('')}`;
+};
 
-const toHtml = (name, { details, lines, totals, total, earned, reduced }) => `
-<p style="margin:0 0 16px;">Hola ${escapeHtml(name)}, tu compra está lista.</p>
-${table(details.map(detailRow).join(''), `background:${COLORS.soft};border-radius:8px;padding:12px 16px;margin:0 0 24px;font-size:14px;`)}
-${table(
-  lines.map((line) => row(line)).join('') +
-    totals.map((line, i) => row(line, `color:${COLORS.mist};${i === 0 ? `border-top:1px solid ${COLORS.soft};` : ''}`)).join('') +
-    row(['Total', total], `border-top:2px solid ${COLORS.ink};font-size:18px;font-weight:bold;`),
-  'margin:0 0 24px;font-size:14px;'
-)}
-${earned > 0 ? `<p style="margin:0 0 12px;">Ganaste ${earned} puntos con esta compra.</p>` : ''}
-${reduced ? `<p style="margin:0 0 12px;">${SHOW_ID}</p>` : ''}
-<p style="margin:0;font-size:13px;color:${COLORS.mist};">${NOT_AN_INVOICE}</p>`;
-
-const toText = (name, { details, lines, totals, total, earned, reduced }) =>
+const toText = (title, { code, movie, details, lines, totals, total, reference, alert, notes }) =>
   [
-    `Hola ${name}, tu compra está lista.`,
+    title,
+    code ? `Tu código de entrada: ${code}. Muéstralo en la entrada del cine; vale para todo el grupo.` : PICK_UP,
+    ...(alert ? [alert] : []),
     '',
-    ...details.map(([label, value]) => `${label}: ${value}`),
+    ...[...(movie ? [['Película', movie]] : []), ...details].map(([label, value]) => `${label}: ${value}`),
     '',
-    ...[...lines, ...totals, ['Total', total]].map(([label, value]) => `${label}: ${value}`),
+    ...[...lines, ...totals, ['Total', total], ...reference].map(([label, value]) => `${label}: ${value}`),
     '',
-    ...(earned > 0 ? [`Ganaste ${earned} puntos con esta compra.`] : []),
-    ...(reduced ? [SHOW_ID] : []),
-    NOT_AN_INVOICE
+    ...notes
   ].join('\n');
 
-const send = async (orderId, payment) => {
+// ==================== ENVÍO ====================
+
+const PUBLIC = path.join(__dirname, '..', '..', '..', 'public');
+
+/** El póster va dentro del correo, si es una imagen del catálogo. Uno de otra página se queda fuera */
+const findPoster = (poster) => {
+  if (!/^\/?assets\/[\w./-]+\.(jpe?g|png)$/i.test(poster ?? '')) return null;
+  const file = path.join(PUBLIC, poster);
+  return file.startsWith(path.join(PUBLIC, 'assets') + path.sep) && fs.existsSync(file) ? file : null;
+};
+
+/** `code` es null en las compras solo del bar */
+const send = async (orderId, code, payment) => {
   if (!mailer.isConfigured()) return;
-  const { nombre: name, email } = payment.compra.cliente;
-  const summary = summarize(orderId, payment);
+  const { cliente: client, funcion: showtime } = payment.compra;
+  const { cancelacionMinutos } = await getSettings();
+  const summary = summarize(orderId, code, payment, cancelacionMinutos);
+  const poster = findPoster(showtime?.peliculaPoster);
+  const title = `${client.nombre.split(' ')[0]}, tu compra está lista`;
   await mailer.send({
-    to: email,
-    subject: `Tu compra en Parky Films${payment.compra.funcion ? `: ${payment.compra.funcion.peliculaTitulo}` : ''}`,
-    title: 'Comprobante de compra',
-    content: toHtml(name, summary),
-    text: toText(name, summary)
+    to: client.email,
+    subject: `Tu compra en Parky Films${showtime ? `: ${showtime.peliculaTitulo}` : ''}`,
+    title,
+    content: toHtml(summary, Boolean(poster)),
+    text: toText(title, summary),
+    images: [
+      ...(code ? [{ cid: 'qr', filename: 'entrada-qr.png', content: await qrPng(code) }] : []),
+      ...(poster ? [{ cid: 'poster', filename: path.basename(poster), path: poster }] : [])
+    ]
   });
 };
 
