@@ -1,234 +1,138 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthSession, User } from '../../../core/auth/auth-session';
-import { UserApi, HistoryItem, HistoryOptions } from '../user-api';
+
+import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
+import { HistoryApi, HistoryItem } from '../history-api';
+
+const PAGE_SIZE = 10;
+const DAY = 24 * 60 * 60 * 1000;
+
+type TypeFilter = 'todas' | HistoryItem['tipoAccion'];
+type DateFilter = 'todas' | 'hoy' | 'semana' | 'mes';
 
 @Component({
   selector: 'app-activity-history',
   templateUrl: './activity-history.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./activity-history.css'],
+  styleUrl: './activity-history.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink]
 })
 export class ActivityHistory implements OnInit {
-  authService = inject(AuthSession);
-  private userService = inject(UserApi);
+  private auth = inject(AuthSession);
+  private historyApi = inject(HistoryApi);
   private router = inject(Router);
-  private toastService = inject(Toaster);
+  private toaster = inject(Toaster);
 
-  currentUser: User | null = null;
-  historial: HistoryItem[] = [];
-  loading = true;
-  filtroTipo = 'todas';
-  filtroFecha = 'todas';
+  protected readonly items = signal<HistoryItem[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly type = signal<TypeFilter>('todas');
+  protected readonly range = signal<DateFilter>('todas');
+  protected readonly page = signal(1);
+  private readonly hasMore = signal(false);
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.page() + (this.hasMore() ? 1 : 0) }, (_, i) => i + 1)
+  );
 
-  // Para paginación
-  itemsPorPagina = 10;
-  paginaActual = 1;
-  hasMore = false;
+  protected readonly types: { value: TypeFilter; label: string }[] = [
+    { value: 'todas', label: 'Todas' },
+    { value: 'vista', label: 'Vistas' },
+    { value: 'comprada', label: 'Compradas' }
+  ];
+  protected readonly ranges: { value: DateFilter; label: string }[] = [
+    { value: 'todas', label: 'Todas' },
+    { value: 'hoy', label: 'Hoy' },
+    { value: 'semana', label: 'Esta semana' },
+    { value: 'mes', label: 'Este mes' }
+  ];
 
   ngOnInit(): void {
-    this.currentUser = this.authService.user();
-    this.loadHistorial();
+    this.load();
   }
 
-  /**
-   *   Cargar historial desde API
-   */
-  loadHistorial(): void {
-    if (!this.currentUser) {
-      this.loading = false;
-      return;
+  protected filterByType(type: TypeFilter): void {
+    this.type.set(type);
+    this.page.set(1);
+    this.load();
+  }
+
+  protected filterByRange(range: DateFilter): void {
+    this.range.set(range);
+    this.page.set(1);
+    this.load();
+  }
+
+  protected goTo(page: number): void {
+    if (page < 1 || page > this.pages().length) return;
+    this.page.set(page);
+    this.load();
+  }
+
+  protected open(item: HistoryItem): void {
+    const user = this.auth.user();
+    if (user) {
+      const entry: HistoryItem = { ...item, fechaVista: new Date().toISOString(), tipoAccion: 'vista' };
+      this.historyApi.add(user.id, entry).subscribe();
     }
+    this.router.navigate(['/movie', item.peliculaId]);
+  }
 
-    this.loading = true;
+  protected clear(): void {
+    if (!confirm('¿Estás seguro de que quieres eliminar todo tu historial?')) return;
 
-    // Construir opciones de filtro
-    const options: HistoryOptions = {
-      limit: this.itemsPorPagina,
-      offset: (this.paginaActual - 1) * this.itemsPorPagina,
-      tipoAccion: this.filtroTipo === 'todas' ? undefined : (this.filtroTipo as 'vista' | 'comprada')
-    };
-
-    // Agregar filtros de fecha
-    if (this.filtroFecha !== 'todas') {
-      const { fechaDesde, fechaHasta } = this.getFechaRange(this.filtroFecha);
-      options.fechaDesde = fechaDesde;
-      options.fechaHasta = fechaHasta;
-    }
-
-    this.userService.getUserHistory(options).subscribe({
-      next: (historial) => {
-        if (this.paginaActual === 1) {
-          this.historial = historial;
-        } else {
-          this.historial = [...this.historial, ...historial];
-        }
-
-        this.hasMore = historial.length === this.itemsPorPagina;
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error al cargar historial:', error);
-        this.historial = [];
-        this.loading = false;
-        this.toastService.showError('Error al cargar historial');
+    this.historyApi.clear().subscribe((cleared) => {
+      if (!cleared) {
+        this.toaster.showError('Error al eliminar el historial');
+        return;
       }
+      this.items.set([]);
+      this.page.set(1);
+      this.hasMore.set(false);
+      this.toaster.showSuccess('Historial eliminado correctamente');
     });
   }
-  /**
-   *   Obtener rango de fechas según filtro
-   */
-  private getFechaRange(filtro: string): { fechaDesde?: string; fechaHasta?: string } {
-    const hoy = new Date();
-    let fechaDesde: Date | undefined;
 
-    switch (filtro) {
-      case 'hoy':
-        fechaDesde = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-        break;
-      case 'semana':
-        fechaDesde = new Date(hoy.getTime() - 7 * 24 * 60 * 60 * 1000);
-        break;
-      case 'mes':
-        fechaDesde = new Date(hoy.getTime() - 30 * 24 * 60 * 60 * 1000);
-        break;
-      default:
-        return {};
-    }
+  protected timeAgo(date: string): string {
+    const elapsed = Date.now() - new Date(date).getTime();
+    const minutes = Math.floor(elapsed / (60 * 1000));
+    const hours = Math.floor(elapsed / (60 * 60 * 1000));
+    const days = Math.floor(elapsed / DAY);
 
-    return {
-      fechaDesde: fechaDesde?.toISOString().split('T')[0],
-      fechaHasta: hoy.toISOString().split('T')[0]
+    if (minutes < 60) return minutes <= 1 ? 'Hace un momento' : `Hace ${minutes} minutos`;
+    if (hours < 24) return hours === 1 ? 'Hace 1 hora' : `Hace ${hours} horas`;
+    if (days < 7) return days === 1 ? 'Ayer' : `Hace ${days} días`;
+    return new Date(date).toLocaleDateString('es-ES');
+  }
+
+  /** La primera página sustituye la lista; las siguientes se añaden */
+  private load(): void {
+    this.loading.set(true);
+    const options = {
+      limit: PAGE_SIZE,
+      offset: (this.page() - 1) * PAGE_SIZE,
+      tipoAccion: this.type() === 'todas' ? undefined : (this.type() as HistoryItem['tipoAccion']),
+      ...dateRange(this.range())
     };
+
+    this.historyApi.getMine(options).subscribe((items) => {
+      this.items.update((shown) => (this.page() === 1 ? items : [...shown, ...items]));
+      this.hasMore.set(items.length === PAGE_SIZE);
+      this.loading.set(false);
+    });
   }
+}
 
-  /**
-   *   Usar filtros con recarga desde API
-   */
-  get historialFiltrado(): HistoryItem[] {
-    // Ya no necesitamos filtrar aquí porque la API hace el filtrado
-    return this.historial;
-  }
+/** Días que abarca cada filtro, en el formato que pide la API */
+function dateRange(range: DateFilter): { fechaDesde?: string; fechaHasta?: string } {
+  if (range === 'todas') return {};
 
-  get historialPaginado(): HistoryItem[] {
-    // La paginación ya viene desde la API
-    return this.historial;
-  }
+  const today = new Date();
+  const from = {
+    hoy: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+    semana: new Date(today.getTime() - 7 * DAY),
+    mes: new Date(today.getTime() - 30 * DAY)
+  }[range];
+  const day = (date: Date) => date.toISOString().split('T')[0];
 
-  get totalPaginas(): number {
-    // Para scroll infinito, no necesitamos páginas específicas
-    return this.hasMore ? this.paginaActual + 1 : this.paginaActual;
-  }
-
-  verPelicula(peliculaId: number): void {
-    //   Agregar al historial automáticamente
-    if (this.currentUser) {
-      const pelicula = this.historial.find((h) => h.peliculaId === peliculaId);
-      if (pelicula) {
-        this.userService
-          .addToHistory(this.currentUser.id, {
-            peliculaId: pelicula.peliculaId,
-            titulo: pelicula.titulo,
-            poster: pelicula.poster,
-            genero: pelicula.genero,
-            anio: pelicula.anio,
-            fechaVista: new Date().toISOString(),
-            tipoAccion: 'vista'
-          })
-          .subscribe({
-            error: (error) => {
-              console.error('Error al agregar al historial:', error);
-            }
-          });
-      }
-    }
-
-    this.router.navigate(['/movie', peliculaId]);
-  }
-
-  /**
-   *   Limpiar historial usando API
-   */
-  clearHistory(): void {
-    if (!this.currentUser) return;
-
-    if (confirm('¿Estás seguro de que quieres eliminar todo tu historial?')) {
-      this.userService.clearHistory(this.currentUser.id).subscribe({
-        next: (success) => {
-          if (success) {
-            this.historial = [];
-            this.paginaActual = 1;
-            this.hasMore = false;
-            this.toastService.showSuccess('Historial eliminado correctamente');
-          } else {
-            this.toastService.showError('Error al eliminar el historial');
-          }
-        },
-        error: (error) => {
-          console.error('Error al limpiar historial:', error);
-          this.toastService.showError('Error al eliminar el historial');
-        }
-      });
-    }
-  }
-
-  /**
-   *   Cambiar página (ahora recarga desde API)
-   */
-  cambiarPagina(pagina: number): void {
-    if (pagina >= 1 && pagina <= this.totalPaginas) {
-      this.paginaActual = pagina;
-      this.loadHistorial();
-    }
-  }
-
-  /**
-   *   Filtrar por tipo (recarga desde API)
-   */
-  filtrarPorTipo(tipo: string): void {
-    this.filtroTipo = tipo;
-    this.paginaActual = 1;
-    this.loadHistorial();
-  }
-
-  /**
-   *   Filtrar por fecha (recarga desde API)
-   */
-  filtrarPorFecha(fecha: string): void {
-    this.filtroFecha = fecha;
-    this.paginaActual = 1;
-    this.loadHistorial();
-  }
-
-  getTimeAgo(fechaVista: string): string {
-    const fecha = new Date(fechaVista);
-    const ahora = new Date();
-    const diffMs = ahora.getTime() - fecha.getTime();
-    const diffMinutes = Math.floor(diffMs / (1000 * 60));
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffMinutes < 60) {
-      return diffMinutes <= 1 ? 'Hace un momento' : `Hace ${diffMinutes} minutos`;
-    } else if (diffHours < 24) {
-      return diffHours === 1 ? 'Hace 1 hora' : `Hace ${diffHours} horas`;
-    } else if (diffDays < 7) {
-      return diffDays === 1 ? 'Ayer' : `Hace ${diffDays} días`;
-    } else {
-      return fecha.toLocaleDateString('es-ES');
-    }
-  }
-
-  getTipoText(tipo: string): string {
-    switch (tipo) {
-      case 'vista':
-        return 'Vista';
-      case 'comprada':
-        return 'Comprada';
-      default:
-        return tipo;
-    }
-  }
+  return { fechaDesde: day(from), fechaHasta: day(today) };
 }

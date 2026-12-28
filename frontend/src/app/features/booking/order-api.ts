@@ -211,45 +211,6 @@ export class OrderApi {
     );
   }
 
-  getStatusText(estado: string): string {
-    const texts: Record<string, string> = {
-      completada: 'Completada',
-      pendiente: 'Pendiente',
-      cancelada: 'Cancelada',
-      reembolsada: 'Reembolsada'
-    };
-
-    return texts[estado] || estado;
-  }
-
-  canCancelOrder(order: Order): boolean {
-    return order.estado === 'pendiente';
-  }
-
-  getTotalItems(order: Order): number {
-    const totalEntradas = order.totalEntradas || 0;
-    const totalProductosBar = order.totalProductosBar || 0;
-
-    return totalEntradas + totalProductosBar;
-  }
-
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
-  }
-
   private post<T>(path: string, body: unknown): Observable<T> {
     return this.http.post<ApiResponse<T>>(`${this.url}/${path}`, body).pipe(map(({ data }) => data));
   }

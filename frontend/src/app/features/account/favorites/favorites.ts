@@ -1,183 +1,109 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { AuthSession, User } from '../../../core/auth/auth-session';
-import { UserApi, FavoriteMovie } from '../user-api';
-import { Toaster } from '../../../shared/toast/toaster';
-import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+
+import { AuthSession } from '../../../core/auth/auth-session';
+import { ImageFallback, PosterTransition } from '../../../shared/poster';
+import { Toaster } from '../../../shared/toast/toaster';
+import { FavoriteMovie, FavoritesApi } from '../favorites-api';
+
+const PAGE_SIZE = 8;
+const ALL = 'todos';
 
 @Component({
   selector: 'app-favorites',
   templateUrl: './favorites.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./favorites.css'],
+  styleUrl: './favorites.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
 export class Favorites implements OnInit {
-  authService = inject(AuthSession);
-  private userService = inject(UserApi);
+  private auth = inject(AuthSession);
+  private favoritesApi = inject(FavoritesApi);
   private router = inject(Router);
-  private toastService = inject(Toaster);
+  private toaster = inject(Toaster);
 
-  currentUser: User | null = null;
-  favoritas: FavoriteMovie[] = [];
-  loading = true;
-  filtroGenero = 'todos';
-  generos: string[] = ['todos'];
+  protected readonly favorites = signal<FavoriteMovie[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly genre = signal(ALL);
+  protected readonly page = signal(1);
+  protected readonly view = signal<'grid' | 'list'>('grid');
 
-  // Para paginación
-  itemsPorPagina = 8;
-  paginaActual = 1;
-
-  // Vista de tarjetas o lista
-  vistaActual: 'grid' | 'list' = 'grid';
+  protected readonly genres = computed(() => [
+    ALL,
+    ...new Set(
+      this.favorites()
+        .map((f) => f.genero)
+        .sort()
+    )
+  ]);
+  protected readonly filtered = computed(() => {
+    const genre = this.genre();
+    return genre === ALL ? this.favorites() : this.favorites().filter((f) => f.genero === genre);
+  });
+  protected readonly visible = computed(() => {
+    const start = (this.page() - 1) * PAGE_SIZE;
+    return this.filtered().slice(start, start + PAGE_SIZE);
+  });
+  protected readonly pages = computed(() =>
+    Array.from({ length: Math.ceil(this.filtered().length / PAGE_SIZE) }, (_, i) => i + 1)
+  );
 
   ngOnInit(): void {
-    this.currentUser = this.authService.user();
-    this.loadFavoritas();
+    this.favoritesApi.getMine().subscribe((favorites) => {
+      this.favorites.set(favorites);
+      this.loading.set(false);
+    });
   }
 
-  loadFavoritas(): void {
-    if (!this.currentUser) {
-      this.loading = false;
-      return;
-    }
+  protected filterBy(genre: string): void {
+    this.genre.set(genre);
+    this.page.set(1);
+  }
 
-    this.loading = true;
+  protected goTo(page: number): void {
+    if (page >= 1 && page <= this.pages().length) this.page.set(page);
+  }
 
-    this.userService.getUserFavorites().subscribe({
-      next: (favoritas) => {
-        this.favoritas = favoritas;
-        this.extraerGeneros();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error al cargar favoritas:', error);
-        this.favoritas = [];
-        this.loading = false;
-        this.toastService.showError('Error al cargar favoritas');
+  protected open(movieId: number): void {
+    this.router.navigate(['/movie', movieId]);
+  }
+
+  protected remove(movieId: number): void {
+    const user = this.auth.user();
+    if (!user) return;
+
+    this.favoritesApi.remove(user.id, movieId).subscribe((removed) => {
+      if (!removed) {
+        this.toaster.showError('Error al remover de favoritas');
+        return;
+      }
+      this.favorites.update((favorites) => favorites.filter((f) => f.peliculaId !== movieId));
+      this.toaster.showSuccess('Película removida de favoritas');
+      if (this.visible().length === 0 && this.page() > 1) this.page.update((page) => page - 1);
+    });
+  }
+
+  protected removeAll(): void {
+    if (!confirm('¿Estás seguro de que quieres eliminar todas tus películas favoritas?')) return;
+
+    this.favoritesApi.clear().subscribe((cleared) => {
+      if (cleared) {
+        this.favorites.set([]);
+        this.toaster.showSuccess('Todas las favoritas han sido eliminadas');
+      } else {
+        this.toaster.showError('Error al eliminar todas las favoritas');
       }
     });
   }
 
-  extraerGeneros(): void {
-    const generos = [...new Set(this.favoritas.map((f) => f.genero))];
-    this.generos = ['todos', ...generos.sort()];
-  }
+  protected addedAgo(date: string): string {
+    const days = Math.floor((Date.now() - new Date(date).getTime()) / (1000 * 60 * 60 * 24));
 
-  get favoritasFiltradas(): FavoriteMovie[] {
-    let filtradas = this.favoritas;
-
-    if (this.filtroGenero !== 'todos') {
-      filtradas = this.favoritas.filter((f) => f.genero === this.filtroGenero);
-    }
-
-    return filtradas;
-  }
-
-  get favoritasPaginadas(): FavoriteMovie[] {
-    const filtradas = this.favoritasFiltradas;
-    const inicio = (this.paginaActual - 1) * this.itemsPorPagina;
-    const fin = inicio + this.itemsPorPagina;
-    return filtradas.slice(inicio, fin);
-  }
-
-  get totalPaginas(): number {
-    return Math.ceil(this.favoritasFiltradas.length / this.itemsPorPagina);
-  }
-
-  removeFromFavorites(peliculaId: number): void {
-    if (!this.currentUser) return;
-
-    this.userService.removeFromFavorites(this.currentUser.id, peliculaId).subscribe({
-      next: (success) => {
-        if (success) {
-          // Remover localmente después del éxito
-          this.favoritas = this.favoritas.filter((f) => f.peliculaId !== peliculaId);
-          this.extraerGeneros();
-          this.toastService.showSuccess('Película removida de favoritas');
-
-          // Ajustar página si es necesario
-          if (this.favoritasPaginadas.length === 0 && this.paginaActual > 1) {
-            this.paginaActual--;
-          }
-        } else {
-          this.toastService.showError('Error al remover de favoritas');
-        }
-      },
-      error: (error) => {
-        console.error('Error al remover favorita:', error);
-        this.toastService.showError('Error al remover de favoritas');
-      }
-    });
-  }
-  verPelicula(peliculaId: number): void {
-    // Agregar al historial
-    if (this.currentUser) {
-      const pelicula = this.favoritas.find((f) => f.peliculaId === peliculaId);
-      if (pelicula) {
-        this.userService.addToHistory(this.currentUser.id, {
-          peliculaId: pelicula.peliculaId,
-          titulo: pelicula.titulo,
-          poster: pelicula.poster,
-          genero: pelicula.genero,
-          anio: pelicula.anio,
-          fechaVista: new Date().toISOString(),
-          tipoAccion: 'vista'
-        });
-      }
-    }
-
-    this.router.navigate(['/movie', peliculaId]);
-  }
-
-  cambiarPagina(pagina: number): void {
-    if (pagina >= 1 && pagina <= this.totalPaginas) {
-      this.paginaActual = pagina;
-    }
-  }
-
-  cambiarVista(vista: 'grid' | 'list'): void {
-    this.vistaActual = vista;
-  }
-
-  filtrarPorGenero(genero: string): void {
-    this.filtroGenero = genero;
-    this.paginaActual = 1; // Resetear a primera página
-  }
-
-  clearAllFavorites(): void {
-    if (!this.currentUser) return;
-
-    if (confirm('¿Estás seguro de que quieres eliminar todas tus películas favoritas?')) {
-      this.userService.clearAllFavorites().subscribe({
-        next: (success) => {
-          if (success) {
-            this.favoritas = [];
-            this.extraerGeneros();
-            this.toastService.showSuccess('Todas las favoritas han sido eliminadas');
-          } else {
-            this.toastService.showError('Error al eliminar todas las favoritas');
-          }
-        },
-        error: (error) => {
-          console.error('Error al limpiar favoritas:', error);
-          this.toastService.showError('Error al eliminar todas las favoritas');
-        }
-      });
-    }
-  }
-
-  getTimeSinceFavorite(fechaAgregada: string): string {
-    const fecha = new Date(fechaAgregada);
-    const ahora = new Date();
-    const diffMs = ahora.getTime() - fecha.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 0) return 'Hoy';
-    if (diffDays === 1) return 'Ayer';
-    if (diffDays < 7) return `Hace ${diffDays} días`;
-    if (diffDays < 30) return diffDays < 14 ? 'Hace 1 semana' : `Hace ${Math.floor(diffDays / 7)} semanas`;
-    return diffDays < 60 ? 'Hace 1 mes' : `Hace ${Math.floor(diffDays / 30)} meses`;
+    if (days === 0) return 'Hoy';
+    if (days === 1) return 'Ayer';
+    if (days < 7) return `Hace ${days} días`;
+    if (days < 30) return days < 14 ? 'Hace 1 semana' : `Hace ${Math.floor(days / 7)} semanas`;
+    return days < 60 ? 'Hace 1 mes' : `Hace ${Math.floor(days / 30)} meses`;
   }
 }

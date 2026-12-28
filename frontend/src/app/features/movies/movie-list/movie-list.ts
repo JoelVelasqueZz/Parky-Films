@@ -9,7 +9,7 @@ import { Hop } from '../../../shared/motion';
 import { ImageFallback, PosterTransition } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
-import { UserApi } from '../../account/user-api';
+import { FavoritesApi } from '../../account/favorites-api';
 import { Showtime, ShowtimeApi } from '../../booking/showtime-api';
 import { Movie, MovieApi } from '../movie-api';
 
@@ -55,7 +55,7 @@ const toggled = (ids: ReadonlySet<number>, id: number, present: boolean) => {
 export class MovieList {
   private movieApi = inject(MovieApi);
   private showtimeApi = inject(ShowtimeApi);
-  private userApi = inject(UserApi);
+  private favoritesApi = inject(FavoritesApi);
   private router = inject(Router);
   private toaster = inject(Toaster);
   protected readonly auth = inject(AuthSession);
@@ -144,7 +144,7 @@ export class MovieList {
     if (!user) return;
 
     for (const movie of movies) {
-      this.userApi.isInFavorites(user.id, movie.id!).subscribe({
+      this.favoritesApi.isFavorite(user.id, movie.id!).subscribe({
         next: (favorite) => this.favorites.update((ids) => toggled(ids, movie.id!, favorite)),
         error: (error) => console.error('Error al verificar favorita:', error)
       });
@@ -184,8 +184,8 @@ export class MovieList {
     const remove = this.isFavorite(movie);
     const failure = remove ? 'Error al remover de favoritas' : 'Error al agregar a favoritas';
     const request = remove
-      ? this.userApi.removeFromFavorites(user.id, id)
-      : this.userApi.addToFavorites(user.id, {
+      ? this.favoritesApi.remove(user.id, id)
+      : this.favoritesApi.add(user.id, {
           peliculaId: id,
           titulo: movie.titulo,
           poster: movie.poster,

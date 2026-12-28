@@ -1,400 +1,220 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { OrderApi, Order, OrderDetails, OrderStats } from '../../booking/order-api';
-import { AuthSession } from '../../../core/auth/auth-session';
-import { dateOnly } from '../../../shared/dates';
-import { Toaster } from '../../../shared/toast/toaster';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
+import { dateOnly } from '../../../shared/dates';
+import { closeModal, openModal } from '../../../shared/modal';
+import { Toaster } from '../../../shared/toast/toaster';
+import { Order, OrderApi, OrderDetails, OrderStats } from '../../booking/order-api';
+
+const PAGE_SIZE = 10;
+const MODAL = 'orderDetailsModal';
+
+const STATUS_TEXT: Record<Order['estado'], string> = {
+  completada: 'Completada',
+  pendiente: 'Pendiente',
+  cancelada: 'Cancelada',
+  reembolsada: 'Reembolsada'
+};
+
+/** Clase del sello de cada estado */
+const STATUS_CLASS: Record<Order['estado'], string> = {
+  completada: 'ok',
+  pendiente: 'alerta',
+  cancelada: 'mal',
+  reembolsada: 'mal'
+};
+
+type DateRange = 'all' | 'today' | 'week' | 'month' | 'year';
+
+/** Desde cuándo cuenta cada filtro de fecha */
+function rangeStart(range: Exclude<DateRange, 'all'>): Date {
+  const start = new Date();
+  if (range === 'today') start.setHours(0, 0, 0, 0);
+  if (range === 'week') start.setDate(start.getDate() - 7);
+  if (range === 'month') start.setMonth(start.getMonth() - 1);
+  if (range === 'year') start.setFullYear(start.getFullYear() - 1);
+  return start;
+}
+
+const itemCount = (order: Order) => (order.totalEntradas || 0) + (order.totalProductosBar || 0);
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD' });
 
 @Component({
   selector: 'app-order-history',
   templateUrl: './order-history.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./order-history.css'],
-  imports: [RouterLink, ReactiveFormsModule, FormsModule, NgClass]
+  styleUrl: './order-history.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, FormsModule, NgClass]
 })
-export class OrderHistory implements OnInit, OnDestroy {
-  private orderService = inject(OrderApi);
-  private authService = inject(AuthSession);
-  private toastService = inject(Toaster);
-  private router = inject(Router);
+export class OrderHistory implements OnInit {
+  private orderApi = inject(OrderApi);
+  private toaster = inject(Toaster);
 
-  orders: Order[] = [];
-  stats: OrderStats | null = null;
-  selectedOrder: OrderDetails | null = null;
+  protected readonly orders = signal<Order[]>([]);
+  protected readonly stats = signal<OrderStats | null>(null);
+  protected readonly selected = signal<OrderDetails | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly loadFailed = signal(false);
+  protected readonly loadingDetails = signal(false);
+  private readonly loadingMore = signal(false);
+  private readonly page = signal(1);
+  protected readonly hasMore = signal(false);
 
-  // Estados
-  loading = true;
-  loadingStats = true;
-  loadingOrderDetails = false;
-  loadingMore = false;
+  protected readonly showFilters = signal(false);
+  protected readonly status = signal('all');
+  protected readonly method = signal('all');
+  protected readonly range = signal<DateRange>('all');
 
-  // Paginación
-  currentPage = 1;
-  itemsPerPage = 10;
-  hasMoreOrders = false;
-  totalOrders = 0;
+  protected readonly filtered = computed(() => {
+    const status = this.status();
+    const method = this.method();
+    const range = this.range();
+    const since = range === 'all' ? null : rangeStart(range);
 
-  // Filtros
-  filterStatus = 'all';
-  filterPaymentMethod = 'all';
-  filterDateRange = 'all';
-  showFilters = false;
+    return this.orders().filter(
+      (order) =>
+        (status === 'all' || order.estado === status) &&
+        (method === 'all' || order.metodoPago.toLowerCase().includes(method)) &&
+        (!since || new Date(order.fechaCreacion) >= since)
+    );
+  });
 
-  // Suscripciones
-  private subscriptions = new Subscription();
+  protected readonly statusText = STATUS_TEXT;
+  protected readonly statusClass = STATUS_CLASS;
+  protected readonly itemCount = itemCount;
+  protected readonly formatDate = formatDate;
 
   ngOnInit(): void {
-    if (!this.authService.isLoggedIn()) {
-      this.toastService.showWarning('Debes iniciar sesión para ver tu historial');
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    this.loadInitialData();
-  }
-
-  ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
-  }
-
-  // ==================== INICIALIZACIÓN ====================
-
-  private loadInitialData(): void {
-    this.loadOrders();
+    this.load();
     this.loadStats();
   }
 
-  // ==================== CARGAR DATOS ====================
-
-  errorCarga = false;
-
-  loadOrders(page = 1): void {
-    this.errorCarga = false;
-    if (page === 1) {
-      this.loading = true;
-    } else {
-      this.loadingMore = true;
-    }
-
-    this.subscriptions.add(
-      this.orderService.getUserOrders(page, this.itemsPerPage).subscribe({
-        next: (orders: Order[]) => {
-          if (page === 1) {
-            this.orders = orders;
-          } else {
-            this.orders = [...this.orders, ...orders];
-          }
-
-          this.hasMoreOrders = orders.length === this.itemsPerPage;
-          this.currentPage = page;
-          this.totalOrders = this.orders.length;
-
-          if (page === 1) {
-            this.loading = false;
-          } else {
-            this.loadingMore = false;
-          }
-        },
-        error: (error) => {
-          console.error('Error cargando órdenes:', error);
-          this.errorCarga = page === 1;
-          this.loading = false;
-          this.loadingMore = false;
-          this.toastService.showError('Error al cargar el historial de órdenes');
-        }
-      })
-    );
+  protected formatCurrency(amount: number): string {
+    return money.format(amount);
   }
 
-  loadStats(): void {
-    this.loadingStats = true;
-
-    this.subscriptions.add(
-      this.orderService.getOrderStats().subscribe({
-        next: (stats) => {
-          this.stats = stats;
-          this.loadingStats = false;
-        },
-        error: (error) => {
-          console.error('Error cargando estadísticas:', error);
-          this.loadingStats = false;
-          this.stats = {
-            totalOrdenes: 0,
-            ordenesCompletadas: 0,
-            ordenesPendientes: 0,
-            ordenesCanceladas: 0,
-            totalIngresos: 0,
-            ticketPromedio: 0
-          };
-        }
-      })
-    );
+  protected showtimeDate(date: string | null): string {
+    if (!date) return 'Fecha no disponible';
+    return dateOnly(date).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
-  loadMoreOrders(): void {
-    if (this.hasMoreOrders && !this.loadingMore) {
-      this.loadOrders(this.currentPage + 1);
-    }
+  protected refresh(): void {
+    this.orders.set([]);
+    this.load();
+    this.loadStats();
+    this.toaster.showInfo('Datos actualizados');
   }
 
-  // ==================== GESTIÓN DE ÓRDENES ====================
-
-  viewOrderDetails(orderId: string): void {
-    this.loadingOrderDetails = true;
-
-    this.subscriptions.add(
-      this.orderService.getOrderById(orderId).subscribe({
-        next: (orderDetails) => {
-          this.selectedOrder = orderDetails;
-          this.loadingOrderDetails = false;
-
-          if (orderDetails) {
-            this.showOrderModal();
-          } else {
-            this.toastService.showError('No se pudieron cargar los detalles de la orden');
-          }
-        },
-        error: (error) => {
-          console.error('Error cargando detalles de orden:', error);
-          this.loadingOrderDetails = false;
-          this.toastService.showError('Error al cargar los detalles de la orden');
-        }
-      })
-    );
+  protected loadMore(): void {
+    if (this.hasMore() && !this.loadingMore()) this.load(this.page() + 1);
   }
 
-  cancelOrder(orderId: string): void {
-    const order = this.orders.find((o) => o.id === orderId);
+  protected resetFilters(): void {
+    this.status.set('all');
+    this.method.set('all');
+    this.range.set('all');
+    this.showFilters.set(false);
+    this.toaster.showInfo('Filtros limpiados');
+  }
 
-    if (!order) {
-      this.toastService.showError('Orden no encontrada');
-      return;
-    }
+  protected view(orderId: string): void {
+    this.loadingDetails.set(true);
+    this.orderApi.getOrderById(orderId).subscribe((details) => {
+      this.selected.set(details);
+      this.loadingDetails.set(false);
+      if (details) openModal(MODAL);
+      else this.toaster.showError('No se pudieron cargar los detalles de la orden');
+    });
+  }
 
-    if (!this.canCancelOrder(order)) {
-      this.toastService.showWarning('Esta orden no se puede cancelar');
-      return;
-    }
+  protected closeDetails(): void {
+    closeModal(MODAL);
+    this.selected.set(null);
+  }
 
+  protected cancel(order: Order): void {
     const confirmed = confirm(
-      `¿Estás seguro de que quieres cancelar la orden #${orderId.substring(0, 8)}?\n\n` +
+      `¿Estás seguro de que quieres cancelar la orden #${order.id.substring(0, 8)}?\n\n` +
         `Total: ${this.formatCurrency(order.total)}\n` +
         `Esta acción no se puede deshacer.`
     );
+    if (!confirmed) return;
 
-    if (confirmed) {
-      this.subscriptions.add(
-        this.orderService.cancelOrder(orderId).subscribe({
-          next: (success) => {
-            if (success) {
-              this.toastService.showSuccess('Orden cancelada exitosamente');
-              this.refreshData();
-            } else {
-              this.toastService.showError('No se pudo cancelar la orden');
-            }
-          },
-          error: (error) => {
-            console.error('Error cancelando orden:', error);
-            this.toastService.showError('Error al cancelar la orden');
-          }
-        })
-      );
-    }
-  }
-
-  // ==================== MÉTODOS DE FILTRADO ====================
-
-  getFilteredOrders(): Order[] {
-    let filtered = [...this.orders];
-
-    // Filtro por estado
-    if (this.filterStatus !== 'all') {
-      filtered = filtered.filter((order) => order.estado === this.filterStatus);
-    }
-
-    // Filtro por método de pago
-    if (this.filterPaymentMethod !== 'all') {
-      filtered = filtered.filter((order) =>
-        order.metodoPago.toLowerCase().includes(this.filterPaymentMethod.toLowerCase())
-      );
-    }
-
-    // Filtro por rango de fechas
-    if (this.filterDateRange !== 'all') {
-      const now = new Date();
-      const startDate = new Date();
-
-      switch (this.filterDateRange) {
-        case 'today':
-          startDate.setHours(0, 0, 0, 0);
-          break;
-        case 'week':
-          startDate.setDate(now.getDate() - 7);
-          break;
-        case 'month':
-          startDate.setMonth(now.getMonth() - 1);
-          break;
-        case 'year':
-          startDate.setFullYear(now.getFullYear() - 1);
-          break;
+    this.orderApi.cancelOrder(order.id).subscribe((cancelled) => {
+      if (cancelled) {
+        this.toaster.showSuccess('Orden cancelada exitosamente');
+        this.refresh();
+      } else {
+        this.toaster.showError('No se pudo cancelar la orden');
       }
-
-      filtered = filtered.filter((order) => new Date(order.fechaCreacion) >= startDate);
-    }
-
-    return filtered;
+    });
   }
 
-  resetFilters(): void {
-    this.filterStatus = 'all';
-    this.filterPaymentMethod = 'all';
-    this.filterDateRange = 'all';
-    this.showFilters = false;
-    this.toastService.showInfo('Filtros limpiados');
-  }
-
-  toggleFilters(): void {
-    this.showFilters = !this.showFilters;
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  formatDate(dateString: string): string {
-    return this.orderService.formatDate(dateString);
-  }
-
-  formatShowtimeDate(fecha: string | null): string {
-    if (!fecha) return 'Fecha no disponible';
-    return dateOnly(fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  }
-
-  formatCurrency(amount: number): string {
-    return this.orderService.formatCurrency(amount);
-  }
-
-  // Clase del sello de estado (sistema de diseño)
-  getSelloClase(status: string): string {
-    switch (status) {
-      case 'completada':
-        return 'ok';
-      case 'pendiente':
-        return 'alerta';
-      case 'cancelada':
-      case 'reembolsada':
-        return 'mal';
-      default:
-        return '';
-    }
-  }
-
-  getStatusText(status: string): string {
-    return this.orderService.getStatusText(status);
-  }
-
-  canCancelOrder(order: Order): boolean {
-    return this.orderService.canCancelOrder(order);
-  }
-
-  getTotalItems(order: Order): number {
-    return this.orderService.getTotalItems(order);
-  }
-
-  // ==================== MÉTODOS PARA MODAL ====================
-
-  showOrderModal(): void {
-    const modalElement = document.getElementById('orderDetailsModal');
-    if (modalElement) {
-      const modal = new (window as any).bootstrap.Modal(modalElement);
-      modal.show();
-    }
-  }
-
-  closeOrderModal(): void {
-    const modalElement = document.getElementById('orderDetailsModal');
-    if (modalElement) {
-      const modal = (window as any).bootstrap.Modal.getInstance(modalElement);
-      if (modal) {
-        modal.hide();
-      }
-    }
-    this.selectedOrder = null;
-  }
-
-  // ==================== MÉTODOS DE NAVEGACIÓN ====================
-
-  goToMovies(): void {
-    this.router.navigate(['/movies']);
-  }
-
-  goToBar(): void {
-    this.router.navigate(['/bar']);
-  }
-
-  // ==================== MÉTODOS PARA EXPORTAR ====================
-
-  exportOrderHistory(): void {
-    const filteredOrders = this.getFilteredOrders();
-
-    if (filteredOrders.length === 0) {
-      this.toastService.showWarning('No hay órdenes para exportar');
+  /** Descarga en CSV las compras que dejan ver los filtros */
+  protected export(): void {
+    const orders = this.filtered();
+    if (orders.length === 0) {
+      this.toaster.showWarning('No hay órdenes para exportar');
       return;
     }
 
-    try {
-      const csvHeaders = ['Fecha', 'ID Orden', 'Estado', 'Método de Pago', 'Items', 'Subtotal', 'Total'];
+    const headers = ['Fecha', 'ID Orden', 'Estado', 'Método de Pago', 'Items', 'Subtotal', 'Total'];
+    const rows = orders.map((order) => [
+      formatDate(order.fechaCreacion),
+      order.id.substring(0, 8),
+      STATUS_TEXT[order.estado],
+      order.metodoPago,
+      itemCount(order),
+      order.subtotal.toFixed(2),
+      order.total.toFixed(2)
+    ]);
+    const csv = [headers, ...rows].map((row) => row.join(',')).join('\n');
 
-      const csvData = filteredOrders.map((order) => [
-        this.formatDate(order.fechaCreacion),
-        order.id.substring(0, 8),
-        this.getStatusText(order.estado),
-        order.metodoPago,
-        this.getTotalItems(order).toString(),
-        order.subtotal.toFixed(2),
-        order.total.toFixed(2)
-      ]);
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `historial-ordenes-${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
 
-      const csvContent = [csvHeaders, ...csvData].map((row) => row.join(',')).join('\n');
-
-      // Crear y descargar archivo
-      const blob = new Blob([csvContent], { type: 'text/csv' });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `historial-ordenes-${new Date().toISOString().split('T')[0]}.csv`;
-      link.click();
-      window.URL.revokeObjectURL(url);
-
-      this.toastService.showSuccess('Historial exportado exitosamente');
-    } catch (error) {
-      console.error('Error al exportar:', error);
-      this.toastService.showError('Error al exportar el historial');
-    }
+    this.toaster.showSuccess('Historial exportado exitosamente');
   }
 
-  hasMovieItems(order: OrderDetails): boolean {
-    return order.itemsPeliculas && order.itemsPeliculas.length > 0;
+  private load(page = 1): void {
+    this.loadFailed.set(false);
+    (page === 1 ? this.loading : this.loadingMore).set(true);
+
+    this.orderApi.getUserOrders(page, PAGE_SIZE).subscribe({
+      next: (orders) => {
+        this.orders.update((shown) => (page === 1 ? orders : [...shown, ...orders]));
+        this.hasMore.set(orders.length === PAGE_SIZE);
+        this.page.set(page);
+        this.loading.set(false);
+        this.loadingMore.set(false);
+      },
+      error: (error) => {
+        console.error('Error cargando órdenes:', error);
+        this.loadFailed.set(page === 1);
+        this.loading.set(false);
+        this.loadingMore.set(false);
+        this.toaster.showError('Error al cargar el historial de órdenes');
+      }
+    });
   }
 
-  hasBarItems(order: OrderDetails): boolean {
-    return order.itemsBar && order.itemsBar.length > 0;
-  }
-
-  // ==================== TRACKBY FUNCTIONS ====================
-
-  trackByOrderId(index: number, order: Order): string {
-    return order.id;
-  }
-
-  // ==================== MÉTODO PARA REFRESCAR DATOS ====================
-
-  refreshData(): void {
-    this.currentPage = 1;
-    this.orders = [];
-    this.loadOrders();
-    this.loadStats();
-    this.toastService.showInfo('Datos actualizados');
+  private loadStats(): void {
+    this.orderApi.getOrderStats().subscribe((stats) => this.stats.set(stats));
   }
 }

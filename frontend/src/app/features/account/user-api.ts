@@ -1,442 +1,11 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
-import { User, rejectionReason } from '../../core/auth/auth-session';
+import { catchError, map } from 'rxjs/operators';
+
 import { environment } from '../../../environments/environment';
-
-@Injectable({
-  providedIn: 'root'
-})
-export class UserApi {
-  private http = inject(HttpClient);
-
-  //  API Configuration
-  private readonly API_URL = environment.apiUrl;
-
-  // ==================== MÉTODOS DE API ====================
-
-  /**
-   * Obtener todos los usuarios (solo admin)
-   */
-  getAllUsers(): Observable<User[]> {
-    return this.http.get<{ data: User[] }>(`${this.API_URL}/users`).pipe(
-      map((response) => {
-        return response.data;
-      }),
-      catchError((error) => {
-        console.error('Error al obtener usuarios:', error);
-        return of([]);
-      })
-    );
-  }
-
-  /**
-   * Actualizar una cuenta: la propia o, si es administrador, la de otra persona.
-   * Si el servidor lo rechaza, el error lleva el motivo.
-   */
-  updateUser(userId: number, datos: UpdateUserData): Observable<User> {
-    return this.guardar(this.http.put<{ data: User }>(`${this.API_URL}/users/${userId}`, datos));
-  }
-
-  /** Activar o desactivar una cuenta (solo admin). Desactivarla cierra sus sesiones y conserva sus datos */
-  setUserStatus(userId: number, activo: boolean): Observable<User> {
-    return this.guardar(this.http.patch<{ data: User }>(`${this.API_URL}/users/${userId}/status`, { activo }));
-  }
-
-  private guardar(peticion: Observable<{ data: User }>): Observable<User> {
-    return peticion.pipe(
-      map((response) => response.data),
-      catchError((error) => {
-        console.error('Error al guardar el usuario:', error);
-        return throwError(() => new Error(rejectionReason(error, 'No se pudieron guardar los cambios')));
-      })
-    );
-  }
-
-  // ==================== MÉTODOS DE FAVORITAS (API) ====================
-
-  /**
-   * Obtener favoritas del usuario desde la API
-   */
-  getUserFavorites(): Observable<FavoriteMovie[]> {
-    // Solo para usuario actual - la API toma el userId del token
-    return this.http.get<any>(`${this.API_URL}/favorites`).pipe(
-      map((response) => response.data.map((fav: FavoriteMovie) => this.withRating(fav))),
-      catchError((error) => {
-        console.error(`Error al obtener favoritas del usuario actual:`, error);
-        return of([]);
-      })
-    );
-  }
-  getUserFavoritesById(userId: number): Observable<FavoriteMovie[]> {
-    return this.http.get<any>(`${this.API_URL}/favorites/${userId}`).pipe(
-      map((response) => response.data.map((fav: FavoriteMovie) => this.withRating(fav))),
-      catchError((error) => {
-        console.error(`[ADMIN] Error al obtener favoritas para usuario ${userId}:`, error);
-        return of([]);
-      })
-    );
-  }
-
-  /**
-   * Agregar a favoritas usando API
-   */
-  addToFavorites(userId: number, pelicula: FavoriteMovie): Observable<boolean> {
-    const body = {
-      peliculaId: pelicula.peliculaId
-      // No enviar userId porque la API lo toma del token
-    };
-
-    return this.http.post<any>(`${this.API_URL}/favorites`, body).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error(`Error al agregar a favoritas:`, error);
-        // Fallback a localStorage si falla la API
-        return of(this.addToFavoritesLocal(userId, pelicula));
-      })
-    );
-  }
-
-  /**
-   * Remover de favoritas usando API
-   */
-  removeFromFavorites(userId: number, peliculaId: number): Observable<boolean> {
-    return this.http.delete<any>(`${this.API_URL}/favorites/${peliculaId}`).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error(`Error al remover de favoritas:`, error);
-        // Fallback a localStorage si falla la API
-        return of(this.removeFromFavoritesLocal(userId, peliculaId));
-      })
-    );
-  }
-
-  /**
-   * Verificar si está en favoritas
-   */
-  isInFavorites(userId: number, peliculaId: number): Observable<boolean> {
-    return this.http.get<any>(`${this.API_URL}/favorites/check/${peliculaId}`).pipe(
-      map((response) => response.data.isFavorite),
-      catchError((error) => {
-        console.error(`Error al verificar favorita:`, error);
-        // Fallback a localStorage
-        return of(this.isInFavoritesLocal(userId, peliculaId));
-      })
-    );
-  }
-
-  /**
-   * Limpiar todas las favoritas
-   */
-  clearAllFavorites(): Observable<boolean> {
-    return this.http.delete<any>(`${this.API_URL}/favorites/clear`).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error(`Error al limpiar favoritas:`, error);
-        return of(false);
-      })
-    );
-  }
-
-  // ==================== MÉTODOS DE HISTORIAL PARA API) ====================
-
-  /**
-   *   Obtener historial del usuario desde la API
-   */
-  getUserHistory(options?: HistoryOptions): Observable<HistoryItem[]> {
-    // Construir parámetros de query
-    const params = new URLSearchParams();
-    if (options?.limit) params.append('limit', options.limit.toString());
-    if (options?.offset) params.append('offset', options.offset.toString());
-    if (options?.tipoAccion && options.tipoAccion !== 'todas') params.append('tipoAccion', options.tipoAccion);
-    if (options?.fechaDesde) params.append('fechaDesde', options.fechaDesde);
-    if (options?.fechaHasta) params.append('fechaHasta', options.fechaHasta);
-
-    const queryString = params.toString();
-    const url = `${this.API_URL}/history${queryString ? '?' + queryString : ''}`;
-
-    return this.http.get<any>(url).pipe(
-      map((response) => response.data),
-      catchError((error) => {
-        console.error(`Error al obtener historial del usuario actual:`, error);
-        return of([]);
-      })
-    );
-  }
-
-  /**
-   *   Agregar al historial usando API
-   */
-  addToHistory(userId: number, historialItem: HistoryItem): Observable<boolean> {
-    const body = {
-      peliculaId: historialItem.peliculaId,
-      tipoAccion: historialItem.tipoAccion
-    };
-
-    return this.http.post<any>(`${this.API_URL}/history`, body).pipe(
-      map(() => true),
-      catchError((error) => {
-        //   MANEJO
-        if (error.status === 409) {
-          return of(true); //  Silencioso
-        }
-
-        // Para otros errores, mantener tu fallback
-        console.error(`Error al agregar al historial para usuario ${userId}:`, error);
-        return of(this.addToHistoryLocal(userId, historialItem));
-      })
-    );
-  }
-
-  /** Anota en el historial una película comprada */
-  recordPurchase(peliculaId: number): Observable<unknown> {
-    return this.http.post(`${this.API_URL}/history`, { peliculaId, tipoAccion: 'comprada' });
-  }
-
-  /**
-   *   Limpiar historial usando API
-   */
-  clearHistory(userId: number): Observable<boolean> {
-    return this.http.delete<any>(`${this.API_URL}/history/clear`).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error(`Error al limpiar historial para usuario ${userId}:`, error);
-        return of(false);
-      })
-    );
-  }
-
-  /**
-   *   Obtener estadísticas de historial desde API
-   */
-  getUserHistoryStats(userId: number): Observable<HistoryStats | null> {
-    return this.http.get<any>(`${this.API_URL}/history/stats`).pipe(
-      map((response) => response.data),
-      catchError((error) => {
-        console.error(`Error al obtener estadísticas de historial para usuario ${userId}:`, error);
-        return of(null);
-      })
-    );
-  }
-
-  /**
-   *   Obtener historial de usuario específico (solo admin)
-   */
-  getUserHistoryById(userId: number, options?: HistoryOptions): Observable<HistoryItem[]> {
-    // Construir parámetros de query
-    const params = new URLSearchParams();
-    if (options?.limit) params.append('limit', options.limit.toString());
-    if (options?.offset) params.append('offset', options.offset.toString());
-
-    const queryString = params.toString();
-    const url = `${this.API_URL}/history/${userId}${queryString ? '?' + queryString : ''}`;
-
-    return this.http.get<any>(url).pipe(
-      map((response) => response.data),
-      catchError((error) => {
-        console.error(`[ADMIN] Error al obtener historial para usuario ${userId}:`, error);
-        return of([]);
-      })
-    );
-  }
-
-  /**
-   *   Obtener estadísticas del usuario (ahora usa API si está disponible)
-   */
-  getUserStats(userId: number): Observable<UserStats> {
-    // Intentar obtener desde API primero
-    return this.getUserHistoryStats(userId).pipe(
-      map((apiStats) => {
-        if (apiStats) {
-          // Convertir estadísticas de API a formato local
-          return {
-            totalFavoritas: 0, // Se obtiene de otro método
-            totalVistas: apiStats.totalVistas || 0,
-            generoFavorito: apiStats.generoMasVisto || 'Ninguno',
-            ultimaActividad: apiStats.ultimaActividad || null
-          };
-        } else {
-          // Fallback a datos locales
-          return this.getUserStatsLocal(userId);
-        }
-      }),
-      catchError((error) => {
-        console.error('Error al obtener estadísticas, usando datos locales:', error);
-        return of(this.getUserStatsLocal(userId));
-      })
-    );
-  }
-
-  // ==================== MÉTODOS LOCALES (FALLBACK) ====================
-
-  /**
-   * Obtener favoritas del localStorage (fallback)
-   */
-  private getUserFavoritesLocal(userId: number): FavoriteMovie[] {
-    const favoritesKey = `favorites_${userId}`;
-    const favorites = localStorage.getItem(favoritesKey);
-
-    if (favorites) {
-      try {
-        return JSON.parse(favorites);
-      } catch (error) {
-        console.error('Error al obtener favoritas locales:', error);
-        return [];
-      }
-    }
-    return [];
-  }
-
-  /**
-   * Agregar a favoritas local (fallback)
-   */
-  private addToFavoritesLocal(userId: number, pelicula: FavoriteMovie): boolean {
-    try {
-      const favorites = this.getUserFavoritesLocal(userId);
-
-      const yaExiste = favorites.some((fav) => fav.peliculaId === pelicula.peliculaId);
-      if (yaExiste) {
-        return false;
-      }
-
-      favorites.push({
-        ...pelicula,
-        fechaAgregada: new Date().toISOString()
-      });
-
-      const favoritesKey = `favorites_${userId}`;
-      localStorage.setItem(favoritesKey, JSON.stringify(favorites));
-
-      return true;
-    } catch (error) {
-      console.error('Error al agregar a favoritas locales:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Remover de favoritas local (fallback)
-   */
-  private removeFromFavoritesLocal(userId: number, peliculaId: number): boolean {
-    try {
-      const favorites = this.getUserFavoritesLocal(userId);
-      const nuevasFavoritas = favorites.filter((fav) => fav.peliculaId !== peliculaId);
-
-      const favoritesKey = `favorites_${userId}`;
-      localStorage.setItem(favoritesKey, JSON.stringify(nuevasFavoritas));
-
-      return true;
-    } catch (error) {
-      console.error('Error al remover de favoritas locales:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Verificar favoritas local (fallback)
-   */
-  private isInFavoritesLocal(userId: number, peliculaId: number): boolean {
-    const favorites = this.getUserFavoritesLocal(userId);
-    return favorites.some((fav) => fav.peliculaId === peliculaId);
-  }
-
-  /**
-   * Obtener historial del localStorage (fallback)
-   */
-  private getUserHistoryLocal(userId: number): HistoryItem[] {
-    const historyKey = `history_${userId}`;
-    const history = localStorage.getItem(historyKey);
-
-    if (history) {
-      try {
-        return JSON.parse(history).sort(
-          (a: HistoryItem, b: HistoryItem) => new Date(b.fechaVista).getTime() - new Date(a.fechaVista).getTime()
-        );
-      } catch (error) {
-        console.error('Error al obtener historial local:', error);
-        return [];
-      }
-    }
-    return [];
-  }
-
-  /**
-   * Agregar al historial local (fallback)
-   */
-  private addToHistoryLocal(userId: number, historialItem: HistoryItem): boolean {
-    try {
-      const history = this.getUserHistoryLocal(userId);
-
-      const yaExiste = history.some(
-        (item) =>
-          item.peliculaId === historialItem.peliculaId &&
-          this.isSameDay(new Date(item.fechaVista), new Date(historialItem.fechaVista))
-      );
-
-      if (!yaExiste) {
-        history.unshift({
-          ...historialItem,
-          fechaVista: new Date().toISOString()
-        });
-
-        const historialLimitado = history.slice(0, 50);
-        const historyKey = `history_${userId}`;
-        localStorage.setItem(historyKey, JSON.stringify(historialLimitado));
-
-        return true;
-      }
-
-      return false;
-    } catch (error) {
-      console.error('Error al agregar al historial local:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Obtener estadísticas locales (fallback)
-   */
-  private getUserStatsLocal(userId: number): UserStats {
-    const favorites = this.getUserFavoritesLocal(userId);
-    const history = this.getUserHistoryLocal(userId);
-
-    // Contar géneros favoritos
-    const generos: Record<string, number> = {};
-    [...favorites, ...history].forEach((item) => {
-      if (item.genero) {
-        generos[item.genero] = (generos[item.genero] || 0) + 1;
-      }
-    });
-
-    const generoFavorito = Object.keys(generos).reduce((a, b) => (generos[a] > generos[b] ? a : b), 'Ninguno');
-
-    return {
-      totalFavoritas: favorites.length,
-      totalVistas: history.length,
-      generoFavorito: generoFavorito,
-      ultimaActividad: history.length > 0 ? history[0].fechaVista : null
-    };
-  }
-
-  /** Una película sin calificar llega sin rating */
-  private withRating(favorite: FavoriteMovie): FavoriteMovie {
-    return { ...favorite, rating: favorite.rating ?? 0 };
-  }
-
-  /**
-   * Verificar si dos fechas son del mismo día
-   */
-  private isSameDay(date1: Date, date2: Date): boolean {
-    return (
-      date1.getFullYear() === date2.getFullYear() &&
-      date1.getMonth() === date2.getMonth() &&
-      date1.getDate() === date2.getDate()
-    );
-  }
-}
-
-// ==================== INTERFACES ====================
+import { User, rejectionReason } from '../../core/auth/auth-session';
+import { ApiResponse } from '../../core/http/api-response';
 
 export interface UpdateProfileData {
   nombre?: string;
@@ -449,50 +18,42 @@ export interface UpdateUserData extends UpdateProfileData {
   role?: 'admin' | 'cliente';
 }
 
-export interface FavoriteMovie {
-  peliculaId: number;
-  titulo: string;
-  poster: string;
-  genero: string;
-  anio: number;
-  rating: number;
-  fechaAgregada: string;
-}
+@Injectable({ providedIn: 'root' })
+export class UserApi {
+  private http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/users`;
 
-export interface HistoryItem {
-  peliculaId: number;
-  titulo: string;
-  poster: string;
-  genero: string;
-  anio: number;
-  fechaVista: string;
-  tipoAccion: 'vista' | 'comprada';
-}
+  /** Todas las cuentas (solo administradores). Si falla, una lista vacía */
+  getAll(): Observable<User[]> {
+    return this.http.get<ApiResponse<User[]>>(this.url).pipe(
+      map(({ data }) => data),
+      catchError((error) => {
+        console.error('Error al obtener usuarios:', error);
+        return of([]);
+      })
+    );
+  }
 
-export interface UserStats {
-  totalFavoritas: number;
-  totalVistas: number;
-  generoFavorito: string;
-  ultimaActividad: string | null;
-}
+  /**
+   * Actualiza una cuenta: la propia o, si es administrador, la de otra persona.
+   * Si el servidor lo rechaza, el error lleva el motivo.
+   */
+  update(userId: number, changes: UpdateUserData): Observable<User> {
+    return this.save(this.http.put<ApiResponse<User>>(`${this.url}/${userId}`, changes));
+  }
 
-export interface HistoryOptions {
-  limit?: number;
-  offset?: number;
-  tipoAccion?: 'todas' | 'vista' | 'comprada';
-  fechaDesde?: string;
-  fechaHasta?: string;
-}
+  /** Activa o desactiva una cuenta (solo administradores). Desactivarla cierra sus sesiones y conserva sus datos */
+  setStatus(userId: number, activo: boolean): Observable<User> {
+    return this.save(this.http.patch<ApiResponse<User>>(`${this.url}/${userId}/status`, { activo }));
+  }
 
-export interface HistoryStats {
-  totalActividades: number;
-  totalVistas: number;
-  totalCompradas: number;
-  generosDiferentes: number;
-  generoMasVisto: string;
-  ultimaActividad: string | null;
-  actividadUltimos7Dias: {
-    fecha: string;
-    actividades: number;
-  }[];
+  private save(request: Observable<ApiResponse<User>>): Observable<User> {
+    return request.pipe(
+      map(({ data }) => data),
+      catchError((error) => {
+        console.error('Error al guardar el usuario:', error);
+        return throwError(() => new Error(rejectionReason(error, 'No se pudieron guardar los cambios')));
+      })
+    );
+  }
 }

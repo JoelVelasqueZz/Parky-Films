@@ -1,0 +1,112 @@
+@let user = auth.user();
+
+<div class="panel-cab">
+  <h2 class="panel-titulo">Mis comentarios y reseñas</h2>
+  <button class="btn btn-outline-secondary btn-sm" (click)="refresh()">Actualizar</button>
+</div>
+
+@if (loading()) {
+  <div class="text-center py-4">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Cargando comentarios…</span></div>
+  </div>
+}
+
+@if (!loading() && comments().length > 0) {
+  <div>
+    @for (comment of comments(); track comment.id) {
+      <article class="comentario">
+        <span class="comentario-avatar" aria-hidden="true"
+          >{{ (user?.nombre || '?').charAt(0) }}
+          @if (comment.usuarioAvatar || user?.avatar) {
+            <img
+              [src]="comment.usuarioAvatar || user?.avatar"
+              alt=""
+              (error)="$any($event.target).style.visibility = 'hidden'"
+            />
+          }
+        </span>
+        <div class="comentario-cuerpo">
+          <header class="comentario-cab">
+            <h3 class="comentario-titulo">{{ comment.titulo }}</h3>
+            <span class="etiqueta">{{ comment.tipo === 'pelicula' ? 'Reseña' : 'Sugerencia' }}</span>
+            @if (comment.fechaCreacion !== comment.fechaActualizacion) {
+              <span class="etiqueta etiqueta-suave">Editado</span>
+            }
+            <span class="comentario-fecha">{{ formatDate(comment.fechaCreacion) }}</span>
+            @if (comment.puntuacion) {
+              <span class="estrellas" [attr.aria-label]="comment.puntuacion + ' de 5'">
+                @for (i of [1, 2, 3, 4, 5]; track i) {
+                  <i class="fas fa-star" [class.on]="i <= comment.puntuacion"></i>
+                }
+              </span>
+            }
+          </header>
+          <p class="comentario-texto">{{ comment.contenido }}</p>
+          @if (comment.peliculaTitulo) {
+            <p class="comentario-peli">
+              Sobre <b>{{ comment.peliculaTitulo }}</b>
+            </p>
+          }
+          <footer class="comentario-pie">
+            <button
+              type="button"
+              class="btn btn-sm reaction-btn"
+              [class]="comment.userReaction === 'like' ? 'btn-success' : 'btn-outline-success'"
+              (click)="react(comment, 'like')"
+              title="Me gusta"
+            >
+              <i class="fas fa-thumbs-up me-1" aria-hidden="true"></i>{{ comment.totalLikes || 0 }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm reaction-btn"
+              [class]="comment.userReaction === 'dislike' ? 'btn-danger' : 'btn-outline-danger'"
+              (click)="react(comment, 'dislike')"
+              title="No me gusta"
+            >
+              <i class="fas fa-thumbs-down me-1" aria-hidden="true"></i>{{ comment.totalDislikes || 0 }}
+            </button>
+            <span class="estado-com" [attr.data-estado]="comment.estado">{{ statusText[comment.estado] }}</span>
+          </footer>
+        </div>
+      </article>
+    }
+    @if (totalPages() > 1) {
+      <nav aria-label="Paginación de mis comentarios">
+        <ul class="pagination justify-content-center mb-0">
+          <li class="page-item" [class.disabled]="page() === 1">
+            <button class="page-link" (click)="goTo(page() - 1)" [disabled]="page() === 1" aria-label="Anterior">
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+          </li>
+          @for (number of pages(); track number) {
+            <li class="page-item" [class.active]="number === page()">
+              <button class="page-link" (click)="goTo(number)">{{ number }}</button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="page() === totalPages()">
+            <button
+              class="page-link"
+              (click)="goTo(page() + 1)"
+              [disabled]="page() === totalPages()"
+              aria-label="Siguiente"
+            >
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    }
+  </div>
+}
+
+@if (!loading() && comments().length === 0) {
+  <div class="vacio">
+    <h3>Aún no has comentado</h3>
+    <p>Escribe una reseña de una película que hayas visto o envíanos una sugerencia.</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+      <a [routerLink]="['/movies']" class="btn btn-primary">Ver cartelera</a>
+      <a [routerLink]="['/suggestions']" class="btn btn-outline-secondary">Enviar sugerencia</a>
+    </div>
+  </div>
+}

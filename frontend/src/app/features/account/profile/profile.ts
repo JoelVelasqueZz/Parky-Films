@@ -1,464 +1,161 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { AuthSession, User } from '../../../core/auth/auth-session';
-import { UserApi, UpdateProfileData, UserStats } from '../user-api';
-import { PointsApi, PointsStats } from '../../rewards/points-api';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
+import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
-import { CommentApi } from '../../comments/comment-api';
 import { Pricing } from '../../booking/pricing';
-import { passwordStrength } from '../../auth/validation';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { PointsApi, UserPointsResponse } from '../../rewards/points-api';
+import { HistoryApi, UserStats } from '../history-api';
+import { UserApi } from '../user-api';
+import { MyComments } from './my-comments/my-comments';
+import { PasswordForm } from './password-form/password-form';
+
+const AVATAR_COLORS = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
+/** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
+const REWARD_STEPS = [200, 300, 450, 650, 850];
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./profile.css'],
-  imports: [ReactiveFormsModule, FormsModule, RouterLink]
+  styleUrls: ['./panel.css', './profile.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink, MyComments, PasswordForm]
 })
 export class Profile implements OnInit {
-  authService = inject(AuthSession);
-  private userService = inject(UserApi);
-  private pointsService = inject(PointsApi);
-  private toastService = inject(Toaster);
-  private router = inject(Router);
-  private commentService = inject(CommentApi);
-  private tarifasService = inject(Pricing);
+  private userApi = inject(UserApi);
+  private historyApi = inject(HistoryApi);
+  private pointsApi = inject(PointsApi);
+  private pricing = inject(Pricing);
+  private toaster = inject(Toaster);
+  protected readonly auth = inject(AuthSession);
 
-  currentUser: User | null = null;
-  userStats: UserStats | null = null;
-  pointsStats: PointsStats | null = null;
-  editMode = false;
-  userComments: any[] = [];
-  loadingUserComments = false;
-  userCommentsCurrentPage = 1;
-  userCommentsTotalPages = 1;
-  userCommentsLimit = 5;
+  protected readonly user = this.auth.user;
+  protected readonly stats = signal<UserStats | null>(null);
+  /** Nunca se llega a cargar */
+  protected readonly favoritesCount = 0;
 
-  realFavoritesCount = 0;
+  private readonly balance = signal<UserPointsResponse | null>(null);
+  protected readonly points = computed(() => this.balance()?.puntosActuales ?? 0);
+  protected readonly earned = computed(() => this.balance()?.totalGanados || 0);
+  protected readonly spent = computed(() => this.balance()?.totalUsados || 0);
+  protected readonly nextReward = computed(() => REWARD_STEPS.find((step) => step > this.points()) ?? 1000);
+  protected readonly progress = computed(() => Math.round((this.points() / this.nextReward()) * 100));
 
-  // Datos del formulario de edición
-  profileForm: UpdateProfileData = {
-    nombre: '',
-    email: '',
-    avatar: ''
-  };
-
-  // Control de estados
-  loading = false;
-  cambioPassword = { actual: '', nueva: '', confirmar: '' };
-  errorPassword = '';
-  guardandoPassword = false;
-  showAvatarOptions = false;
-
-  //   PROPIEDADES PARA PUNTOS
-  userPoints = 0;
-
-  // Opciones de avatares predefinidos
-  private static readonly COLORES_AVATAR = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
-
-  // Avatares predefinidos con las iniciales del usuario
-  get avatarOptions(): string[] {
-    const nombre = encodeURIComponent(this.currentUser?.nombre || 'Usuario');
-    return Profile.COLORES_AVATAR.map(
-      (c) => `https://ui-avatars.com/api/?name=${nombre}&background=${c}&color=fff&size=128`
+  protected readonly editing = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly showAvatars = signal(false);
+  protected readonly name = signal('');
+  protected readonly email = signal('');
+  protected readonly avatar = signal('');
+  protected readonly currentPassword = signal('');
+  /** Cambiar el correo pide la contraseña actual: con él se puede recuperar la cuenta */
+  protected readonly emailChanged = computed(
+    () => this.email().trim().toLowerCase() !== this.user()?.email.toLowerCase()
+  );
+  protected readonly avatarOptions = computed(() => {
+    const name = encodeURIComponent(this.user()?.nombre || 'Usuario');
+    return AVATAR_COLORS.map(
+      (color) => `https://ui-avatars.com/api/?name=${name}&background=${color}&color=fff&size=128`
     );
-  }
+  });
 
   ngOnInit(): void {
-    this.loadUserData();
+    const user = this.user();
+    if (!user) return;
+
+    this.historyApi.getStats(user.id).subscribe((stats) => this.stats.set(stats));
+    this.pointsApi.getUserPoints().subscribe((balance) => this.balance.set(balance));
+    this.pointsApi.giveWelcomePoints().subscribe();
   }
 
-  //  MÉTODO CON CORRECCIONES
-  private loadUserData(): void {
-    this.currentUser = this.authService.user();
+  protected toggleEdit(): void {
+    this.editing.update((editing) => !editing);
+    this.showAvatars.set(false);
 
-    if (this.currentUser) {
-      //   Usar Observable correctamente
-      this.userService.getUserStats(this.currentUser.id).subscribe({
-        next: (stats) => {
-          this.userStats = stats;
-        },
-        error: (error) => {
-          console.error('Error al cargar estadísticas de usuario:', error);
-          this.userStats = {
-            totalFavoritas: 0,
-            totalVistas: 0,
-            generoFavorito: 'Ninguno',
-            ultimaActividad: null
-          };
-        }
-      });
-
-      //   Cargar puntos con Observable
-      this.pointsService.getUserPoints().subscribe({
-        next: (response) => {
-          this.pointsStats = {
-            puntosActuales: response.puntosActuales,
-            totalGanados: response.totalGanados,
-            totalUsados: response.totalUsados,
-            valorEnDolares: response.puntosActuales / 1, // 1 punto = $1
-            ultimaActividad: new Date().toISOString()
-          };
-          this.userPoints = response.puntosActuales;
-        },
-        error: (error) => {
-          console.error('Error cargando puntos:', error);
-          this.userPoints = 0;
-          this.pointsStats = {
-            puntosActuales: 0,
-            totalGanados: 0,
-            totalUsados: 0,
-            valorEnDolares: 0,
-            ultimaActividad: null
-          };
-        }
-      });
-
-      //   Dar puntos de bienvenida
-      this.pointsService.giveWelcomePoints().subscribe({
-        error: (error) => {
-          console.error('Error con puntos de bienvenida:', error);
-        }
-      });
+    const user = this.user();
+    if (this.editing() && user) {
+      this.name.set(user.nombre || '');
+      this.email.set(user.email || '');
+      this.avatar.set(user.avatar || '');
+      this.currentPassword.set('');
     }
   }
-  loadUserComments(): void {
-    if (!this.currentUser) return;
 
-    this.loadingUserComments = true;
-
-    this.commentService.getMine(this.userCommentsCurrentPage, this.userCommentsLimit).subscribe({
-      next: (response: any) => {
-        this.userComments = response.data;
-        this.userCommentsTotalPages = response.pagination?.totalPages || 1;
-        this.loadingUserComments = false;
-      },
-      error: (error: any) => {
-        console.error('Error cargando comentarios del usuario:', error);
-        this.userComments = [];
-        this.loadingUserComments = false;
-        this.toastService.showError('Error al cargar comentarios');
-      }
-    });
+  protected chooseAvatar(url: string): void {
+    this.avatar.set(url);
+    this.showAvatars.set(false);
   }
 
-  toggleUserCommentReaction(commentId: number, tipo: 'like' | 'dislike'): void {
-    if (!this.isLoggedIn()) {
-      this.toastService.showWarning('Debes iniciar sesión para reaccionar');
+  protected save(): void {
+    const user = this.user();
+    if (!user) return;
+
+    const problem = this.problem();
+    if (problem) {
+      this.toaster.showWarning(problem);
       return;
     }
 
-    const comment = this.userComments.find((c) => c.id === commentId);
-    if (!comment) return;
-
-    // Optimistic update
-    const wasUserReaction = comment.userReaction === tipo;
-    const previousReaction = comment.userReaction;
-
-    if (wasUserReaction) {
-      comment.userReaction = null;
-      if (tipo === 'like') {
-        comment.totalLikes = (comment.totalLikes || 0) - 1;
-      } else {
-        comment.totalDislikes = (comment.totalDislikes || 0) - 1;
-      }
-    } else {
-      comment.userReaction = tipo;
-
-      if (previousReaction) {
-        if (previousReaction === 'like') {
-          comment.totalLikes = (comment.totalLikes || 0) - 1;
-        } else {
-          comment.totalDislikes = (comment.totalDislikes || 0) - 1;
-        }
-      }
-
-      if (tipo === 'like') {
-        comment.totalLikes = (comment.totalLikes || 0) + 1;
-      } else {
-        comment.totalDislikes = (comment.totalDislikes || 0) + 1;
-      }
-    }
-
-    // Llamar al servicio
-    this.commentService.react(commentId, tipo).subscribe({
-      next: (response) => {
-        comment.totalLikes = response.stats.totalLikes;
-        comment.totalDislikes = response.stats.totalDislikes;
-
-        this.toastService.showSuccess(
-          response.action === 'removed' ? 'Reacción eliminada' : `¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`
-        );
-      },
-      error: (error) => {
-        // Revertir cambios optimistas
-        comment.userReaction = previousReaction;
-        if (previousReaction === 'like') {
-          comment.totalLikes = (comment.totalLikes || 0) + 1;
-        } else if (previousReaction === 'dislike') {
-          comment.totalDislikes = (comment.totalDislikes || 0) + 1;
-        }
-
-        console.error('Error al reaccionar:', error);
-        this.toastService.showError('Error al procesar reacción');
-      }
-    });
-  }
-  getReactionButtonClass(comment: any, tipo: 'like' | 'dislike'): string {
-    const isActive = comment.userReaction === tipo;
-
-    if (tipo === 'like') {
-      return isActive ? 'btn-success' : 'btn-outline-success';
-    } else {
-      return isActive ? 'btn-danger' : 'btn-outline-danger';
-    }
-  }
-  refreshUserComments(): void {
-    this.userCommentsCurrentPage = 1;
-    this.loadUserComments();
-  }
-  changeUserCommentsPage(page: number): void {
-    if (page >= 1 && page <= this.userCommentsTotalPages) {
-      this.userCommentsCurrentPage = page;
-      this.loadUserComments();
-    }
-  }
-  trackByCommentId(index: number, comment: any): number {
-    return comment.id;
-  }
-
-  getCommentStatusText(estado: string): string {
-    const statusMap: Record<string, string> = {
-      activo: 'Publicado',
-      moderacion: 'En Moderación',
-      rechazado: 'Rechazado',
-      oculto: 'Oculto'
-    };
-    return statusMap[estado] || estado;
-  }
-
-  //  MÉTODO SIMPLE PARA OBTENER EL CONTEO CORRECTO DE FAVORITAS
-  getFavoritesCount(): number {
-    return this.realFavoritesCount;
-  }
-
-  toggleEditMode(): void {
-    this.editMode = !this.editMode;
-    this.showAvatarOptions = false;
-
-    if (this.editMode && this.currentUser) {
-      // Al editar, el formulario parte de los datos actuales
-      this.profileForm = {
-        nombre: this.currentUser.nombre || '',
-        email: this.currentUser.email || '',
-        avatar: this.currentUser.avatar || '',
-        passwordActual: ''
-      };
-    }
-
-    if (!this.editMode) {
-      // Si cancela la edición, restaurar datos originales
-      this.loadUserData();
-    }
-  }
-
-  selectAvatar(avatarUrl: string): void {
-    this.profileForm.avatar = avatarUrl;
-    this.showAvatarOptions = false;
-  }
-
-  saveProfile(): void {
-    if (!this.currentUser) return;
-
-    this.loading = true;
-
-    // Validaciones básicas
-    if (!this.profileForm.nombre?.trim()) {
-      this.toastService.showWarning('El nombre es requerido');
-      this.loading = false;
-      return;
-    }
-
-    if (!this.profileForm.email?.trim()) {
-      this.toastService.showWarning('El email es requerido');
-      this.loading = false;
-      return;
-    }
-
-    if (this.cambiaCorreo && !this.profileForm.passwordActual) {
-      this.toastService.showWarning('Escribe tu contraseña actual para cambiar el correo');
-      this.loading = false;
-      return;
-    }
-
-    const { passwordActual, ...datos } = this.profileForm;
-    this.userService
-      .updateUser(this.currentUser.id, this.cambiaCorreo ? { ...datos, passwordActual } : datos)
+    this.saving.set(true);
+    const changes = { nombre: this.name(), email: this.email(), avatar: this.avatar() };
+    this.userApi
+      .update(user.id, this.emailChanged() ? { ...changes, passwordActual: this.currentPassword() } : changes)
       .subscribe({
         next: ({ nombre, email, avatar }) => {
-          this.authService.updateUser({ nombre, email, avatar });
-          this.toastService.showSuccess('Perfil actualizado correctamente');
-          this.editMode = false;
-          this.loadUserData();
-          this.loading = false;
+          this.auth.updateUser({ nombre, email, avatar });
+          this.toaster.showSuccess('Perfil actualizado correctamente');
+          this.editing.set(false);
+          this.saving.set(false);
         },
         error: (error: Error) => {
-          this.toastService.showError(error.message);
-          this.loading = false;
+          this.toaster.showError(error.message);
+          this.saving.set(false);
         }
       });
   }
 
-  /** Cambiar el correo pide la contraseña actual: con él se puede recuperar la cuenta */
-  get cambiaCorreo(): boolean {
-    return this.profileForm.email?.trim().toLowerCase() !== this.currentUser?.email.toLowerCase();
+  private problem(): string | null {
+    if (!this.name().trim()) return 'El nombre es requerido';
+    if (!this.email().trim()) return 'El email es requerido';
+    if (this.emailChanged() && !this.currentPassword()) return 'Escribe tu contraseña actual para cambiar el correo';
+    return null;
   }
 
-  cambiarPassword(): void {
-    const { actual, nueva, confirmar } = this.cambioPassword;
-    this.errorPassword = '';
+  protected accountAge(): string {
+    const since = this.user()?.fechaRegistro;
+    if (!since) return '0 días';
 
-    if (!actual) {
-      this.errorPassword = 'Escribe tu contraseña actual.';
-    } else if (!passwordStrength(nueva).valid) {
-      this.errorPassword = 'Usa una contraseña nueva de entre 8 y 72 caracteres.';
-    } else if (nueva !== confirmar) {
-      this.errorPassword = 'Las contraseñas nuevas no coinciden.';
-    }
-    if (this.errorPassword) return;
-
-    this.guardandoPassword = true;
-    this.authService.changePassword(actual, nueva, confirmar).subscribe({
-      next: (mensaje) => {
-        this.toastService.showSuccess(mensaje);
-        this.cambioPassword = { actual: '', nueva: '', confirmar: '' };
-        this.guardandoPassword = false;
-      },
-      error: (error: Error) => {
-        this.errorPassword = error.message;
-        this.guardandoPassword = false;
-      }
-    });
-  }
-
-  isLoggedIn(): boolean {
-    return this.authService.isLoggedIn();
-  }
-
-  /**
-   * Verificar si el usuario es admin  
-   */
-  isAdmin(): boolean {
-    return this.authService.isAdmin();
-  }
-
-  getAccountAge(): string {
-    if (!this.currentUser || !this.currentUser.fechaRegistro) return '0 días';
-
-    const registroDate = new Date(this.currentUser.fechaRegistro as string);
-    const today = new Date();
-    const diffTime = Math.abs(today.getTime() - registroDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 30) {
-      return `${diffDays} días`;
-    } else if (diffDays < 365) {
-      const months = Math.floor(diffDays / 30);
+    const days = Math.ceil(Math.abs(Date.now() - new Date(since).getTime()) / (1000 * 60 * 60 * 24));
+    if (days < 30) return `${days} días`;
+    if (days < 365) {
+      const months = Math.floor(days / 30);
       return `${months} ${months === 1 ? 'mes' : 'meses'}`;
-    } else {
-      const years = Math.floor(diffDays / 365);
-      return `${years} ${years === 1 ? 'año' : 'años'}`;
     }
+    const years = Math.floor(days / 365);
+    return `${years} ${years === 1 ? 'año' : 'años'}`;
   }
 
-  /**
-   *  Obtener valor de puntos (método adicional requerido)
-   */
-  getPointsValue(): number {
-    return this.userPoints / 100; // 100 puntos = $1
-  }
+  /** Fecha en español; con la hora cuando se pide */
+  protected longDate(value: string | null | undefined, withTime = false): string {
+    const date = new Date(value ?? '');
+    if (!value || isNaN(date.getTime())) return '';
 
-  /**
-   * Obtener configuración de puntos para mostrar información
-   */
-  // Puntos definidos por el administrador en Configuración
-  getPointsConfig() {
-    const t = this.tarifasService.rates();
-    return {
-      puntosPorDolar: t.puntosPorDolar,
-      puntosBienvenida: t.puntosBienvenida
-    };
-  }
-
-  /**
-   * Formatear fecha para mostrar
-   */
-  // Fecha en español; con hora cuando se pide
-  fecha(valor: any, conHora: boolean): string {
-    if (!valor) return '';
-    const d = new Date(valor);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString(
-      'es-EC',
-      conHora
-        ? { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }
-        : { day: 'numeric', month: 'long', year: 'numeric' }
-    );
-  }
-
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
+    return date.toLocaleDateString('es-EC', {
       day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+      month: 'long',
+      year: 'numeric',
+      ...(withTime && { hour: '2-digit', minute: '2-digit' })
     });
   }
-  /**
-   * Obtener puntos necesarios para la próxima recompensa
-   */
-  getNextRewardPoints(): number {
-    // Esto podría integrarse con RewardApi en el futuro
-    const commonRewards = [200, 300, 450, 650, 850];
-    const nextReward = commonRewards.find((points) => points > this.userPoints);
-    return nextReward || 1000;
-  }
 
-  /**
-   * Obtener progreso hacia la próxima recompensa
-   */
-  getProgressToNextReward(): number {
-    const nextReward = this.getNextRewardPoints();
-    return Math.round((this.userPoints / nextReward) * 100);
-  }
-
-  /**
-   *   Navegar a la página de recompensas
-   */
-  goToRewards(): void {
-    this.router.navigate(['/rewards']);
-  }
-
-  /**
-   *   Navegar al historial de puntos
-   */
-  goToPointsHistory(): void {
-    this.router.navigate(['/points-history']);
-  }
-
-  /**
-   * Obtener información sobre cómo ganar más puntos
-   */
-  showEarnPointsInfo(): void {
-    const config = this.getPointsConfig();
-    const message =
+  protected explainPoints(): void {
+    const { puntosPorDolar, puntosBienvenida } = this.pricing.rates();
+    alert(
       `💰 ¿Cómo ganar puntos?\n\n` +
-      `🎬 Por cada dólar que gastes: ${config.puntosPorDolar} punto\n` +
-      `🎁 Puntos de bienvenida: ${config.puntosBienvenida} puntos\n\n` +
-      `¡Compra entradas y productos del bar para acumular puntos!`;
-
-    alert(message);
+        `🎬 Por cada dólar que gastes: ${puntosPorDolar} punto\n` +
+        `🎁 Puntos de bienvenida: ${puntosBienvenida} puntos\n\n` +
+        `¡Compra entradas y productos del bar para acumular puntos!`
+    );
   }
 }

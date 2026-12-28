@@ -7,8 +7,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
+import { HistoryApi } from '../../account/history-api';
 import { Toaster } from '../../../shared/toast/toaster';
-import { UserApi } from '../../account/user-api';
 import { AdminShowtimes } from '../../admin/showtimes/admin-showtimes';
 import { ShowtimeApi } from '../../booking/showtime-api';
 import { Comments } from '../../comments/comments/comments';
@@ -24,10 +24,10 @@ import { Movie, MovieApi } from '../movie-api';
 export class MovieDetail {
   private movieApi = inject(MovieApi);
   private showtimeApi = inject(ShowtimeApi);
-  private userApi = inject(UserApi);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
   private toaster = inject(Toaster);
+  private historyApi = inject(HistoryApi);
   protected readonly auth = inject(AuthSession);
 
   protected readonly movieId = signal(-1);
@@ -92,8 +92,8 @@ export class MovieDetail {
     const user = this.auth.user();
     if (!user) return;
 
-    this.userApi
-      .addToHistory(user.id, {
+    this.historyApi
+      .add(user.id, {
         peliculaId: this.movieId(),
         titulo: movie.titulo,
         poster: movie.poster,
@@ -102,6 +102,6 @@ export class MovieDetail {
         fechaVista: new Date().toISOString(),
         tipoAccion: 'vista'
       })
-      .subscribe({ error: (error) => console.error('Error al registrar vista:', error) });
+      .subscribe();
   }
 }

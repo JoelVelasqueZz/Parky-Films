@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { EMPTY, Observable, concat } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { AuthSession, User } from '../../../core/auth/auth-session';
+import { FavoritesApi } from '../../account/favorites-api';
+import { HistoryApi } from '../../account/history-api';
 import { UserApi } from '../../account/user-api';
 import { Toaster } from '../../../shared/toast/toaster';
 // Importar jsPDF al inicio del archivo
@@ -21,6 +23,8 @@ import { ImageFallback } from '../../../shared/poster';
 export class AdminUsers implements OnInit {
   private authService = inject(AuthSession);
   private userService = inject(UserApi);
+  private favoritesApi = inject(FavoritesApi);
+  private historyApi = inject(HistoryApi);
   private toastService = inject(Toaster);
   private router = inject(Router);
 
@@ -84,7 +88,7 @@ export class AdminUsers implements OnInit {
   loadUsers(): void {
     this.loading = true;
 
-    this.userService.getAllUsers().subscribe({
+    this.userService.getAll().subscribe({
       next: (users) => {
         this.allUsers = users;
         this.applyFilters();
@@ -117,7 +121,7 @@ export class AdminUsers implements OnInit {
       };
 
       //  Cargar favoritas ESPECÍFICAS del usuario usando API
-      this.userService.getUserFavoritesById(user.id).subscribe({
+      this.favoritesApi.getByUser(user.id).subscribe({
         next: (favoritas) => {
           //  Actualizar cache específico del usuario
           if (this.userStats[user.id]) {
@@ -136,7 +140,7 @@ export class AdminUsers implements OnInit {
       });
 
       //   Cargar historial ESPECÍFICO del usuario usando API
-      this.userService.getUserHistoryById(user.id, { limit: 50 }).subscribe({
+      this.historyApi.getByUser(user.id, { limit: 50 }).subscribe({
         next: (historial) => {
           if (this.userStats[user.id]) {
             this.userStats[user.id].historial = historial.length;
@@ -282,7 +286,7 @@ export class AdminUsers implements OnInit {
     }
 
     // Recargar favoritas usando API específica para admin
-    this.userService.getUserFavoritesById(userId).subscribe({
+    this.favoritesApi.getByUser(userId).subscribe({
       next: (favoritas) => {
         if (this.userStats[userId]) {
           this.userStats[userId].favoritas = favoritas.length;
@@ -299,7 +303,7 @@ export class AdminUsers implements OnInit {
     });
 
     //   Recargar historial usando API específica para admin
-    this.userService.getUserHistoryById(userId, { limit: 50 }).subscribe({
+    this.historyApi.getByUser(userId, { limit: 50 }).subscribe({
       next: (historial) => {
         if (this.userStats[userId]) {
           this.userStats[userId].historial = historial.length;
@@ -332,7 +336,7 @@ export class AdminUsers implements OnInit {
 
     if (confirmar) {
       this.guardarCambio(
-        this.userService.updateUser(user.id, { role: nuevoRol }),
+        this.userService.update(user.id, { role: nuevoRol }),
         `Rol de ${user.nombre} cambiado a ${nuevoRol}`
       );
     }
@@ -379,7 +383,7 @@ export class AdminUsers implements OnInit {
 
     if (confirmar) {
       this.guardarCambio(
-        this.userService.setUserStatus(user.id, nuevoEstado),
+        this.userService.setStatus(user.id, nuevoEstado),
         `Usuario ${user.nombre} ${nuevoEstado ? 'activado' : 'desactivado'}`
       );
     }
@@ -397,7 +401,7 @@ export class AdminUsers implements OnInit {
 
     this.processing = true;
     this.editError = '';
-    this.userService.updateUser(this.editingUser.id, this.editForm).subscribe({
+    this.userService.update(this.editingUser.id, this.editForm).subscribe({
       next: (usuario) => {
         this.reemplazarUsuario(usuario);
         this.toastService.showSuccess(`Datos de ${usuario.nombre} actualizados`);
@@ -476,7 +480,7 @@ export class AdminUsers implements OnInit {
 
     if (confirmar) {
       this.cambiarVarios(
-        this.selectedUsers.map((id) => this.userService.updateUser(id, { role: newRole })),
+        this.selectedUsers.map((id) => this.userService.update(id, { role: newRole })),
         `cambiados a ${newRole}`
       );
     }
@@ -491,7 +495,7 @@ export class AdminUsers implements OnInit {
 
     if (confirm(`¿Estás seguro de ${activate ? 'activar' : 'desactivar'} ${cambian.length} usuario(s)?`)) {
       this.cambiarVarios(
-        cambian.map((id) => this.userService.setUserStatus(id, activate)),
+        cambian.map((id) => this.userService.setStatus(id, activate)),
         activate ? 'activados' : 'desactivados'
       );
     }
@@ -532,7 +536,7 @@ export class AdminUsers implements OnInit {
    * Ver historial detallado de un usuario específico
    */
   viewUserHistory(user: User): void {
-    this.userService.getUserHistoryById(user.id, { limit: 50 }).subscribe({
+    this.historyApi.getByUser(user.id, { limit: 50 }).subscribe({
       next: (historial) => {
         // Mostrar historial en alert
         this.showUserHistoryAlert(user, historial);

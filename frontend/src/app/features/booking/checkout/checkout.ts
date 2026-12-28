@@ -7,7 +7,7 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { errorMessage } from '../../../core/http/api-error';
 import { openModal } from '../../../shared/modal';
 import { Toaster } from '../../../shared/toast/toaster';
-import { UserApi } from '../../account/user-api';
+import { HistoryApi } from '../../account/history-api';
 import { PointsApi } from '../../rewards/points-api';
 import { CartStore } from '../cart-store';
 import { CheckoutData, OrderApi, PaymentData, PaymentResult, PointsDiscount } from '../order-api';
@@ -30,7 +30,7 @@ export class Checkout implements OnInit {
   private cart = inject(CartStore);
   private orderApi = inject(OrderApi);
   private pointsApi = inject(PointsApi);
-  private userApi = inject(UserApi);
+  private historyApi = inject(HistoryApi);
   private router = inject(Router);
   private toaster = inject(Toaster);
   private ticketEmail = inject(TicketEmail);
@@ -226,7 +226,7 @@ export class Checkout implements OnInit {
     if (this.auth.user()) {
       for (const { tipo, pelicula } of this.items) {
         if (tipo !== 'pelicula' || !pelicula) continue;
-        this.userApi.recordPurchase(pelicula.id!).subscribe({
+        this.historyApi.recordPurchase(pelicula.id!).subscribe({
           error: (error) => console.error(`Error guardando historial para ${pelicula.titulo}:`, error)
         });
       }
