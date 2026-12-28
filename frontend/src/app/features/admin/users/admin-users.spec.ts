@@ -88,4 +88,18 @@ describe('AdminUsers', () => {
     expect(error).toHaveBeenCalledWith('No se pudo');
     expect(rows()[0].querySelector<HTMLButtonElement>('[aria-label="Editar usuario"]')!.disabled).toBe(false);
   });
+
+  it('si no hay conexión, no dice que no hay usuarios y deja reintentar', () => {
+    button('Actualizar').click();
+    servidor.expectOne(`${API}/users`).error(new ProgressEvent('error'));
+    fixture.detectChanges();
+    expect(page.textContent).toContain('No se pudieron cargar los usuarios');
+    expect(page.textContent).not.toContain('No hay usuarios registrados');
+
+    button('Reintentar').click();
+    servidor.expectOne(`${API}/users`).flush({ data: [ana] });
+    fixture.detectChanges();
+    expect(rows().length).toBe(1);
+    expect(page.textContent).not.toContain('No se pudieron cargar los usuarios');
+  });
 });

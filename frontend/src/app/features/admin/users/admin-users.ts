@@ -40,6 +40,7 @@ export class AdminUsers {
   private readonly users = signal<User[]>([]);
   protected readonly activity = signal<UserActivity>({});
   protected readonly loading = signal(true);
+  protected readonly loadFailed = signal(false);
   protected readonly processing = signal(false);
   protected readonly editing = signal<User | null>(null);
   protected readonly viewing = signal<User | null>(null);
@@ -101,6 +102,7 @@ export class AdminUsers {
 
   private load(): void {
     this.loading.set(true);
+    this.loadFailed.set(false);
 
     this.userApi.getAll().subscribe({
       next: (users) => {
@@ -112,6 +114,7 @@ export class AdminUsers {
         console.error('Error al cargar usuarios:', error);
         this.toaster.showError('Error al cargar la lista de usuarios');
         this.users.set([]);
+        this.loadFailed.set(true);
         this.loading.set(false);
       }
     });

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
@@ -24,15 +24,9 @@ export class UserApi {
   private http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/users`;
 
-  /** Todas las cuentas (solo administradores). Si falla, una lista vacía */
+  /** Todas las cuentas (solo administradores) */
   getAll(): Observable<User[]> {
-    return this.http.get<ApiResponse<User[]>>(this.url).pipe(
-      map(({ data }) => data),
-      catchError((error) => {
-        console.error('Error al obtener usuarios:', error);
-        return of([]);
-      })
-    );
+    return this.http.get<ApiResponse<User[]>>(this.url).pipe(map(({ data }) => data));
   }
 
   /**
