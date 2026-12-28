@@ -85,6 +85,12 @@ const findFeedback = (userId, limit, offset) =>
     [limit, offset, userId]
   );
 
+const countByUser = async (userId) =>
+  (await one("SELECT COUNT(*) AS total FROM comentarios WHERE usuario_id = $1 AND estado = 'activo'", [userId])).total;
+
+const countFeedback = async () =>
+  (await one("SELECT COUNT(*) AS total FROM comentarios WHERE tipo IN ('sistema', 'sugerencia') AND estado = 'activo'")).total;
+
 /** Número de reseñas, nota media y cuántas hay de cada puntuación */
 const movieStats = (peliculaId) =>
   one(
@@ -127,6 +133,16 @@ const removeReply = (id, userId) =>
   one('DELETE FROM respuestas_comentarios WHERE id = $1 AND usuario_id = $2 RETURNING id', [id, userId]);
 
 // ==================== REACCIONES ====================
+
+const countReplies = async (comentarioId) =>
+  (
+    await one(
+      `SELECT COUNT(*) AS total FROM respuestas_comentarios r
+       JOIN comentarios c ON c.id = r.comentario_id AND c.estado = 'activo'
+       WHERE r.comentario_id = $1`,
+      [comentarioId]
+    )
+  ).total;
 
 const findReaction = (comentarioId, userId) =>
   one('SELECT tipo FROM comentarios_reacciones WHERE comentario_id = $1 AND usuario_id = $2', [comentarioId, userId]);
@@ -171,10 +187,13 @@ module.exports = {
   hasReviewed,
   findByMovie,
   findByUser,
+  countByUser,
   findFeedback,
+  countFeedback,
   movieStats,
   insertReply,
   findReplies,
+  countReplies,
   removeReply,
   findReaction,
   insertReaction,
