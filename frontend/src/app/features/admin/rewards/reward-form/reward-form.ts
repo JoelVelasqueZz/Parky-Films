@@ -78,6 +78,8 @@ export class RewardForm {
 
   close(): void {
     closeModal(MODAL_ID);
+    // Vacía el formulario para que la vista previa vuelva a cargar la imagen la próxima vez
+    this.reward.set(emptyReward());
   }
 
   protected setType(tipo: Reward['tipo']): void {
