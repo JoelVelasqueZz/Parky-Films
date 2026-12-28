@@ -1,14 +1,68 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Observable, of } from 'rxjs';
+
+import { BarProduct, ProductExtra, ProductSize } from '../bar/bar-api';
 import { Movie } from '../movies/movie-api';
 import { Showtime } from './showtime-api';
-import { BarProduct, ProductSize, ProductExtra } from '../bar/bar-api';
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface SeatInfo {
+  id: number;
+  seatId: string;
+  precio: number;
+  esVip: boolean;
+}
+
+export interface BarOptions {
+  tamano?: ProductSize;
+  extras?: ProductExtra[];
+  notas?: string;
+}
+
+/** Lo que se guarda en el navegador: cambiar un nombre descarta los carritos guardados */
+export interface CartItem {
+  id: string;
+  tipo: 'pelicula' | 'bar';
+
+  // Entradas
+  pelicula?: Movie;
+  funcion?: Showtime;
+  asientosSeleccionados?: string[];
+  asientosInfo?: SeatInfo[];
+
+  // Productos del bar
+  barProduct?: BarProduct;
+  barOptions?: BarOptions;
+  itemKey?: string;
+  nombre?: string;
+
+  cantidad: number;
+  precio: number; // unitario; en entradas con asientos VIP, el promedio
+  subtotal: number;
+}
+
+export interface TicketsToAdd {
+  tipo: 'pelicula';
+  pelicula: Movie;
+  funcion: Showtime;
+  cantidad: number;
+  asientosSeleccionados?: string[];
+  asientosInfo?: SeatInfo[];
+  /** Suma de los asientos elegidos; sin ella se cobra el precio de la función */
+  precioTotalReal?: number;
+}
+
+export interface BarProductToAdd {
+  tipo: 'bar';
+  producto: BarProduct;
+  cantidad: number;
+  opciones: BarOptions;
+  precioTotal: number;
+}
+
+const STORAGE_KEY = 'movieCart';
+const MAX_PER_PRODUCT = 10;
+
+@Injectable({ providedIn: 'root' })
 export class CartStore {
-  private cartItems: CartItem[] = [];
   private readonly list = signal<CartItem[]>([]);
 
   readonly items = this.list.asReadonly();
@@ -16,306 +70,163 @@ export class CartStore {
   readonly count = computed(() => this.items().reduce((total, item) => total + item.cantidad, 0));
 
   constructor() {
-    this.loadCartFromStorage();
+    this.restore();
   }
 
-  // ==================== MÉTODOS PRINCIPALES ====================
-
-  //  Manejar precios VIP correctamente
-  addToCart(item: any): Observable<boolean> {
-    try {
-      if (item.tipo === 'pelicula' || (item.pelicula && item.funcion)) {
-        const asientosSeleccionados = item.asientosSeleccionados || [];
-        const asientosInfo = item.asientosInfo || [];
-        const precioTotalReal = item.precioTotalReal;
-
-        return this.addMovieToCartValidated(
-          item.pelicula,
-          item.funcion,
-          item.cantidad || 1,
-          asientosSeleccionados,
-          asientosInfo,
-          precioTotalReal
-        );
-      } else if (item.tipo === 'bar' || item.producto) {
-        return this.addBarProductToCartValidated(item);
-      } else {
-        console.error('Tipo de item no reconocido:', item);
-        return of(false);
-      }
-    } catch (error) {
-      console.error('Error al agregar al carrito:', error);
-      return of(false);
-    }
+  /** `false` si no se pudo agregar: sin existencias, repetido o por encima del máximo */
+  addToCart(item: TicketsToAdd | BarProductToAdd): boolean {
+    return item.tipo === 'pelicula' ? this.addTickets(item) : this.addBarProduct(item);
   }
-
-  //  AGREGAR PELÍCULA CON PRECIOS VIP
-  private addMovieToCartValidated(
-    pelicula: Movie,
-    funcion: Showtime,
-    cantidad = 1,
-    asientosSeleccionados?: string[],
-    asientosInfo?: any[],
-    precioTotalReal?: number
-  ): Observable<boolean> {
-    return new Observable((observer) => {
-      // Validar disponibilidad
-      if (funcion.asientosDisponibles < cantidad) {
-        console.error('No hay suficientes asientos disponibles');
-        observer.next(false);
-        observer.complete();
-        return;
-      }
-
-      // Verificar si ya existe el item exacto
-      const existingItem = this.cartItems.find(
-        (item) =>
-          item.tipo === 'pelicula' &&
-          item.pelicula?.id === pelicula.id &&
-          item.funcion?.id === funcion.id &&
-          JSON.stringify(item.asientosSeleccionados) === JSON.stringify(asientosSeleccionados)
-      );
-
-      if (existingItem) {
-        observer.next(false);
-        observer.complete();
-        return;
-      }
-
-      //  CÁLCULO DE PRECIOS
-      let precioUnitario: number;
-      let subtotal: number;
-
-      if (precioTotalReal && cantidad > 0) {
-        //  USAR PRECIO REAL CALCULADO DESDE LOS ASIENTOS SELECCIONADOS
-        subtotal = precioTotalReal;
-        precioUnitario = precioTotalReal / cantidad;
-      } else {
-        //  FALLBACK: Usar precio de la función
-        precioUnitario = funcion.precio;
-        subtotal = funcion.precio * cantidad;
-      }
-
-      // Crear nuevo item con precios correctos
-      const cartItem: CartItem = {
-        id: this.generateId(),
-        tipo: 'pelicula',
-        pelicula: pelicula,
-        funcion: funcion,
-        cantidad: cantidad,
-        precio: precioUnitario, //  PRECIO UNITARIO CORRECTO
-        subtotal: subtotal, //  SUBTOTAL CORRECTO
-        asientosSeleccionados: asientosSeleccionados || [],
-        asientosInfo: asientosInfo || [] //  INFORMACIÓN DETALLADA DE ASIENTOS
-      };
-
-      this.cartItems.push(cartItem);
-
-      this.updateCart();
-      observer.next(true);
-      observer.complete();
-    });
-  }
-
-  // AGREGAR PRODUCTO DEL BAR (SIN CAMBIOS)
-  private addBarProductToCartValidated(item: any): Observable<boolean> {
-    return new Observable((observer) => {
-      const producto = item.producto;
-      const cantidad = item.cantidad || 1;
-      const opciones = item.opciones || {};
-
-      // Validar disponibilidad del producto
-      if (!producto.disponible) {
-        observer.next(false);
-        observer.complete();
-        return;
-      }
-
-      // Crear clave única para identificar el item exacto
-      const itemKey = this.generateBarItemKey(producto, opciones);
-
-      // Verificar si ya existe el item exacto
-      const existingItem = this.cartItems.find(
-        (cartItem) => cartItem.tipo === 'bar' && cartItem.barProduct?.id === producto.id && cartItem.itemKey === itemKey
-      );
-
-      if (existingItem) {
-        // Si existe, aumentar cantidad (máximo 10 por producto)
-        const nuevaCantidad = existingItem.cantidad + cantidad;
-        if (nuevaCantidad <= 10) {
-          existingItem.cantidad = nuevaCantidad;
-          existingItem.subtotal = existingItem.precio * existingItem.cantidad;
-        } else {
-          observer.next(false);
-          observer.complete();
-          return;
-        }
-      } else {
-        // Si no existe, crear nuevo item
-        const cartItem: CartItem = {
-          id: this.generateId(),
-          tipo: 'bar',
-          barProduct: producto,
-          barOptions: opciones,
-          itemKey: itemKey,
-          cantidad: cantidad,
-          precio: item.precioTotal / cantidad,
-          subtotal: item.precioTotal,
-          nombre: this.generateBarItemName(producto, opciones)
-        };
-        this.cartItems.push(cartItem);
-      }
-
-      this.updateCart();
-      observer.next(true);
-      observer.complete();
-    });
-  }
-
-  // ==================== MÉTODOS DE GESTIÓN ====================
 
   removeFromCart(itemId: string): void {
-    this.cartItems = this.cartItems.filter((item) => item.id !== itemId);
-    this.updateCart();
+    this.save(this.items().filter((item) => item.id !== itemId));
   }
 
-  updateQuantity(itemId: string, nuevaCantidad: number): void {
-    const item = this.cartItems.find((item) => item.id === itemId);
-    if (item) {
-      if (nuevaCantidad <= 0) {
-        this.removeFromCart(itemId);
-      } else {
-        // Validar límites
-        const maxQuantity = item.tipo === 'pelicula' ? item.funcion?.asientosDisponibles || 20 : 10;
-
-        item.cantidad = Math.min(nuevaCantidad, maxQuantity);
-
-        //  RECALCULAR SUBTOTAL MANTENIENDO PRECIO UNITARIO CORRECTO
-        item.subtotal = item.precio * item.cantidad;
-
-        this.updateCart();
-      }
+  updateQuantity(itemId: string, quantity: number): void {
+    if (quantity <= 0) {
+      this.removeFromCart(itemId);
+      return;
     }
-  }
-
-  clearCart(): void {
-    this.cartItems = [];
-    this.updateCart();
-  }
-
-  // ==================== MÉTODOS DE CONSULTA ====================
-
-  isInCart(tipo: CartItem['tipo'], itemId: number | string): boolean {
-    return this.matching(tipo, itemId).length > 0;
-  }
-
-  getItemQuantity(tipo: CartItem['tipo'], itemId: number | string): number {
-    return this.matching(tipo, itemId).reduce((total, item) => total + item.cantidad, 0);
-  }
-
-  private matching(tipo: CartItem['tipo'], itemId: number | string): CartItem[] {
-    return this.items().filter(
-      (item) => item.tipo === tipo && (tipo === 'pelicula' ? item.pelicula?.id : item.barProduct?.id) === itemId
+    this.save(
+      this.items().map((item) => {
+        if (item.id !== itemId) return item;
+        const max = item.tipo === 'pelicula' ? item.funcion?.asientosDisponibles || 20 : MAX_PER_PRODUCT;
+        return withQuantity(item, Math.min(quantity, max));
+      })
     );
   }
 
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  private generateBarItemKey(producto: BarProduct, opciones: any): string {
-    let key = `bar_${producto.id}`;
-
-    if (opciones.tamano) {
-      key += `_size_${opciones.tamano.nombre}`;
-    }
-
-    if (opciones.extras && opciones.extras.length > 0) {
-      const extrasKey = opciones.extras
-        .map((extra: ProductExtra) => extra.nombre)
-        .sort()
-        .join('_');
-      key += `_extras_${extrasKey}`;
-    }
-
-    return key;
+  clearCart(): void {
+    this.save([]);
   }
 
-  private generateBarItemName(producto: BarProduct, opciones: any): string {
-    let nombre = producto.nombre;
-
-    if (opciones.tamano) {
-      nombre += ` (${opciones.tamano.nombre})`;
-    }
-
-    if (opciones.extras && opciones.extras.length > 0) {
-      const extras = opciones.extras.map((extra: ProductExtra) => extra.nombre).join(', ');
-      nombre += ` + ${extras}`;
-    }
-
-    return nombre;
+  isInCart(tipo: CartItem['tipo'], productId: number): boolean {
+    return this.matching(tipo, productId).length > 0;
   }
 
-  private updateCart(): void {
-    // Cada cambio entrega copias: así se enteran las vistas que dependen del carrito
-    this.list.set(this.cartItems.map((item) => ({ ...item })));
-    this.saveCartToStorage();
+  getItemQuantity(tipo: CartItem['tipo'], productId: number): number {
+    return this.matching(tipo, productId).reduce((total, item) => total + item.cantidad, 0);
   }
 
-  private saveCartToStorage(): void {
+  private matching(tipo: CartItem['tipo'], productId: number): CartItem[] {
+    return this.items().filter(
+      (item) => item.tipo === tipo && (tipo === 'pelicula' ? item.pelicula?.id : item.barProduct?.id) === productId
+    );
+  }
+
+  private addTickets(tickets: TicketsToAdd): boolean {
+    const { pelicula, funcion, asientosSeleccionados = [], asientosInfo = [], precioTotalReal } = tickets;
+    const cantidad = tickets.cantidad || 1;
+    if (funcion.asientosDisponibles < cantidad) return false;
+
+    const repeated = this.items().some(
+      (item) =>
+        item.tipo === 'pelicula' &&
+        item.pelicula?.id === pelicula.id &&
+        item.funcion?.id === funcion.id &&
+        JSON.stringify(item.asientosSeleccionados) === JSON.stringify(asientosSeleccionados)
+    );
+    if (repeated) return false;
+
+    const subtotal = precioTotalReal || funcion.precio * cantidad;
+    this.save([
+      ...this.items(),
+      {
+        id: newId(),
+        tipo: 'pelicula',
+        pelicula,
+        funcion,
+        cantidad,
+        precio: subtotal / cantidad,
+        subtotal,
+        asientosSeleccionados,
+        asientosInfo
+      }
+    ]);
+    return true;
+  }
+
+  private addBarProduct({ producto, opciones, precioTotal, ...rest }: BarProductToAdd): boolean {
+    if (!producto.disponible) return false;
+
+    const cantidad = rest.cantidad || 1;
+    const itemKey = barItemKey(producto, opciones);
+    const existing = this.items().find(
+      (item) => item.tipo === 'bar' && item.barProduct?.id === producto.id && item.itemKey === itemKey
+    );
+
+    if (existing) {
+      const total = existing.cantidad + cantidad;
+      if (total > MAX_PER_PRODUCT) return false;
+      this.save(this.items().map((item) => (item === existing ? withQuantity(item, total) : item)));
+      return true;
+    }
+
+    this.save([
+      ...this.items(),
+      {
+        id: newId(),
+        tipo: 'bar',
+        barProduct: producto,
+        barOptions: opciones,
+        itemKey,
+        cantidad,
+        precio: precioTotal / cantidad,
+        subtotal: precioTotal,
+        nombre: barItemName(producto, opciones)
+      }
+    ]);
+    return true;
+  }
+
+  private save(items: CartItem[]): void {
+    this.list.set(items);
     try {
-      localStorage.setItem('movieCart', JSON.stringify(this.cartItems));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch (error) {
       console.error('Error guardando carrito:', error);
     }
   }
 
-  private loadCartFromStorage(): void {
-    const savedCart = localStorage.getItem('movieCart');
-    if (savedCart) {
-      try {
-        const items: CartItem[] = JSON.parse(savedCart);
-        this.cartItems = items.some((item) => this.usaNombresAnteriores(item)) ? [] : items;
-        this.updateCart();
-      } catch (error) {
-        console.error('Error cargando carrito:', error);
-        this.cartItems = [];
-      }
+  private restore(): void {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+
+    try {
+      const items: CartItem[] = JSON.parse(saved);
+      this.save(items.some(usesOldNames) ? [] : items);
+    } catch (error) {
+      console.error('Error cargando carrito:', error);
     }
-  }
-
-  /** Guardado cuando la API todavía nombraba los campos como la base de datos */
-  private usaNombresAnteriores(item: CartItem): boolean {
-    return 'asientos_seleccionados' in item || (!!item.barProduct && !('esCombo' in item.barProduct));
-  }
-
-  private generateId(): string {
-    return Date.now().toString() + Math.random().toString(36).substr(2, 9);
   }
 }
 
-// ==================== INTERFACES ====================
+/** Guardado cuando la API todavía nombraba los campos como la base de datos */
+const usesOldNames = (item: CartItem): boolean =>
+  'asientos_seleccionados' in item || (!!item.barProduct && !('esCombo' in item.barProduct));
 
-export interface CartItem {
-  id: string;
-  tipo: 'pelicula' | 'bar';
+const withQuantity = (item: CartItem, cantidad: number): CartItem => ({
+  ...item,
+  cantidad,
+  subtotal: item.precio * cantidad
+});
 
-  // Para películas
-  pelicula?: Movie;
-  funcion?: Showtime;
-  asientosSeleccionados?: string[];
-  asientosInfo?: any[]; //  INFORMACIÓN DETALLADA DE ASIENTOS
+const newId = (): string => Date.now().toString() + Math.random().toString(36).slice(2, 11);
 
-  // Para productos del bar
-  barProduct?: BarProduct;
-  barOptions?: {
-    tamano?: ProductSize;
-    extras?: ProductExtra[];
-    notas?: string;
-  };
-  itemKey?: string;
-  nombre?: string;
+/** Dos productos son la misma línea si coinciden tamaño y extras */
+function barItemKey(product: BarProduct, { tamano, extras }: BarOptions): string {
+  const size = tamano ? `_size_${tamano.nombre}` : '';
+  const added = extras?.length
+    ? `_extras_${extras
+        .map((extra) => extra.nombre)
+        .sort()
+        .join('_')}`
+    : '';
+  return `bar_${product.id}${size}${added}`;
+}
 
-  // Propiedades comunes
-  cantidad: number;
-  precio: number; //  PRECIO UNITARIO REAL (puede ser promedio para películas)
-  subtotal: number; //  SUBTOTAL REAL CALCULADO
+function barItemName(product: BarProduct, { tamano, extras }: BarOptions): string {
+  const size = tamano ? ` (${tamano.nombre})` : '';
+  const added = extras?.length ? ` + ${extras.map((extra) => extra.nombre).join(', ')}` : '';
+  return `${product.nombre}${size}${added}`;
 }

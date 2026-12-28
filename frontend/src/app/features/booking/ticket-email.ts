@@ -2,8 +2,23 @@ import { Injectable } from '@angular/core';
 import { CartItem } from './cart-store';
 import { environment } from '../../../environments/environment';
 
-//  Declarar emailjs como variable global
-declare let emailjs: any;
+/** La biblioteca de EmailJS se carga desde `index.html` */
+declare const emailjs: {
+  init(options: { publicKey: string }): void;
+  send(serviceId: string, templateId: string, params: Record<string, unknown>): Promise<unknown>;
+};
+
+export interface TicketEmailData {
+  orderId: string;
+  nombre: string;
+  email: string;
+  telefono: string;
+  metodoPago: string;
+  subtotal: string;
+  serviceFee: string;
+  taxes: string;
+  total: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -19,23 +34,16 @@ export class TicketEmail {
     }
   }
 
-  //  ENVIAR EMAIL CON ENTRADAS Y PRODUCTOS DEL BAR
-  async sendTicketEmail(orderData: any, cartItems: CartItem[]): Promise<boolean> {
+  /** Confirmación con las entradas y los productos del bar; `false` si no se pudo enviar */
+  async sendTicketEmail(orderData: TicketEmailData, cartItems: CartItem[]): Promise<boolean> {
     if (!this.isConfigured()) {
       console.warn('EmailJS sin configurar: no se envía el correo de confirmación.');
       return false;
     }
     try {
-      // Verificar que emailjs esté disponible
-      if (typeof emailjs === 'undefined') {
-        throw new Error('EmailJS no está cargado desde el CDN');
-      }
-
-      // Separar items por tipo
       const peliculaItems = cartItems.filter((item) => item.tipo === 'pelicula');
       const barItems = cartItems.filter((item) => item.tipo === 'bar');
 
-      // Preparar datos para el template
       const templateParams = {
         to_email: orderData.email,
         to_name: orderData.nombre,
@@ -44,22 +52,17 @@ export class TicketEmail {
         purchase_date: new Date().toLocaleDateString('es-ES'),
         payment_method: orderData.metodoPago,
 
-        // Información detallada de las películas
         movies_details:
           peliculaItems.length > 0 ? this.formatMoviesForEmail(peliculaItems) : 'No se compraron entradas',
 
-        // Información detallada de productos del bar
         bar_details: barItems.length > 0 ? this.formatBarItemsForEmail(barItems) : 'No se compraron productos del bar',
 
-        // Desglose de precios
         subtotal: orderData.subtotal,
         service_fee: orderData.serviceFee,
         taxes: orderData.taxes,
 
-        // Info adicional
         phone: orderData.telefono || 'No proporcionado',
 
-        // Resumen de compra
         has_movies: peliculaItems.length > 0,
         has_bar_items: barItems.length > 0,
         total_tickets: peliculaItems.reduce((sum, item) => sum + item.cantidad, 0),
@@ -75,7 +78,6 @@ export class TicketEmail {
     }
   }
 
-  //  FORMATEAR INFORMACIÓN DE PELÍCULAS PARA EMAIL
   private formatMoviesForEmail(cartItems: CartItem[]): string {
     return cartItems
       .filter((item) => item.tipo === 'pelicula' && item.pelicula && item.funcion)
@@ -96,7 +98,6 @@ export class TicketEmail {
       .join('\n');
   }
 
-  //   FORMATEAR INFORMACIÓN DE PRODUCTOS DEL BAR PARA EMAIL
   private formatBarItemsForEmail(cartItems: CartItem[]): string {
     return cartItems
       .filter((item) => item.tipo === 'bar' && item.barProduct)
@@ -109,7 +110,6 @@ export class TicketEmail {
    • Precio unitario: $${item.precio.toFixed(2)}
    • Subtotal: $${item.subtotal.toFixed(2)}`;
 
-        // Agregar información de opciones si las hay
         if (item.barOptions) {
           if (item.barOptions.tamano) {
             details += `\n   • Tamaño: ${item.barOptions.tamano.nombre}`;
@@ -134,7 +134,6 @@ export class TicketEmail {
       .join('\n');
   }
 
-  //  VALIDAR CONFIGURACIÓN
   isConfigured(): boolean {
     const c = environment.emailjs;
     return typeof emailjs !== 'undefined' && !!(c.publicKey && c.serviceId && c.templateId);

@@ -1,709 +1,270 @@
-import { Pricing } from '../pricing';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { CartStore, CartItem } from '../cart-store';
-import { OrderApi, CheckoutData, PaymentData } from '../order-api';
-import { PointsApi } from '../../rewards/points-api';
-import { Toaster } from '../../../shared/toast/toaster';
-import { TicketEmail } from '../ticket-email';
-import { PaypalSimulator, PayPalResult } from '../paypal-simulator';
+
 import { AuthSession } from '../../../core/auth/auth-session';
-import { environment } from '../../../../environments/environment';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { SlicePipe, CurrencyPipe } from '@angular/common';
+import { errorMessage } from '../../../core/http/api-error';
+import { openModal } from '../../../shared/modal';
+import { Toaster } from '../../../shared/toast/toaster';
+import { UserApi } from '../../account/user-api';
+import { PointsApi } from '../../rewards/points-api';
+import { CartStore } from '../cart-store';
+import { CheckoutData, OrderApi, PaymentData, PaymentResult, PointsDiscount } from '../order-api';
+import { PaypalPayment, PaypalSimulator } from '../paypal-simulator';
+import { Pricing, Totals } from '../pricing';
+import { TicketEmail } from '../ticket-email';
+import { CardForm } from './card-form/card-form';
+import { Card, EMPTY_CARD, checkCard } from './card-validation';
+import { OrderSummary } from './order-summary/order-summary';
+import { PointsRedeem } from './points-redeem/points-redeem';
 
 @Component({
   selector: 'app-checkout',
   templateUrl: './checkout.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./checkout.css'],
-  imports: [RouterLink, ReactiveFormsModule, FormsModule, SlicePipe, CurrencyPipe]
+  styleUrl: './checkout.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, FormsModule, CurrencyPipe, CardForm, PointsRedeem, OrderSummary]
 })
 export class Checkout implements OnInit {
-  private cartService = inject(CartStore);
-  private orderService = inject(OrderApi);
-  private pointsService = inject(PointsApi);
+  private cart = inject(CartStore);
+  private orderApi = inject(OrderApi);
+  private pointsApi = inject(PointsApi);
+  private userApi = inject(UserApi);
   private router = inject(Router);
-  private toastService = inject(Toaster);
-  private emailService = inject(TicketEmail);
-  private paypalService = inject(PaypalSimulator);
-  authService = inject(AuthSession);
-  private http = inject(HttpClient);
-  private tarifasService = inject(Pricing);
+  private toaster = inject(Toaster);
+  private ticketEmail = inject(TicketEmail);
+  private paypal = inject(PaypalSimulator);
+  private pricing = inject(Pricing);
+  protected readonly auth = inject(AuthSession);
 
-  cartItems: CartItem[] = [];
-  procesandoPago = false;
-  inicializandoCheckout = true;
+  /** El carrito al entrar: el resumen sigue a la vista después de vaciarlo */
+  protected readonly items = this.cart.items();
 
-  datosCheckout = {
-    nombre: '',
-    email: '',
-    telefono: '',
-    metodoPago: 'tarjeta',
-    numeroTarjeta: '',
-    mesExpiracion: '',
-    anioExpiracion: '',
-    cvv: '',
-    aceptaTerminos: false
-  };
+  // Formulario
+  protected readonly name = signal('');
+  protected readonly email = signal('');
+  protected readonly phone = signal('');
+  protected readonly method = signal<PaymentData['metodoPago']>('tarjeta');
+  protected readonly acceptsTerms = signal(false);
+  protected readonly card = signal<Card>(EMPTY_CARD);
+  protected readonly cardCheck = computed(() => checkCard(this.card()));
 
-  // Variables de validación
-  validacionTarjeta = { valid: false, tipo: '', message: '' };
-  validacionFecha = { valid: false, message: '' };
-  validacionCVV = { valid: false, message: '' };
+  protected readonly canPay = computed(
+    () =>
+      !!this.name().trim() &&
+      !!this.email().trim() &&
+      this.acceptsTerms() &&
+      (this.method() === 'paypal' || this.cardCheck().valid)
+  );
 
-  // Datos del checkout desde la API
-  checkoutData: CheckoutData | null = null;
+  // Importes y puntos
+  protected readonly loading = signal(true);
+  protected readonly paying = signal(false);
+  protected readonly totals = signal<Totals>({ subtotal: 0, serviceFee: 0, taxes: 0, total: 0 });
+  protected readonly availablePoints = signal(0);
+  protected readonly pointsToEarn = signal(0);
+  protected readonly pointsToUse = signal<number | null>(0);
+  protected readonly applyingPoints = signal(false);
+  protected readonly discount = signal<PointsDiscount | null>(null);
 
-  // Cálculos
-  subtotal = 0;
-  serviceFee = 0;
-  taxes = 0;
-  total = 0;
-
-  // Sistema de puntos
-  userPoints = 0;
-  pointsToEarn = 0;
-  userId = 0;
-  usandoPuntos = false;
-  puntosAUsar = 0;
-  descuentoPuntos = 0;
-  aplicandoPuntos = false;
+  protected readonly total = computed(() => this.discount()?.nuevoTotal ?? this.totals().total);
+  /** El menor entre los puntos disponibles y lo que vale la compra ($1 = 100 puntos) */
+  protected readonly maxPoints = computed(() => Math.min(this.availablePoints(), Math.floor(this.total() * 100)));
 
   ngOnInit(): void {
-    this.inicializarCheckout();
-  }
-
-  // ==================== INICIALIZACIÓN ====================
-
-  inicializarCheckout(): void {
-    this.cartItems = this.cartService.items();
-
-    if (this.cartItems.length === 0) {
+    if (this.items.length === 0) {
       this.router.navigate(['/cart']);
       return;
     }
 
-    this.loadUserData();
-    this.inicializandoCheckout = true;
+    if (this.auth.user()) {
+      this.pointsApi.getUserPoints().subscribe((points) => this.availablePoints.set(points.puntosActuales));
+    }
 
-    this.orderService.initializeCheckout(this.cartItems).subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.checkoutData = response.data;
-          this.procesarDatosCheckout(response.data);
-        } else {
-          this.toastService.showError(response.message || 'Error al inicializar checkout');
-          this.fallbackToLocalCalculation();
-        }
-        this.inicializandoCheckout = false;
-      },
+    this.orderApi.initializeCheckout(this.items).subscribe({
+      next: (data) => this.useServerTotals(data),
       error: (error) => {
-        console.error('Error inicializando checkout:', error);
-        this.toastService.showWarning('Usando cálculo local por error de conexión');
-        this.fallbackToLocalCalculation();
-        this.inicializandoCheckout = false;
+        console.error('Error al inicializar checkout:', error);
+        this.toaster.showError(errorMessage(error, 'Error de conexión'));
+        this.useLocalTotals();
       }
     });
   }
 
-  private procesarDatosCheckout(data: CheckoutData): void {
-    this.subtotal = data.totals.subtotal;
-    this.serviceFee = data.totals.serviceFee;
-    this.taxes = data.totals.taxes;
-    this.total = data.totals.total;
-    this.userPoints = data.points.available;
-    this.pointsToEarn = data.points.toEarn;
+  protected setPoints(points: number | null): void {
+    const max = this.maxPoints();
+    if (points !== null && points > max) {
+      this.toaster.showWarning(`Máximo ${max} puntos para esta compra`);
+      this.pointsToUse.set(max);
+      return;
+    }
+    this.pointsToUse.set(points !== null && points < 0 ? 0 : points);
   }
 
-  private fallbackToLocalCalculation(): void {
-    this.subtotal = this.cartService.total();
-    const t = this.tarifasService.totals(this.subtotal);
-    this.serviceFee = t.serviceFee;
-    this.taxes = t.taxes;
-    this.total = t.total;
-    // Puntos por dólar según la configuración del sistema
-    this.pointsToEarn = Math.floor(this.total * this.tarifasService.rates().puntosPorDolar);
+  protected applyPoints(): void {
+    const points = this.pointsToUse() ?? 0;
+    this.applyingPoints.set(true);
+    this.orderApi.applyPoints(points, this.total()).subscribe({
+      next: (discount) => {
+        this.discount.set(discount);
+        this.applyingPoints.set(false);
+        this.toaster.showSuccess(`¡${points} puntos aplicados! Descuento: $${discount.descuento.toFixed(2)}`);
+      },
+      error: (error) => {
+        console.error('Error al aplicar puntos:', error);
+        this.applyingPoints.set(false);
+        this.toaster.showError(errorMessage(error, 'Error al aplicar puntos'));
+      }
+    });
   }
 
-  private loadUserData(): void {
-    const currentUser = this.authService.user();
-    if (currentUser) {
-      this.userId = currentUser.id;
+  protected removePoints(): void {
+    this.discount.set(null);
+    this.pointsToUse.set(0);
+    this.toaster.showInfo('Puntos removidos del checkout');
+  }
 
-      this.pointsService.getUserPoints().subscribe({
-        next: (response) => {
-          this.userPoints = response.puntosActuales;
-        },
-        error: (error) => {
-          console.error('Error cargando puntos:', error);
-          this.userPoints = this.pointsService.points();
-        }
+  protected showPointsHelp(): void {
+    openModal('pointsUsageModal');
+  }
+
+  /** Se comprueban las existencias justo antes de cobrar */
+  protected pay(): void {
+    if (!this.canPay()) {
+      this.toaster.showWarning('Por favor completa todos los campos requeridos');
+      return;
+    }
+
+    this.paying.set(true);
+    this.orderApi.validateAvailability(this.items).subscribe(({ available, errors }) => {
+      if (!available) {
+        this.paying.set(false);
+        this.toaster.showError(errors.join('. ') || 'Algunos items ya no están disponibles');
+      } else if (this.method() === 'paypal') {
+        this.payWithPaypal();
+      } else {
+        this.toaster.showInfo('Procesando pago con tarjeta...');
+        setTimeout(() => this.completePayment(), 2000);
+      }
+    });
+  }
+
+  private useServerTotals({ totals, points }: CheckoutData): void {
+    this.totals.set(totals);
+    this.availablePoints.set(points.available);
+    this.pointsToEarn.set(points.toEarn);
+    this.loading.set(false);
+  }
+
+  /** Sin respuesta del servidor se calcula aquí con las tarifas conocidas */
+  private useLocalTotals(): void {
+    const totals = this.pricing.totals(this.cart.total());
+    this.totals.set(totals);
+    this.pointsToEarn.set(Math.floor(totals.total * this.pricing.rates().puntosPorDolar));
+    this.loading.set(false);
+  }
+
+  private async payWithPaypal(): Promise<void> {
+    if (!this.paypal.isAvailable()) {
+      this.paying.set(false);
+      this.toaster.showError('PayPal no está disponible. ' + this.paypal.popupHelp);
+      return;
+    }
+
+    this.toaster.showInfo('Abriendo PayPal...');
+    try {
+      const payment = await this.paypal.pay({
+        orderId: `TMP-${Date.now()}`,
+        total: this.total().toFixed(2),
+        email: this.email(),
+        items: this.items
       });
+      this.toaster.showSuccess('Pago con PayPal exitoso!');
+      this.completePayment(payment);
+    } catch (error) {
+      const reason = (error as Error).message;
+      this.paying.set(false);
+      this.toaster.showError(
+        reason.includes('popup') ? `${reason} Verifica la configuración de tu navegador.` : reason
+      );
     }
   }
 
-  // ==================== GESTIÓN DE PUNTOS ====================
-
-  aplicarPuntos(): void {
-    //  VALIDACIÓN
-    const maxAllowed = this.getMaxPointsToUse();
-
-    if (this.puntosAUsar <= 0) {
-      this.toastService.showWarning('Ingresa una cantidad válida de puntos');
-      return;
-    }
-
-    if (this.puntosAUsar > this.userPoints) {
-      this.toastService.showWarning('No tienes suficientes puntos disponibles');
-      return;
-    }
-
-    //   VALIDACIÓN: Límite máximo por compra
-    if (this.puntosAUsar > maxAllowed) {
-      this.toastService.showWarning(`Máximo ${maxAllowed} puntos para esta compra`);
-      return;
-    }
-
-    this.aplicandoPuntos = true;
-
-    this.orderService.applyPointsToCheckout(this.puntosAUsar, this.total).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.descuentoPuntos = response.descuento;
-          this.total = response.nuevoTotal;
-          this.usandoPuntos = true;
-
-          this.toastService.showSuccess(
-            `¡${this.puntosAUsar} puntos aplicados! Descuento: $${this.descuentoPuntos.toFixed(2)}`
-          );
-        } else {
-          this.toastService.showError(response.message);
-        }
-        this.aplicandoPuntos = false;
-      },
-      error: (error) => {
-        console.error('Error aplicando puntos:', error);
-        this.toastService.showError('Error al aplicar puntos');
-        this.aplicandoPuntos = false;
-      }
-    });
-  }
-
-  quitarPuntos(): void {
-    this.usandoPuntos = false;
-    this.puntosAUsar = 0;
-    this.descuentoPuntos = 0;
-
-    if (this.checkoutData) {
-      this.total = this.checkoutData.totals.total;
-    } else {
-      this.total = this.subtotal + this.serviceFee + this.taxes;
-    }
-
-    this.toastService.showInfo('Puntos removidos del checkout');
-  }
-
-  getMaxPointsToUse(): number {
-    // Máximo: el menor entre puntos disponibles y el equivalente al total de la compra
-    // Ejemplo: Si total = $13.65, máximo = 1365 puntos (porque 1365 puntos = $13.65)
-    const maxByTotal = Math.floor(this.total * 100); // $1 = 100 puntos
-    return Math.min(this.userPoints, maxByTotal);
-  }
-
-  getUserPointsValue(): number {
-    return this.userPoints / 100; //   100 puntos = $1
-  }
-  calculatePointsDiscount(puntos: number): number {
-    return puntos / 100; //   100 puntos = $1.00
-  }
-  onPuntosAUsarChange(): void {
-    const maxAllowed = this.getMaxPointsToUse();
-
-    if (this.puntosAUsar > maxAllowed) {
-      this.puntosAUsar = maxAllowed;
-      this.toastService.showWarning(`Máximo ${maxAllowed} puntos para esta compra`);
-    }
-
-    if (this.puntosAUsar < 0) {
-      this.puntosAUsar = 0;
-    }
-  }
-  getPointsValueText(): string {
-    return `Equivalente a $${this.getUserPointsValue().toFixed(2)}`;
-  }
-  showPointsUsageInfo(): void {
-    const modalElement = document.getElementById('pointsUsageModal');
-    if (modalElement) {
-      const modal = new (window as any).bootstrap.Modal(modalElement);
-      modal.show();
-    }
-  }
-
-  // ==================== VALIDACIÓN DE TARJETAS ====================
-
-  onNumeroTarjetaChange(): void {
-    const numero = this.datosCheckout.numeroTarjeta.replace(/\s/g, '');
-    const formatted = numero.replace(/(.{4})/g, '$1 ').trim();
-    this.datosCheckout.numeroTarjeta = formatted;
-    this.validacionTarjeta = this.validarNumeroTarjeta(numero);
-
-    if (this.datosCheckout.cvv) {
-      this.onCVVChange();
-    }
-  }
-
-  onFechaExpiracionChange(): void {
-    this.validacionFecha = this.validarFechaExpiracion(
-      this.datosCheckout.mesExpiracion,
-      this.datosCheckout.anioExpiracion
-    );
-  }
-
-  onCVVChange(): void {
-    this.validacionCVV = this.validarCVV(this.datosCheckout.cvv, this.validacionTarjeta.tipo);
-  }
-
-  onlyNumbers(event: KeyboardEvent): boolean {
-    const charCode = event.which ? event.which : event.keyCode;
-    if (charCode > 31 && (charCode < 48 || charCode > 57)) {
-      event.preventDefault();
-      return false;
-    }
-    return true;
-  }
-
-  getYearsArray(): number[] {
-    const currentYear = new Date().getFullYear();
-    const years = [];
-    for (let i = currentYear; i <= currentYear + 10; i++) {
-      years.push(i);
-    }
-    return years;
-  }
-
-  getCVVPlaceholder(): string {
-    return this.validacionTarjeta.tipo === 'American Express' ? '1234' : '123';
-  }
-
-  getCVVMaxLength(): number {
-    return this.validacionTarjeta.tipo === 'American Express' ? 4 : 3;
-  }
-
-  isFormValid(): boolean {
-    const basicInfo =
-      !!this.datosCheckout.nombre.trim() && !!this.datosCheckout.email.trim() && this.datosCheckout.aceptaTerminos;
-
-    if (this.datosCheckout.metodoPago === 'paypal') {
-      return basicInfo;
-    }
-
-    return basicInfo && this.validacionTarjeta.valid && this.validacionFecha.valid && this.validacionCVV.valid;
-  }
-
-  // ==================== PROCESAMIENTO DE PAGO ====================
-
-  procesarPago(): void {
-    if (!this.isFormValid()) {
-      this.toastService.showWarning('Por favor completa todos los campos requeridos');
-      return;
-    }
-
-    this.procesandoPago = true;
-
-    this.orderService.validateAvailability(this.cartItems).subscribe({
-      next: (validation) => {
-        if (validation.available) {
-          if (this.datosCheckout.metodoPago === 'paypal') {
-            this.procesarPayPal();
-          } else {
-            this.procesarTarjeta();
-          }
-        } else {
-          this.procesandoPago = false;
-          this.toastService.showError(validation.errors.join('. ') || 'Algunos items ya no están disponibles');
-        }
-      },
-      error: (error) => {
-        console.error('Error validando disponibilidad:', error);
-        if (this.datosCheckout.metodoPago === 'paypal') {
-          this.procesarPayPal();
-        } else {
-          this.procesarTarjeta();
-        }
-      }
-    });
-  }
-
-  procesarTarjeta(): void {
-    this.toastService.showInfo('Procesando pago con tarjeta...');
-
-    setTimeout(() => {
-      this.finalizarPago();
-    }, 2000);
-  }
-
-  procesarPayPal(): void {
-    // Verificar si PayPal está disponible
-    if (!this.paypalService.isPayPalAvailable()) {
-      this.procesandoPago = false;
-      this.toastService.showError('PayPal no está disponible. ' + this.paypalService.getPopupInstructions());
-      return;
-    }
-
-    this.toastService.showInfo('Abriendo PayPal...');
-
-    const paypalOrderData = {
-      orderId: this.generateTempOrderId(),
-      total: this.total.toFixed(2),
-      email: this.datosCheckout.email,
-      items: this.cartItems,
-      timestamp: new Date().toISOString()
-    };
-
-    // Llamar directamente al servicio de PayPal
-    this.paypalService
-      .simulatePayPalRedirect(paypalOrderData)
-      .then((result: PayPalResult) => {
-        this.toastService.showSuccess('Pago con PayPal exitoso!');
-
-        // Finalizar pago con los datos de PayPal
-        this.finalizarPago({
-          transactionId: result.transactionId,
-          payerId: result.payerId,
-          paymentStatus: result.paymentStatus,
-          timestamp: result.timestamp
-        });
-      })
-      .catch((error) => {
-        this.procesandoPago = false;
-
-        if (error.error?.includes('popup')) {
-          this.toastService.showError(error.error + ' Verifica la configuración de tu navegador.');
-        } else {
-          this.toastService.showError(error.error || 'Error en el proceso de PayPal');
-        }
-      });
-  }
-
-  //  MÉTODO finalizarPago con formateo de asientos
-  finalizarPago(paypalData?: any): void {
-    //   Procesar cartItems antes de enviar
-    const processedCartItems = this.cartItems.map((item) => {
-      if (item.tipo === 'pelicula') {
-        return {
-          ...item,
-          //   Formatear asientos correctamente
-          asientosSeleccionados: this.formatSeatsForAPI(item.asientosSeleccionados)
-        };
-      }
-      return item;
-    });
-
-    const paymentData: PaymentData = {
-      nombreCliente: this.datosCheckout.nombre,
-      emailCliente: this.datosCheckout.email,
-      telefonoCliente: this.datosCheckout.telefono?.trim() || undefined, // vacío no pasa la validación del servidor
-      metodoPago: this.datosCheckout.metodoPago as 'tarjeta' | 'paypal',
-      cartItems: processedCartItems //   Usar cartItems procesados
-    };
-
-    if (paypalData) {
-      paymentData.paypal = {
-        transactionId: paypalData.transactionId,
-        payerId: paypalData.payerId,
-        status: paypalData.paymentStatus
-      };
-    }
-
-    this.orderService.processPayment(paymentData).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.pagoExitoso(response, paypalData);
-        } else {
-          this.procesandoPago = false;
-          this.toastService.showError(response.message);
-        }
-      },
-      error: (error) => {
-        console.error('Error procesando pago:', error);
-        this.procesandoPago = false;
-        this.toastService.showError('Error al procesar el pago');
-      }
-    });
-  }
-
-  pagoExitoso(paymentResponse: any, paypalData?: any): void {
-    this.procesandoPago = false;
-    this.cartService.clearCart();
-
-    const currentUser = this.authService.user();
-    if (currentUser) {
-      //   Usar environment.apiUrl
-      this.cartItems
-        .filter((item) => item.tipo === 'pelicula' && item.pelicula)
-        .forEach((item) => {
-          this.http
-            .post(`${environment.apiUrl}/history`, {
-              peliculaId: item.pelicula!.id,
-              tipoAccion: 'comprada'
-            })
-            .subscribe({
-              error: (error) => {
-                console.error(`Error guardando historial para ${item.pelicula!.titulo}:`, error);
+  /** Los datos de la tarjeta se quedan en el navegador */
+  private completePayment(paypal?: PaypalPayment): void {
+    this.orderApi
+      .processPayment({
+        nombreCliente: this.name(),
+        emailCliente: this.email(),
+        telefonoCliente: this.phone().trim() || undefined, // vacío no pasa la validación del servidor
+        metodoPago: this.method(),
+        cartItems: this.items.map((item) =>
+          item.tipo === 'pelicula'
+            ? {
+                ...item,
+                asientosSeleccionados: (item.asientosSeleccionados ?? []).filter((seat) => /^[A-Z]\d+$/.test(seat))
               }
-            });
-        });
-    }
-
-    const metodoPago = paypalData ? 'PayPal' : 'Tarjeta de Crédito';
-    this.toastService.showSuccess(`¡Pago exitoso con ${metodoPago}! Orden: ${paymentResponse.orderId}`, 6000);
-
-    if (paymentResponse.puntos && paymentResponse.puntos.ganados > 0) {
-      setTimeout(() => {
-        this.toastService.showInfo(`¡Has ganado ${paymentResponse.puntos.ganados} puntos!`, 5000);
-      }, 2000);
-    }
-
-    if (paypalData?.transactionId) {
-      setTimeout(() => {
-        this.toastService.showInfo(`PayPal ID: ${paypalData.transactionId}`, 4000);
-      }, 4000);
-    }
-
-    this.enviarEmail(paymentResponse, paypalData);
-
-    setTimeout(() => {
-      this.router.navigate(['/home']);
-    }, 7000);
-  }
-
-  private enviarEmail(paymentResponse: any, paypalData?: any): void {
-    // Sin claves de EmailJS no se envía ni se anuncia ningún correo
-    if (!this.emailService.isConfigured()) return;
-
-    this.toastService.showInfo('Enviando confirmación por email...');
-
-    const orderData = {
-      orderId: paymentResponse.orderId,
-      nombre: this.datosCheckout.nombre,
-      email: this.datosCheckout.email,
-      telefono: this.datosCheckout.telefono,
-      metodoPago: paypalData ? 'PayPal' : 'Tarjeta de Crédito',
-      subtotal: this.subtotal.toFixed(2),
-      serviceFee: this.serviceFee.toFixed(2),
-      taxes: this.taxes.toFixed(2),
-      total: paymentResponse.total.toFixed(2),
-      puntosGanados: paymentResponse.puntos?.ganados || 0,
-      fecha: paymentResponse.fecha,
-      ...(paypalData && {
-        paypalTransactionId: paypalData.transactionId,
-        paypalPayerId: paypalData.payerId,
-        paypalStatus: paypalData.paymentStatus
+            : item
+        ),
+        ...(paypal && { paypal })
       })
-    };
-
-    this.emailService
-      .sendTicketEmail(orderData, this.cartItems)
-      .then((success) => {
-        if (success) {
-          this.toastService.showSuccess(`Confirmación enviada a ${this.datosCheckout.email}`);
-        } else {
-          this.toastService.showWarning(
-            `Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`
-          );
+      .subscribe({
+        next: (order) => this.onPaid(order, paypal),
+        error: (error) => {
+          console.error('Error al procesar pago:', error);
+          this.paying.set(false);
+          this.toaster.showError(errorMessage(error, 'Error al procesar pago'));
         }
-      })
-      .catch((error) => {
-        console.error('Error enviando email:', error);
-        this.toastService.showWarning(`Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`);
       });
   }
 
-  // ==================== MÉTODO: FORMATEAR ASIENTOS ====================
+  private onPaid(order: PaymentResult, paypal?: PaypalPayment): void {
+    this.paying.set(false);
+    this.cart.clearCart();
 
-  private formatSeatsForAPI(asientos: any): string[] {
-    if (!asientos) {
-      return [];
-    }
-
-    if (Array.isArray(asientos)) {
-      const validSeats = asientos
-        .filter((asiento) => {
-          const isValid = typeof asiento === 'string' && /^[A-Z]\d+$/.test(asiento);
-          if (!isValid) {
-            console.warn(`Asiento inválido ignorado: ${asiento}`);
-          }
-          return isValid;
-        })
-        .map((asiento) => asiento.toString());
-
-      return validSeats;
-    }
-
-    if (typeof asientos === 'string') {
-      // Si es string separado por comas: "A1,A2,A3"
-      const seats = asientos
-        .split(',')
-        .map((s) => s.trim())
-        .filter((asiento) => {
-          const isValid = /^[A-Z]\d+$/.test(asiento);
-          if (!isValid) {
-            console.warn(`Asiento inválido ignorado: ${asiento}`);
-          }
-          return isValid;
+    if (this.auth.user()) {
+      for (const { tipo, pelicula } of this.items) {
+        if (tipo !== 'pelicula' || !pelicula) continue;
+        this.userApi.recordPurchase(pelicula.id!).subscribe({
+          error: (error) => console.error(`Error guardando historial para ${pelicula.titulo}:`, error)
         });
-
-      return seats;
-    }
-
-    console.warn('Formato de asientos no reconocido:', typeof asientos);
-    return [];
-  }
-
-  // ==================== VALIDACIONES DE TARJETA ====================
-
-  validarNumeroTarjeta(numero: string): { valid: boolean; tipo: string; message: string } {
-    const cleanNumber = numero.replace(/[\s-]/g, '');
-
-    if (!cleanNumber) {
-      return { valid: false, tipo: '', message: 'Ingresa el número de tarjeta' };
-    }
-    if (!/^\d+$/.test(cleanNumber)) {
-      return { valid: false, tipo: '', message: 'Solo se permiten números' };
-    }
-
-    let tipo = '';
-    let expectedLength = 0;
-    if (/^4/.test(cleanNumber)) {
-      tipo = 'Visa';
-      expectedLength = 16;
-    } else if (/^5[1-5]/.test(cleanNumber) || /^2[2-7]/.test(cleanNumber)) {
-      tipo = 'MasterCard';
-      expectedLength = 16;
-    } else if (/^3[47]/.test(cleanNumber)) {
-      tipo = 'American Express';
-      expectedLength = 15;
-    } else {
-      return { valid: false, tipo: '', message: 'Tipo de tarjeta no soportado' };
-    }
-
-    if (cleanNumber.length !== expectedLength) {
-      return {
-        valid: false,
-        tipo,
-        message: `${tipo} debe tener ${expectedLength} dígitos`
-      };
-    }
-
-    // Algoritmo de Luhn
-    let sum = 0;
-    let isEven = false;
-
-    for (let i = cleanNumber.length - 1; i >= 0; i--) {
-      let digit = parseInt(cleanNumber[i]);
-
-      if (isEven) {
-        digit *= 2;
-        if (digit > 9) digit -= 9;
       }
-
-      sum += digit;
-      isEven = !isEven;
     }
 
-    const isValid = sum % 10 === 0;
+    const method = paypal ? 'PayPal' : 'Tarjeta de Crédito';
+    this.toaster.showSuccess(`¡Pago exitoso con ${method}! Orden: ${order.orderId}`, 6000);
 
-    return {
-      valid: isValid,
-      tipo: tipo,
-      message: isValid ? `Tarjeta ${tipo} válida` : 'Número de tarjeta inválido'
-    };
+    const earned = order.puntos?.ganados ?? 0;
+    if (earned > 0) setTimeout(() => this.toaster.showInfo(`¡Has ganado ${earned} puntos!`, 5000), 2000);
+    if (paypal) setTimeout(() => this.toaster.showInfo(`PayPal ID: ${paypal.transactionId}`, 4000), 4000);
+
+    this.sendConfirmation(order, method);
+    setTimeout(() => this.router.navigate(['/home']), 7000);
   }
 
-  validarFechaExpiracion(mes: string, anio: string): { valid: boolean; message: string } {
-    if (!mes || !anio) {
-      return { valid: false, message: 'Selecciona mes y año' };
-    }
+  private async sendConfirmation(order: PaymentResult, metodoPago: string): Promise<void> {
+    // Sin claves de EmailJS no se envía ni se anuncia ningún correo
+    if (!this.ticketEmail.isConfigured()) return;
 
-    const mesNum = parseInt(mes);
-    const anioNum = parseInt(anio);
-    const fechaActual = new Date();
-    const mesActual = fechaActual.getMonth() + 1;
-    const anioActual = fechaActual.getFullYear();
+    this.toaster.showInfo('Enviando confirmación por email...');
+    const { subtotal, serviceFee, taxes } = this.totals();
+    const sent = await this.ticketEmail.sendTicketEmail(
+      {
+        orderId: order.orderId,
+        nombre: this.name(),
+        email: this.email(),
+        telefono: this.phone(),
+        metodoPago,
+        subtotal: subtotal.toFixed(2),
+        serviceFee: serviceFee.toFixed(2),
+        taxes: taxes.toFixed(2),
+        total: order.total.toFixed(2)
+      },
+      this.items
+    );
 
-    if (anioNum < anioActual) {
-      return { valid: false, message: 'La tarjeta ha expirado' };
-    }
-
-    if (anioNum === anioActual && mesNum < mesActual) {
-      return { valid: false, message: 'La tarjeta ha expirado' };
-    }
-
-    if (anioNum > anioActual + 10) {
-      return { valid: false, message: 'Fecha muy lejana en el futuro' };
-    }
-
-    return { valid: true, message: 'Fecha de expiración válida' };
-  }
-
-  validarCVV(cvv: string, tipoTarjeta: string): { valid: boolean; message: string } {
-    if (!cvv) {
-      return { valid: false, message: 'Ingresa el código CVV' };
-    }
-
-    if (!/^\d+$/.test(cvv)) {
-      return { valid: false, message: 'CVV solo debe contener números' };
-    }
-
-    const expectedLength = tipoTarjeta === 'American Express' ? 4 : 3;
-
-    if (cvv.length !== expectedLength) {
-      return {
-        valid: false,
-        message: `CVV debe tener ${expectedLength} dígitos`
-      };
-    }
-
-    return { valid: true, message: `CVV válido (${expectedLength} dígitos)` };
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  private generateTempOrderId(): string {
-    return 'TMP-' + Date.now().toString();
-  }
-
-  /**
-   * Obtener nombre para mostrar del item
-   */
-  getItemDisplayName(cartItem: CartItem): string {
-    if (cartItem.tipo === 'pelicula' && cartItem.pelicula) {
-      return cartItem.pelicula.titulo;
-    } else if (cartItem.tipo === 'bar') {
-      return cartItem.nombre || cartItem.barProduct?.nombre || 'Producto del bar';
-    }
-    return 'Item desconocido';
-  }
-
-  /**
-   * Obtener descripción del item
-   */
-  getItemDescription(cartItem: CartItem): string {
-    if (cartItem.tipo === 'pelicula' && cartItem.funcion) {
-      return `${cartItem.funcion.fecha} - ${cartItem.funcion.hora} - ${cartItem.funcion.sala}`;
-    } else if (cartItem.tipo === 'bar' && cartItem.barOptions) {
-      let description = '';
-      if (cartItem.barOptions.tamano) {
-        description += `Tamaño: ${cartItem.barOptions.tamano.nombre}`;
-      }
-      if (cartItem.barOptions.extras && cartItem.barOptions.extras.length > 0) {
-        if (description) description += ' | ';
-        description += `Extras: ${cartItem.barOptions.extras.map((e) => e.nombre).join(', ')}`;
-      }
-      return description;
-    }
-    return '';
+    if (sent) this.toaster.showSuccess(`Confirmación enviada a ${this.email()}`);
+    else this.toaster.showWarning(`Error enviando email. Tu compra fue exitosa. Orden: ${order.orderId}`);
   }
 }

@@ -219,6 +219,7 @@
 }
 .cancelar {
   display: block;
+  width: fit-content;
   margin-top: 0.9rem;
   color: var(--sala-texto);
   font-size: 0.95rem;

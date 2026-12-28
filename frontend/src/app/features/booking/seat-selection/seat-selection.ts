@@ -1,327 +1,144 @@
-import { Pricing } from '../pricing';
-
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { CurrencyPipe, SlicePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi, Movie } from '../../movies/movie-api';
-import { ShowtimeApi, Showtime } from '../showtime-api';
-import { CartStore } from '../cart-store';
-import { Toaster } from '../../../shared/toast/toaster';
-import { AuthSession } from '../../../core/auth/auth-session';
-import { UserApi } from '../../account/user-api';
+
 import { PosterTint } from '../../../shared/poster-tint';
-import { SlicePipe, CurrencyPipe } from '@angular/common';
-
-// Interface actualizada para asientos (coincide con la BD)
-interface Seat {
-  id: number;
-  fila: string;
-  numero: number;
-  esVip: boolean;
-  estaOcupado: boolean;
-  estaDeshabilitado: boolean;
-  precio: number;
-  seatId: string;
-
-  // Propiedades para el frontend
-  isSelected?: boolean;
-  isDisabled?: boolean;
-}
+import { Toaster } from '../../../shared/toast/toaster';
+import { Movie, MovieApi } from '../../movies/movie-api';
+import { CartStore } from '../cart-store';
+import { Pricing } from '../pricing';
+import { Seat, Showtime, ShowtimeApi, formatPrice, formatShowtimeDate } from '../showtime-api';
 
 @Component({
   selector: 'app-seat-selection',
   templateUrl: './seat-selection.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./seat-selection.css'],
+  styleUrl: './seat-selection.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PosterTint, RouterLink, SlicePipe, CurrencyPipe]
 })
 export class SeatSelection implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private movieService = inject(MovieApi);
-  private functionService = inject(ShowtimeApi);
-  private cartService = inject(CartStore);
-  private toastService = inject(Toaster);
-  authService = inject(AuthSession);
-  private userService = inject(UserApi);
-  private tarifasService = inject(Pricing);
+  private movieApi = inject(MovieApi);
+  private showtimeApi = inject(ShowtimeApi);
+  private cart = inject(CartStore);
+  private toaster = inject(Toaster);
+  private pricing = inject(Pricing);
 
-  pelicula: Movie | null = null;
-  peliculaId = -1;
-  funcion: Showtime | null = null;
-  funcionId = '';
-  cantidad = 1;
+  private readonly params = this.route.snapshot.paramMap;
+  protected readonly movieId = Number(this.params.get('movieId'));
+  private readonly showtimeId = this.params.get('funcionId') || '';
+  protected readonly quantity = Number(this.params.get('cantidad')) || 1;
 
-  seats: Seat[] = [];
-  selectedSeats: Seat[] = [];
+  protected readonly movie = signal<Movie | null>(null);
+  protected readonly showtime = signal<Showtime | null>(null);
+  private readonly seats = signal<Seat[]>([]);
+  protected readonly loading = signal(true);
 
-  // Estados de carga
-  cargando = true;
-  errorConexion = false;
+  /** En el orden en que se eligieron */
+  protected readonly selected = signal<Seat[]>([]);
+
+  protected readonly rows = computed(() =>
+    [...new Set(this.seats().map((seat) => seat.fila))].sort().map((letter) => ({
+      letter,
+      seats: this.seats()
+        .filter((seat) => seat.fila === letter)
+        .sort((a, b) => a.numero - b.numero)
+    }))
+  );
+
+  protected readonly total = computed(() => this.selected().reduce((total, seat) => total + seat.precio, 0));
+  protected readonly vipCount = computed(() => this.selected().filter((seat) => seat.esVip).length);
+  protected readonly remaining = computed(() => this.quantity - this.selected().length);
+  /** Solo para mostrar: cada asiento ya trae su precio */
+  protected readonly vipPrice = computed(() => this.pricing.vipPrice(this.showtime()?.precio ?? 0));
+
+  protected readonly formatDate = formatShowtimeDate;
 
   ngOnInit(): void {
-    this.cargarDatos();
-  }
-
-  cargarDatos(): void {
-    this.cargando = true;
-    this.errorConexion = false;
-
-    // Obtener parámetros de la ruta
-    this.peliculaId = Number(this.route.snapshot.paramMap.get('movieId'));
-    this.funcionId = this.route.snapshot.paramMap.get('funcionId') || '';
-    this.cantidad = Number(this.route.snapshot.paramMap.get('cantidad')) || 1;
-
-    if (!this.peliculaId || !this.funcionId) {
-      this.toastService.showError('Parámetros inválidos');
-      this.router.navigate(['/movies']);
+    if (!this.movieId || !this.showtimeId) {
+      this.leave('Parámetros inválidos', ['/movies']);
       return;
     }
 
-    // Cargar película desde API
-    this.movieService.getById(this.peliculaId).subscribe({
-      next: (pelicula) => {
-        if (pelicula) {
-          this.pelicula = pelicula;
-          this.cargarFuncion();
-        } else {
-          console.error('Película no encontrada');
-          this.toastService.showError('Película no encontrada');
-          this.router.navigate(['/movies']);
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar película:', error);
-        this.errorConexion = true;
-        this.cargando = false;
-        this.toastService.showError('Error al cargar la película');
-      }
-    });
-  }
-
-  private cargarFuncion(): void {
-    this.functionService.getFunctionById(this.funcionId).subscribe({
-      next: (funcion) => {
-        if (funcion) {
-          this.funcion = funcion;
-          this.cargarAsientosReales();
-        } else {
-          console.error('Función no encontrada');
-          this.toastService.showError('Función no encontrada');
-          this.router.navigate(['/ticket-purchase', this.peliculaId]);
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar función:', error);
-        this.errorConexion = true;
-        this.cargando = false;
-        this.toastService.showError('Error al cargar la función');
-      }
-    });
-  }
-
-  private cargarAsientosReales(): void {
-    this.functionService.getSeatsForFunction(this.funcionId).subscribe({
-      next: (seats) => {
-        if (seats) {
-          this.seats = seats.map((seat) => ({
-            ...seat,
-            isSelected: false,
-            isDisabled: seat.estaDeshabilitado
-          }));
-
-          this.cargando = false;
-        } else {
-          console.error('No se pudieron cargar los asientos');
-          this.toastService.showError('No se pudieron cargar los asientos');
-          this.cargando = false;
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar asientos:', error);
-        this.errorConexion = true;
-        this.cargando = false;
-        this.toastService.showError('Error al cargar los asientos');
-      }
-    });
-  }
-
-  // ==================== MANEJO DE ASIENTOS ====================
-
-  toggleSeat(seat: Seat): void {
-    if (seat.estaOcupado || seat.isDisabled) {
-      this.toastService.showWarning('Este asiento no está disponible');
-      return;
-    }
-
-    if (seat.isSelected) {
-      // Deseleccionar asiento
-      seat.isSelected = false;
-      this.selectedSeats = this.selectedSeats.filter((s) => s.id !== seat.id);
-    } else {
-      // Verificar límite de cantidad
-      if (this.selectedSeats.length >= this.cantidad) {
-        this.toastService.showWarning(`Solo puedes seleccionar ${this.cantidad} asiento(s)`);
+    this.movieApi.getById(this.movieId).subscribe((movie) => {
+      if (!movie) {
+        this.leave('Película no encontrada', ['/movies']);
         return;
       }
-
-      // Seleccionar asiento
-      seat.isSelected = true;
-      this.selectedSeats.push(seat);
-    }
-  }
-
-  // ==================== UTILIDADES DE ASIENTOS ====================
-
-  getUniqueRows(): string[] {
-    const rows = [...new Set(this.seats.map((seat) => seat.fila))];
-    return rows.sort();
-  }
-
-  getSeatsByRow(row: string): Seat[] {
-    return this.seats.filter((seat) => seat.fila === row).sort((a, b) => a.numero - b.numero);
-  }
-
-  isSeatAvailable(seat: Seat): boolean {
-    return !seat.estaOcupado && !seat.isDisabled && !seat.isSelected;
-  }
-
-  getSeatTooltip(seat: Seat): string {
-    if (seat.isDisabled) return 'No disponible';
-    if (seat.estaOcupado) return 'Ocupado';
-    if (seat.isSelected) return 'Seleccionado - ' + this.functionService.formatPrice(seat.precio);
-    if (seat.esVip) return `VIP - ${this.functionService.formatPrice(seat.precio)}`;
-    return this.functionService.formatPrice(seat.precio);
-  }
-
-  // ==================== CÁLCULOS DE PRECIOS ====================
-
-  //   Usar precio real de cada asiento
-  getTotalPrice(): number {
-    return this.selectedSeats.reduce((total, seat) => total + seat.precio, 0);
-  }
-
-  hasVipSeats(): boolean {
-    return this.selectedSeats.some((seat) => seat.esVip);
-  }
-
-  getNormalSeats(): Seat[] {
-    return this.selectedSeats.filter((seat) => !seat.esVip);
-  }
-
-  getVipSeats(): Seat[] {
-    return this.selectedSeats.filter((seat) => seat.esVip);
-  }
-
-  // Precio VIP base (función x multiplicador de la configuración) - solo para mostrar
-  getVipPrice(): number {
-    return this.funcion ? this.tarifasService.vipPrice(this.funcion.precio) : 0;
-  }
-
-  // ==================== ACCIONES ====================
-
-  limpiarSeleccion(): void {
-    this.selectedSeats.forEach((seat) => (seat.isSelected = false));
-    this.selectedSeats = [];
-    this.toastService.showInfo('Selección de asientos limpiada');
-  }
-
-  cancelar(): void {
-    this.router.navigate(['/ticket-purchase', this.peliculaId]);
-  }
-
-  //   Enviar precios correctos al carrito
-  confirmarSeleccion(): void {
-    if (this.selectedSeats.length === 0) {
-      this.toastService.showWarning('Debes seleccionar al menos un asiento');
-      return;
-    }
-
-    if (this.selectedSeats.length !== this.cantidad) {
-      this.toastService.showWarning(`Debes seleccionar exactamente ${this.cantidad} asiento(s)`);
-      return;
-    }
-
-    if (!this.pelicula || !this.funcion) {
-      this.toastService.showError('Error: Información de película o función no disponible');
-      return;
-    }
-
-    // Agregar al historial
-    this.agregarAlHistorial();
-
-    //   Calcular precio promedio correcto
-    const totalPrecio = this.getTotalPrice();
-    const precioPromedio = totalPrecio / this.selectedSeats.length;
-
-    //  CREAR ITEM CON PRECIOS CORRECTOS
-    const itemParaCarrito = {
-      tipo: 'pelicula',
-      pelicula: this.pelicula,
-      funcion: {
-        ...this.funcion,
-        //  USAR PRECIO PROMEDIO REAL CALCULADO DESDE LOS ASIENTOS
-        precio: precioPromedio
-      },
-      cantidad: this.selectedSeats.length,
-      //  INFORMACIÓN DETALLADA DE ASIENTOS
-      asientosSeleccionados: this.selectedSeats.map((s) => s.seatId),
-      asientosInfo: this.selectedSeats.map((s) => ({
-        id: s.id,
-        seatId: s.seatId,
-        precio: s.precio,
-        esVip: s.esVip
-      })),
-      //  PRECIO TOTAL REAL
-      precioTotalReal: totalPrecio
-    };
-
-    this.cartService.addToCart(itemParaCarrito).subscribe({
-      next: (exito) => {
-        if (exito) {
-          this.toastService.showSuccess(`¡${this.selectedSeats.length} asiento(s) agregado(s) al carrito!`);
-
-          this.router.navigate(['/cart']);
-        } else {
-          this.toastService.showError('No se pudo agregar al carrito');
-        }
-      },
-      error: (error) => {
-        console.error('Error agregando al carrito:', error);
-        this.toastService.showError('Error al agregar al carrito');
-      }
+      this.movie.set(movie);
+      this.loadShowtime();
     });
   }
 
-  private agregarAlHistorial(): void {
-    const currentUser = this.authService.user();
-    if (currentUser && this.pelicula) {
-      this.userService.addToHistory(currentUser.id, {
-        peliculaId: this.peliculaId,
-        titulo: this.pelicula.titulo,
-        poster: this.pelicula.poster,
-        genero: this.pelicula.genero,
-        anio: this.pelicula.anio,
-        fechaVista: new Date().toISOString(),
-        tipoAccion: 'comprada'
-      });
+  protected isSelected(seat: Seat): boolean {
+    return this.selected().includes(seat);
+  }
+
+  protected isAvailable(seat: Seat): boolean {
+    return !seat.estaOcupado && !seat.estaDeshabilitado && !this.isSelected(seat);
+  }
+
+  protected describe(seat: Seat): string {
+    if (seat.estaDeshabilitado) return 'No disponible';
+    if (seat.estaOcupado) return 'Ocupado';
+    if (this.isSelected(seat)) return `Seleccionado - ${formatPrice(seat.precio)}`;
+    return seat.esVip ? `VIP - ${formatPrice(seat.precio)}` : formatPrice(seat.precio);
+  }
+
+  protected toggle(seat: Seat): void {
+    if (this.isSelected(seat)) {
+      this.selected.update((seats) => seats.filter((other) => other !== seat));
+    } else if (this.selected().length >= this.quantity) {
+      this.toaster.showWarning(`Solo puedes seleccionar ${this.quantity} asiento(s)`);
+    } else {
+      this.selected.update((seats) => [...seats, seat]);
     }
   }
 
-  // Métodos auxiliares
-  formatearFecha(fecha: string): string {
-    return this.functionService.formatDateForDisplay(fecha);
+  protected clear(): void {
+    this.selected.set([]);
+    this.toaster.showInfo('Selección de asientos limpiada');
   }
 
-  reintentarConexion(): void {
-    this.toastService.showInfo('Reintentando conexión...');
-    this.cargarDatos();
+  protected confirm(movie: Movie, showtime: Showtime): void {
+    const seats = this.selected();
+    const added = this.cart.addToCart({
+      tipo: 'pelicula',
+      pelicula: movie,
+      // Con asientos VIP el precio por entrada es el promedio de los elegidos
+      funcion: { ...showtime, precio: this.total() / seats.length },
+      cantidad: seats.length,
+      asientosSeleccionados: seats.map((seat) => seat.seatId),
+      asientosInfo: seats.map(({ id, seatId, precio, esVip }) => ({ id, seatId, precio, esVip })),
+      precioTotalReal: this.total()
+    });
+
+    if (!added) {
+      this.toaster.showError('No se pudo agregar al carrito');
+      return;
+    }
+    this.toaster.showSuccess(`¡${seats.length} asiento(s) agregado(s) al carrito!`);
+    this.router.navigate(['/cart']);
   }
 
-  trackSeat(index: number, seat: Seat): string {
-    return seat.id.toString();
+  private loadShowtime(): void {
+    this.showtimeApi.getById(this.showtimeId).subscribe((showtime) => {
+      if (!showtime) {
+        this.leave('Función no encontrada', ['/ticket-purchase', this.movieId]);
+        return;
+      }
+      this.showtime.set(showtime);
+      this.showtimeApi.getSeats(this.showtimeId).subscribe((seats) => {
+        if (seats) this.seats.set(seats);
+        else this.toaster.showError('No se pudieron cargar los asientos');
+        this.loading.set(false);
+      });
+    });
   }
 
-  getAsientosRestantes(): number {
-    return this.cantidad - this.selectedSeats.length;
+  private leave(reason: string, commands: unknown[]): void {
+    this.toaster.showError(reason);
+    this.router.navigate(commands);
   }
 }

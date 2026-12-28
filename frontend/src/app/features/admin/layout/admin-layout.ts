@@ -77,7 +77,7 @@ export class AdminLayout implements OnInit, OnDestroy {
     this.contar('recompensas', this.rewardsService.getAllRewards(), (n) => (this.totalRewards = n));
     this.contar(
       'funciones',
-      this.functionService.getAllFunctions().pipe(map((funciones) => funciones.filter((f) => f.activo !== false))),
+      this.functionService.getAll().pipe(map((funciones) => funciones.filter((f) => f.activo !== false))),
       (n) => (this.totalFunctions = n)
     );
   }

@@ -122,7 +122,7 @@ export class MovieList {
   }
 
   private loadSchedules(): void {
-    this.showtimeApi.getAllFunctions().subscribe({
+    this.showtimeApi.getAll().subscribe({
       next: (showtimes) => {
         const now = Date.now();
         const schedules: Record<number, { dia: string; horas: Showtime[] }> = {};

@@ -273,28 +273,15 @@ export class BarList implements OnInit, OnDestroy {
     }
 
     // Agregar producto simple al carrito
-    const productoCarrito = {
+    const added = this.cartService.addToCart({
       tipo: 'bar',
-      producto: producto,
+      producto,
       cantidad: 1,
       precioTotal: producto.precio,
       opciones: {}
-    };
-
-    //  USAR Observable CORRECTAMENTE
-    this.cartService.addToCart(productoCarrito).subscribe({
-      next: (agregado) => {
-        if (agregado) {
-          this.toastService.showSuccess(`"${producto.nombre}" agregado al carrito`);
-        } else {
-          this.toastService.showError('Error al agregar al carrito');
-        }
-      },
-      error: (error) => {
-        console.error('Error agregando al carrito:', error);
-        this.toastService.showError('Error al agregar al carrito');
-      }
     });
+    if (added) this.toastService.showSuccess(`"${producto.nombre}" agregado al carrito`);
+    else this.toastService.showError('Error al agregar al carrito');
   }
 
   // ==================== MÉTODOS DE ADMINISTRACIÓN ====================

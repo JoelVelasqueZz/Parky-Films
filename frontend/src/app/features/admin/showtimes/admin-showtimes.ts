@@ -1,7 +1,14 @@
 import { Pricing } from '../../booking/pricing';
 import { Component, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ShowtimeApi, Showtime, CreateFunctionData } from '../../booking/showtime-api';
+import {
+  ShowtimeApi,
+  Showtime,
+  ShowtimeData,
+  formatPrice,
+  formatShowtimeDate,
+  isPastShowtime
+} from '../../booking/showtime-api';
 import { MovieApi, Movie } from '../../movies/movie-api';
 import { AuthSession, rejectionReason } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -102,7 +109,7 @@ export class AdminShowtimes implements OnInit {
     const peliculaId = this.peliculaId();
     if (peliculaId) {
       // Cargar solo funciones de esta película
-      this.functionService.getFunctionsByMovie(peliculaId).subscribe({
+      this.functionService.getByMovie(peliculaId).subscribe({
         next: (funciones) => {
           this.funciones = funciones;
           this.aplicarFiltros();
@@ -114,7 +121,7 @@ export class AdminShowtimes implements OnInit {
       });
     } else {
       // Cargar todas las funciones
-      this.functionService.getAllFunctions().subscribe({
+      this.functionService.getAll().subscribe({
         next: (funciones) => {
           this.funciones = funciones;
           this.aplicarFiltros();
@@ -183,7 +190,7 @@ export class AdminShowtimes implements OnInit {
     this.submitting = true;
 
     const formData = this.functionForm.getRawValue(); // getRawValue incluye campos disabled
-    const funcionData: CreateFunctionData = {
+    const funcionData: ShowtimeData = {
       peliculaId: formData.peliculaId,
       fecha: formData.fecha,
       hora: formData.hora,
@@ -195,7 +202,7 @@ export class AdminShowtimes implements OnInit {
 
     if (this.editMode && this.funcionEditando) {
       // Actualizar función existente
-      this.functionService.updateFunction(this.funcionEditando.id, funcionData).subscribe({
+      this.functionService.update(this.funcionEditando.id, funcionData).subscribe({
         next: (success) => {
           this.submitting = false;
           if (success) {
@@ -214,7 +221,7 @@ export class AdminShowtimes implements OnInit {
       });
     } else {
       // Crear nueva función
-      this.functionService.createFunction(funcionData).subscribe({
+      this.functionService.create(funcionData).subscribe({
         next: (success) => {
           this.submitting = false;
           if (success) {
@@ -240,7 +247,7 @@ export class AdminShowtimes implements OnInit {
       `el ${this.formatDate(funcion.fecha)} a las ${funcion.hora} en ${funcion.sala}?`;
 
     if (confirm(confirmMsg)) {
-      this.functionService.deleteFunction(funcion.id).subscribe({
+      this.functionService.delete(funcion.id).subscribe({
         next: (success) => {
           if (success) {
             this.toastService.showSuccess('Función eliminada exitosamente');
@@ -322,15 +329,15 @@ export class AdminShowtimes implements OnInit {
   }
 
   formatDate(fecha: string): string {
-    return this.functionService.formatDateForDisplay(fecha);
+    return formatShowtimeDate(fecha);
   }
 
   formatPrice(precio: number): string {
-    return this.functionService.formatPrice(precio);
+    return formatPrice(precio);
   }
 
   isPastFunction(funcion: Showtime): boolean {
-    return this.functionService.isPastFunction(funcion);
+    return isPastShowtime(funcion);
   }
 
   getMinDate(): string {

@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+.bloque {
+  background: var(--marquesina-suave);
+  border-radius: var(--r-panel);
+  padding: 1.5rem 1.75rem;
+}
+.bloque h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.4rem;
+}
+.bloque .text-muted {
+  color: var(--marquesina-texto) !important;
+}
+.puntos-fila {
+  display: flex;
+  gap: var(--s-2);
+  max-width: 420px;
+}
+.puntos-fila .form-control {
+  border-color: transparent;
+}
+.puntos-fila .btn {
+  --bs-btn-bg: var(--tinta);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: #1d3b2f;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-disabled-bg: rgba(16, 38, 29, 0.1);
+  --bs-btn-disabled-color: var(--tinta);
+}
+.puntos-ok {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+.quitar {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}

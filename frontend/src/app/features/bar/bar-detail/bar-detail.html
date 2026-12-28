@@ -131,20 +131,16 @@
             }
           </div>
           <div class="acciones-compra">
-            <button
-              class="btn btn-primary btn-lg"
-              (click)="comprarAhora()"
-              [disabled]="!esFormularioValido() || agregandoAlCarrito"
-            >
+            <button class="btn btn-primary btn-lg" (click)="comprarAhora()" [disabled]="!esFormularioValido()">
               Comprar ahora
             </button>
             <button
               class="btn btn-outline-secondary btn-lg"
               appAlCarrito
               (click)="agregarAlCarrito()"
-              [disabled]="!esFormularioValido() || agregandoAlCarrito"
+              [disabled]="!esFormularioValido()"
             >
-              {{ agregandoAlCarrito ? 'Agregando…' : 'Agregar al carrito' }}
+              Agregar al carrito
             </button>
           </div>
           @if (getResumenSelecciones()) {

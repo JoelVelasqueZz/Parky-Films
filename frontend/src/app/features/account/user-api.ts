@@ -189,6 +189,11 @@ export class UserApi {
     );
   }
 
+  /** Anota en el historial una película comprada */
+  recordPurchase(peliculaId: number): Observable<unknown> {
+    return this.http.post(`${this.API_URL}/history`, { peliculaId, tipoAccion: 'comprada' });
+  }
+
   /**
    *   Limpiar historial usando API
    */

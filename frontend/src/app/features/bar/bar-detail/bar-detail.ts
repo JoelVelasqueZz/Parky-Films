@@ -32,7 +32,6 @@ export class BarDetail implements OnInit, OnDestroy {
   // Estados booleanos
   guardandoEdicion = false;
   cargando = false;
-  agregandoAlCarrito = false;
 
   // Mensajes
   errorEdicion = '';
@@ -149,45 +148,26 @@ export class BarDetail implements OnInit, OnDestroy {
     return this.producto?.precio || 0;
   }
 
-  private crearProductoCarrito() {
-    return {
-      tipo: 'bar',
-      producto: this.producto,
-      cantidad: this.cantidad,
-      precioTotal: this.getPrecioTotal(),
-      opciones: {
-        tamano: this.tamanoSeleccionado,
-        extras: [...this.extrasSeleccionados],
-        notas: this.notasEspeciales.trim()
-      }
-    };
-  }
-
   private procesarCarrito(callback: () => void): void {
-    if (!this.producto?.disponible) {
+    const producto = this.producto;
+    if (!producto?.disponible) {
       this.toastService.showWarning('Este producto no está disponible');
       return;
     }
 
-    this.agregandoAlCarrito = true;
-
-    //  USAR Observable CORRECTAMENTE
-    this.cartService.addToCart(this.crearProductoCarrito()).subscribe({
-      next: (agregado) => {
-        this.agregandoAlCarrito = false;
-
-        if (agregado) {
-          callback();
-        } else {
-          this.toastService.showError('Error al agregar al carrito');
-        }
-      },
-      error: (error) => {
-        console.error('Error agregando al carrito:', error);
-        this.agregandoAlCarrito = false;
-        this.toastService.showError('Error al agregar al carrito');
+    const added = this.cartService.addToCart({
+      tipo: 'bar',
+      producto,
+      cantidad: this.cantidad,
+      precioTotal: this.getPrecioTotal(),
+      opciones: {
+        tamano: this.tamanoSeleccionado ?? undefined,
+        extras: [...this.extrasSeleccionados],
+        notas: this.notasEspeciales.trim()
       }
     });
+    if (added) callback();
+    else this.toastService.showError('Error al agregar al carrito');
   }
 
   agregarAlCarrito(): void {

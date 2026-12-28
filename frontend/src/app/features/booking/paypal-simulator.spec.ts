@@ -25,7 +25,7 @@ describe('PaypalSimulator', () => {
     };
     vi.spyOn(window, 'open').mockReturnValue(ventana as unknown as Window);
 
-    await service.simulatePayPalRedirect({ total: 10 }).catch(() => {});
+    await service.pay({ total: 10 }).catch(() => {});
 
     const nombre = contenido.querySelector('.merchant-name')!;
     expect(nombre.textContent!.trim()).toBe('Parky Films');

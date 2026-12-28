@@ -1,302 +1,47 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { CartItem } from './cart-store';
+
 import { environment } from '../../../environments/environment';
-import { errorMessage } from '../../core/http/api-error';
 import { ApiResponse } from '../../core/http/api-response';
+import { ProductExtra, ProductSize } from '../bar/bar-api';
+import { CartItem } from './cart-store';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class OrderApi {
-  private http = inject(HttpClient);
-
-  private readonly API_URL = `${environment.apiUrl}/orders`;
-
-  // ==================== MÉTODOS DE CHECKOUT ====================
-
-  /**
-   * Inicializar proceso de checkout
-   */
-  initializeCheckout(cartItems: CartItem[]): Observable<CheckoutResponse> {
-    const payload = { cartItems: this.formatCartItemsForAPI(cartItems) };
-
-    return this.http.post<ApiResponse<CheckoutData>>(`${this.API_URL}/checkout/initialize`, payload).pipe(
-      map(({ data }) => ({ success: true, data, message: 'Checkout inicializado' })),
-      catchError((error) => {
-        console.error('Error al inicializar checkout:', error);
-        return of({
-          success: false,
-          data: null,
-          message: errorMessage(error, 'Error de conexión')
-        });
-      })
-    );
-  }
-
-  /**
-   * Validar disponibilidad de items
-   */
-  validateAvailability(cartItems: CartItem[]): Observable<AvailabilityResponse> {
-    const payload = { cartItems: this.formatCartItemsForAPI(cartItems) };
-
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/validate`, payload).pipe(
-      map(({ data }) => ({
-        success: data.available,
-        available: data.available,
-        items: data.items,
-        errors: data.errors
-      })),
-      catchError((error) => {
-        console.error('Error al validar disponibilidad:', error);
-        return of({
-          success: false,
-          available: false,
-          items: [],
-          errors: ['Error de conexión']
-        });
-      })
-    );
-  }
-
-  /**
-   * Aplicar puntos al checkout
-   */
-  applyPointsToCheckout(puntosAUsar: number, total: number): Observable<PointsApplicationResponse> {
-    const payload = { puntosAUsar, total };
-
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/apply-points`, payload).pipe(
-      map(({ data }) => ({
-        success: true,
-        puntosAplicados: data.puntosAplicados,
-        descuento: data.descuento,
-        nuevoTotal: data.nuevoTotal,
-        message: 'Puntos aplicados correctamente'
-      })),
-      catchError((error) => {
-        console.error('Error al aplicar puntos:', error);
-        return of({
-          success: false,
-          puntosAplicados: 0,
-          descuento: 0,
-          nuevoTotal: total,
-          message: errorMessage(error, 'Error al aplicar puntos')
-        });
-      })
-    );
-  }
-
-  /**
-   * Procesar pago final
-   */
-  processPayment(paymentData: PaymentData): Observable<PaymentResponse> {
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/checkout/process`, paymentData).pipe(
-      map(({ data }) => ({
-        success: true,
-        orderId: data.orderId,
-        total: data.total,
-        fecha: data.fechaCreacion,
-        puntos: data.puntos,
-        confirmacion: data.confirmacion,
-        message: 'Pago procesado exitosamente'
-      })),
-      catchError((error) => {
-        console.error('Error al procesar pago:', error);
-        return of({
-          success: false,
-          orderId: '',
-          total: 0,
-          fecha: '',
-          puntos: null,
-          confirmacion: null,
-          message: errorMessage(error, 'Error al procesar pago')
-        });
-      })
-    );
-  }
-
-  // ==================== GESTIÓN DE ÓRDENES ====================
-
-  /**
-   * Obtener órdenes del usuario
-   */
-  getUserOrders(page = 1, limit = 20): Observable<Order[]> {
-    const params = { page: page.toString(), limit: limit.toString() };
-
-    return this.http.get<ApiResponse<Order[]>>(`${this.API_URL}`, { params }).pipe(
-      map((response) => response.data),
-      catchError((error) => {
-        console.error('Error al obtener órdenes:', error);
-        return throwError(() => error);
-      })
-    );
-  }
-
-  /**
-   * Obtener orden específica por ID
-   */
-  getOrderById(orderId: string): Observable<OrderDetails | null> {
-    return this.http.get<ApiResponse<OrderDetails>>(`${this.API_URL}/${orderId}`).pipe(
-      map((response) => response.data),
-      catchError((error) => {
-        console.error('Error al obtener orden:', error);
-        return of(null);
-      })
-    );
-  }
-
-  /**
-   * Obtener estadísticas de órdenes del usuario
-   */
-  getOrderStats(): Observable<OrderStats> {
-    return this.http.get<ApiResponse<OrderStats>>(`${this.API_URL}/stats`).pipe(
-      map((response) => response.data),
-      catchError((error) => {
-        console.error('Error al obtener estadísticas de órdenes:', error);
-        return of(this.getDefaultOrderStats());
-      })
-    );
-  }
-
-  /**
-   * Cancelar orden
-   */
-  cancelOrder(orderId: string): Observable<boolean> {
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/${orderId}/cancel`, {}).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error('Error al cancelar orden:', error);
-        return of(false);
-      })
-    );
-  }
-
-  /**
-   * Obtener texto del estado formateado
-   */
-  getStatusText(estado: string): string {
-    const texts: Record<string, string> = {
-      completada: 'Completada',
-      pendiente: 'Pendiente',
-      cancelada: 'Cancelada',
-      reembolsada: 'Reembolsada'
-    };
-
-    return texts[estado] || estado;
-  }
-
-  /**
-   * Verificar si una orden se puede cancelar
-   */
-  canCancelOrder(order: Order): boolean {
-    return order.estado === 'pendiente';
-  }
-
-  /**
-   * Calcular total de items en una orden
-   */
-  getTotalItems(order: Order): number {
-    //   Sumar las cantidades reales, no contar registros
-    const totalEntradas = order.totalEntradas || 0;
-    const totalProductosBar = order.totalProductosBar || 0;
-
-    return totalEntradas + totalProductosBar;
-  }
-
-  /**
-   * Formatear fecha para mostrar
-   */
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  /**
-   * Formatear moneda
-   */
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('es-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  /**
-   * Formatear items del carrito para la API
-   */
-  private formatCartItemsForAPI(cartItems: CartItem[]): any[] {
-    return cartItems.map((item) => {
-      const formattedItem: any = {
-        tipo: item.tipo,
-        cantidad: item.cantidad,
-        precio: item.precio
-      };
-
-      if (item.tipo === 'pelicula' && item.pelicula && item.funcion) {
-        formattedItem.pelicula = {
-          id: item.pelicula.id,
-          titulo: item.pelicula.titulo,
-          poster: item.pelicula.poster
-        };
-        formattedItem.funcion = {
-          id: item.funcion.id,
-          fecha: item.funcion.fecha,
-          hora: item.funcion.hora,
-          sala: item.funcion.sala,
-          precio: item.funcion.precio
-        };
-        if ('asientosSeleccionados' in item) {
-          formattedItem.asientosSeleccionados = item.asientosSeleccionados || [];
-        }
-      }
-
-      if (item.tipo === 'bar' && item.barProduct) {
-        formattedItem.productoId = item.barProduct.id;
-        formattedItem.barProduct = {
-          id: item.barProduct.id,
-          nombre: item.barProduct.nombre,
-          categoria: item.barProduct.categoria,
-          precio: item.barProduct.precio
-        };
-
-        if (item.barOptions) {
-          formattedItem.barOptions = {
-            tamano: item.barOptions.tamano,
-            extras: item.barOptions.extras,
-            notas: item.barOptions.notas
-          };
-        }
-      }
-
-      return formattedItem;
-    });
-  }
-
-  /**
-   * Obtener estadísticas por defecto
-   */
-  private getDefaultOrderStats(): OrderStats {
-    return {
-      totalOrdenes: 0,
-      ordenesCompletadas: 0,
-      ordenesPendientes: 0,
-      ordenesCanceladas: 0,
-      totalIngresos: 0,
-      ticketPromedio: 0
-    };
-  }
+export interface Availability {
+  available: boolean;
+  items: unknown[];
+  errors: string[];
 }
 
-// ==================== INTERFACES ====================
+export interface PointsDiscount {
+  puntosAplicados: number;
+  descuento: number;
+  nuevoTotal: number;
+}
+
+export interface PaymentData {
+  nombreCliente: string;
+  emailCliente: string;
+  telefonoCliente?: string;
+  metodoPago: 'tarjeta' | 'paypal';
+  cartItems: CartItem[];
+  paypal?: {
+    transactionId: string;
+    payerId: string;
+    status: string;
+  };
+}
+
+export interface PaymentResult {
+  orderId: string;
+  total: number;
+  fechaCreacion: string;
+  puntos: {
+    ganados: number;
+    total: number;
+  } | null;
+}
 
 export interface CheckoutData {
   user: {
@@ -304,7 +49,7 @@ export interface CheckoutData {
     points: number;
   };
   cart: {
-    items: any[];
+    items: unknown[];
     summary: {
       totalItems: number;
       totalPeliculas: number;
@@ -320,66 +65,11 @@ export interface CheckoutData {
   paymentMethods: string[];
 }
 
-export interface CheckoutResponse {
-  success: boolean;
-  data: CheckoutData | null;
-  message: string;
-}
-
-export interface AvailabilityResponse {
-  success: boolean;
-  available: boolean;
-  items: any[];
-  errors: string[];
-}
-
-export interface PointsApplicationResponse {
-  success: boolean;
-  puntosAplicados: number;
-  descuento: number;
-  nuevoTotal: number;
-  message: string;
-}
-
-export interface PaymentData {
-  nombreCliente: string;
-  emailCliente: string;
-  telefonoCliente?: string;
-  metodoPago: 'tarjeta' | 'paypal';
-  cartItems: any[];
-
-  // Para PayPal
-  paypal?: {
-    transactionId: string;
-    payerId: string;
-    status: string;
-  };
-}
-
-export interface PaymentResponse {
-  success: boolean;
-  orderId: string;
-  total: number;
-  fecha: string;
-  puntos: {
-    ganados: number;
-    total: number;
-  } | null;
-  confirmacion: {
-    numeroOrden: string;
-    email: string;
-    nombre: string;
-    items: number;
-    fecha: string;
-  } | null;
-  message: string;
-}
-
 export interface Order {
   id: string;
   total: number;
   subtotal: number;
-  impuestos?: number; //   campo opcional para impuestos
+  impuestos?: number;
   estado: 'pendiente' | 'completada' | 'cancelada' | 'reembolsada';
   metodoPago: string;
   fechaCreacion: string;
@@ -438,7 +128,168 @@ export interface BarOrderItem {
   cantidad: number;
   precioUnitario: number;
   subtotal: number;
-  tamanoSeleccionado: any;
-  extrasSeleccionados: any[];
+  tamanoSeleccionado: ProductSize | null;
+  extrasSeleccionados: ProductExtra[];
   notas: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class OrderApi {
+  private http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/orders`;
+
+  // Pago
+
+  initializeCheckout(items: CartItem[]): Observable<CheckoutData> {
+    return this.post<CheckoutData>('checkout/initialize', { cartItems: items.map(toCheckoutLine) });
+  }
+
+  /** Si no se puede comprobar, se da por no disponible */
+  validateAvailability(items: CartItem[]): Observable<Availability> {
+    return this.post<Availability>('checkout/validate', { cartItems: items.map(toCheckoutLine) }).pipe(
+      catchError((error) => {
+        console.error('Error al validar disponibilidad:', error);
+        return of({ available: false, items: [], errors: ['Error de conexión'] });
+      })
+    );
+  }
+
+  applyPoints(puntosAUsar: number, total: number): Observable<PointsDiscount> {
+    return this.post<PointsDiscount>('checkout/apply-points', { puntosAUsar, total });
+  }
+
+  processPayment(payment: PaymentData): Observable<PaymentResult> {
+    return this.post<PaymentResult>('checkout/process', payment);
+  }
+
+  // Pedidos
+
+  getUserOrders(page = 1, limit = 20): Observable<Order[]> {
+    return this.http.get<ApiResponse<Order[]>>(this.url, { params: { page, limit } }).pipe(
+      map(({ data }) => data),
+      catchError((error) => {
+        console.error('Error al obtener órdenes:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  getOrderById(orderId: string): Observable<OrderDetails | null> {
+    return this.http.get<ApiResponse<OrderDetails>>(`${this.url}/${orderId}`).pipe(
+      map(({ data }) => data),
+      catchError((error) => {
+        console.error('Error al obtener orden:', error);
+        return of(null);
+      })
+    );
+  }
+
+  getOrderStats(): Observable<OrderStats> {
+    return this.http.get<ApiResponse<OrderStats>>(`${this.url}/stats`).pipe(
+      map(({ data }) => data),
+      catchError((error) => {
+        console.error('Error al obtener estadísticas de órdenes:', error);
+        return of({
+          totalOrdenes: 0,
+          ordenesCompletadas: 0,
+          ordenesPendientes: 0,
+          ordenesCanceladas: 0,
+          totalIngresos: 0,
+          ticketPromedio: 0
+        });
+      })
+    );
+  }
+
+  cancelOrder(orderId: string): Observable<boolean> {
+    return this.post(`${orderId}/cancel`, {}).pipe(
+      map(() => true),
+      catchError((error) => {
+        console.error('Error al cancelar orden:', error);
+        return of(false);
+      })
+    );
+  }
+
+  getStatusText(estado: string): string {
+    const texts: Record<string, string> = {
+      completada: 'Completada',
+      pendiente: 'Pendiente',
+      cancelada: 'Cancelada',
+      reembolsada: 'Reembolsada'
+    };
+
+    return texts[estado] || estado;
+  }
+
+  canCancelOrder(order: Order): boolean {
+    return order.estado === 'pendiente';
+  }
+
+  getTotalItems(order: Order): number {
+    const totalEntradas = order.totalEntradas || 0;
+    const totalProductosBar = order.totalProductosBar || 0;
+
+    return totalEntradas + totalProductosBar;
+  }
+
+  formatDate(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('es-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  }
+
+  private post<T>(path: string, body: unknown): Observable<T> {
+    return this.http.post<ApiResponse<T>>(`${this.url}/${path}`, body).pipe(map(({ data }) => data));
+  }
+}
+
+/** Lo que la API necesita de cada línea para comprobar precios y existencias */
+function toCheckoutLine(item: CartItem) {
+  const { tipo, cantidad, precio, pelicula, funcion, barProduct, barOptions } = item;
+  const line = { tipo, cantidad, precio };
+
+  if (tipo === 'pelicula' && pelicula && funcion) {
+    return {
+      ...line,
+      pelicula: { id: pelicula.id, titulo: pelicula.titulo, poster: pelicula.poster },
+      funcion: {
+        id: funcion.id,
+        fecha: funcion.fecha,
+        hora: funcion.hora,
+        sala: funcion.sala,
+        precio: funcion.precio
+      },
+      ...('asientosSeleccionados' in item && { asientosSeleccionados: item.asientosSeleccionados || [] })
+    };
+  }
+
+  if (tipo === 'bar' && barProduct) {
+    return {
+      ...line,
+      productoId: barProduct.id,
+      barProduct: {
+        id: barProduct.id,
+        nombre: barProduct.nombre,
+        categoria: barProduct.categoria,
+        precio: barProduct.precio
+      },
+      ...(barOptions && {
+        barOptions: { tamano: barOptions.tamano, extras: barOptions.extras, notas: barOptions.notas }
+      })
+    };
+  }
+
+  return line;
 }

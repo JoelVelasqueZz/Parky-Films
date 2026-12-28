@@ -109,7 +109,7 @@ export class Home implements OnInit {
     this.failed.set(false);
     forkJoin({
       movies: this.movieApi.getAll(),
-      showtimes: this.showtimeApi.getAllFunctions(),
+      showtimes: this.showtimeApi.getAll(),
       upcoming: this.comingSoonApi.getAll()
     })
       .pipe(takeUntilDestroyed(this.destroyRef))

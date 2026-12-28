@@ -61,7 +61,7 @@ export class MovieDetail {
 
   protected countShowtimes(): void {
     this.showtimeCount.set(null);
-    this.showtimeApi.getFunctionsByMovie(this.movieId()).subscribe({
+    this.showtimeApi.getByMovie(this.movieId()).subscribe({
       next: (showtimes) => this.showtimeCount.set(showtimes.length),
       error: (error) => {
         console.error('Error al obtener conteo de funciones:', error);
