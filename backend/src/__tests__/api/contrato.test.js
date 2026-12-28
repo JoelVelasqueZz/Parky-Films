@@ -295,7 +295,6 @@ describe('Contrato de la API', () => {
       'system/alerts',
       'system/alerts/summary',
       'system/stats',
-      'system/test-triggers',
       'config'
     ]) {
       await acierta(`GET /admin/${ruta}`, `/admin/${ruta}`, 'admin');

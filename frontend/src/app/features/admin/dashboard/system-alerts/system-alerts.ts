@@ -28,7 +28,6 @@ export class SystemAlerts {
 
   constructor() {
     this.load();
-    this.api.testTriggers().pipe(takeUntilDestroyed()).subscribe();
     const timer = setInterval(() => this.load(), REFRESH_EVERY);
     this.destroyRef.onDestroy(() => clearInterval(timer));
   }

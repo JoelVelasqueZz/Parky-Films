@@ -1,4 +1,4 @@
-const { query, one, many } = require('../../shared/db');
+const { one, many } = require('../../shared/db');
 
 // La función de la base da la hora sin zona: se sustituye por la de ahora, que es la misma
 const metrics = async () => {
@@ -45,28 +45,11 @@ const weeklyChanges = () =>
         GROUP BY tabla_afectada
         ORDER BY cambios DESC`);
 
-const triggerFunctions = async () => {
-  const { rows } = await query(`
-    SELECT routine_name
-    FROM information_schema.routines
-    WHERE routine_schema = 'public' AND routine_type = 'FUNCTION'
-      AND routine_name IN ('auditoria_simple', 'detectar_critico', 'validaciones_basicas', 'obtener_metricas_basicas')`);
-  return rows.map((row) => row.routine_name);
-};
-
-const triggers = () =>
-  many(`SELECT trigger_name, event_object_table
-        FROM information_schema.triggers
-        WHERE trigger_schema = 'public'
-          AND (trigger_name LIKE '%auditoria%' OR trigger_name LIKE '%deteccion%' OR trigger_name LIKE '%validar%')`);
-
 module.exports = {
   metrics,
   alerts,
   markReviewed,
   alertsBySeverity,
   weeklyAlerts,
-  weeklyChanges,
-  triggerFunctions,
-  triggers
+  weeklyChanges
 };

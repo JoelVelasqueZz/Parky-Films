@@ -30,22 +30,4 @@ const getStats = async (req, res) => {
   res.json({ data: { metricas, alertasSemana, actividadSemana } });
 };
 
-/** Comprueba que las funciones y los disparadores de la base existen */
-const testTriggers = async (req, res) => {
-  const [funciones, triggers, metricas] = await Promise.all([
-    system.triggerFunctions(),
-    system.triggers(),
-    system.metrics()
-  ]);
-  res.json({
-    data: {
-      funcionesActivas: funciones.length,
-      triggersActivos: triggers.length,
-      metricasFuncionando: Boolean(metricas),
-      funciones,
-      triggers: triggers.map((t) => `${t.triggerName} en ${t.eventObjectTable}`)
-    }
-  });
-};
-
-module.exports = { getMetrics, getAlerts, markAlertsReviewed, getAlertsSummary, getStats, testTriggers };
+module.exports = { getMetrics, getAlerts, markAlertsReviewed, getAlertsSummary, getStats };
