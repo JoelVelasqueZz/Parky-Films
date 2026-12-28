@@ -12,7 +12,13 @@ const DEFAULTS = {
   precio_entrada_base: 8.5,
   precio_vip_multiplicador: 1.5,
   impuesto_porcentaje: 8,
-  cargo_servicio_porcentaje: 5
+  cargo_servicio_porcentaje: 5,
+  reserva_minutos: 10,
+  compra_max_entradas: 10,
+  cancelacion_minutos: 60,
+  entrada_nino_porcentaje: 75,
+  entrada_tercera_edad_porcentaje: 50,
+  entrada_discapacidad_porcentaje: 50
 };
 
 const CACHE_MS = 15000;
