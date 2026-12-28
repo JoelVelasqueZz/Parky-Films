@@ -1,5 +1,5 @@
-const Reports = require('../../models/Reports');
-const pdfService = require('../../services/pdfService');
+const Reports = require('./reports.repository');
+const pdfService = require('./reports.pdf');
 const { query } = require('../../shared/db');
 
 /**

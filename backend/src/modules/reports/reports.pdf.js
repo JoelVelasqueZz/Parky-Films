@@ -4,7 +4,7 @@ const path = require('path');
 
 class PDFService {
     constructor() {
-        this.tempDir = path.join(__dirname, '../../temp');
+        this.tempDir = path.join(__dirname, '../../../temp');
         this.ensureTempDir();
     }
 

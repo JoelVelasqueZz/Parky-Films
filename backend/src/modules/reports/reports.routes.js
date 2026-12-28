@@ -7,10 +7,10 @@ const {
     getUsuariosReport,
     getReporteEjecutivo,
     getReporteCombinado
-} = require('../controllers/admin/reportsController');
+} = require('./reports.controller');
 
-const { authenticateToken } = require('../modules/auth/auth.middleware');
-const { requireAdmin } = require('../modules/auth/auth.middleware');
+const { authenticateToken } = require('../auth/auth.middleware');
+const { requireAdmin } = require('../auth/auth.middleware');
 
 // Todas las rutas requieren autenticación y permisos de admin
 router.use(authenticateToken);

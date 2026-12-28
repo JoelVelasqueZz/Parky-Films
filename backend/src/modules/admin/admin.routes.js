@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const { authenticateToken } = require('../modules/auth/auth.middleware');
-const { requireAdmin } = require('../modules/auth/auth.middleware');
-const { pool } = require('../shared/db');
+const { authenticateToken } = require('../auth/auth.middleware');
+const { requireAdmin } = require('../auth/auth.middleware');
+const { pool } = require('../../shared/db');
 
 //  IMPORTAR EL SISTEMA CONTROLLER
-const systemController = require('../controllers/admin/systemController');
+const systemController = require('./system.controller');
 
 // Middleware global: requiere autenticación y admin
 router.use(authenticateToken);

@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const logsController = require('../controllers/admin/logsController');
-const { authenticateToken } = require('../modules/auth/auth.middleware');
-const { requireAdmin } = require('../modules/auth/auth.middleware');
+const logsController = require('./logs.controller');
+const { authenticateToken } = require('../auth/auth.middleware');
+const { requireAdmin } = require('../auth/auth.middleware');
 
 // Todas las rutas requieren autenticación y permisos de admin
 router.use(authenticateToken);
