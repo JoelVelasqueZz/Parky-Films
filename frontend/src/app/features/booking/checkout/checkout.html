@@ -7,22 +7,37 @@
 
   <div class="pagina-titulo"><h1>Finalizar compra</h1></div>
 
-  @if (loading()) {
-    <p class="text-muted" aria-busy="true">Preparando tu compra…</p>
+  @if (options()?.modoDemo) {
+    <p class="aviso demo"><b>Modo demo.</b> Esta compra es una prueba: no se cobra dinero real ni se piden tarjetas.</p>
+  }
+
+  @if (checking()) {
+    <p class="aviso" aria-busy="true">Comprobando qué pasó con tu último pago…</p>
+  } @else if (pendingPayment && problem()) {
+    <div class="aviso" role="alert">
+      <p>{{ problem() }}</p>
+      <button type="button" class="btn btn-primary" (click)="checkAgain()">Comprobar mi pago</button>
+    </div>
+  } @else if (!quote()) {
+    @if (pricing.loading() || pricing.isEmpty()) {
+      <p class="text-muted" aria-busy="true">Preparando tu compra…</p>
+    } @else {
+      <div class="aviso" role="alert">
+        <p>{{ pricing.error() || problem() }}</p>
+        <a class="btn btn-primary" [routerLink]="['/cart']">Volver al carrito</a>
+      </div>
+    }
   } @else {
+    @let precio = quote()!;
     <div class="pago">
-      <!-- Formulario -->
       <div class="pago-form">
-        @if (availablePoints() > 0) {
+        @if (precio.puntos.disponibles > 0) {
           <app-points-redeem
-            [available]="availablePoints()"
-            [max]="maxPoints()"
-            [amount]="pointsToUse()"
-            [applied]="discount()"
-            [applying]="applyingPoints()"
-            (amountChange)="setPoints($event)"
-            (apply)="applyPoints()"
-            (remove)="removePoints()"
+            [available]="precio.puntos.disponibles"
+            [max]="precio.puntos.maximo"
+            [applied]="precio.puntos.usados"
+            [busy]="pricing.loading() || paying()"
+            (apply)="pricing.points.set($event)"
           />
         }
         <form (ngSubmit)="pay()" class="bloque" aria-labelledby="t-datos">
@@ -37,6 +52,8 @@
                 [(ngModel)]="name"
                 name="nombre"
                 required
+                minlength="2"
+                maxlength="255"
                 autocomplete="name"
               />
             </div>
@@ -66,35 +83,58 @@
             </div>
           </div>
           <h2 class="t-pago" id="t-pago">Método de pago</h2>
-          <div class="metodos" role="radiogroup" aria-labelledby="t-pago">
-            <label class="metodo" [class.on]="method() === 'tarjeta'" for="tarjeta">
-              <input
-                class="form-check-input"
-                type="radio"
-                name="metodoPago"
-                id="tarjeta"
-                value="tarjeta"
-                [(ngModel)]="method"
-              />
-              <span><i class="fas fa-credit-card" aria-hidden="true"></i> Tarjeta de crédito o débito</span>
-            </label>
-            <label class="metodo" [class.on]="method() === 'paypal'" for="paypal">
-              <input
-                class="form-check-input"
-                type="radio"
-                name="metodoPago"
-                id="paypal"
-                value="paypal"
-                [(ngModel)]="method"
-              />
-              <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal</span>
-            </label>
-          </div>
-          @if (method() === 'tarjeta') {
-            <app-card-form [(card)]="card" [check]="cardCheck()" />
-          }
-          @if (method() === 'paypal') {
-            <p class="aviso">Se abrirá una ventana de PayPal simulada. No se cobra dinero real.</p>
+          @if (method() === 'puntos') {
+            <p class="aviso">Tus puntos cubren toda la compra. No hace falta otro método de pago.</p>
+          } @else {
+            <div class="metodos" role="radiogroup" aria-labelledby="t-pago">
+              <label class="metodo" [class.on]="method() === 'tarjeta'" for="tarjeta">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="metodoPago"
+                  id="tarjeta"
+                  value="tarjeta"
+                  [(ngModel)]="chosenMethod"
+                />
+                <span><i class="fas fa-credit-card" aria-hidden="true"></i> Tarjeta de prueba</span>
+              </label>
+              @if (options()?.paypal?.clientId) {
+                <label class="metodo" [class.on]="method() === 'paypal'" for="paypal">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="metodoPago"
+                    id="paypal"
+                    value="paypal"
+                    [(ngModel)]="chosenMethod"
+                  />
+                  <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal (pruebas)</span>
+                </label>
+              }
+            </div>
+            @if (method() === 'tarjeta') {
+              <fieldset class="tarjetas">
+                <legend>Elige cómo responderá el banco</legend>
+                @for (option of options()?.tarjetas; track option.id) {
+                  <label class="metodo" [class.on]="card() === option.id">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="tarjeta"
+                      [value]="option.id"
+                      [(ngModel)]="card"
+                    />
+                    <span
+                      >{{ option.nombre }}<small>{{ option.descripcion }}</small></span
+                    >
+                  </label>
+                }
+              </fieldset>
+            } @else {
+              <p class="aviso">
+                Se abre PayPal en su entorno de pruebas. Entra con una cuenta de prueba (sandbox), no con la tuya.
+              </p>
+            }
           }
           <label class="form-check terminos">
             <input type="checkbox" class="form-check-input" [(ngModel)]="acceptsTerms" name="aceptaTerminos" required />
@@ -103,24 +143,30 @@
               Films.</span
             >
           </label>
-          <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="!canPay() || paying()">
-            {{ paying() ? 'Procesando pago…' : 'Pagar ' + (total() | currency: 'USD') }}
-          </button>
+          @if (problem()) {
+            <p class="alert alert-danger" role="alert">{{ problem() }}</p>
+          }
+          @if (method() === 'paypal') {
+            <app-paypal-button
+              [clientId]="options()!.paypal.clientId!"
+              [disabled]="!canPay()"
+              [createOrder]="createPaypalOrder"
+              (approved)="capturePaypal()"
+              (cancelled)="cancelPaypal('Cerraste PayPal sin pagar. No se hizo ningún cobro.')"
+              (failed)="cancelPaypal('PayPal no pudo abrir el pago. No se hizo ningún cobro.')"
+            />
+            @if (paying()) {
+              <p class="text-muted mt-2 mb-0" aria-live="polite">Esperando a PayPal…</p>
+            }
+          } @else {
+            <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="!canPay()">
+              {{ paying() ? 'Procesando pago…' : 'Pagar ' + (precio.total | currency: 'USD') }}
+            </button>
+          }
         </form>
       </div>
-      <!-- Resumen -->
       <aside class="resumen sala" aria-label="Resumen del pedido">
-        <app-order-summary
-          [items]="items"
-          [totals]="totals()"
-          [total]="total()"
-          [discount]="discount()"
-          [pointsUsed]="pointsToUse()"
-          [pointsAvailable]="availablePoints()"
-          [pointsToEarn]="pointsToEarn()"
-          [canAskAboutPoints]="auth.isLoggedIn() && !discount() && availablePoints() > 0"
-          (pointsHelp)="showPointsHelp()"
-        />
+        <app-order-summary [quote]="precio" (pointsHelp)="showPointsHelp()" />
       </aside>
     </div>
   }
@@ -135,14 +181,11 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-        <p>
-          Tienes <b>{{ availablePoints() }}</b> puntos. Equivalente a ${{ (availablePoints() / 100).toFixed(2) }}
-        </p>
         <ul>
-          <li>100 puntos = $1.00 de descuento.</li>
-          <li>En esta compra puedes usar hasta {{ maxPoints() }} puntos.</li>
-          <li>El descuento se aplica antes de impuestos.</li>
-          <li>500 puntos son $5.00 y 1000 puntos son $10.00.</li>
+          <li>100 puntos = $1.00 de descuento sobre el total.</li>
+          <li>En esta compra puedes usar hasta {{ quote()?.puntos?.maximo ?? 0 }} puntos.</li>
+          <li>Los puntos nuevos se ganan por lo que pagas con dinero.</li>
+          <li>Si cancelas la compra, vuelven los que usaste y se quitan los que ganaste.</li>
         </ul>
       </div>
       <div class="modal-footer">

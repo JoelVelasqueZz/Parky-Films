@@ -1,0 +1,24 @@
+@if (holds.hold(); as hold) {
+  <aside class="reserva" [class.urgente]="urgent()" aria-label="Asientos apartados">
+    <p class="reserva-datos">
+      <span class="reserva-peli">{{ hold.funcion.peliculaTitulo }}</span>
+      <span>{{ seats() }}</span>
+    </p>
+    <p class="reserva-tiempo">
+      @if (holds.busy()) {
+        <span>Procesando el pago</span>
+      } @else {
+        <span class="reserva-texto">Tiempo para pagar</span>
+        <b role="timer">{{ holds.timeLeft() }}</b>
+      }
+    </p>
+    @if (!holds.busy()) {
+      <div class="reserva-acciones">
+        <button type="button" (click)="release()">Soltar</button>
+        @if (next(); as next) {
+          <a [routerLink]="next.path">{{ next.label }}</a>
+        }
+      </div>
+    }
+  </aside>
+}

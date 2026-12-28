@@ -2,12 +2,20 @@ const { quote } = require('./quote.service');
 const payments = require('./payments.service');
 const paypal = require('./paypal.client');
 const testCards = require('./test-cards');
+const mailer = require('../../shared/email/mailer');
 const { readPurchase, readPayment } = require('./checkout.validation');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
 const { ApiError } = require('../../shared/errors');
 
 const getOptions = (req, res) => {
-  res.json({ data: { modoDemo: true, tarjetas: testCards.list(), paypal: { clientId: paypal.isConfigured() ? paypal.clientId() : null } } });
+  res.json({
+    data: {
+      modoDemo: true,
+      tarjetas: testCards.list(),
+      paypal: { clientId: paypal.isConfigured() ? paypal.clientId() : null },
+      comprobantePorCorreo: mailer.isConfigured()
+    }
+  });
 };
 
 const getQuote = asyncHandler(async (req, res) => {

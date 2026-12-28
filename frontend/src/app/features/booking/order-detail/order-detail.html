@@ -1,0 +1,90 @@
+<dl class="datos-orden">
+  <div>
+    <dt>Orden</dt>
+    <dd>#{{ order().id.substring(0, 8) }}</dd>
+  </div>
+  <div>
+    <dt>Fecha</dt>
+    <dd>{{ formatDate(order().fechaCreacion) }}</dd>
+  </div>
+  <div>
+    <dt>Estado</dt>
+    <dd>
+      <span class="sello" [class]="statusClass[order().estado]">{{ statusText[order().estado] }}</span>
+    </dd>
+  </div>
+  <div>
+    <dt>Pago</dt>
+    <dd class="pago">{{ methodText(order().metodoPago) }}</dd>
+  </div>
+  <div>
+    <dt>Cliente</dt>
+    <dd>{{ order().nombreCliente }}</dd>
+  </div>
+  <div>
+    <dt>Correo</dt>
+    <dd>{{ order().emailCliente }}</dd>
+  </div>
+</dl>
+@if (order().itemsPeliculas.length) {
+  <h3 class="panel-c-titulo">Entradas</h3>
+  <ul class="lineas">
+    @for (item of order().itemsPeliculas; track item.id) {
+      <li>
+        <div>
+          <b>{{ item.peliculaTitulo }}</b>
+          <p>
+            {{ showtimeDate(item.funcionFecha) }}, {{ item.funcionHora || 'hora no disponible' }},
+            {{ item.funcionSala }}
+          </p>
+          <p>
+            {{ item.cantidad }} × {{ ticketLabel(item.tipoEntrada) }}{{ item.tipoAsiento === 'vip' ? ' VIP' : '' }}
+            @if (item.asientosSeleccionados.length) {
+              , asiento{{ item.asientosSeleccionados.length === 1 ? '' : 's' }}
+              {{ item.asientosSeleccionados.join(', ') }}
+            }
+          </p>
+        </div>
+        <span>{{ item.subtotal | currency: 'USD' }}</span>
+      </li>
+    }
+  </ul>
+}
+@if (order().itemsBar.length) {
+  <h3 class="panel-c-titulo">Bar</h3>
+  <ul class="lineas">
+    @for (item of order().itemsBar; track item.id) {
+      <li>
+        <div>
+          <b>{{ item.cantidad }} × {{ item.productoNombre }}</b>
+          @if (options(item)) {
+            <p>{{ options(item) }}</p>
+          }
+        </div>
+        <span>{{ item.subtotal | currency: 'USD' }}</span>
+      </li>
+    }
+  </ul>
+}
+<div class="totales-orden">
+  <div>
+    <span>Subtotal</span><span>{{ order().subtotal | currency: 'USD' }}</span>
+  </div>
+  <div>
+    <span>Cargo por servicio</span><span>{{ order().cargoServicio | currency: 'USD' }}</span>
+  </div>
+  <div>
+    <span>Impuestos</span><span>{{ order().impuestos | currency: 'USD' }}</span>
+  </div>
+  @if (order().puntosUsados > 0) {
+    <div>
+      <span>Puntos ({{ order().puntosUsados }})</span><span>−{{ order().descuentoPuntos | currency: 'USD' }}</span>
+    </div>
+  }
+  <div class="total">
+    <span>Total</span><span>{{ order().total | currency: 'USD' }}</span>
+  </div>
+  @if (refundText(order())) {
+    <p>{{ refundText(order()) }}</p>
+  }
+</div>

@@ -1,0 +1,76 @@
+:host {
+  display: contents;
+}
+.reserva {
+  position: sticky;
+  top: var(--alto-barra);
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--marquesina-suave);
+  color: var(--marquesina-texto);
+}
+.urgente {
+  background: var(--peligro-suave);
+  color: var(--peligro);
+}
+p {
+  margin: 0;
+}
+.reserva-datos,
+.reserva-tiempo,
+.reserva-acciones {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.reserva-peli {
+  font-weight: 650;
+}
+.reserva-tiempo b {
+  min-width: 3.2rem;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  font-stretch: var(--ancho-dato);
+  font-variant-numeric: tabular-nums;
+}
+button,
+a {
+  padding: 0.35rem 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+a {
+  font-weight: 650;
+}
+.reserva-acciones {
+  gap: 1.1rem;
+}
+@media (max-width: 620px) {
+  .reserva {
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: 0.45rem 1rem;
+  }
+  .reserva-texto {
+    display: none;
+  }
+  .reserva-datos {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .reserva-peli {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

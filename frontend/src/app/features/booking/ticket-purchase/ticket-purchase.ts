@@ -2,15 +2,12 @@ import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { AuthSession } from '../../../core/auth/auth-session';
 import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Movie, MovieApi } from '../../movies/movie-api';
-import { CartStore } from '../cart-store';
+import { HoldStore } from '../hold-store';
 import { Showtime, ShowtimeApi, formatPrice, formatShowtimeDate, isPastShowtime } from '../showtime-api';
-
-const MAX_TICKETS = 20;
 
 @Component({
   selector: 'app-ticket-purchase',
@@ -24,16 +21,14 @@ export class TicketPurchase implements OnInit {
   private router = inject(Router);
   private movieApi = inject(MovieApi);
   private showtimeApi = inject(ShowtimeApi);
-  private cart = inject(CartStore);
   private toaster = inject(Toaster);
-  private auth = inject(AuthSession);
+  private holds = inject(HoldStore);
 
   protected readonly movieId = Number(this.route.snapshot.paramMap.get('id'));
   protected readonly movie = signal<Movie | null>(null);
   /** Solo las funciones que todavía no empezaron */
   protected readonly showtimes = signal<Showtime[]>([]);
   protected readonly selected = signal<Showtime | null>(null);
-  protected readonly quantity = signal(1);
   protected readonly loading = signal(true);
 
   protected readonly days = computed(() => {
@@ -47,17 +42,11 @@ export class TicketPurchase implements OnInit {
       .map(([date, showtimes]) => ({ date, showtimes: showtimes.sort((x, y) => x.hora.localeCompare(y.hora)) }));
   });
 
-  protected readonly inCart = computed(() =>
-    this.cart
-      .items()
-      .find(
-        (item) =>
-          item.tipo === 'pelicula' && item.pelicula?.id === this.movie()?.id && item.funcion?.id === this.selected()?.id
-      )
-  );
-
-  protected readonly total = computed(() => (this.selected()?.precio ?? 0) * this.quantity());
-  protected readonly maxQuantity = computed(() => Math.min(MAX_TICKETS, this.selected()?.asientosDisponibles ?? 0));
+  /** Ya hay asientos apartados de la función elegida */
+  protected readonly held = computed(() => {
+    const hold = this.holds.hold();
+    return hold && hold.funcion.id === this.selected()?.id ? hold.asientos.length : 0;
+  });
 
   protected readonly formatPrice = formatPrice;
   protected readonly formatDate = formatShowtimeDate;
@@ -80,7 +69,6 @@ export class TicketPurchase implements OnInit {
 
   protected select(showtime: Showtime): void {
     this.selected.set(showtime);
-    this.quantity.set(1);
 
     // En pantallas estrechas el resumen queda debajo de todas las funciones: se lleva a la vista
     if (window.innerWidth <= 1000) {
@@ -91,31 +79,9 @@ export class TicketPurchase implements OnInit {
     }
   }
 
-  protected addToCart(showtime: Showtime): void {
-    if (!this.addTickets(showtime)) return;
-
-    this.toaster.showSuccess(`${this.quantity()} entrada(s) agregada(s) al carrito`);
-    setTimeout(() => {
-      const goToCart = confirm(
-        `Entradas agregadas al carrito.\n\n¿Qué deseas hacer?\n\n` +
-          `OK = Ver carrito\n` +
-          `Cancelar = Seguir comprando`
-      );
-      if (goToCart) this.router.navigate(['/cart']);
-    }, 500);
-  }
-
-  protected buyNow(showtime: Showtime): void {
-    if (!this.addTickets(showtime)) return;
-
-    this.toaster.showSuccess('Entradas agregadas al carrito');
-    this.router.navigate(['/checkout']);
-  }
-
   protected chooseSeats(showtime: Showtime): void {
-    if (this.requireSession()) {
-      this.router.navigate(['/seat-selection', this.movieId, showtime.id, this.quantity()]);
-    }
+    // Sin sesión, la ruta lleva al login y vuelve a esta misma función
+    this.router.navigate(['/seat-selection', this.movieId, showtime.id]);
   }
 
   protected seatsLabel(seats: number): string {
@@ -140,28 +106,6 @@ export class TicketPurchase implements OnInit {
 
       if (this.showtimes().length === 0) this.toaster.showInfo('No hay funciones disponibles para esta película');
     });
-  }
-
-  private addTickets(showtime: Showtime): boolean {
-    const movie = this.movie();
-    if (!movie || !this.requireSession()) return false;
-
-    const added = this.cart.addToCart({
-      tipo: 'pelicula',
-      pelicula: movie,
-      funcion: showtime,
-      cantidad: this.quantity()
-    });
-    if (!added) this.toaster.showError('No se pudo agregar al carrito');
-    return added;
-  }
-
-  /** Sin sesión se avisa y se lleva a iniciarla */
-  private requireSession(): boolean {
-    if (this.auth.isLoggedIn()) return true;
-    this.toaster.showWarning('Debes iniciar sesión para comprar entradas');
-    this.router.navigate(['/login']);
-    return false;
   }
 
   private leave(reason: string): void {

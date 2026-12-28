@@ -61,6 +61,15 @@ export class ShowtimeForm implements OnInit {
 
     this.form.patchValue(showtime ?? { peliculaId: movieId, precio: this.pricing.rates().precioEntradaBase });
     if (movieId) this.form.controls.peliculaId.disable();
+    // Una función agotada tiene 0 asientos libres y se puede editar igual
+    if (showtime) {
+      this.form.controls.asientosDisponibles.setValidators([
+        Validators.required,
+        Validators.min(0),
+        Validators.max(100)
+      ]);
+      this.form.controls.asientosDisponibles.updateValueAndValidity();
+    }
   }
 
   protected invalid(field: keyof typeof this.form.controls): boolean {
@@ -83,12 +92,14 @@ export class ShowtimeForm implements OnInit {
     }
 
     // getRawValue incluye la película aunque esté deshabilitada
-    const value = this.form.getRawValue();
+    const { asientosDisponibles, ...value } = this.form.getRawValue();
+    const seats = Math.trunc(Number(asientosDisponibles));
     this.saved.emit({
       ...value,
       peliculaId: Number(value.peliculaId),
       precio: Number(value.precio),
-      asientosDisponibles: Math.trunc(Number(value.asientosDisponibles))
+      // Sin cambios no se envía: con entradas vendidas, la API no deja cambiar la cantidad
+      ...(seats !== this.showtime()?.asientosDisponibles && { asientosDisponibles: seats })
     });
   }
 }

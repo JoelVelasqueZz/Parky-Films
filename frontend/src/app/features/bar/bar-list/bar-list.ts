@@ -8,7 +8,7 @@ import { FlyToCart, Hop } from '../../../shared/motion';
 import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
-import { CartStore } from '../../booking/cart-store';
+import { CartStore, MAX_PER_PRODUCT } from '../../booking/cart-store';
 import { BarApi, BarProduct, finalPrice, hasDiscount, hasOptions } from '../bar-api';
 
 type Order = 'ninguno' | 'precio-menor' | 'precio-mayor' | 'alfabetico' | 'combos';
@@ -144,20 +144,13 @@ export class BarList {
   }
 
   protected quantityInCart(product: BarProduct): number {
-    return this.cart.getProductQuantity(product.id);
+    return this.cart.quantityOf(product.id);
   }
 
   /** Solo para productos sin opciones; los demás se eligen en su detalle */
   protected add(product: BarProduct): void {
-    const added = this.cart.addToCart({
-      tipo: 'bar',
-      producto: product,
-      cantidad: 1,
-      precioTotal: product.precio,
-      opciones: {}
-    });
-    if (added) this.toaster.showSuccess(`"${product.nombre}" agregado al carrito`);
-    else this.toaster.showError('Error al agregar al carrito');
+    if (this.cart.add(product, { cantidad: 1 })) this.toaster.showSuccess(`"${product.nombre}" agregado al carrito`);
+    else this.toaster.showError(`Puedes llevar hasta ${MAX_PER_PRODUCT} unidades de cada producto`);
   }
 
   protected open(product: BarProduct): void {

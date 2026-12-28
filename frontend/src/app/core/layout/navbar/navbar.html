@@ -80,13 +80,13 @@
           type="button"
           class="icono-btn"
           data-carrito
-          [appSalto]="cart.count()"
+          [appSalto]="cartCount()"
           [routerLink]="['/cart']"
           aria-label="Carrito"
         >
           <i class="fas fa-shopping-cart" aria-hidden="true"></i>
-          @if (cart.count() > 0) {
-            <span class="cuenta">{{ cart.count() }}</span>
+          @if (cartCount() > 0) {
+            <span class="cuenta">{{ cartCount() }}</span>
           }
         </button>
 

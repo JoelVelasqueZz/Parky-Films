@@ -16,9 +16,12 @@
 .puntos-fila {
   display: flex;
   gap: var(--s-2);
-  max-width: 420px;
+  max-width: 520px;
+  flex-wrap: wrap;
 }
 .puntos-fila .form-control {
+  flex: 1 1 140px;
+  width: auto;
   border-color: transparent;
 }
 .puntos-fila .btn {

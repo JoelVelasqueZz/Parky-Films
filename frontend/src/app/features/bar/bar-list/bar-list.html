@@ -145,7 +145,6 @@
   <div class="carrito-flotante">
     <a class="btn btn-primary btn-lg" routerLink="/cart" data-carrito [appSalto]="cart.count()">
       Ver carrito ({{ cart.count() }})
-      <b class="dato">{{ cart.total() | currency: 'USD' : 'symbol' : '1.2-2' }}</b>
     </a>
   </div>
 }

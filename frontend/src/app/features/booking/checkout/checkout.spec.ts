@@ -1,16 +1,21 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 
+import { USER, canguil, holdData, quoteData } from '../../../../testing/purchase';
 import { appTestingModule } from '../../../../testing/test-providers';
+import { CartStore } from '../cart-store';
+import { Quote } from '../checkout-api';
 import { Checkout } from './checkout';
 
-const BAR_ITEM = {
-  id: '1',
-  tipo: 'bar',
-  barProduct: { id: 3, nombre: 'Canguil', categoria: 'canguil', precio: 4, esCombo: false },
-  cantidad: 1,
-  precio: 4,
-  subtotal: 4
+const OPTIONS = {
+  modoDemo: true,
+  tarjetas: [
+    { id: 'aprobada', nombre: 'Tarjeta aprobada', descripcion: 'El pago se completa' },
+    { id: 'rechazada', nombre: 'Tarjeta rechazada', descripcion: 'El banco la rechaza' }
+  ],
+  paypal: { clientId: null },
+  comprobantePorCorreo: false
 };
 
 describe('Checkout', () => {
@@ -18,63 +23,93 @@ describe('Checkout', () => {
   let http: HttpTestingController;
   let page: HTMLElement;
 
-  const expectPost = (path: string) => http.expectOne((req) => req.url.endsWith(`/orders/checkout/${path}`));
+  const expectUrl = (path: string) => http.expectOne((req) => req.url.endsWith(path));
+  const payButton = () => page.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
-  const type = (selector: string, value: string, event = 'input') => {
-    const field = page.querySelector<HTMLInputElement>(selector)!;
-    field.value = value;
-    field.dispatchEvent(new Event(event));
-  };
-
-  beforeEach(async () => {
-    localStorage.setItem('movieCart', JSON.stringify([BAR_ITEM]));
+  const open = async (quote: Quote, hold: ReturnType<typeof holdData> | null = null) => {
     await TestBed.configureTestingModule(appTestingModule).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(CartStore).add(canguil(), { cantidad: 1 });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     fixture = TestBed.createComponent(Checkout);
-    http = TestBed.inject(HttpTestingController);
     page = fixture.nativeElement;
     fixture.autoDetectChanges();
+    expectUrl('/holds/current').flush({ data: hold });
+    expectUrl('/checkout/options').flush({ data: OPTIONS });
     await fixture.whenStable();
-
-    expectPost('initialize').flush({
-      data: {
-        totals: { subtotal: 4, serviceFee: 0.2, taxes: 0.34, total: 4.54 },
-        points: { available: 0, toEarn: 4 }
-      }
-    });
+    http.match((req) => req.url.endsWith('/quote')).forEach((req) => !req.cancelled && req.flush({ data: quote }));
     await fixture.whenStable();
-  });
-
-  afterEach(() => {
-    localStorage.removeItem('movieCart');
-    vi.useRealTimers();
-  });
-
-  it('muestra el pedido y no deja pagar con el formulario incompleto', () => {
-    expect(page.textContent).toContain('Canguil');
-    expect(page.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
-  });
-
-  it('valida la tarjeta en el navegador y no la envía al servidor', async () => {
-    type('#nombre', 'Ana Prueba');
-    type('#email', 'ana@cine.test');
-    type('#numeroTarjeta', '4111111111111111');
-    type('#mes', '12', 'change');
-    type('#anio', String(new Date().getFullYear() + 1), 'change');
-    type('#cvv', '987');
+  };
+  const accept = async () => {
     page.querySelector<HTMLInputElement>('input[name="aceptaTerminos"]')!.click();
     await fixture.whenStable();
+  };
 
-    expect(page.textContent).toContain('Tarjeta Visa válida');
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem('auth_token', 'x.y.z');
+    localStorage.setItem('current_user', JSON.stringify(USER));
+    localStorage.setItem('is_authenticated', 'true');
+  });
+  afterEach(() => localStorage.clear());
 
-    vi.useFakeTimers();
-    page.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
-    expectPost('validate').flush({ data: { available: true, items: [], errors: [] } });
-    vi.advanceTimersByTime(2000);
+  it('muestra el pedido con el total del servidor y no deja pagar con el formulario incompleto', async () => {
+    await open(quoteData({ total: 4.54 }));
 
-    const request = expectPost('process');
-    expect(request.request.body.metodoPago).toBe('tarjeta');
-    expect(request.request.body.tarjeta).toBeUndefined();
-    expect(JSON.stringify(request.request.body)).not.toMatch(/4111|987/);
+    expect(page.textContent).toContain('Canguil');
+    expect(page.textContent).toContain('Modo demo');
+    expect(payButton().textContent).toContain('$4.54');
+    expect(payButton().disabled).toBe(true);
+  });
+
+  it('no hay dónde escribir una tarjeta: se elige una de prueba y viaja su nombre, sin precios de cada línea', async () => {
+    await open(quoteData());
+    expect(page.querySelector('[autocomplete^="cc-"], #numeroTarjeta, #cvv')).toBeNull();
+
+    page.querySelector<HTMLInputElement>('input[name="tarjeta"][value="rechazada"]')?.click();
+    await accept();
+    payButton().click();
+
+    const { body } = expectUrl('/checkout/payments').request;
+    expect(body).toMatchObject({ metodo: 'tarjeta', totalEsperado: 4.54, cliente: { email: 'ana@cine.test' } });
+    expect(body.productos).toEqual([{ productoId: 3, cantidad: 1, tamanoId: null, extrasIds: [], notas: '' }]);
+  });
+
+  it('una tarjeta rechazada deja la compra lista para intentar otra vez', async () => {
+    await open(quoteData());
+    await accept();
+    payButton().click();
+    expectUrl('/checkout/payments').flush(
+      { code: 'PAYMENT_REJECTED', error: 'El banco rechazó la tarjeta' },
+      { status: 402, statusText: 'No' }
+    );
+    await vi.waitFor(() => expectUrl('/holds/current').flush({ data: null }));
+    await fixture.whenStable();
+
+    expect(page.textContent).toContain('El banco rechazó la tarjeta');
+    expect(TestBed.inject(CartStore).count()).toBe(1);
+  });
+
+  it('al aprobarse vacía el carrito y lleva a la compra', async () => {
+    await open(quoteData());
+    await accept();
+    payButton().click();
+    expectUrl('/checkout/payments').flush({ data: { estado: 'aprobado', ordenId: 'orden-1', puntosGanados: 4 } });
+
+    await vi.waitFor(() => expect(TestBed.inject(CartStore).count()).toBe(0));
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/order', 'orden-1'], expect.anything());
+  });
+
+  it('si los puntos cubren todo, no pide otro método de pago', async () => {
+    await open(
+      quoteData({ total: 0, puntos: { disponibles: 454, maximo: 454, usados: 454, descuento: 4.54, porGanar: 0 } })
+    );
+    expect(page.querySelector('input[name="metodoPago"]')).toBeNull();
+
+    await accept();
+    payButton().click();
+    expect(expectUrl('/checkout/payments').request.body.metodo).toBe('puntos');
   });
 });

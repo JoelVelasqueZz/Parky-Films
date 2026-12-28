@@ -4,41 +4,46 @@
     Tienes <b class="puntos">{{ available() }}</b> puntos. 100 puntos equivalen a $1.00 de descuento; puedes usar hasta
     {{ max() }} en esta compra.
   </p>
-  @if (!applied()) {
+  @if (applied() > 0) {
+    <div class="puntos-ok">
+      <p class="mb-0">
+        <b>{{ applied() }} puntos aplicados</b>, descuento de {{ applied() / 100 | currency: 'USD' }}
+      </p>
+      <button type="button" class="quitar" (click)="apply.emit(0)" [disabled]="busy()">Quitar</button>
+    </div>
+  } @else {
     <div class="puntos-fila">
       <label class="visually-hidden" for="puntos">Puntos a usar</label>
       <input
         id="puntos"
         type="number"
         class="form-control"
-        [ngModel]="amount()"
+        [(ngModel)]="amount"
         [max]="max()"
-        [min]="0"
-        step="10"
-        (ngModelChange)="amountChange.emit($event)"
+        min="1"
+        step="1"
+        inputmode="numeric"
         placeholder="Puntos a usar"
       />
       <button
         type="button"
         class="btn btn-outline-secondary"
-        (click)="apply.emit()"
-        [disabled]="applying() || (amount() ?? 0) <= 0 || (amount() ?? 0) > max()"
+        (click)="apply.emit(amount()!)"
+        [disabled]="busy() || !valid()"
       >
-        {{ applying() ? 'Aplicando…' : 'Aplicar' }}
+        Aplicar
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="apply.emit(max())"
+        [disabled]="busy() || max() === 0"
+      >
+        Usar el máximo
       </button>
     </div>
-    @if ((amount() ?? 0) > 0) {
-      <p class="text-muted small mt-2 mb-0">
-        {{ amount() }} puntos = {{ (amount() ?? 0) / 100 | currency: 'USD' }} de descuento.
-      </p>
+    @if ((amount() ?? 0) > max()) {
+      <p class="small mt-2 mb-0" role="alert">Para esta compra puedes usar hasta {{ max() }} puntos.</p>
     }
-  }
-  @if (applied(); as applied) {
-    <div class="puntos-ok">
-      <p class="mb-0">
-        <b>{{ amount() }} puntos aplicados</b>, descuento de {{ applied.descuento | currency: 'USD' }}
-      </p>
-      <button type="button" class="quitar" (click)="remove.emit()">Quitar</button>
-    </div>
   }
 </section>

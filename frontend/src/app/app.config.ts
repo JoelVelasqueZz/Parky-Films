@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
-import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
+import { provideRouter, withInMemoryScrolling, withRouterConfig, withViewTransitions } from '@angular/router';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth-interceptor';
@@ -11,6 +11,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
+      // Si alguien vuelve atrás y luego decide quedarse, el historial del navegador no se desordena
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
       withViewTransitions() // Fundido entre páginas; el póster viaja a su ficha
     ),
     provideHttpClient(withInterceptors([authInterceptor])),

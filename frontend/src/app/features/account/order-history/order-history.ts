@@ -2,29 +2,20 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { rejectionReason } from '../../../core/http/api-error';
+import { Confirmer } from '../../../shared/confirm/confirmer';
+import { csvBlob } from '../../../shared/csv';
 import { downloadFile } from '../../../shared/download';
-import { dateOnly, formatDateTime } from '../../../shared/dates';
+import { formatDateTime, today } from '../../../shared/dates';
 import { closeModal, openModal } from '../../../shared/modal';
 import { Toaster } from '../../../shared/toast/toaster';
-import { Order, OrderApi, OrderDetails, OrderStats } from '../../booking/order-api';
+import { Cancellation, Order, OrderApi, OrderDetails, OrderStats } from '../../booking/order-api';
+import { OrderDetail } from '../../booking/order-detail/order-detail';
+import { STATUS_CLASS, STATUS_TEXT, methodText, refundText } from '../../booking/order-labels';
+import { PointsApi } from '../../rewards/points-api';
 
 const PAGE_SIZE = 10;
 const MODAL = 'orderDetailsModal';
-
-const STATUS_TEXT: Record<Order['estado'], string> = {
-  completada: 'Completada',
-  pendiente: 'Pendiente',
-  cancelada: 'Cancelada',
-  reembolsada: 'Reembolsada'
-};
-
-/** Clase del sello de cada estado */
-const STATUS_CLASS: Record<Order['estado'], string> = {
-  completada: 'ok',
-  pendiente: 'alerta',
-  cancelada: 'mal',
-  reembolsada: 'mal'
-};
 
 type DateRange = 'all' | 'today' | 'week' | 'month' | 'year';
 
@@ -47,11 +38,13 @@ const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD
   templateUrl: './order-history.html',
   styleUrl: './order-history.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule]
+  imports: [RouterLink, FormsModule, OrderDetail]
 })
 export class OrderHistory implements OnInit {
   private orderApi = inject(OrderApi);
   private toaster = inject(Toaster);
+  private confirmer = inject(Confirmer);
+  private pointsApi = inject(PointsApi);
 
   protected readonly orders = signal<Order[]>([]);
   protected readonly stats = signal<OrderStats | null>(null);
@@ -59,6 +52,7 @@ export class OrderHistory implements OnInit {
   protected readonly loading = signal(true);
   protected readonly loadFailed = signal(false);
   protected readonly loadingDetails = signal(false);
+  protected readonly cancelling = signal(false);
   private readonly loadingMore = signal(false);
   private readonly page = signal(1);
   protected readonly hasMore = signal(false);
@@ -84,6 +78,8 @@ export class OrderHistory implements OnInit {
 
   protected readonly statusText = STATUS_TEXT;
   protected readonly statusClass = STATUS_CLASS;
+  protected readonly methodText = methodText;
+  protected readonly refundText = refundText;
   protected readonly itemCount = itemCount;
   protected readonly formatDate = formatDateTime;
 
@@ -96,15 +92,9 @@ export class OrderHistory implements OnInit {
     return money.format(amount);
   }
 
-  protected showtimeDate(date: string | null): string {
-    if (!date) return 'Fecha no disponible';
-    return dateOnly(date).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  }
-
   protected refresh(): void {
     this.orders.set([]);
-    this.load();
-    this.loadStats();
+    this.reload();
     this.toaster.showInfo('Datos actualizados');
   }
 
@@ -135,21 +125,26 @@ export class OrderHistory implements OnInit {
     this.selected.set(null);
   }
 
+  /** Muestra lo que se devuelve y, si la persona acepta, cancela */
   protected cancel(order: Order): void {
-    const confirmed = confirm(
-      `¿Estás seguro de que quieres cancelar la orden #${order.id.substring(0, 8)}?\n\n` +
-        `Total: ${this.formatCurrency(order.total)}\n` +
-        `Esta acción no se puede deshacer.`
-    );
-    if (!confirmed) return;
-
-    this.orderApi.cancelOrder(order.id).subscribe((cancelled) => {
-      if (cancelled) {
-        this.toaster.showSuccess('Orden cancelada exitosamente');
-        this.refresh();
-      } else {
-        this.toaster.showError('No se pudo cancelar la orden');
-      }
+    this.cancelling.set(true);
+    this.orderApi.getCancellation(order.id).subscribe({
+      next: async (preview) => {
+        if (!preview.permitida) {
+          this.toaster.showWarning(preview.motivo ?? 'Esta compra ya no se puede cancelar');
+          this.cancelling.set(false);
+          return;
+        }
+        const accepted = await this.confirmer.ask({
+          title: `¿Cancelar la orden #${order.id.substring(0, 8)}?`,
+          lines: this.cancellationLines(preview),
+          accept: 'Cancelar compra',
+          reject: 'Conservar compra'
+        });
+        if (accepted) this.confirmCancel(order, preview);
+        else this.cancelling.set(false);
+      },
+      error: (error) => this.cancelFailed(error)
     });
   }
 
@@ -166,19 +161,53 @@ export class OrderHistory implements OnInit {
       formatDateTime(order.fechaCreacion),
       order.id.substring(0, 8),
       STATUS_TEXT[order.estado],
-      order.metodoPago,
+      methodText(order.metodoPago),
       itemCount(order),
       order.subtotal.toFixed(2),
       order.total.toFixed(2)
     ]);
-    const csv = [headers, ...rows].map((row) => row.join(',')).join('\n');
-
-    downloadFile(
-      new Blob([csv], { type: 'text/csv' }),
-      `historial-ordenes-${new Date().toISOString().split('T')[0]}.csv`
-    );
+    downloadFile(csvBlob([headers, ...rows]), `historial-ordenes-${today()}.csv`);
 
     this.toaster.showSuccess('Historial exportado exitosamente');
+  }
+
+  private cancellationLines(preview: Cancellation): string[] {
+    const { reembolso, puntosDevueltos, puntosRetirados, puntosFaltantes } = preview;
+    return [
+      reembolso > 0 ? `Te devolvemos ${this.formatCurrency(reembolso)} (${methodText(preview.metodoPago)}).` : '',
+      puntosDevueltos > 0 ? `Vuelven a tu saldo ${puntosDevueltos} puntos que usaste.` : '',
+      puntosRetirados > 0 ? `Se quitan ${puntosRetirados} puntos que ganaste con esta compra.` : '',
+      puntosFaltantes > 0
+        ? `Ya gastaste ${puntosFaltantes} de esos puntos: se restaron ${this.formatCurrency(puntosFaltantes / 100)} del reembolso.`
+        : '',
+      'Tus asientos quedan libres y no se puede deshacer.'
+    ].filter(Boolean);
+  }
+
+  private confirmCancel(order: Order, preview: Cancellation): void {
+    this.orderApi.cancelOrder(order.id, preview.reembolso).subscribe({
+      next: ({ reembolsoEstado }) => {
+        this.cancelling.set(false);
+        this.toaster.showSuccess(
+          reembolsoEstado === 'pendiente'
+            ? 'Compra cancelada. El reembolso está en camino.'
+            : 'Compra cancelada correctamente'
+        );
+        this.pointsApi.getUserPoints().subscribe();
+        this.reload();
+      },
+      error: (error) => this.cancelFailed(error)
+    });
+  }
+
+  private cancelFailed(error: unknown): void {
+    this.cancelling.set(false);
+    this.toaster.showError(rejectionReason(error, 'No se pudo cancelar la compra. Inténtalo otra vez.'));
+  }
+
+  private reload(): void {
+    this.load();
+    this.loadStats();
   }
 
   private load(page = 1): void {
@@ -186,9 +215,9 @@ export class OrderHistory implements OnInit {
     (page === 1 ? this.loading : this.loadingMore).set(true);
 
     this.orderApi.getUserOrders(page, PAGE_SIZE).subscribe({
-      next: (orders) => {
+      next: ({ orders, hasMore }) => {
         this.orders.update((shown) => (page === 1 ? orders : [...shown, ...orders]));
-        this.hasMore.set(orders.length === PAGE_SIZE);
+        this.hasMore.set(hasMore);
         this.page.set(page);
         this.loading.set(false);
         this.loadingMore.set(false);

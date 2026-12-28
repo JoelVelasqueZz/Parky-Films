@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { adminGuard } from './core/auth/admin-guard';
 import { authGuard } from './core/auth/auth-guard';
+import { leavePurchase } from './features/booking/hold-store';
 
 export const routes: Routes = [
   { path: 'home', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
@@ -15,9 +16,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/booking/ticket-purchase/ticket-purchase').then((m) => m.TicketPurchase)
   },
   {
-    path: 'seat-selection/:movieId/:funcionId/:cantidad',
+    path: 'seat-selection/:movieId/:funcionId',
     loadComponent: () => import('./features/booking/seat-selection/seat-selection').then((m) => m.SeatSelection),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    canDeactivate: [leavePurchase]
   },
   {
     path: 'coming-soon',
@@ -28,16 +30,31 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/movies/coming-soon-detail/coming-soon-detail').then((m) => m.ComingSoonDetail)
   },
-  { path: 'bar', loadComponent: () => import('./features/bar/bar-list/bar-list').then((m) => m.BarList) },
-  { path: 'bar/:id', loadComponent: () => import('./features/bar/bar-detail/bar-detail').then((m) => m.BarDetail) },
+  {
+    path: 'bar',
+    loadComponent: () => import('./features/bar/bar-list/bar-list').then((m) => m.BarList),
+    canDeactivate: [leavePurchase]
+  },
+  {
+    path: 'bar/:id',
+    loadComponent: () => import('./features/bar/bar-detail/bar-detail').then((m) => m.BarDetail),
+    canDeactivate: [leavePurchase]
+  },
   {
     path: 'cart',
     loadComponent: () => import('./features/booking/shopping-cart/shopping-cart').then((m) => m.ShoppingCart),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    canDeactivate: [leavePurchase]
   },
   {
     path: 'checkout',
     loadComponent: () => import('./features/booking/checkout/checkout').then((m) => m.Checkout),
+    canActivate: [authGuard],
+    canDeactivate: [leavePurchase]
+  },
+  {
+    path: 'order/:id',
+    loadComponent: () => import('./features/booking/order-page/order-page').then((m) => m.OrderPage),
     canActivate: [authGuard]
   },
   {

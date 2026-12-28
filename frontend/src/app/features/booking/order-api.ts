@@ -1,85 +1,34 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
 import { ProductExtra, ProductSize } from '../bar/bar-api';
-import { CartItem } from './cart-store';
-
-export interface Availability {
-  available: boolean;
-  items: unknown[];
-  errors: string[];
-}
-
-export interface PointsDiscount {
-  puntosAplicados: number;
-  descuento: number;
-  nuevoTotal: number;
-}
-
-export interface PaymentData {
-  nombreCliente: string;
-  emailCliente: string;
-  telefonoCliente?: string;
-  metodoPago: 'tarjeta' | 'paypal';
-  cartItems: CartItem[];
-  paypal?: {
-    transactionId: string;
-    payerId: string;
-    status: string;
-  };
-}
-
-export interface PaymentResult {
-  orderId: string;
-  total: number;
-  fechaCreacion: string;
-  puntos: {
-    ganados: number;
-    total: number;
-  } | null;
-}
-
-export interface CheckoutData {
-  user: {
-    id: number;
-    points: number;
-  };
-  cart: {
-    items: unknown[];
-    summary: {
-      totalItems: number;
-      totalPeliculas: number;
-      totalProductosBar: number;
-    };
-  };
-  totals: OrderTotals;
-  points: {
-    available: number;
-    toEarn: number;
-    value: number;
-  };
-  paymentMethods: string[];
-}
+import { TicketType } from './tickets';
 
 export interface Order {
   id: string;
   total: number;
   subtotal: number;
-  impuestos?: number;
   estado: 'pendiente' | 'completada' | 'cancelada' | 'reembolsada';
   metodoPago: string;
   fechaCreacion: string;
   totalEntradas: number;
   totalProductosBar: number;
+  /** Falta más de una hora (o lo que diga la configuración) para la función */
+  cancelable: boolean;
+  reembolsoMonto: number | null;
+  reembolsoEstado: 'pendiente' | 'completado' | null;
 }
 
 export interface OrderDetails extends Order {
   impuestos: number;
   cargoServicio: number;
+  puntosUsados: number;
+  descuentoPuntos: number;
+  fechaCancelacion: string | null;
   emailCliente: string;
   nombreCliente: string;
   telefonoCliente?: string;
@@ -96,11 +45,16 @@ export interface OrderStats {
   ticketPromedio: number;
 }
 
-export interface OrderTotals {
-  subtotal: number;
-  serviceFee: number;
-  taxes: number;
-  total: number;
+/** Lo que pasa al cancelar, para mostrarlo antes de confirmar */
+export interface Cancellation {
+  permitida: boolean;
+  motivo: string | null;
+  minutosAntes: number;
+  metodoPago: string;
+  reembolso: number;
+  puntosDevueltos: number;
+  puntosRetirados: number;
+  puntosFaltantes: number;
 }
 
 export interface TicketOrderItem {
@@ -116,6 +70,7 @@ export interface TicketOrderItem {
   subtotal: number;
   asientosSeleccionados: string[];
   tipoAsiento: 'estandar' | 'vip';
+  tipoEntrada: TicketType;
 }
 
 export interface BarOrderItem {
@@ -129,8 +84,8 @@ export interface BarOrderItem {
   precioUnitario: number;
   subtotal: number;
   tamanoSeleccionado: ProductSize | null;
-  extrasSeleccionados: ProductExtra[];
-  notas: string;
+  extrasSeleccionados: ProductExtra[] | null;
+  notas: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -138,40 +93,10 @@ export class OrderApi {
   private http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/orders`;
 
-  // Pago
-
-  initializeCheckout(items: CartItem[]): Observable<CheckoutData> {
-    return this.post<CheckoutData>('checkout/initialize', { cartItems: items.map(toCheckoutLine) });
-  }
-
-  /** Si no se puede comprobar, se da por no disponible */
-  validateAvailability(items: CartItem[]): Observable<Availability> {
-    return this.post<Availability>('checkout/validate', { cartItems: items.map(toCheckoutLine) }).pipe(
-      catchError((error) => {
-        console.error('Error al validar disponibilidad:', error);
-        return of({ available: false, items: [], errors: ['Error de conexión'] });
-      })
-    );
-  }
-
-  applyPoints(puntosAUsar: number, total: number): Observable<PointsDiscount> {
-    return this.post<PointsDiscount>('checkout/apply-points', { puntosAUsar, total });
-  }
-
-  processPayment(payment: PaymentData): Observable<PaymentResult> {
-    return this.post<PaymentResult>('checkout/process', payment);
-  }
-
-  // Pedidos
-
-  getUserOrders(page = 1, limit = 20): Observable<Order[]> {
-    return this.http.get<ApiResponse<Order[]>>(this.url, { params: { page, limit } }).pipe(
-      map(({ data }) => data),
-      catchError((error) => {
-        console.error('Error al obtener órdenes:', error);
-        return throwError(() => error);
-      })
-    );
+  getUserOrders(page = 1, limit = 20): Observable<{ orders: Order[]; hasMore: boolean }> {
+    return this.http
+      .get<ApiResponse<Order[]> & { pagination: { hasMore: boolean } }>(this.url, { params: { page, limit } })
+      .pipe(map(({ data, pagination }) => ({ orders: data, hasMore: pagination.hasMore })));
   }
 
   getOrderById(orderId: string): Observable<OrderDetails | null> {
@@ -201,56 +126,18 @@ export class OrderApi {
     );
   }
 
-  cancelOrder(orderId: string): Observable<boolean> {
-    return this.post(`${orderId}/cancel`, {}).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error('Error al cancelar orden:', error);
-        return of(false);
+  getCancellation(orderId: string): Observable<Cancellation> {
+    return this.http
+      .get<ApiResponse<Cancellation>>(`${this.url}/${orderId}/cancellation`)
+      .pipe(map(({ data }) => data));
+  }
+
+  /** `expectedRefund`: el reembolso que se mostró. Si cambió, el servidor no cancela y avisa */
+  cancelOrder(orderId: string, expectedRefund: number): Observable<{ reembolsoEstado: Order['reembolsoEstado'] }> {
+    return this.http
+      .post<ApiResponse<{ reembolsoEstado: Order['reembolsoEstado'] }>>(`${this.url}/${orderId}/cancel`, {
+        reembolsoEsperado: expectedRefund
       })
-    );
+      .pipe(map(({ data }) => data));
   }
-
-  private post<T>(path: string, body: unknown): Observable<T> {
-    return this.http.post<ApiResponse<T>>(`${this.url}/${path}`, body).pipe(map(({ data }) => data));
-  }
-}
-
-/** Lo que la API necesita de cada línea para comprobar precios y existencias */
-function toCheckoutLine(item: CartItem) {
-  const { tipo, cantidad, precio, pelicula, funcion, barProduct, barOptions } = item;
-  const line = { tipo, cantidad, precio };
-
-  if (tipo === 'pelicula' && pelicula && funcion) {
-    return {
-      ...line,
-      pelicula: { id: pelicula.id, titulo: pelicula.titulo, poster: pelicula.poster },
-      funcion: {
-        id: funcion.id,
-        fecha: funcion.fecha,
-        hora: funcion.hora,
-        sala: funcion.sala,
-        precio: funcion.precio
-      },
-      ...('asientosSeleccionados' in item && { asientosSeleccionados: item.asientosSeleccionados || [] })
-    };
-  }
-
-  if (tipo === 'bar' && barProduct) {
-    return {
-      ...line,
-      productoId: barProduct.id,
-      barProduct: {
-        id: barProduct.id,
-        nombre: barProduct.nombre,
-        categoria: barProduct.categoria,
-        precio: barProduct.precio
-      },
-      ...(barOptions && {
-        barOptions: { tamano: barOptions.tamano, extras: barOptions.extras, notas: barOptions.notas }
-      })
-    };
-  }
-
-  return line;
 }

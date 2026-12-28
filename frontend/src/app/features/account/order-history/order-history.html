@@ -62,8 +62,9 @@
             <label class="form-label" for="f-pago">Método de pago</label>
             <select id="f-pago" class="form-select" [(ngModel)]="method">
               <option value="all">Todos</option>
-              <option value="tarjeta">Tarjeta de crédito</option>
+              <option value="tarjeta">Tarjeta</option>
               <option value="paypal">PayPal</option>
+              <option value="puntos">Puntos</option>
             </select>
           </div>
           <div class="col-md-4">
@@ -95,16 +96,21 @@
                 <p class="fila-c-meta">
                   {{ formatDate(order.fechaCreacion) }}, {{ itemCount(order) }} producto{{
                     itemCount(order) === 1 ? '' : 's'
-                  }}, pagado con {{ order.metodoPago }}
+                  }}, pagado con {{ methodText(order.metodoPago) }}
                 </p>
+                @if (refundText(order)) {
+                  <p class="fila-c-meta">{{ refundText(order) }}</p>
+                }
               </div>
               <div class="fila-c-fin">
                 <span class="monto-c">{{ formatCurrency(order.total) }}</span>
                 <button class="btn btn-outline-secondary btn-sm" (click)="view(order.id)" [disabled]="loadingDetails()">
                   Ver
                 </button>
-                @if (order.estado === 'pendiente') {
-                  <button class="btn btn-outline-secondary btn-sm" (click)="cancel(order)">Cancelar</button>
+                @if (order.cancelable || order.estado === 'pendiente') {
+                  <button class="btn btn-outline-secondary btn-sm" (click)="cancel(order)" [disabled]="cancelling()">
+                    Cancelar
+                  </button>
                 }
               </div>
             </div>
@@ -131,111 +137,7 @@
 
       @if (selected(); as order) {
         <div class="modal-body">
-          <dl class="datos-orden">
-            <div>
-              <dt>Orden</dt>
-              <dd>#{{ order.id.substring(0, 8) }}</dd>
-            </div>
-            <div>
-              <dt>Fecha</dt>
-              <dd>{{ formatDate(order.fechaCreacion) }}</dd>
-            </div>
-            <div>
-              <dt>Estado</dt>
-              <dd>
-                <span class="sello" [class]="statusClass[order.estado]">{{ statusText[order.estado] }}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Pago</dt>
-              <dd>{{ order.metodoPago }}</dd>
-            </div>
-            <div>
-              <dt>Cliente</dt>
-              <dd>{{ order.nombreCliente }}</dd>
-            </div>
-            <div>
-              <dt>Correo</dt>
-              <dd>{{ order.emailCliente }}</dd>
-            </div>
-          </dl>
-          @if (order.itemsPeliculas?.length) {
-            <div class="mb-4">
-              <h3 class="panel-c-titulo">Entradas</h3>
-              <div class="table-responsive">
-                <table class="table table-sm">
-                  <thead>
-                    <tr>
-                      <th>Película</th>
-                      <th>Función</th>
-                      <th>Cant.</th>
-                      <th>Precio</th>
-                      <th>Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of order.itemsPeliculas; track item.id) {
-                      <tr>
-                        <td>{{ item.peliculaTitulo }}</td>
-                        <td>
-                          {{ item.funcionSala }}<br /><small class="text-muted"
-                            >{{ showtimeDate(item.funcionFecha) }},
-                            {{ item.funcionHora || 'Hora no disponible' }}</small
-                          >
-                        </td>
-                        <td>{{ item.cantidad }}</td>
-                        <td>{{ formatCurrency(item.precioUnitario) }}</td>
-                        <td>{{ formatCurrency(item.subtotal) }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          }
-          @if (order.itemsBar?.length) {
-            <div class="mb-4">
-              <h3 class="panel-c-titulo">Bar</h3>
-              <div class="table-responsive">
-                <table class="table table-sm">
-                  <thead>
-                    <tr>
-                      <th>Producto</th>
-                      <th>Cant.</th>
-                      <th>Precio</th>
-                      <th>Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of order.itemsBar; track item.id) {
-                      <tr>
-                        <td>
-                          {{ item.productoNombre }}<br /><small class="text-muted">{{ item.productoCategoria }}</small>
-                        </td>
-                        <td>{{ item.cantidad }}</td>
-                        <td>{{ formatCurrency(item.precioUnitario) }}</td>
-                        <td>{{ formatCurrency(item.subtotal) }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          }
-          <div class="totales-orden">
-            <div>
-              <span>Subtotal</span><span>{{ formatCurrency(order.subtotal) }}</span>
-            </div>
-            <div>
-              <span>Cargo por servicio</span><span>{{ formatCurrency(order.cargoServicio) }}</span>
-            </div>
-            <div>
-              <span>Impuestos</span><span>{{ formatCurrency(order.impuestos) }}</span>
-            </div>
-            <div class="total">
-              <span>Total</span><span>{{ formatCurrency(order.total) }}</span>
-            </div>
-          </div>
+          <app-order-detail [order]="order" />
         </div>
       }
 

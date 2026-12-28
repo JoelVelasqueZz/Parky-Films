@@ -1,0 +1,13 @@
+@switch (state()) {
+  @case ('loading') {
+    <p class="estado" aria-busy="true">Cargando PayPal…</p>
+  }
+  @case ('error') {
+    <p class="estado" role="alert">
+      No se pudo cargar PayPal. <button type="button" class="btn btn-link p-0" (click)="load()">Reintentar</button>
+    </p>
+  }
+  @default {
+    <paypal-button type="pay" [class.inactivo]="disabled()" (click)="open()"></paypal-button>
+  }
+}
