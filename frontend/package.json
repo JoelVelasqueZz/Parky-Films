@@ -17,7 +17,6 @@
     "npm": ">=8.0.0"
   },
   "dependencies": {
-    "@angular/animations": "^22.3.4",
     "@angular/common": "^22.3.4",
     "@angular/compiler": "^22.3.4",
     "@angular/core": "^22.3.4",
@@ -27,8 +26,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",
