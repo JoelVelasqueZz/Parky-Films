@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthSession, Usuario } from '../../../core/auth/auth-session';
-import { UserApi, PeliculaFavorita } from '../user-api';
+import { AuthSession, User } from '../../../core/auth/auth-session';
+import { UserApi, FavoriteMovie } from '../user-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { DecimalPipe } from '@angular/common';
@@ -19,8 +19,8 @@ export class Favorites implements OnInit {
   private router = inject(Router);
   private toastService = inject(Toaster);
 
-  currentUser: Usuario | null = null;
-  favoritas: PeliculaFavorita[] = [];
+  currentUser: User | null = null;
+  favoritas: FavoriteMovie[] = [];
   loading = true;
   filtroGenero = 'todos';
   generos: string[] = ['todos'];
@@ -65,7 +65,7 @@ export class Favorites implements OnInit {
     this.generos = ['todos', ...generos.sort()];
   }
 
-  get favoritasFiltradas(): PeliculaFavorita[] {
+  get favoritasFiltradas(): FavoriteMovie[] {
     let filtradas = this.favoritas;
 
     if (this.filtroGenero !== 'todos') {
@@ -75,7 +75,7 @@ export class Favorites implements OnInit {
     return filtradas;
   }
 
-  get favoritasPaginadas(): PeliculaFavorita[] {
+  get favoritasPaginadas(): FavoriteMovie[] {
     const filtradas = this.favoritasFiltradas;
     const inicio = (this.paginaActual - 1) * this.itemsPorPagina;
     const fin = inicio + this.itemsPorPagina;

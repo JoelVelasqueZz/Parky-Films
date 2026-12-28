@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
-export interface Tarifas {
+export interface Rates {
   impuestoPorcentaje: number;
   cargoServicioPorcentaje: number;
   precioVipMultiplicador: number;
@@ -11,7 +11,7 @@ export interface Tarifas {
   precioEntradaBase: number;
 }
 
-export interface TotalesCalculados {
+export interface Totals {
   subtotal: number;
   serviceFee: number;
   taxes: number;
@@ -26,7 +26,7 @@ export interface TotalesCalculados {
 export class Pricing {
   private http = inject(HttpClient);
 
-  private _tarifas: Tarifas = {
+  private _tarifas: Rates = {
     impuestoPorcentaje: 8,
     cargoServicioPorcentaje: 5,
     precioVipMultiplicador: 1.5,
@@ -39,12 +39,12 @@ export class Pricing {
     this.refrescar();
   }
 
-  get tarifas(): Tarifas {
+  get tarifas(): Rates {
     return this._tarifas;
   }
 
   refrescar(): void {
-    this.http.get<{ data: Tarifas }>(`${environment.apiUrl}/config/tarifas`).subscribe({
+    this.http.get<{ data: Rates }>(`${environment.apiUrl}/config/tarifas`).subscribe({
       next: (r) => {
         if (r?.data) this._tarifas = { ...this._tarifas, ...r.data };
       },
@@ -62,7 +62,7 @@ export class Pricing {
     return (subtotal + this.cargoServicio(subtotal)) * (this._tarifas.impuestoPorcentaje / 100);
   }
 
-  calcular(subtotal: number): TotalesCalculados {
+  calcular(subtotal: number): Totals {
     const cargo = this.cargoServicio(subtotal);
     const imp = this.impuestos(subtotal);
     const r = (n: number) => Math.round(n * 100) / 100;

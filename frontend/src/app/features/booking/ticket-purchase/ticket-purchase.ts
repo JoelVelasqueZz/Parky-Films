@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi, Pelicula } from '../../movies/movie-api';
-import { ShowtimeApi, FuncionCine } from '../showtime-api';
+import { MovieApi, Movie } from '../../movies/movie-api';
+import { ShowtimeApi, Showtime } from '../showtime-api';
 import { CartStore } from '../cart-store';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -27,11 +27,11 @@ export class TicketPurchase implements OnInit {
   authService = inject(AuthSession);
   private userService = inject(UserApi);
 
-  pelicula: Pelicula | null = null;
+  pelicula: Movie | null = null;
   peliculaId = -1;
-  funciones: FuncionCine[] = [];
-  funcionesFuturas: FuncionCine[] = [];
-  funcionSeleccionada: FuncionCine | null = null;
+  funciones: Showtime[] = [];
+  funcionesFuturas: Showtime[] = [];
+  funcionSeleccionada: Showtime | null = null;
   cantidadEntradas = 1;
   cargando = true;
   cargandoFunciones = false;
@@ -142,7 +142,7 @@ export class TicketPurchase implements OnInit {
 
     return asientos;
   }
-  seleccionarFuncion(funcion: FuncionCine): void {
+  seleccionarFuncion(funcion: Showtime): void {
     this.funcionSeleccionada = funcion;
     this.cantidadEntradas = 1; // Reset cantidad
 
@@ -340,14 +340,14 @@ export class TicketPurchase implements OnInit {
     this.cargarDatos();
   }
 
-  private _gruposRef: FuncionCine[] | null = null;
+  private _gruposRef: Showtime[] | null = null;
   private _gruposLen = -1;
-  private _grupos: { fecha: string; funciones: FuncionCine[] }[] = [];
+  private _grupos: { fecha: string; funciones: Showtime[] }[] = [];
 
   /** Funciones agrupadas por día (memoizado para no recalcular en cada detección de cambios). */
-  get gruposPorFecha(): { fecha: string; funciones: FuncionCine[] }[] {
+  get gruposPorFecha(): { fecha: string; funciones: Showtime[] }[] {
     if (this._gruposRef !== this.funcionesFuturas || this._gruposLen !== this.funcionesFuturas.length) {
-      const mapa = new Map<string, FuncionCine[]>();
+      const mapa = new Map<string, Showtime[]>();
       for (const f of this.funcionesFuturas) {
         const clave = f.fecha.substring(0, 10);
         mapa.set(clave, [...(mapa.get(clave) ?? []), f]);
@@ -361,7 +361,7 @@ export class TicketPurchase implements OnInit {
     return this._grupos;
   }
 
-  trackFunction(index: number, funcion: FuncionCine): string {
+  trackFunction(index: number, funcion: Showtime): string {
     return funcion.id;
   }
 

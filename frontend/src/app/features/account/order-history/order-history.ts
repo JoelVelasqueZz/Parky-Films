@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { OrderApi, Order, OrderDetails, OrderStats } from '../../booking/order-api';
 import { AuthSession } from '../../../core/auth/auth-session';
-import { soloDia } from '../../../shared/dates';
+import { dateOnly } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
@@ -268,7 +268,7 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   formatShowtimeDate(fecha: string | null): string {
     if (!fecha) return 'Fecha no disponible';
-    return soloDia(fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return dateOnly(fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   formatCurrency(amount: number): string {

@@ -1,11 +1,11 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
-import { Pelicula, MovieApi } from '../movie-api';
+import { Movie, MovieApi } from '../movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { UserApi } from '../../account/user-api';
 import { Toaster } from '../../../shared/toast/toaster';
-import { ShowtimeApi, FuncionCine } from '../../booking/showtime-api';
-import { diasHasta } from '../../../shared/dates';
+import { ShowtimeApi, Showtime } from '../../booking/showtime-api';
+import { daysUntil } from '../../../shared/dates';
 import { PosterTint } from '../../../shared/poster-tint';
 import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { NgTemplateOutlet, SlicePipe, DecimalPipe } from '@angular/common';
@@ -27,13 +27,13 @@ export class MovieList implements OnInit {
   private toastService = inject(Toaster);
   private functionService = inject(ShowtimeApi);
 
-  peliculas: Pelicula[] = [];
-  peliculasOriginales: Pelicula[] = [];
-  peliculasFiltradas: Pelicula[] = [];
+  peliculas: Movie[] = [];
+  peliculasOriginales: Movie[] = [];
+  peliculasFiltradas: Movie[] = [];
   filtroActivo = 'ninguno';
 
   /** Próximas horas de cada película en su primer día con funciones. */
-  horarios: Record<number, { dia: string; horas: FuncionCine[] }> = {};
+  horarios: Record<number, { dia: string; horas: Showtime[] }> = {};
 
   generoSeleccionado = 'todos';
   generosDisponibles: string[] = [];
@@ -53,22 +53,22 @@ export class MovieList implements OnInit {
   }
 
   /** Llegadas a la cartelera en los últimos 10 días. Se destacan arriba mientras no haya filtros. */
-  get estrenosSemana(): Pelicula[] {
+  get estrenosSemana(): Movie[] {
     if (this.hayFiltrosActivos()) return [];
     return this.peliculas
       .filter((p) => {
-        const d = diasHasta(p.fechaEstreno);
+        const d = daysUntil(p.fechaEstreno);
         return d <= 0 && d > -10;
       })
       .slice(0, 2);
   }
 
-  get resto(): Pelicula[] {
+  get resto(): Movie[] {
     const arriba = this.estrenosSemana;
     return this.peliculas.filter((p) => !arriba.includes(p));
   }
 
-  porId(_: number, p: Pelicula): number {
+  porId(_: number, p: Movie): number {
     return p.id ?? p.idx ?? 0;
   }
 
@@ -90,7 +90,7 @@ export class MovieList implements OnInit {
   }
 
   nombreDia(iso: string): string {
-    const d = diasHasta(iso);
+    const d = daysUntil(iso);
     if (d === 0) return 'Hoy';
     if (d === 1) return 'Mañana';
     const nombre = new Date(iso + 'T12:00:00').toLocaleDateString('es-EC', { weekday: 'long' });
@@ -276,7 +276,7 @@ export class MovieList implements OnInit {
   }
 
   private aplicarFiltrosCombinados(): void {
-    let peliculasBase: Pelicula[];
+    let peliculasBase: Movie[];
 
     if (this.generoSeleccionado === 'todos') {
       peliculasBase = [...this.peliculasOriginales];

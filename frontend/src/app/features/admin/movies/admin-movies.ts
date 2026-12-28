@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Pelicula } from '../../movies/movie-api';
+import { Movie } from '../../movies/movie-api';
 import { AdminApi } from '../admin-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -24,15 +24,15 @@ export class AdminMovies implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  peliculas: Pelicula[] = [];
-  peliculasFiltradas: Pelicula[] = [];
+  peliculas: Movie[] = [];
+  peliculasFiltradas: Movie[] = [];
   maxAnio = new Date().getFullYear() + 5;
 
   vistaActual: 'lista' | 'agregar' | 'editar' = 'lista';
   cargando = true;
   procesando = false;
 
-  peliculaForm: Partial<Pelicula> = {};
+  peliculaForm: Partial<Movie> = {};
   peliculaEditandoIndex = -1;
   erroresValidacion: string[] = [];
 
@@ -184,7 +184,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     ];
   }
 
-  getActions(pelicula: Pelicula) {
+  getActions(pelicula: Movie) {
     return [
       {
         icon: 'fas fa-eye',
@@ -237,7 +237,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  mostrarFormularioEditar(pelicula: Pelicula): void {
+  mostrarFormularioEditar(pelicula: Movie): void {
     const indiceReal = this.peliculas.findIndex(
       (p) => p.titulo === pelicula.titulo && p.director === pelicula.director
     );
@@ -278,7 +278,7 @@ export class AdminMovies implements OnInit, OnDestroy {
 
   private crearPelicula(): void {
     //   Usar AdminApi Observable
-    this.adminService.createPelicula(this.peliculaForm as Omit<Pelicula, 'idx' | 'id'>).subscribe(
+    this.adminService.createPelicula(this.peliculaForm as Omit<Movie, 'idx' | 'id'>).subscribe(
       (success) => {
         this.procesando = false;
 
@@ -336,7 +336,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     );
   }
 
-  confirmarEliminarPelicula(pelicula: Pelicula): void {
+  confirmarEliminarPelicula(pelicula: Movie): void {
     const indiceReal = this.peliculas.findIndex(
       (p) => p.titulo === pelicula.titulo && p.director === pelicula.director
     );
@@ -398,7 +398,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     this.peliculaParaEliminar = -1;
   }
 
-  verPelicula(pelicula: Pelicula): void {
+  verPelicula(pelicula: Movie): void {
     const peliculaId = pelicula.id || pelicula.idx;
 
     if (peliculaId) {
@@ -420,7 +420,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     this.calcularPaginacion();
   }
 
-  private cumpleFiltroTexto(pelicula: Pelicula): boolean {
+  private cumpleFiltroTexto(pelicula: Movie): boolean {
     if (!this.terminoBusqueda.trim()) return true;
 
     const termino = this.terminoBusqueda.toLowerCase();
@@ -451,7 +451,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     this.paginaActual = Math.min(this.paginaActual, Math.max(1, this.totalPaginas));
   }
 
-  getPeliculasPaginaActual(): Pelicula[] {
+  getPeliculasPaginaActual(): Movie[] {
     const inicio = (this.paginaActual - 1) * this.peliculasPorPagina;
     return this.peliculasFiltradas.slice(inicio, inicio + this.peliculasPorPagina);
   }
@@ -726,7 +726,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     }
   }
 
-  trackPeliculaFn(index: number, pelicula: Pelicula): string {
+  trackPeliculaFn(index: number, pelicula: Movie): string {
     return pelicula.titulo + pelicula.director;
   }
 

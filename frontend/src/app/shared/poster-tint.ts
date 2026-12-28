@@ -1,6 +1,6 @@
 import { Directive, ElementRef, OnChanges, inject, input } from '@angular/core';
 
-interface Tono {
+interface Tint {
   h: number;
   c: number;
 }
@@ -19,7 +19,7 @@ export class PosterTint implements OnChanges {
 
   readonly poster = input<string | null>(undefined, { alias: 'appTono' });
 
-  private static cache = new Map<string, Promise<Tono | null>>();
+  private static cache = new Map<string, Promise<Tint | null>>();
 
   ngOnChanges(): void {
     const url = this.poster();
@@ -37,7 +37,7 @@ export class PosterTint implements OnChanges {
     });
   }
 
-  private aplicar(t: Tono | null): void {
+  private aplicar(t: Tint | null): void {
     const s = this.el.nativeElement.style;
     if (t) {
       s.setProperty('--tono-h', t.h.toFixed(1));
@@ -49,7 +49,7 @@ export class PosterTint implements OnChanges {
   }
 }
 
-function leerTono(url: string): Promise<Tono | null> {
+function leerTono(url: string): Promise<Tint | null> {
   return new Promise((resolve) => {
     const img = new Image();
     if (/^https?:/.test(url)) img.crossOrigin = 'anonymous';
@@ -73,7 +73,7 @@ function leerTono(url: string): Promise<Tono | null> {
 }
 
 /** Matiz con más presencia, medido en OKLab y repartido en 24 grupos de 15 grados. */
-function dominante(px: Uint8ClampedArray): Tono {
+function dominante(px: Uint8ClampedArray): Tint {
   const grupos = Array.from({ length: 24 }, () => ({ peso: 0, a: 0, b: 0 }));
   let total = 0;
   for (let i = 0; i < px.length; i += 4) {

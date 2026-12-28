@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/cor
 import { Router } from '@angular/router';
 import { EMPTY, Observable, concat } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
-import { AuthSession, Usuario } from '../../../core/auth/auth-session';
+import { AuthSession, User } from '../../../core/auth/auth-session';
 import { UserApi } from '../../account/user-api';
 import { Toaster } from '../../../shared/toast/toaster';
 // Importar jsPDF al inicio del archivo
@@ -25,12 +25,12 @@ export class AdminUsers implements OnInit {
   private router = inject(Router);
 
   // Datos de usuarios
-  allUsers: Usuario[] = [];
-  filteredUsers: Usuario[] = [];
-  selectedUserDetails: Usuario | null = null;
+  allUsers: User[] = [];
+  filteredUsers: User[] = [];
+  selectedUserDetails: User | null = null;
 
   // Edición
-  editingUser: Usuario | null = null;
+  editingUser: User | null = null;
   editForm: { nombre: string; email: string; role: 'admin' | 'cliente' } = { nombre: '', email: '', role: 'cliente' };
   editError = '';
 
@@ -319,7 +319,7 @@ export class AdminUsers implements OnInit {
 
   // ==================== GESTIÓN DE USUARIOS ====================
 
-  toggleUserRole(user: Usuario): void {
+  toggleUserRole(user: User): void {
     if (user.id === this.currentUserId) {
       this.toastService.showWarning('No puedes cambiar tu propio rol');
       return;
@@ -339,7 +339,7 @@ export class AdminUsers implements OnInit {
   }
 
   /** Aplica en la lista lo que devuelve el servidor, o muestra por qué lo rechazó */
-  private guardarCambio(peticion: Observable<Usuario>, mensaje: string): void {
+  private guardarCambio(peticion: Observable<User>, mensaje: string): void {
     this.processing = true;
     peticion.subscribe({
       next: (usuario) => {
@@ -354,12 +354,12 @@ export class AdminUsers implements OnInit {
     });
   }
 
-  private reemplazarUsuario(usuario: Usuario): void {
+  private reemplazarUsuario(usuario: User): void {
     this.allUsers = this.allUsers.map((u) => (u.id === usuario.id ? usuario : u));
     this.applyFilters();
   }
 
-  toggleUserStatus(user: Usuario): void {
+  toggleUserStatus(user: User): void {
     if (user.id === this.currentUserId) {
       this.toastService.showWarning('No puedes desactivar tu propia cuenta');
       return;
@@ -385,7 +385,7 @@ export class AdminUsers implements OnInit {
     }
   }
 
-  editUser(user: Usuario): void {
+  editUser(user: User): void {
     this.editingUser = user;
     this.editForm = { nombre: user.nombre, email: user.email, role: user.role };
     this.editError = '';
@@ -416,7 +416,7 @@ export class AdminUsers implements OnInit {
     return modal && (window as any).bootstrap?.Modal.getOrCreateInstance(modal);
   }
 
-  viewUserDetails(user: Usuario): void {
+  viewUserDetails(user: User): void {
     this.selectedUserDetails = user;
 
     //  Refrescar estadísticas del usuario seleccionado
@@ -498,7 +498,7 @@ export class AdminUsers implements OnInit {
   }
 
   // Uno detrás de otro. Si alguno falla, los demás siguen y se muestra el motivo
-  private cambiarVarios(peticiones: Observable<Usuario>[], resultado: string): void {
+  private cambiarVarios(peticiones: Observable<User>[], resultado: string): void {
     this.processing = true;
     let cambiados = 0;
     const motivos = new Set<string>();
@@ -531,7 +531,7 @@ export class AdminUsers implements OnInit {
   /**
    * Ver historial detallado de un usuario específico
    */
-  viewUserHistory(user: Usuario): void {
+  viewUserHistory(user: User): void {
     this.userService.getUserHistoryById(user.id, { limit: 50 }).subscribe({
       next: (historial) => {
         // Mostrar historial en alert
@@ -547,7 +547,7 @@ export class AdminUsers implements OnInit {
   /**
    * Mostrar historial en un alert (puedes mejorarlo con modal después)
    */
-  private showUserHistoryAlert(user: Usuario, historial: any[]): void {
+  private showUserHistoryAlert(user: User, historial: any[]): void {
     if (historial.length === 0) {
       alert(`📋 ${user.nombre} no tiene historial de actividad.`);
       return;
@@ -840,7 +840,7 @@ export class AdminUsers implements OnInit {
     return diffDays;
   }
 
-  trackUser(index: number, user: Usuario): number {
+  trackUser(index: number, user: User): number {
     return user.id;
   }
 

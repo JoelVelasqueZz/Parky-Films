@@ -8,7 +8,7 @@ import { Toaster } from '../../shared/toast/toaster';
 import { apiError, errorMessage } from '../../core/http/api-error';
 
 /** Motivo que dio el servidor al rechazar una petición */
-export function motivoDelRechazo(error: any, porDefecto: string): string {
+export function rejectionReason(error: any, porDefecto: string): string {
   return apiError(error).fields?.[0]?.message || errorMessage(error, porDefecto);
 }
 
@@ -27,13 +27,13 @@ export class AuthSession {
   private readonly API_URL = environment.apiUrl;
 
   public isAuthenticated = false;
-  private currentUser: Usuario | null = null;
+  private currentUser: User | null = null;
   private authToken: string | null = null;
 
   private authStatusSubject = new BehaviorSubject<boolean>(false);
   public authStatus$ = this.authStatusSubject.asObservable();
 
-  private currentUserSubject = new BehaviorSubject<Usuario | null>(null);
+  private currentUserSubject = new BehaviorSubject<User | null>(null);
 
   constructor() {
     this.loadAuthFromStorage();
@@ -45,7 +45,7 @@ export class AuthSession {
 
   // ==================== ENTRAR Y SALIR ====================
 
-  register(registroData: RegistroUsuario): Observable<AuthResponse> {
+  register(registroData: RegisterData): Observable<AuthResponse> {
     const { nombre, email, password, confirmarPassword } = registroData;
     return this.entrar(
       'register',
@@ -68,7 +68,7 @@ export class AuthSession {
       }),
       catchError((error) => {
         console.error('Error de acceso:', error);
-        return of({ success: false, message: motivoDelRechazo(error, porDefecto) });
+        return of({ success: false, message: rejectionReason(error, porDefecto) });
       })
     );
   }
@@ -94,7 +94,7 @@ export class AuthSession {
       }),
       catchError((error) =>
         throwError(
-          () => new Error(motivoDelRechazo(error, 'No se pudo completar el acceso con Google. Inténtalo de nuevo.'))
+          () => new Error(rejectionReason(error, 'No se pudo completar el acceso con Google. Inténtalo de nuevo.'))
         )
       )
     );
@@ -115,7 +115,7 @@ export class AuthSession {
     const cuerpo = { currentPassword, newPassword, confirmNewPassword };
     return this.http.put<any>(`${this.API_URL}/auth/change-password`, cuerpo).pipe(
       map(() => 'Contraseña actualizada. Cerramos tus otras sesiones.'),
-      catchError((error) => throwError(() => new Error(motivoDelRechazo(error, 'No se pudo cambiar la contraseña'))))
+      catchError((error) => throwError(() => new Error(rejectionReason(error, 'No se pudo cambiar la contraseña'))))
     );
   }
 
@@ -137,7 +137,7 @@ export class AuthSession {
   }
 
   /** Vuelve a consultar los datos después de cambiarlos en el perfil */
-  actualizarUsuario(usuario: Partial<Usuario>): void {
+  actualizarUsuario(usuario: Partial<User>): void {
     if (this.authToken && this.currentUser) {
       this.guardarSesion(this.authToken, { ...this.currentUser, ...usuario });
     }
@@ -149,7 +149,7 @@ export class AuthSession {
    */
   sesionTerminada(error: HttpErrorResponse): void {
     this.clearAuthData();
-    this.toastService.showWarning(motivoDelRechazo(error, 'Tu sesión terminó. Vuelve a iniciar sesión.'));
+    this.toastService.showWarning(rejectionReason(error, 'Tu sesión terminó. Vuelve a iniciar sesión.'));
 
     const alAbrir = error.url?.endsWith('/auth/verify');
     if (!alAbrir || this.exigeSesion(this.router.routerState.snapshot.root)) {
@@ -198,7 +198,7 @@ export class AuthSession {
     return this.isLoggedIn() && this.currentUser?.role === 'admin';
   }
 
-  getCurrentUser(): Usuario | null {
+  getCurrentUser(): User | null {
     return this.currentUser;
   }
 
@@ -227,7 +227,7 @@ export class AuthSession {
     this.updateAuthState();
   }
 
-  private convertApiUser(apiUser: any): Usuario {
+  private convertApiUser(apiUser: any): User {
     return {
       id: apiUser.id,
       nombre: apiUser.nombre,
@@ -275,7 +275,7 @@ export class AuthSession {
 
 // ==================== INTERFACES ====================
 
-export interface Usuario {
+export interface User {
   id: number;
   nombre: string;
   email: string;
@@ -287,7 +287,7 @@ export interface Usuario {
   tienePassword?: boolean;
 }
 
-export interface RegistroUsuario {
+export interface RegisterData {
   nombre: string;
   email: string;
   password: string;
@@ -297,5 +297,5 @@ export interface RegistroUsuario {
 export interface AuthResponse {
   success: boolean;
   message: string;
-  user?: Usuario;
+  user?: User;
 }

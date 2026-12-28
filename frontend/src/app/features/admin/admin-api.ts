@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { map, catchError, tap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
-import { MovieApi, Pelicula } from '../movies/movie-api';
+import { MovieApi, Movie } from '../movies/movie-api';
 import { environment } from '../../../environments/environment';
 
 // Interfaces (mantener todas las existentes)
@@ -12,10 +12,10 @@ export interface AdminStats {
   totalVentas: number;
   ingresosMes: number;
   usuariosActivos: number;
-  peliculasPopulares: PeliculaPopular[];
-  ventasRecientes: VentaReciente[];
-  generosMasPopulares: GeneroStats[];
-  actividadReciente: ActividadReciente[];
+  peliculasPopulares: PopularMovie[];
+  ventasRecientes: RecentSale[];
+  generosMasPopulares: GenreStats[];
+  actividadReciente: RecentActivity[];
   ratingPromedio?: number;
   totalGeneros?: number;
   ordenesCompletadas?: number;
@@ -26,14 +26,14 @@ export interface AdminStats {
   totalFavoritas?: number;
 }
 
-export interface PeliculaPopular {
+export interface PopularMovie {
   titulo: string;
   vistas: number;
   rating: number;
   genero: string;
 }
 
-export interface VentaReciente {
+export interface RecentSale {
   id: string;
   usuario: string;
   pelicula: string;
@@ -43,13 +43,13 @@ export interface VentaReciente {
   entradas: number;
 }
 
-export interface GeneroStats {
+export interface GenreStats {
   genero: string;
   cantidad: number;
   porcentaje: number;
 }
 
-export interface ActividadReciente {
+export interface RecentActivity {
   tipo: 'registro' | 'compra' | 'pelicula_agregada' | 'orden' | 'usuario' | 'favorita';
   descripcion: string;
   fecha: string;
@@ -67,13 +67,13 @@ export interface BarStats {
   precioMinimo: number;
   precioMaximo: number;
   ahorroTotalCombos: number;
-  productosPorCategoria: CategoriaBarStats[];
-  productosPopularesBar: ProductoPopularBar[];
-  ventasSimuladasBar?: VentaBarSimulada[];
-  tendenciasBar?: TendenciasBar;
+  productosPorCategoria: BarCategoryStats[];
+  productosPopularesBar: PopularBarProduct[];
+  ventasSimuladasBar?: SimulatedBarSale[];
+  tendenciasBar?: BarTrends;
 }
 
-export interface CategoriaBarStats {
+export interface BarCategoryStats {
   categoria: string;
   cantidad: number;
   disponibles: number;
@@ -84,7 +84,7 @@ export interface CategoriaBarStats {
   porcentaje: number;
 }
 
-export interface ProductoPopularBar {
+export interface PopularBarProduct {
   nombre: string;
   categoria: string;
   precio: number;
@@ -94,7 +94,7 @@ export interface ProductoPopularBar {
   ingresoSimulado: number;
 }
 
-export interface VentaBarSimulada {
+export interface SimulatedBarSale {
   id: string;
   producto: string;
   categoria: string;
@@ -107,7 +107,7 @@ export interface VentaBarSimulada {
   metodoPago: string;
 }
 
-export interface TendenciasBar {
+export interface BarTrends {
   ventasUltimos7Dias: number;
   ingresoUltimos7Dias: number;
   ventasUltimos30Dias: number;
@@ -238,11 +238,11 @@ export class AdminApi {
 
   // ==================== RESTO DE MÉTODOS ORIGINALES ====================
 
-  getAllPeliculas(): Observable<Pelicula[]> {
+  getAllPeliculas(): Observable<Movie[]> {
     return this.movieService.getPeliculas();
   }
 
-  createPelicula(peliculaData: Omit<Pelicula, 'idx' | 'id'>): Observable<boolean> {
+  createPelicula(peliculaData: Omit<Movie, 'idx' | 'id'>): Observable<boolean> {
     return this.movieService.addPelicula(peliculaData).pipe(
       tap((success) => {
         if (success) {
@@ -252,7 +252,7 @@ export class AdminApi {
     );
   }
 
-  updatePelicula(peliculaId: number, peliculaData: Partial<Pelicula>): Observable<boolean> {
+  updatePelicula(peliculaId: number, peliculaData: Partial<Movie>): Observable<boolean> {
     return this.movieService.updatePelicula(peliculaId, peliculaData).pipe(
       tap((success) => {
         if (success) {
@@ -272,7 +272,7 @@ export class AdminApi {
     );
   }
 
-  validatePeliculaData(pelicula: Partial<Pelicula>): { valid: boolean; errors: string[] } {
+  validatePeliculaData(pelicula: Partial<Movie>): { valid: boolean; errors: string[] } {
     return this.movieService.validatePeliculaData(pelicula);
   }
 

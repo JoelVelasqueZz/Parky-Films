@@ -1,8 +1,8 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { MovieApi, ProximoEstreno } from '../movie-api';
+import { MovieApi, ComingSoonMovie } from '../movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
-import { diasHasta, soloDia } from '../../../shared/dates';
+import { daysUntil, dateOnly } from '../../../shared/dates';
 import { PosterTint } from '../../../shared/poster-tint';
 import { PosterTransition, ImageFallback } from '../../../shared/poster';
 
@@ -18,9 +18,9 @@ export class ComingSoon implements OnInit {
   private router = inject(Router);
   authService = inject(AuthSession);
 
-  estrenos: ProximoEstreno[] = [];
-  proximo: ProximoEstreno | null = null;
-  estrenosPorMes: Record<string, ProximoEstreno[]> = {};
+  estrenos: ComingSoonMovie[] = [];
+  proximo: ComingSoonMovie | null = null;
+  estrenosPorMes: Record<string, ComingSoonMovie[]> = {};
   mesesOrdenados: string[] = [];
 
   ngOnInit(): void {
@@ -53,7 +53,7 @@ export class ComingSoon implements OnInit {
     this.estrenos
       .filter((e) => e !== this.proximo)
       .forEach((estreno) => {
-        const mes = soloDia(estreno.fechaEstreno).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+        const mes = dateOnly(estreno.fechaEstreno).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
         const mesCapitalizado = mes.charAt(0).toUpperCase() + mes.slice(1);
 
         if (!this.estrenosPorMes[mesCapitalizado]) {
@@ -65,8 +65,8 @@ export class ComingSoon implements OnInit {
 
     // Ordenar los meses cronológicamente
     this.mesesOrdenados = Object.keys(this.estrenosPorMes).sort((a, b) => {
-      const fechaA = soloDia(this.estrenosPorMes[a][0].fechaEstreno);
-      const fechaB = soloDia(this.estrenosPorMes[b][0].fechaEstreno);
+      const fechaA = dateOnly(this.estrenosPorMes[a][0].fechaEstreno);
+      const fechaB = dateOnly(this.estrenosPorMes[b][0].fechaEstreno);
       return fechaA.getTime() - fechaB.getTime();
     });
   }
@@ -77,14 +77,14 @@ export class ComingSoon implements OnInit {
     }
     this.router.navigate(['/admin/coming-soon']);
   }
-  verDetalles(estreno: ProximoEstreno): void {
+  verDetalles(estreno: ComingSoonMovie): void {
     // Navegar usando id o idx para compatibilidad
     const estrenoId = estreno.id || estreno.idx;
     this.router.navigate(['/coming-soon', estrenoId]);
   }
 
   formatearFecha(fecha: string): string {
-    return soloDia(fecha).toLocaleDateString('es-ES', {
+    return dateOnly(fecha).toLocaleDateString('es-ES', {
       weekday: 'long',
       day: 'numeric',
       month: 'long'
@@ -92,11 +92,11 @@ export class ComingSoon implements OnInit {
   }
 
   diaDelMes(fecha: string): number {
-    return soloDia(fecha).getDate();
+    return dateOnly(fecha).getDate();
   }
 
   diaSemana(fecha: string): string {
-    return soloDia(fecha).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+    return dateOnly(fecha).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
   }
 
   /** «Enero 2027» en dos partes: el año solo se repite cuando cambia. */
@@ -111,6 +111,6 @@ export class ComingSoon implements OnInit {
   }
 
   getDiasRestantes(fecha: string): number {
-    return diasHasta(fecha);
+    return daysUntil(fecha);
   }
 }

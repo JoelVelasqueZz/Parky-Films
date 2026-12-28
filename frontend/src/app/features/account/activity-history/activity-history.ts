@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthSession, Usuario } from '../../../core/auth/auth-session';
-import { UserApi, HistorialItem, HistoryOptions } from '../user-api';
+import { AuthSession, User } from '../../../core/auth/auth-session';
+import { UserApi, HistoryItem, HistoryOptions } from '../user-api';
 import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
@@ -17,8 +17,8 @@ export class ActivityHistory implements OnInit {
   private router = inject(Router);
   private toastService = inject(Toaster);
 
-  currentUser: Usuario | null = null;
-  historial: HistorialItem[] = [];
+  currentUser: User | null = null;
+  historial: HistoryItem[] = [];
   loading = true;
   filtroTipo = 'todas';
   filtroFecha = 'todas';
@@ -107,12 +107,12 @@ export class ActivityHistory implements OnInit {
   /**
    *   Usar filtros con recarga desde API
    */
-  get historialFiltrado(): HistorialItem[] {
+  get historialFiltrado(): HistoryItem[] {
     // Ya no necesitamos filtrar aquí porque la API hace el filtrado
     return this.historial;
   }
 
-  get historialPaginado(): HistorialItem[] {
+  get historialPaginado(): HistoryItem[] {
     // La paginación ya viene desde la API
     return this.historial;
   }

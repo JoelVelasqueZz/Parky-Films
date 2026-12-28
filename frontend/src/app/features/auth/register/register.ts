@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { AuthSession, RegistroUsuario } from '../../../core/auth/auth-session';
+import { AuthSession, RegisterData } from '../../../core/auth/auth-session';
 import { Router, RouterLink } from '@angular/router';
 import { Toaster } from '../../../shared/toast/toaster';
 import { PasswordResetApi } from '../password-reset-api';
@@ -18,7 +18,7 @@ export class Register {
   private toastService = inject(Toaster);
   private passwordResetService = inject(PasswordResetApi);
 
-  registerData: RegistroUsuario = {
+  registerData: RegisterData = {
     nombre: '',
     email: '',
     password: '',

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../core/http/api-response';
 
 export interface Comment {
   id: number;
@@ -65,11 +66,6 @@ export interface UpdateCommentData {
   titulo?: string;
   contenido?: string;
   puntuacion?: number;
-}
-
-export interface ApiResponse<T> {
-  data: T;
-  pagination?: { page: number; limit: number; total: number; totalPages?: number };
 }
 
 @Injectable({

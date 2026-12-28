@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthSession, Usuario } from '../../../core/auth/auth-session';
+import { AuthSession, User } from '../../../core/auth/auth-session';
 import { UserApi, UpdateProfileData, UserStats } from '../user-api';
 import { PointsApi, PointsStats } from '../../rewards/points-api';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -26,7 +26,7 @@ export class Profile implements OnInit {
   private tarifasService = inject(Pricing);
   private passwordResetService = inject(PasswordResetApi);
 
-  currentUser: Usuario | null = null;
+  currentUser: User | null = null;
   userStats: UserStats | null = null;
   pointsStats: PointsStats | null = null;
   editMode = false;

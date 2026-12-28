@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { soloDia } from '../../shared/dates';
+import { dateOnly } from '../../shared/dates';
 
 @Injectable({
   providedIn: 'root'
@@ -38,21 +38,21 @@ export class ShowtimeApi {
   /**
    *   Obtener todas las funciones
    */
-  getAllFunctions(): Observable<FuncionCine[]> {
+  getAllFunctions(): Observable<Showtime[]> {
     return this.getList(`${this.API_URL}/functions`);
   }
 
   /**
    *   Obtener funciones por película
    */
-  getFunctionsByMovie(peliculaId: number): Observable<FuncionCine[]> {
+  getFunctionsByMovie(peliculaId: number): Observable<Showtime[]> {
     return this.getList(`${this.API_URL}/functions/movie/${peliculaId}`);
   }
 
   /**
    *   Obtener función por ID
    */
-  getFunctionById(funcionId: string): Observable<FuncionCine | null> {
+  getFunctionById(funcionId: string): Observable<Showtime | null> {
     return this.http.get<{ data: any }>(`${this.API_URL}/functions/${funcionId}`).pipe(
       map(({ data }) => this.convertApiToLocal(data)),
       catchError((error) => {
@@ -128,7 +128,7 @@ export class ShowtimeApi {
     );
   }
 
-  private getList(url: string): Observable<FuncionCine[]> {
+  private getList(url: string): Observable<Showtime[]> {
     return this.http.get<{ data: any[] }>(url).pipe(
       map(({ data }) => data.map((func) => this.convertApiToLocal(func))),
       catchError((error) => {
@@ -141,7 +141,7 @@ export class ShowtimeApi {
   /**
    * Agrupa los datos de la película que la API entrega junto a la función
    */
-  private convertApiToLocal(apiFunc: any): FuncionCine {
+  private convertApiToLocal(apiFunc: any): Showtime {
     const {
       peliculaTitulo,
       peliculaPoster,
@@ -174,7 +174,7 @@ export class ShowtimeApi {
   /**
    * Verificar si una función es pasada
    */
-  isPastFunction(funcion: FuncionCine): boolean {
+  isPastFunction(funcion: Showtime): boolean {
     const funcionDateTime = new Date(`${funcion.fecha}T${funcion.hora}`);
     return funcionDateTime < new Date();
   }
@@ -190,7 +190,7 @@ export class ShowtimeApi {
    * Formatear fecha para mostrar
    */
   formatDateForDisplay(fecha: string): string {
-    return soloDia(fecha).toLocaleDateString('es-EC', {
+    return dateOnly(fecha).toLocaleDateString('es-EC', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -201,7 +201,7 @@ export class ShowtimeApi {
 
 // ==================== INTERFACES ====================
 
-export interface FuncionCine {
+export interface Showtime {
   id: string;
   peliculaId: number;
   fecha: string; // YYYY-MM-DD

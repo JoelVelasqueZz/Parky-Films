@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
-import { Pelicula, MovieApi } from '../movie-api';
+import { Movie, MovieApi } from '../movie-api';
 import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { DecimalPipe } from '@angular/common';
 
@@ -17,7 +17,7 @@ export class Search implements OnInit {
   private router = inject(Router);
   private movieService = inject(MovieApi);
 
-  peliculas: Pelicula[] = [];
+  peliculas: Movie[] = [];
   termino = '';
 
   // Propiedades para estado
@@ -78,7 +78,7 @@ export class Search implements OnInit {
   /**
    * Ver película usando el ID correcto
    */
-  verPelicula(pelicula: Pelicula) {
+  verPelicula(pelicula: Movie) {
     // Usar el ID de la base de datos si existe, sino usar idx
     const movieId = pelicula.id || pelicula.idx;
     this.router.navigate(['/movie', movieId]);

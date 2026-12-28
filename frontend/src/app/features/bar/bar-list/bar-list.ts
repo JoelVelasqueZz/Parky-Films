@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ProductoBar, BarApi } from '../bar-api';
+import { BarProduct, BarApi } from '../bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore } from '../../booking/cart-store';
@@ -10,10 +10,10 @@ import { ImageFallback } from '../../../shared/poster';
 import { FlyToCart, Hop } from '../../../shared/motion';
 import { CurrencyPipe } from '@angular/common';
 
-interface GrupoBar {
+interface BarGroup {
   titulo: string;
   combos: boolean;
-  productos: ProductoBar[];
+  productos: BarProduct[];
 }
 
 /** Orden de la carta cuando no hay filtros. Una categoría nueva sale al final con su propio nombre. */
@@ -39,10 +39,10 @@ export class BarList implements OnInit, OnDestroy {
   private toastService = inject(Toaster);
   cartService = inject(CartStore);
 
-  productos: ProductoBar[] = [];
-  productosOriginales: ProductoBar[] = [];
-  productosFiltrados: ProductoBar[] = [];
-  grupos: GrupoBar[] = [];
+  productos: BarProduct[] = [];
+  productosOriginales: BarProduct[] = [];
+  productosFiltrados: BarProduct[] = [];
+  grupos: BarGroup[] = [];
   filtroActivo = 'ninguno';
 
   categoriaSeleccionada = 'Todas';
@@ -123,7 +123,7 @@ export class BarList implements OnInit, OnDestroy {
    * Aplicar todos los filtros combinados
    */
   private aplicarFiltrosCombinados(): void {
-    let productosBase: ProductoBar[];
+    let productosBase: BarProduct[];
 
     // Filtro base por categoría
     if (this.categoriaSeleccionada === 'Todas') {
@@ -177,7 +177,7 @@ export class BarList implements OnInit, OnDestroy {
       this.grupos = lista.length ? [{ titulo: '', combos: lista.every((p) => p.esCombo), productos: lista }] : [];
       return;
     }
-    const secciones = new Map<string, ProductoBar[]>(SECCIONES.map(([titulo]) => [titulo, []]));
+    const secciones = new Map<string, BarProduct[]>(SECCIONES.map(([titulo]) => [titulo, []]));
     for (const p of this.productos) {
       const categoria = (p.categoria || 'otros').toLowerCase();
       const titulo =
@@ -191,7 +191,7 @@ export class BarList implements OnInit, OnDestroy {
   }
 
   /** «4 tamaños» o «3 extras», para saber qué se puede elegir antes de entrar. */
-  resumenOpciones(p: ProductoBar): string {
+  resumenOpciones(p: BarProduct): string {
     const cuenta = (n: number | undefined, uno: string, varios: string) => (n ? `${n} ${n === 1 ? uno : varios}` : '');
     return [cuenta(p.tamanos?.length, 'tamaño', 'tamaños'), cuenta(p.extras?.length, 'extra', 'extras')]
       .filter(Boolean)
@@ -257,7 +257,7 @@ export class BarList implements OnInit, OnDestroy {
   /**
    * Agregar producto básico al carrito (sin opciones)
    */
-  agregarAlCarrito(producto: ProductoBar, event: Event): void {
+  agregarAlCarrito(producto: BarProduct, event: Event): void {
     event.stopPropagation(); // Evitar navegación
 
     if (!producto.disponible) {
@@ -311,49 +311,49 @@ export class BarList implements OnInit, OnDestroy {
   /**
    * Verificar si es un combo
    */
-  esCombo(producto: ProductoBar): boolean {
+  esCombo(producto: BarProduct): boolean {
     return producto.esCombo;
   }
 
   /**
    * Calcular precio con descuento
    */
-  getPrecioConDescuento(producto: ProductoBar): number {
+  getPrecioConDescuento(producto: BarProduct): number {
     return this.barService.calcularPrecioConDescuento(producto);
   }
 
   /**
    * Obtener precio original (sin descuento)
    */
-  getPrecioOriginal(producto: ProductoBar): number {
+  getPrecioOriginal(producto: BarProduct): number {
     return producto.precio;
   }
 
   /**
    * Verificar si el producto tiene descuento
    */
-  tieneDescuento(producto: ProductoBar): boolean {
+  tieneDescuento(producto: BarProduct): boolean {
     return producto.esCombo && !!producto.descuento;
   }
 
   /**
    * Verificar si el producto tiene opciones
    */
-  tieneOpciones(producto: ProductoBar): boolean {
+  tieneOpciones(producto: BarProduct): boolean {
     return this.barService.tieneOpciones(producto);
   }
 
   /**
    * Verificar si está en el carrito
    */
-  estaEnCarrito(producto: ProductoBar): boolean {
+  estaEnCarrito(producto: BarProduct): boolean {
     return this.cartService.isInCart('bar', producto.id);
   }
 
   /**
    * Obtener cantidad en carrito
    */
-  getCantidadEnCarrito(producto: ProductoBar): number {
+  getCantidadEnCarrito(producto: BarProduct): number {
     return this.cartService.getItemQuantity('bar', producto.id);
   }
 

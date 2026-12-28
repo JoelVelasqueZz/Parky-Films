@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { AuthSession } from '../../core/auth/auth-session';
 import { environment } from '../../../environments/environment';
 import { errorMessage } from '../../core/http/api-error';
+import { ApiResponse } from '../../core/http/api-response';
 
 // ==================== INTERFACES ====================
 export interface Reward {
@@ -40,10 +41,6 @@ export interface RedemptionCode {
   fechaVencimiento: string;
   usado: boolean;
   fechaUso?: string;
-}
-
-export interface ApiResponse<T> {
-  data: T;
 }
 
 @Injectable({

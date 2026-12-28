@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { Pelicula, FuncionCine } from '../movies/movie-api';
-import { ProductoBar, TamañoProducto, ExtraProducto } from '../bar/bar-api';
+import { Movie } from '../movies/movie-api';
+import { Showtime } from './showtime-api';
+import { BarProduct, ProductSize, ProductExtra } from '../bar/bar-api';
 
 @Injectable({
   providedIn: 'root'
@@ -52,8 +53,8 @@ export class CartStore {
 
   //  AGREGAR PELÍCULA CON PRECIOS VIP
   private addMovieToCartValidated(
-    pelicula: Pelicula,
-    funcion: FuncionCine,
+    pelicula: Movie,
+    funcion: Showtime,
     cantidad = 1,
     asientosSeleccionados?: string[],
     asientosInfo?: any[],
@@ -239,7 +240,7 @@ export class CartStore {
 
   // ==================== MÉTODOS AUXILIARES ====================
 
-  private generateBarItemKey(producto: ProductoBar, opciones: any): string {
+  private generateBarItemKey(producto: BarProduct, opciones: any): string {
     let key = `bar_${producto.id}`;
 
     if (opciones.tamano) {
@@ -248,7 +249,7 @@ export class CartStore {
 
     if (opciones.extras && opciones.extras.length > 0) {
       const extrasKey = opciones.extras
-        .map((extra: ExtraProducto) => extra.nombre)
+        .map((extra: ProductExtra) => extra.nombre)
         .sort()
         .join('_');
       key += `_extras_${extrasKey}`;
@@ -257,7 +258,7 @@ export class CartStore {
     return key;
   }
 
-  private generateBarItemName(producto: ProductoBar, opciones: any): string {
+  private generateBarItemName(producto: BarProduct, opciones: any): string {
     let nombre = producto.nombre;
 
     if (opciones.tamano) {
@@ -265,7 +266,7 @@ export class CartStore {
     }
 
     if (opciones.extras && opciones.extras.length > 0) {
-      const extras = opciones.extras.map((extra: ExtraProducto) => extra.nombre).join(', ');
+      const extras = opciones.extras.map((extra: ProductExtra) => extra.nombre).join(', ');
       nombre += ` + ${extras}`;
     }
 
@@ -317,16 +318,16 @@ export interface CartItem {
   tipo: 'pelicula' | 'bar';
 
   // Para películas
-  pelicula?: Pelicula;
-  funcion?: FuncionCine;
+  pelicula?: Movie;
+  funcion?: Showtime;
   asientosSeleccionados?: string[];
   asientosInfo?: any[]; //  INFORMACIÓN DETALLADA DE ASIENTOS
 
   // Para productos del bar
-  barProduct?: ProductoBar;
+  barProduct?: BarProduct;
   barOptions?: {
-    tamano?: TamañoProducto;
-    extras?: ExtraProducto[];
+    tamano?: ProductSize;
+    extras?: ProductExtra[];
     notas?: string;
   };
   itemKey?: string;

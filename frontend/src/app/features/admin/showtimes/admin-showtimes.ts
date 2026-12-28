@@ -1,9 +1,9 @@
 import { Pricing } from '../../booking/pricing';
 import { Component, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ShowtimeApi, FuncionCine, CreateFunctionData } from '../../booking/showtime-api';
-import { MovieApi, Pelicula } from '../../movies/movie-api';
-import { AuthSession, motivoDelRechazo } from '../../../core/auth/auth-session';
+import { ShowtimeApi, Showtime, CreateFunctionData } from '../../booking/showtime-api';
+import { MovieApi, Movie } from '../../movies/movie-api';
+import { AuthSession, rejectionReason } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
@@ -28,16 +28,16 @@ export class AdminShowtimes implements OnInit {
   functionForm!: FormGroup;
 
   // Datos
-  peliculas: Pelicula[] = [];
-  funciones: FuncionCine[] = [];
-  funcionesFiltradas: FuncionCine[] = [];
+  peliculas: Movie[] = [];
+  funciones: Showtime[] = [];
+  funcionesFiltradas: Showtime[] = [];
 
   // Estados
   loading = false;
   submitting = false;
   showForm = false;
   editMode = false;
-  funcionEditando: FuncionCine | null = null;
+  funcionEditando: Showtime | null = null;
 
   // Filtros
   filtroFecha = '';
@@ -147,7 +147,7 @@ export class AdminShowtimes implements OnInit {
     }
   }
 
-  editFunction(funcion: FuncionCine): void {
+  editFunction(funcion: Showtime): void {
     this.editMode = true;
     this.funcionEditando = funcion;
     this.showForm = true;
@@ -209,7 +209,7 @@ export class AdminShowtimes implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          this.toastService.showError(motivoDelRechazo(error, 'Error al actualizar la función'));
+          this.toastService.showError(rejectionReason(error, 'Error al actualizar la función'));
         }
       });
     } else {
@@ -228,13 +228,13 @@ export class AdminShowtimes implements OnInit {
         },
         error: (error) => {
           this.submitting = false;
-          this.toastService.showError(motivoDelRechazo(error, 'Error al crear la función'));
+          this.toastService.showError(rejectionReason(error, 'Error al crear la función'));
         }
       });
     }
   }
 
-  deleteFunction(funcion: FuncionCine): void {
+  deleteFunction(funcion: Showtime): void {
     const confirmMsg =
       `¿Estás seguro de eliminar la función de ${funcion.pelicula?.titulo || 'esta película'} ` +
       `el ${this.formatDate(funcion.fecha)} a las ${funcion.hora} en ${funcion.sala}?`;
@@ -275,7 +275,7 @@ export class AdminShowtimes implements OnInit {
 
     // Primero las que vienen, de la más cercana a la más lejana; después las finalizadas, la más reciente arriba
     const ahora = Date.now();
-    const inicio = (f: FuncionCine) => new Date(`${f.fecha}T${f.hora}`).getTime();
+    const inicio = (f: Showtime) => new Date(`${f.fecha}T${f.hora}`).getTime();
     filtradas.sort((a, b) => {
       const ta = inicio(a),
         tb = inicio(b);
@@ -329,7 +329,7 @@ export class AdminShowtimes implements OnInit {
     return this.functionService.formatPrice(precio);
   }
 
-  isPastFunction(funcion: FuncionCine): boolean {
+  isPastFunction(funcion: Showtime): boolean {
     return this.functionService.isPastFunction(funcion);
   }
 
@@ -357,7 +357,7 @@ export class AdminShowtimes implements OnInit {
     return Math.round(total / this.funcionesFiltradas.length);
   }
 
-  trackFunction(index: number, funcion: FuncionCine): string {
+  trackFunction(index: number, funcion: Showtime): string {
     return funcion.id;
   }
 }

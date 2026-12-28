@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Pelicula, MovieApi } from '../../../features/movies/movie-api';
+import { Movie, MovieApi } from '../../../features/movies/movie-api';
 import { AuthSession } from '../../auth/auth-session';
 import { CartStore } from '../../../features/booking/cart-store';
 import { PointsApi } from '../../../features/rewards/points-api';
@@ -24,7 +24,7 @@ export class Navbar implements OnInit, OnDestroy {
   private pointsService = inject(PointsApi);
   tarifasService = inject(Pricing);
 
-  sugerencias: Pelicula[] = [];
+  sugerencias: Movie[] = [];
   mostrarSugerencias = false;
   sugerenciaSeleccionada = -1;
   terminoBusqueda = '';
@@ -97,7 +97,7 @@ export class Navbar implements OnInit, OnDestroy {
 
     if (this.terminoBusqueda.trim().length >= 2) {
       this.movieService.buscarPeliculas(this.terminoBusqueda).subscribe({
-        next: (peliculas: Pelicula[]) => {
+        next: (peliculas: Movie[]) => {
           this.sugerencias = peliculas.slice(0, 5);
           this.mostrarSugerencias = this.sugerencias.length > 0;
           this.sugerenciaSeleccionada = -1;
@@ -111,7 +111,7 @@ export class Navbar implements OnInit, OnDestroy {
     }
   }
 
-  seleccionarSugerencia(pelicula: Pelicula) {
+  seleccionarSugerencia(pelicula: Movie) {
     this.cerrarSugerencias();
     const movieId = pelicula.id || pelicula.idx;
     this.router.navigate(['/movie', movieId]);

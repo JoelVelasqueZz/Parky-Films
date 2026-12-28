@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { ProductoBar, BarApi, ProductoCreateRequest } from '../../bar/bar-api';
+import { BarProduct, BarApi, BarProductRequest } from '../../bar/bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -30,8 +30,8 @@ export class AdminBar implements OnInit, OnDestroy {
   imageError = false;
 
   // ==================== DATOS PRINCIPALES ====================
-  productos: ProductoBar[] = [];
-  productosFiltrados: ProductoBar[] = [];
+  productos: BarProduct[] = [];
+  productosFiltrados: BarProduct[] = [];
 
   // ==================== ESTADOS DE VISTA ====================
   vistaActual: 'lista' | 'agregar' | 'editar' = 'lista';
@@ -39,7 +39,7 @@ export class AdminBar implements OnInit, OnDestroy {
   procesando = false;
 
   // ==================== FORMULARIO DE PRODUCTO ====================
-  productoForm: Partial<ProductoCreateRequest> = {};
+  productoForm: Partial<BarProductRequest> = {};
   productoEditandoId = -1;
   erroresValidacion: string[] = [];
 
@@ -163,7 +163,7 @@ export class AdminBar implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  mostrarFormularioEditar(producto: ProductoBar): void {
+  mostrarFormularioEditar(producto: BarProduct): void {
     this.prepararFormularioParaEdicion(producto);
     this.productoEditandoId = producto.id;
     this.vistaActual = 'editar';
@@ -173,7 +173,7 @@ export class AdminBar implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  private prepararFormularioParaEdicion(producto: ProductoBar): void {
+  private prepararFormularioParaEdicion(producto: BarProduct): void {
     this.productoForm = {
       nombre: producto.nombre,
       descripcion: producto.descripcion,
@@ -219,7 +219,7 @@ export class AdminBar implements OnInit, OnDestroy {
   }
 
   private validarFormulario(): { esValido: boolean; errores: string[] } {
-    const validacion = this.barService.validateProductoData(this.productoForm as ProductoBar);
+    const validacion = this.barService.validateProductoData(this.productoForm as BarProduct);
 
     if (!validacion.valid) {
       return { esValido: false, errores: validacion.errors };
@@ -233,7 +233,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.toastService.showError('Por favor corrige los errores en el formulario');
   }
 
-  private async crearProducto(productoParaEnviar: ProductoCreateRequest): Promise<void> {
+  private async crearProducto(productoParaEnviar: BarProductRequest): Promise<void> {
     const sub = this.barService.addProducto(productoParaEnviar).subscribe({
       next: (resultado) => this.manejarExitoCreacion(resultado),
       error: (error) => this.manejarErrorCreacion(error)
@@ -241,7 +241,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.subscriptions.add(sub);
   }
 
-  private async actualizarProducto(productoParaEnviar: ProductoCreateRequest): Promise<void> {
+  private async actualizarProducto(productoParaEnviar: BarProductRequest): Promise<void> {
     const sub = this.barService.updateProducto(this.productoEditandoId, productoParaEnviar).subscribe({
       next: (resultado) => this.manejarExitoActualizacion(resultado),
       error: (error) => this.manejarErrorActualizacion(error)
@@ -319,7 +319,7 @@ export class AdminBar implements OnInit, OnDestroy {
 
   // ==================== ELIMINACIÓN DE PRODUCTOS ====================
 
-  confirmarEliminarProducto(producto: ProductoBar): void {
+  confirmarEliminarProducto(producto: BarProduct): void {
     this.productoParaEliminar = producto.id;
     this.mostrarModalConfirmacion = true;
   }
@@ -372,7 +372,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.productoParaEliminar = -1;
   }
 
-  toggleDisponibilidad(producto: ProductoBar): void {
+  toggleDisponibilidad(producto: BarProduct): void {
     const exito = this.barService.toggleDisponibilidad(producto.id);
 
     if (exito) {
@@ -394,7 +394,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.calcularPaginacion();
   }
 
-  private cumpleFiltroTexto(producto: ProductoBar): boolean {
+  private cumpleFiltroTexto(producto: BarProduct): boolean {
     if (!this.terminoBusqueda.trim()) return true;
 
     const termino = this.terminoBusqueda.toLowerCase();
@@ -403,11 +403,11 @@ export class AdminBar implements OnInit, OnDestroy {
     );
   }
 
-  private cumpleFiltroCategoria(producto: ProductoBar): boolean {
+  private cumpleFiltroCategoria(producto: BarProduct): boolean {
     return !this.filtroCategoria || producto.categoria.toLowerCase() === this.filtroCategoria.toLowerCase();
   }
 
-  private cumpleFiltroDisponibilidad(producto: ProductoBar): boolean {
+  private cumpleFiltroDisponibilidad(producto: BarProduct): boolean {
     return this.filtroDisponibilidad === '' || producto.disponible === (this.filtroDisponibilidad === 'true');
   }
 
@@ -428,7 +428,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.paginaActual = Math.min(this.paginaActual, Math.max(1, this.totalPaginas));
   }
 
-  getProductosPaginaActual(): ProductoBar[] {
+  getProductosPaginaActual(): BarProduct[] {
     const inicio = (this.paginaActual - 1) * this.productosPorPagina;
     return this.productosFiltrados.slice(inicio, inicio + this.productosPorPagina);
   }
@@ -498,7 +498,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.imageLoaded = false;
   }
 
-  private limpiarFormularioParaEnvio(): ProductoCreateRequest {
+  private limpiarFormularioParaEnvio(): BarProductRequest {
     const form = this.productoForm;
 
     const resultado: any = {
@@ -653,7 +653,7 @@ export class AdminBar implements OnInit, OnDestroy {
     return `${precio.toFixed(2)}`;
   }
 
-  trackProductoFn(index: number, producto: ProductoBar): number {
+  trackProductoFn(index: number, producto: BarProduct): number {
     return producto.id;
   }
 

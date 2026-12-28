@@ -9,7 +9,7 @@ import jsPDF from 'jspdf';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
 
-export interface ConfiguracionSistema {
+export interface SystemSetting {
   id?: number;
   clave: string;
   valor: string;
@@ -18,7 +18,7 @@ export interface ConfiguracionSistema {
   fechaActualizacion?: string;
 }
 
-export interface AjusteMeta {
+export interface SettingMeta {
   grupo: 'puntos' | 'precios' | 'alertas';
   etiqueta: string;
   ayuda: string;
@@ -30,7 +30,7 @@ export interface AjusteMeta {
   critica?: boolean;
 }
 
-export const GRUPOS = [
+export const SETTING_GROUPS = [
   {
     id: 'precios',
     titulo: 'Precios e impuestos',
@@ -51,7 +51,7 @@ export const GRUPOS = [
   }
 ];
 
-export const META: Record<string, AjusteMeta> = {
+export const SETTING_META: Record<string, SettingMeta> = {
   precio_entrada_base: {
     grupo: 'precios',
     etiqueta: 'Precio base de una entrada',
@@ -161,7 +161,7 @@ export class AdminConfig implements OnInit {
   private http = inject(HttpClient);
 
   // Datos de configuración
-  configuraciones: ConfiguracionSistema[] = [];
+  configuraciones: SystemSetting[] = [];
 
   // Estados
   cargando = true;
@@ -173,7 +173,7 @@ export class AdminConfig implements OnInit {
   // Simulador de compra
   simSubtotal = 20;
 
-  readonly grupos = GRUPOS;
+  readonly grupos = SETTING_GROUPS;
 
   // Estadísticas
   estadisticas = {
@@ -182,7 +182,7 @@ export class AdminConfig implements OnInit {
     ultimaActualizacion: ''
   };
 
-  private aConfig(fila: any): ConfiguracionSistema {
+  private aConfig(fila: any): SystemSetting {
     return {
       id: fila.id,
       clave: fila.clave,
@@ -222,19 +222,19 @@ export class AdminConfig implements OnInit {
 
   // ==================== EDICIÓN ====================
 
-  meta(clave: string): AjusteMeta | undefined {
-    return META[clave];
+  meta(clave: string): SettingMeta | undefined {
+    return SETTING_META[clave];
   }
 
-  filasDeGrupo(grupo: string): ConfiguracionSistema[] {
-    return this.configuraciones.filter((c) => META[c.clave]?.grupo === grupo);
+  filasDeGrupo(grupo: string): SystemSetting[] {
+    return this.configuraciones.filter((c) => SETTING_META[c.clave]?.grupo === grupo);
   }
 
-  valorEditado(c: ConfiguracionSistema): string {
+  valorEditado(c: SystemSetting): string {
     return this.borrador[c.clave] ?? c.valor;
   }
 
-  modificada(c: ConfiguracionSistema): boolean {
+  modificada(c: SystemSetting): boolean {
     return this.borrador[c.clave] !== undefined && this.borrador[c.clave].trim() !== c.valor;
   }
 
@@ -242,20 +242,20 @@ export class AdminConfig implements OnInit {
     return this.configuraciones.filter((c) => this.modificada(c)).length;
   }
 
-  cambiar(c: ConfiguracionSistema, valor: string): void {
+  cambiar(c: SystemSetting, valor: string): void {
     this.borrador[c.clave] = valor;
   }
 
-  descartar(c: ConfiguracionSistema): void {
+  descartar(c: SystemSetting): void {
     delete this.borrador[c.clave];
   }
 
-  errorDe(c: ConfiguracionSistema): string {
+  errorDe(c: SystemSetting): string {
     if (!this.modificada(c)) return '';
     const v = this.borrador[c.clave].trim();
     const validacion = this.validarValor(v, c.tipo);
     if (!validacion.valido) return validacion.error || 'Valor inválido';
-    const m = META[c.clave];
+    const m = SETTING_META[c.clave];
     if (m && c.tipo === 'number') {
       const n = parseFloat(v);
       if (m.min !== undefined && n < m.min) return `El mínimo es ${m.min}`;
@@ -268,7 +268,7 @@ export class AdminConfig implements OnInit {
     return this.configuraciones.some((c) => this.modificada(c) && !!this.errorDe(c));
   }
 
-  guardar(c: ConfiguracionSistema): void {
+  guardar(c: SystemSetting): void {
     if (!this.modificada(c) || this.errorDe(c)) return;
     const valor = this.borrador[c.clave].trim();
     this.guardando[c.clave] = true;
@@ -279,7 +279,7 @@ export class AdminConfig implements OnInit {
         delete this.borrador[c.clave];
         this.guardando[c.clave] = false;
         this.calcularEstadisticas();
-        const etiqueta = META[c.clave]?.etiqueta || c.clave;
+        const etiqueta = SETTING_META[c.clave]?.etiqueta || c.clave;
         const extra = resp.data.asientosActualizados
           ? ` Se actualizaron ${resp.data.asientosActualizados} asientos VIP libres.`
           : '';
@@ -319,14 +319,14 @@ export class AdminConfig implements OnInit {
     }
   }
 
-  restablecer(c: ConfiguracionSistema): void {
-    const m = META[c.clave];
+  restablecer(c: SystemSetting): void {
+    const m = SETTING_META[c.clave];
     if (!m || m.defecto === undefined) return;
     this.borrador[c.clave] = m.defecto;
   }
 
-  esDistintoDelDefecto(c: ConfiguracionSistema): boolean {
-    const m = META[c.clave];
+  esDistintoDelDefecto(c: SystemSetting): boolean {
+    const m = SETTING_META[c.clave];
     return !!m && m.defecto !== undefined && Number(this.valorEditado(c)) !== Number(m.defecto);
   }
 
@@ -356,7 +356,7 @@ export class AdminConfig implements OnInit {
 
   // ==================== COMPATIBILIDAD CON LA EXPORTACIÓN ====================
 
-  get configuracionesFiltradas(): ConfiguracionSistema[] {
+  get configuracionesFiltradas(): SystemSetting[] {
     return this.configuraciones;
   }
 
@@ -620,9 +620,9 @@ export class AdminConfig implements OnInit {
   }
 
   isConfiguracionCritica(clave: string): boolean {
-    return !!META[clave]?.critica;
+    return !!SETTING_META[clave]?.critica;
   }
-  trackConfig(index: number, config: ConfiguracionSistema): any {
+  trackConfig(index: number, config: SystemSetting): any {
     return config.clave;
   }
   refreshConfiguraciones(): void {

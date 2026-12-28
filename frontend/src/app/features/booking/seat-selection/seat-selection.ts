@@ -2,8 +2,8 @@ import { Pricing } from '../pricing';
 
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi, Pelicula } from '../../movies/movie-api';
-import { ShowtimeApi, FuncionCine } from '../showtime-api';
+import { MovieApi, Movie } from '../../movies/movie-api';
+import { ShowtimeApi, Showtime } from '../showtime-api';
 import { CartStore } from '../cart-store';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -45,9 +45,9 @@ export class SeatSelection implements OnInit {
   private userService = inject(UserApi);
   private tarifasService = inject(Pricing);
 
-  pelicula: Pelicula | null = null;
+  pelicula: Movie | null = null;
   peliculaId = -1;
-  funcion: FuncionCine | null = null;
+  funcion: Showtime | null = null;
   funcionId = '';
   cantidad = 1;
 

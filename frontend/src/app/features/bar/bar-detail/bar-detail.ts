@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ProductoBar, TamañoProducto, ExtraProducto, BarApi, ProductoCreateRequest } from '../bar-api';
+import { BarProduct, ProductSize, ProductExtra, BarApi, BarProductRequest } from '../bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore } from '../../booking/cart-store';
@@ -25,9 +25,9 @@ export class BarDetail implements OnInit, OnDestroy {
   private toastService = inject(Toaster);
   private cartService = inject(CartStore);
 
-  producto: ProductoBar | null = null;
+  producto: BarProduct | null = null;
   productoId = -1;
-  productoEditando: ProductoBar | null = null;
+  productoEditando: BarProduct | null = null;
 
   // Estados booleanos
   guardandoEdicion = false;
@@ -39,8 +39,8 @@ export class BarDetail implements OnInit, OnDestroy {
   exitoEdicion = '';
 
   // Personalización
-  tamanoSeleccionado: TamañoProducto | null = null;
-  extrasSeleccionados: ExtraProducto[] = [];
+  tamanoSeleccionado: ProductSize | null = null;
+  extrasSeleccionados: ProductExtra[] = [];
   cantidad = 1;
   notasEspeciales = '';
 
@@ -98,16 +98,16 @@ export class BarDetail implements OnInit, OnDestroy {
     this.notasEspeciales = '';
   }
 
-  seleccionarTamano(tamano: TamañoProducto): void {
+  seleccionarTamano(tamano: ProductSize): void {
     this.tamanoSeleccionado = tamano;
   }
 
-  toggleExtra(extra: ExtraProducto): void {
+  toggleExtra(extra: ProductExtra): void {
     const index = this.extrasSeleccionados.findIndex((e) => e.nombre === extra.nombre);
     index >= 0 ? this.extrasSeleccionados.splice(index, 1) : this.extrasSeleccionados.push(extra);
   }
 
-  estaExtraSeleccionado(extra: ExtraProducto): boolean {
+  estaExtraSeleccionado(extra: ProductExtra): boolean {
     return this.extrasSeleccionados.some((e) => e.nombre === extra.nombre);
   }
 
@@ -248,7 +248,7 @@ export class BarDetail implements OnInit, OnDestroy {
     }
 
     // Convertir a formato de backend para la actualización
-    const productoParaActualizar: Partial<ProductoCreateRequest> = {
+    const productoParaActualizar: Partial<BarProductRequest> = {
       nombre: this.productoEditando.nombre,
       descripcion: this.productoEditando.descripcion,
       precio: this.productoEditando.precio,

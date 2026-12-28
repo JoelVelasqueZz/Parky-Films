@@ -6,9 +6,10 @@ import { AuthSession } from '../../core/auth/auth-session';
 import { Toaster } from '../../shared/toast/toaster';
 import { environment } from '../../../environments/environment';
 import { errorMessage } from '../../core/http/api-error';
+import { ApiResponse } from '../../core/http/api-response';
 
 // ==================== INTERFACES (mantener todas las existentes) ====================
-export interface ProductoBar {
+export interface BarProduct {
   id: number;
   nombre: string;
   descripcion: string;
@@ -21,18 +22,18 @@ export interface ProductoBar {
   eliminado?: boolean;
   fechaCreacion?: string;
   fechaActualizacion?: string;
-  tamanos?: TamañoProducto[];
-  extras?: ExtraProducto[];
+  tamanos?: ProductSize[];
+  extras?: ProductExtra[];
   comboItems?: ComboItem[];
 }
 
-export interface TamañoProducto {
+export interface ProductSize {
   id?: number;
   nombre: string;
   precio: number;
 }
 
-export interface ExtraProducto {
+export interface ProductExtra {
   id?: number;
   nombre: string;
   precio: number;
@@ -43,16 +44,12 @@ export interface ComboItem {
   itemNombre: string;
 }
 
-export interface CategoriaCount {
+export interface CategoryCount {
   categoria: string;
   totalProductos: number;
 }
 
-export interface APIResponse<T> {
-  data: T;
-}
-
-export interface ProductoCreateRequest {
+export interface BarProductRequest {
   nombre: string;
   descripcion: string;
   precio: number;
@@ -61,8 +58,8 @@ export interface ProductoCreateRequest {
   disponible?: boolean;
   esCombo?: boolean;
   descuento?: number;
-  tamanos?: Omit<TamañoProducto, 'id'>[];
-  extras?: Omit<ExtraProducto, 'id'>[];
+  tamanos?: Omit<ProductSize, 'id'>[];
+  extras?: Omit<ProductExtra, 'id'>[];
   comboItems?: Omit<ComboItem, 'id'>[];
 }
 
@@ -77,11 +74,11 @@ export class BarApi {
   private readonly API_URL = `${environment.apiUrl}/bar`;
 
   // Cache local
-  private productosSubject = new BehaviorSubject<ProductoBar[]>([]);
+  private productosSubject = new BehaviorSubject<BarProduct[]>([]);
 
   private categoriasSubject = new BehaviorSubject<string[]>([]);
 
-  private productosCache: ProductoBar[] = [];
+  private productosCache: BarProduct[] = [];
   private categoriasCache: string[] = [];
 
   constructor() {
@@ -92,15 +89,15 @@ export class BarApi {
 
   // ==================== MÉTODOS PRINCIPALES ====================
 
-  getProductos(): ProductoBar[] {
+  getProductos(): BarProduct[] {
     if (this.productosCache.length === 0) {
       this.cargarProductosDesdeAPI();
     }
     return this.productosCache;
   }
 
-  getProductosObservable(): Observable<ProductoBar[]> {
-    return this.http.get<APIResponse<ProductoBar[]>>(this.API_URL).pipe(
+  getProductosObservable(): Observable<BarProduct[]> {
+    return this.http.get<ApiResponse<BarProduct[]>>(this.API_URL).pipe(
       map(({ data }) => {
         this.productosCache = this.adaptarProductosDesdeAPI(data);
         this.productosSubject.next(this.productosCache);
@@ -118,19 +115,19 @@ export class BarApi {
     );
   }
 
-  getProducto(id: number): ProductoBar | null {
+  getProducto(id: number): BarProduct | null {
     return this.productosCache.find((p) => p.id === id) || null;
   }
 
-  getProductoDesdeAPI(id: number): Observable<ProductoBar> {
-    return this.http.get<APIResponse<ProductoBar>>(`${this.API_URL}/${id}`).pipe(
+  getProductoDesdeAPI(id: number): Observable<BarProduct> {
+    return this.http.get<ApiResponse<BarProduct>>(`${this.API_URL}/${id}`).pipe(
       map(({ data }) => this.adaptarProductoDesdeAPI(data)),
       catchError(this.handleError(`Error al obtener producto ${id}`))
     );
   }
 
-  getCategoriasObservable(): Observable<CategoriaCount[]> {
-    return this.http.get<APIResponse<CategoriaCount[]>>(`${this.API_URL}/categories`).pipe(
+  getCategoriasObservable(): Observable<CategoryCount[]> {
+    return this.http.get<ApiResponse<CategoryCount[]>>(`${this.API_URL}/categories`).pipe(
       map(({ data }) => {
         this.categoriasCache = ['Todas', ...data.map((cat) => cat.categoria)];
         this.categoriasSubject.next(this.categoriasCache);
@@ -144,7 +141,7 @@ export class BarApi {
     );
   }
 
-  addProducto(producto: ProductoCreateRequest): Observable<boolean> {
+  addProducto(producto: BarProductRequest): Observable<boolean> {
     if (!this.authService.isAdmin()) {
       return throwError(() => new Error('No tienes permisos de administrador'));
     }
@@ -165,7 +162,7 @@ export class BarApi {
     productoParaEnviar.extras = producto.extras || [];
     productoParaEnviar.comboItems = producto.comboItems || [];
 
-    return this.http.post<APIResponse<ProductoBar>>(this.API_URL, productoParaEnviar).pipe(
+    return this.http.post<ApiResponse<BarProduct>>(this.API_URL, productoParaEnviar).pipe(
       map(({ data }) => {
         const nuevoProducto = this.adaptarProductoDesdeAPI(data);
         this.productosCache.push(nuevoProducto);
@@ -187,7 +184,7 @@ export class BarApi {
     }
 
     this.http
-      .patch<APIResponse<ProductoBar>>(`${this.API_URL}/${id}/toggle-disponibilidad`, {})
+      .patch<ApiResponse<BarProduct>>(`${this.API_URL}/${id}/toggle-disponibilidad`, {})
       .pipe(
         map(({ data }) => {
           const index = this.productosCache.findIndex((p) => p.id === id);
@@ -214,7 +211,7 @@ export class BarApi {
     }
 
     this.http
-      .delete<APIResponse<any>>(`${this.API_URL}/${id}`)
+      .delete<ApiResponse<any>>(`${this.API_URL}/${id}`)
       .pipe(
         map(() => {
           this.productosCache = this.productosCache.filter((p) => p.id !== id);
@@ -232,7 +229,7 @@ export class BarApi {
 
   // ==================== MÉTODOS DE VALIDACIÓN ====================
 
-  validateProductoData(producto: Partial<ProductoBar>): { valid: boolean; errors: string[] } {
+  validateProductoData(producto: Partial<BarProduct>): { valid: boolean; errors: string[] } {
     const errors: string[] = [];
 
     if (!producto.nombre || !String(producto.nombre).trim()) {
@@ -259,11 +256,11 @@ export class BarApi {
 
   // ==================== MÉTODOS AUXILIARES ====================
 
-  tieneOpciones(producto: ProductoBar): boolean {
+  tieneOpciones(producto: BarProduct): boolean {
     return !!(producto.tamanos?.length || producto.extras?.length);
   }
 
-  calcularPrecioConDescuento(producto: ProductoBar): number {
+  calcularPrecioConDescuento(producto: BarProduct): number {
     if (producto.esCombo && producto.descuento) {
       return producto.precio - producto.descuento;
     }
@@ -293,7 +290,7 @@ export class BarApi {
     this.getProductosObservable().subscribe();
   }
 
-  private adaptarProductosDesdeAPI(productos: any[]): ProductoBar[] {
+  private adaptarProductosDesdeAPI(productos: any[]): BarProduct[] {
     if (!productos || !Array.isArray(productos)) {
       return [];
     }
@@ -301,9 +298,9 @@ export class BarApi {
     return productos.map((p) => this.adaptarProductoDesdeAPI(p));
   }
 
-  private adaptarProductoDesdeAPI(producto: any): ProductoBar {
+  private adaptarProductoDesdeAPI(producto: any): BarProduct {
     if (!producto) {
-      return {} as ProductoBar;
+      return {} as BarProduct;
     }
 
     return {
@@ -356,7 +353,7 @@ export class BarApi {
 
   // ==================== MÉTODOS ADICIONALES REQUERIDOS ====================
 
-  updateProducto(id: number, producto: Partial<ProductoCreateRequest>): Observable<boolean> {
+  updateProducto(id: number, producto: Partial<BarProductRequest>): Observable<boolean> {
     if (!this.authService.isAdmin()) {
       return throwError(() => new Error('No tienes permisos de administrador'));
     }
@@ -387,7 +384,7 @@ export class BarApi {
       productoParaEnviar.comboItems = producto.comboItems;
     }
 
-    return this.http.put<APIResponse<ProductoBar>>(url, productoParaEnviar).pipe(
+    return this.http.put<ApiResponse<BarProduct>>(url, productoParaEnviar).pipe(
       map(({ data }) => {
         const index = this.productosCache.findIndex((p) => p.id === id);
         if (index !== -1) {

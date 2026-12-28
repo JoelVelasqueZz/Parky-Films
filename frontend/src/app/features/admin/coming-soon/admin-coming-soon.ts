@@ -7,10 +7,10 @@ import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { MovieApi, ProximoEstreno } from '../../movies/movie-api';
+import { MovieApi, ComingSoonMovie } from '../../movies/movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
-import { soloDia } from '../../../shared/dates';
+import { dateOnly } from '../../../shared/dates';
 
 @Component({
   selector: 'app-admin-coming-soon',
@@ -27,8 +27,8 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
 
   // ==================== DATOS PRINCIPALES ====================
-  estrenos: ProximoEstreno[] = [];
-  estrenosFiltrados: ProximoEstreno[] = [];
+  estrenos: ComingSoonMovie[] = [];
+  estrenosFiltrados: ComingSoonMovie[] = [];
 
   // ==================== ESTADOS DE VISTA ====================
   vistaActual: 'lista' | 'agregar' | 'editar' = 'lista';
@@ -36,7 +36,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   procesando = false;
 
   // ==================== FORMULARIO DE ESTRENO ====================
-  estrenoForm: Partial<ProximoEstreno> = {};
+  estrenoForm: Partial<ComingSoonMovie> = {};
   estrenoEditandoIndex = -1;
   erroresValidacion: string[] = [];
   actoresTexto = '';
@@ -184,7 +184,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   }
 
   private crearEstreno(): void {
-    this.movieService.addProximoEstreno(this.estrenoForm as Omit<ProximoEstreno, 'id'>).subscribe(
+    this.movieService.addProximoEstreno(this.estrenoForm as Omit<ComingSoonMovie, 'id'>).subscribe(
       (success) => {
         this.procesando = false;
 
@@ -299,7 +299,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  mostrarFormularioEditar(estreno: ProximoEstreno): void {
+  mostrarFormularioEditar(estreno: ComingSoonMovie): void {
     const indiceReal = this.estrenos.findIndex((e) => e.titulo === estreno.titulo && e.director === estreno.director);
 
     if (indiceReal !== -1) {
@@ -321,7 +321,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     }
   }
 
-  confirmarEliminarEstreno(estreno: ProximoEstreno): void {
+  confirmarEliminarEstreno(estreno: ComingSoonMovie): void {
     const indiceReal = this.estrenos.findIndex((e) => e.titulo === estreno.titulo && e.director === estreno.director);
 
     if (indiceReal !== -1) {
@@ -337,7 +337,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     this.estrenoParaEliminar = -1;
   }
 
-  verEstreno(estreno: ProximoEstreno): void {
+  verEstreno(estreno: ComingSoonMovie): void {
     const estrenoId = estreno.id || estreno.idx;
 
     if (estrenoId) {
@@ -360,7 +360,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     this.calcularPaginacion();
   }
 
-  private cumpleFiltroTexto(estreno: ProximoEstreno): boolean {
+  private cumpleFiltroTexto(estreno: ComingSoonMovie): boolean {
     if (!this.terminoBusqueda.trim()) return true;
 
     const termino = this.terminoBusqueda.toLowerCase();
@@ -390,7 +390,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     this.paginaActual = Math.min(this.paginaActual, Math.max(1, this.totalPaginas));
   }
 
-  getEstrenosPaginaActual(): ProximoEstreno[] {
+  getEstrenosPaginaActual(): ComingSoonMovie[] {
     const inicio = (this.paginaActual - 1) * this.estrenosPorPagina;
     return this.estrenosFiltrados.slice(inicio, inicio + this.estrenosPorPagina);
   }
@@ -508,7 +508,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     ];
   }
 
-  getActions(estreno: ProximoEstreno) {
+  getActions(estreno: ComingSoonMovie) {
     return [
       {
         icon: 'fas fa-eye',
@@ -531,7 +531,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     ];
   }
 
-  trackEstrenoFn(index: number, estreno: ProximoEstreno): string {
+  trackEstrenoFn(index: number, estreno: ComingSoonMovie): string {
     return estreno.titulo + estreno.director;
   }
 
@@ -583,11 +583,11 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   }
 
   getAnioFromFecha(fecha: string): number {
-    return soloDia(fecha).getFullYear();
+    return dateOnly(fecha).getFullYear();
   }
 
   formatearFecha(fecha: string): string {
-    return soloDia(fecha).toLocaleDateString('es-ES');
+    return dateOnly(fecha).toLocaleDateString('es-ES');
   }
 
   getCantidadGeneros(): number {
@@ -599,7 +599,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     const proximoMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
 
     return this.estrenos.filter((e) => {
-      const fechaEstreno = soloDia(e.fechaEstreno);
+      const fechaEstreno = dateOnly(e.fechaEstreno);
       return fechaEstreno >= hoy && fechaEstreno <= proximoMes;
     }).length;
   }
@@ -607,7 +607,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   getProximoEstreno(): string {
     const hoy = new Date();
     const proximosEstrenos = this.estrenos
-      .filter((e) => soloDia(e.fechaEstreno) >= hoy)
+      .filter((e) => dateOnly(e.fechaEstreno) >= hoy)
       .sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno));
 
     return proximosEstrenos.length > 0 ? proximosEstrenos[0].titulo : 'Ninguno';

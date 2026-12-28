@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Pelicula, ProximoEstreno, MovieApi } from '../movies/movie-api';
-import { ShowtimeApi, FuncionCine } from '../booking/showtime-api';
+import { Movie, ComingSoonMovie, MovieApi } from '../movies/movie-api';
+import { ShowtimeApi, Showtime } from '../booking/showtime-api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { PosterTint } from '../../shared/poster-tint';
 import { RouterLink } from '@angular/router';
@@ -22,16 +22,16 @@ export class Home implements OnInit, OnDestroy {
   private functionService = inject(ShowtimeApi);
   authService = inject(AuthSession);
 
-  peliculas: Pelicula[] = [];
-  destacadas: Pelicula[] = [];
-  destacada: Pelicula | null = null;
-  funcionesDestacada: FuncionCine[] = [];
-  funciones: FuncionCine[] = [];
-  proximos: ProximoEstreno[] = [];
-  recomendadas: Pelicula[] = [];
+  peliculas: Movie[] = [];
+  destacadas: Movie[] = [];
+  destacada: Movie | null = null;
+  funcionesDestacada: Showtime[] = [];
+  funciones: Showtime[] = [];
+  proximos: ComingSoonMovie[] = [];
+  recomendadas: Movie[] = [];
   dias: string[] = [];
   diaElegido = '';
-  programa: { pelicula: Pelicula; horas: FuncionCine[] }[] = [];
+  programa: { pelicula: Movie; horas: Showtime[] }[] = [];
   cargando = true;
   error = false;
 
@@ -50,8 +50,8 @@ export class Home implements OnInit, OnDestroy {
     this.error = false;
     const s = forkJoin({
       peliculas: this.movieService.getPeliculas().pipe(catchError(() => of(null))),
-      funciones: this.functionService.getAllFunctions().pipe(catchError(() => of([] as FuncionCine[]))),
-      proximos: this.movieService.getProximosEstrenosHybrid().pipe(catchError(() => of([] as ProximoEstreno[])))
+      funciones: this.functionService.getAllFunctions().pipe(catchError(() => of([] as Showtime[]))),
+      proximos: this.movieService.getProximosEstrenosHybrid().pipe(catchError(() => of([] as ComingSoonMovie[])))
     }).subscribe(({ peliculas, funciones, proximos }) => {
       if (!peliculas) {
         this.error = true;
@@ -65,7 +65,7 @@ export class Home implements OnInit, OnDestroy {
       this.proximos = proximos.slice(0, 6);
 
       // Abren el telón las que más funciones tienen: son las que el cine está empujando
-      const cuantas = (p: Pelicula) => this.funciones.filter((f) => f.peliculaId === p.id).length;
+      const cuantas = (p: Movie) => this.funciones.filter((f) => f.peliculaId === p.id).length;
       this.destacadas = [...peliculas].sort((a, b) => cuantas(b) - cuantas(a) || b.rating - a.rating).slice(0, 5);
       this.elegir(this.destacadas[0] ?? null);
 
@@ -82,14 +82,14 @@ export class Home implements OnInit, OnDestroy {
       this.subs.push(
         this.movieService
           .getRecommendations()
-          .pipe(catchError(() => of([] as Pelicula[])))
+          .pipe(catchError(() => of([] as Movie[])))
           .subscribe((r) => (this.recomendadas = r.slice(0, 6)))
       );
     }
   }
 
   /** Abre una franja del telón. */
-  elegir(p: Pelicula | null): void {
+  elegir(p: Movie | null): void {
     this.destacada = p;
     const propias = p ? this.funciones.filter((f) => f.peliculaId === p.id) : [];
     const primera = propias[0] && this.dia(propias[0]);
@@ -113,11 +113,11 @@ export class Home implements OnInit, OnDestroy {
       .slice(0, 10);
   }
 
-  dia(f: FuncionCine): string {
+  dia(f: Showtime): string {
     return f.fecha.substring(0, 10);
   }
 
-  private inicio(f: FuncionCine): number {
+  private inicio(f: Showtime): number {
     return new Date(`${this.dia(f)}T${f.hora.substring(0, 5)}`).getTime();
   }
 

@@ -1,9 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi, ProximoEstreno } from '../movie-api';
+import { MovieApi, ComingSoonMovie } from '../movie-api';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AuthSession } from '../../../core/auth/auth-session';
-import { diasHasta, soloDia } from '../../../shared/dates';
+import { daysUntil, dateOnly } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { ImageFallback } from '../../../shared/poster';
@@ -23,7 +23,7 @@ export class ComingSoonDetail implements OnInit {
   authService = inject(AuthSession);
   private toastService = inject(Toaster);
 
-  estreno: ProximoEstreno | null = null;
+  estreno: ComingSoonMovie | null = null;
   trailerUrl: SafeResourceUrl = '';
   showTrailer = true;
   diasRestantes = 0;
@@ -92,12 +92,12 @@ export class ComingSoonDetail implements OnInit {
 
   calcularDiasRestantes(): void {
     if (this.estreno) {
-      this.diasRestantes = diasHasta(this.estreno.fechaEstreno);
+      this.diasRestantes = daysUntil(this.estreno.fechaEstreno);
     }
   }
 
   formatearFecha(fecha: string): string {
-    return soloDia(fecha).toLocaleDateString('es-ES', {
+    return dateOnly(fecha).toLocaleDateString('es-ES', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

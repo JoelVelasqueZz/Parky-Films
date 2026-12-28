@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { CartItem } from './cart-store';
 import { environment } from '../../../environments/environment';
 import { errorMessage } from '../../core/http/api-error';
+import { ApiResponse } from '../../core/http/api-response';
 
 @Injectable({
   providedIn: 'root'
@@ -297,10 +298,6 @@ export class OrderApi {
 
 // ==================== INTERFACES ====================
 
-export interface ApiResponse<T> {
-  data: T;
-}
-
 export interface CheckoutData {
   user: {
     id: number;
@@ -396,8 +393,8 @@ export interface OrderDetails extends Order {
   emailCliente: string;
   nombreCliente: string;
   telefonoCliente?: string;
-  itemsPeliculas: OrderItemPelicula[];
-  itemsBar: OrderItemBar[];
+  itemsPeliculas: TicketOrderItem[];
+  itemsBar: BarOrderItem[];
 }
 
 export interface OrderStats {
@@ -416,7 +413,7 @@ export interface OrderTotals {
   total: number;
 }
 
-export interface OrderItemPelicula {
+export interface TicketOrderItem {
   id: number;
   funcionId: string;
   peliculaTitulo: string;
@@ -431,7 +428,7 @@ export interface OrderItemPelicula {
   tipoAsiento: 'estandar' | 'vip';
 }
 
-export interface OrderItemBar {
+export interface BarOrderItem {
   id: number;
   productoId: number;
   productoNombre: string;

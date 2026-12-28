@@ -4,6 +4,7 @@ import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthSession } from '../../core/auth/auth-session';
 import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../core/http/api-response';
 
 @Injectable({
   providedIn: 'root'
@@ -134,10 +135,6 @@ export class PointsApi {
 }
 
 // ==================== INTERFACES ====================
-
-export interface ApiResponse<T> {
-  data: T;
-}
 
 export interface UserPointsResponse {
   puntosActuales: number;
