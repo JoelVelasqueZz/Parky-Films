@@ -28,7 +28,7 @@ describe('AdminDashboard', () => {
       data: {
         totalProductos: 1,
         productosPopularesBar: [],
-        ventasSimuladasBar: [{ cliente: 'Ana', cantidad: 2, producto: 'Canguil', fecha: '2026-01-01', total: 12 }]
+        ventasRecientesBar: [{ cliente: 'Ana', cantidad: 2, producto: 'Canguil', fecha: '2026-01-01', total: 12 }]
       }
     });
     fixture.detectChanges();

@@ -73,7 +73,7 @@ export class AdminDashboard {
 
   /** Lo último que pasó en el cine, mezclado con las ventas del bar */
   protected readonly activity = computed<ActivityEntry[]>(() => {
-    const barSales = (this.barStats().ventasSimuladasBar ?? []).slice(0, 5).map((sale) => ({
+    const barSales = (this.barStats().ventasRecientesBar ?? []).slice(0, 5).map((sale) => ({
       descripcion: `${sale.cliente} compró ${sale.cantidad}x ${sale.producto}`,
       fecha: sale.fecha,
       monto: sale.total

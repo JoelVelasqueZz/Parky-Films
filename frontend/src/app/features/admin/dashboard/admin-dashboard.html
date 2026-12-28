@@ -103,8 +103,8 @@
                 <td>
                   {{ producto.nombre }}<small>{{ producto.categoria }}</small>
                 </td>
-                <td class="num">{{ producto.ventasSimuladas }}</td>
-                <td class="num">{{ producto.ingresoSimulado | currency: 'USD' }}</td>
+                <td class="num">{{ producto.unidadesVendidas }}</td>
+                <td class="num">{{ producto.ingresos | currency: 'USD' }}</td>
               </tr>
             }
           </tbody>

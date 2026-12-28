@@ -64,10 +64,10 @@ const bar = async () => {
       precio,
       esCombo,
       disponible,
-      ventasSimuladas: ventas,
-      ingresoSimulado: ingresos
+      unidadesVendidas: ventas,
+      ingresos
     })),
-    ventasSimuladasBar: recent.map((sale) => ({
+    ventasRecientesBar: recent.map((sale) => ({
       id: `VB${Date.now()}${Math.floor(Math.random() * 1000)}`,
       producto: sale.producto,
       categoria: sale.categoria,

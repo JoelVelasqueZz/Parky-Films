@@ -68,7 +68,7 @@ export interface BarStats {
   ahorroTotalCombos: number;
   productosPorCategoria: BarCategoryStats[];
   productosPopularesBar: PopularBarProduct[];
-  ventasSimuladasBar?: SimulatedBarSale[];
+  ventasRecientesBar?: RecentBarSale[];
   tendenciasBar?: BarTrends;
 }
 
@@ -89,11 +89,11 @@ export interface PopularBarProduct {
   precio: number;
   esCombo: boolean;
   disponible: boolean;
-  ventasSimuladas: number;
-  ingresoSimulado: number;
+  unidadesVendidas: number;
+  ingresos: number;
 }
 
-export interface SimulatedBarSale {
+export interface RecentBarSale {
   id: string;
   producto: string;
   categoria: string;
