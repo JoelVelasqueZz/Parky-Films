@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { rejectionReason } from '../../../core/http/api-error';
 import { openModal } from '../../../shared/modal';
+import { Toaster } from '../../../shared/toast/toaster';
 import { PointsApi } from '../../rewards/points-api';
 import { CartStore } from '../cart-store';
 import { CheckoutApi, CheckoutOptions, Payment, PaymentMethod, PaymentRequest } from '../checkout-api';
@@ -31,6 +32,7 @@ export class Checkout implements OnInit {
   private flow = inject(PaymentFlow);
   private pointsApi = inject(PointsApi);
   private router = inject(Router);
+  private toaster = inject(Toaster);
   private user = inject(AuthSession).user();
   protected readonly pricing = inject(PurchaseQuote);
   protected readonly quote = this.pricing.quote;
@@ -178,7 +180,10 @@ export class Checkout implements OnInit {
         ? error.message
         : rejectionReason(error, 'No se pudo completar el pago. Inténtalo otra vez.')
     );
-    this.holds.load().subscribe(() => {
+    const hadSeats = this.holds.hold() !== null;
+    this.holds.load().subscribe((hold) => {
+      // Sin asientos se vuelve al carrito: el motivo tiene que verse también allí
+      if (hadSeats && !hold) this.toaster.showWarning(this.problem(), 8000);
       this.paying.set(false);
       this.pricing.reload();
     });

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import { USER, canguil, holdData, quoteData } from '../../../../testing/purchase';
 import { appTestingModule } from '../../../../testing/test-providers';
+import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore } from '../cart-store';
 import { Quote } from '../checkout-api';
 import { Checkout } from './checkout';
@@ -90,6 +91,22 @@ describe('Checkout', () => {
 
     expect(page.textContent).toContain('El banco rechazó la tarjeta');
     expect(TestBed.inject(CartStore).count()).toBe(1);
+  });
+
+  it('si la reserva venció al pagar, el motivo se ve también al volver al carrito', async () => {
+    await open(quoteData(), holdData());
+    const warning = vi.spyOn(TestBed.inject(Toaster), 'showWarning');
+    await accept();
+    payButton().click();
+    expectUrl('/checkout/payments').flush(
+      { code: 'HOLD_EXPIRED', error: 'El tiempo para pagar terminó' },
+      { status: 409, statusText: 'No' }
+    );
+    await vi.waitFor(() => expectUrl('/holds/current').flush({ data: null }));
+    await fixture.whenStable();
+
+    expect(warning).toHaveBeenCalledWith('El tiempo para pagar terminó', 8000);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/cart']);
   });
 
   it('al aprobarse vacía el carrito y lleva a la compra', async () => {

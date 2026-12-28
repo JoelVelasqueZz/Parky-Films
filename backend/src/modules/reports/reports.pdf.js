@@ -3,8 +3,8 @@ const PDFDocument = require('pdfkit');
 
 const LOGO = path.join(__dirname, '../../shared/email/logo.png');
 const MARGIN = 50;
-const FOOTER_HEIGHT = 40;
-const ROW_HEIGHT = 18;
+const FOOTER_HEIGHT = 20;
+const ROW_HEIGHT = 16;
 
 const money = (value) => `$${(Number(value) || 0).toFixed(2)}`;
 const integer = (value) => String(parseInt(value) || 0);
@@ -44,7 +44,7 @@ const addHeader = (doc, title, period) => {
   const now = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   doc.text(`Generado el: ${now}`, MARGIN, 116, { width, align: 'center' });
   doc.moveTo(MARGIN, 138).lineTo(doc.page.width - MARGIN, 138).strokeColor('#e2e8f0').stroke();
-  doc.y = 155;
+  doc.y = 150;
 };
 
 /** Se escribe al final, cuando ya se sabe cuántas páginas hay */
@@ -66,12 +66,12 @@ const bottomOf = (doc) => doc.page.height - doc.page.margins.bottom;
 /** Un título nunca queda solo al pie de la página */
 const addSection = (doc, title, needed = 80) => {
   if (doc.y + needed > bottomOf(doc)) doc.addPage();
-  doc.fontSize(14).fillColor('#2d3748').font('Helvetica-Bold').text(title, MARGIN, doc.y, { underline: true }).moveDown(0.5);
+  doc.fontSize(13).fillColor('#2d3748').font('Helvetica-Bold').text(title, MARGIN, doc.y, { underline: true }).moveDown(0.4);
 };
 
 const addLines = (doc, title, lines) => {
-  addSection(doc, title, 25 + lines.length * 15);
-  doc.fontSize(12).fillColor('#2d3748').font('Helvetica');
+  addSection(doc, title, 22 + lines.length * 13);
+  doc.fontSize(11).fillColor('#2d3748').font('Helvetica');
   lines.forEach((line) => doc.text(line, MARGIN));
   doc.moveDown();
 };

@@ -8,14 +8,14 @@ const producto = (i) => ({ nombre: `Producto ${i}`, categoria: 'Snacks', precio:
 const usuario = (i) => ({ nombre: `Persona ${i}`, email: `persona-con-correo-largo-${i}@cine.test`, categoriaCliente: 'Nuevo' });
 
 describe('Informes en PDF', () => {
-  test('el ejecutivo no deja páginas casi vacías', async () => {
+  test('el ejecutivo cabe en una página, sin dejar otra casi vacía', async () => {
     const archivo = await pdf.generateReporteEjecutivoPDF({
       ventas: { resumen: {} },
       peliculas: { peliculas: lista(5, pelicula) },
       bar: { productos: lista(5, producto) },
       usuarios: { usuarios: lista(5, usuario) }
     });
-    expect(paginas(archivo)).toBe(2);
+    expect(paginas(archivo)).toBe(1);
   });
 
   test('sin datos cabe en una página, con su pie', async () => {
@@ -23,7 +23,7 @@ describe('Informes en PDF', () => {
   });
 
   test('una tabla larga sigue en la página siguiente', async () => {
-    const ventasPorDia = lista(60, () => ({ fecha: '2026-12-01', totalOrdenes: 1 }));
+    const ventasPorDia = lista(90, () => ({ fecha: '2026-12-01', totalOrdenes: 1 }));
     expect(paginas(await pdf.generateVentasReportPDF({ ventasPorDia }))).toBe(3);
   });
 });

@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
 import { Confirmer } from './confirmer';
 
@@ -13,7 +16,8 @@ export class ConfirmDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   constructor() {
-    effect(() => {
+    // Después de pintar la pregunta, para que el foco vaya al botón de no hacer nada
+    afterRenderEffect(() => {
       const dialog = this.dialog().nativeElement;
       if (this.confirmer.question()) {
         if (!dialog.open) dialog.showModal();
@@ -21,6 +25,14 @@ export class ConfirmDialog {
         dialog.close();
       }
     });
+
+    // Con el botón Atrás del navegador la pregunta deja de tener sentido
+    inject(Router)
+      .events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.confirmer.answer(false));
   }
 
   /** La tecla Escape equivale a no confirmar */

@@ -40,8 +40,7 @@
           <p>
             {{ item.cantidad }} × {{ ticketLabel(item.tipoEntrada) }}{{ item.tipoAsiento === 'vip' ? ' VIP' : '' }}
             @if (item.asientosSeleccionados.length) {
-              , asiento{{ item.asientosSeleccionados.length === 1 ? '' : 's' }}
-              {{ item.asientosSeleccionados.join(', ') }}
+              ({{ item.asientosSeleccionados.join(', ') }})
             }
           </p>
         </div>
