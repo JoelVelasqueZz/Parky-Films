@@ -8,16 +8,18 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 
 **Para el cliente**
 - Cartelera, estrenos, búsqueda y detalle de película con tráiler y reseñas.
-- Compra de entradas: elegir función, asientos (con zona VIP) y pagar con tarjeta o PayPal (los dos pagos son simulados).
+- Compra de entradas: función, asientos (con zona VIP) y tipo de entrada (adulto, niño, tercera edad o persona con discapacidad). Los asientos quedan apartados 10 minutos, con un contador a la vista.
+- Pago en modo demo: tarjetas de prueba (aprobada, rechazada y sin respuesta) o PayPal en su entorno de pruebas. Nadie escribe un número de tarjeta.
 - Bar con combos, tamaños y extras; carrito único para entradas y productos.
-- Puntos por compra y catálogo de recompensas.
+- Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
+- Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar.
 - Perfil, favoritas, historial de actividad, historial de compras y de puntos, sugerencias.
-- Recuperación de contraseña por correo.
+- Comprobante de compra y recuperación de contraseña por correo.
 
 **Para el administrador** (`/admin`)
 - Resumen con métricas y alertas generadas por triggers de la base de datos (por ejemplo, un cliente que supera cierto monto de compras).
 - Gestión de películas, estrenos, funciones, bar, recompensas y usuarios.
-- Configuración real: impuesto, cargo por servicio, multiplicador VIP, puntos por dólar, puntos de bienvenida y umbrales de alertas. Los cambios se aplican en toda la app.
+- Configuración real: impuesto, cargo por servicio, multiplicador VIP, tipos de entrada, tiempo de reserva, límite para cancelar, puntos y umbrales de alertas. Los cambios se aplican en toda la app.
 - Registros de errores y auditoría.
 
 ## Tecnologías
@@ -27,7 +29,8 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 | Frontend | Angular 22, TypeScript, Bootstrap 5 |
 | Backend | Node.js, Express, JWT, Passport (Google), Nodemailer |
 | Base de datos | PostgreSQL 17 en Docker |
-| Correo | Gmail/SMTP (recuperación de contraseña) y EmailJS (confirmación de compra) |
+| Pagos | PayPal (Orders v2 y JavaScript SDK v6, solo en modo de pruebas) y tarjetas de prueba |
+| Correo | Nodemailer con Gmail |
 
 ## Probarlo en tu computador
 
@@ -88,6 +91,14 @@ Si ya tenías el proyecto y descargas una versión nueva, ejecuta `npm run insta
 
 Más detalles de la base, las migraciones y los scripts en [`backend/db/README.md`](backend/db/README.md).
 
+## Cómo se protege una compra
+
+- **Precios:** el servidor calcula subtotal, cargo, impuestos, descuentos y puntos desde la base. El navegador solo manda qué se compra.
+- **Asientos:** se apartan todos o ninguno, con la hora de PostgreSQL. Una clave única en la base impide que un asiento esté en dos reservas o en dos entradas, aunque dos personas paguen a la vez.
+- **Cobros:** cada intento lleva una clave propia. Repetirla devuelve el mismo resultado sin cobrar otra vez, y tras un corte de conexión se puede consultar qué pasó.
+- **Puntos:** se apartan al pagar y vuelven si el pago falla. Solo se ganan cuando la compra se completa.
+- **Correos:** salen después de guardar la compra. Si fallan, la compra sigue siendo válida.
+
 ## Pruebas y compilación
 
 ```bash
@@ -101,24 +112,23 @@ npm run build               # compilación optimizada
 
 ## Correos
 
-El proyecto envía correos en dos lugares y **ninguno viene configurado en el repositorio**. Así, quien lo descargue no usa las cuentas de nadie más.
+Los envía el backend con Nodemailer: el **comprobante de compra** y la **recuperación de contraseña**. No viene configurado en el repositorio.
 
-**Recuperación de contraseña** (backend, Nodemailer)
-- Sin configurar: al pedir "Olvidé mi contraseña" el enlace aparece en la terminal del backend (`npm run backend`), nunca en la pantalla. Solo ocurre con `NODE_ENV=development`. Todo el flujo se puede probar sin correo.
-- Para enviar correos reales con Gmail: activa la verificación en dos pasos, crea una *contraseña de aplicación* y añade en `backend/.env.localdb`:
+- Sin configurar: la compra funciona sin comprobante, y el enlace de "Olvidé mi contraseña" aparece en la terminal del backend, nunca en la pantalla (solo con `NODE_ENV=development`).
+- Para enviar correos reales con Gmail: activa la verificación en dos pasos, crea una [contraseña de aplicación](https://myaccount.google.com/apppasswords), añade esto en `backend/.env.localdb` y reinicia el backend:
   ```
   EMAIL_SERVICE=gmail
   EMAIL_USER=tu-correo@gmail.com
   EMAIL_PASSWORD=la-contraseña-de-aplicación
   ```
 
-**Confirmación de compra** (frontend, EmailJS)
-- Sin configurar: la compra funciona y simplemente no se envía el correo.
-- Para activarlo necesitas tu propia cuenta gratuita de EmailJS:
-  1. Crea una cuenta en [emailjs.com](https://www.emailjs.com) y conecta un servicio de correo (por ejemplo Gmail).
-  2. Crea una plantilla. Los parámetros que usa están en `frontend/src/app/features/booking/ticket-email.ts` (`to_email`, `to_name`, `order_id`, `total_amount`, `movies_details`, etc.).
-  3. Copia tu *Public Key*, el *Service ID* y el *Template ID*.
-  4. Pégalos en `emailjs` dentro de `frontend/src/environments/environment.ts`. No subas ese archivo con tus claves a un repositorio público.
+## PayPal
+
+Es opcional: sin credenciales, el botón no aparece y se paga con las tarjetas de prueba. El código solo conoce el entorno de pruebas (*sandbox*): no puede cobrar dinero real.
+
+1. En [developer.paypal.com](https://developer.paypal.com), entra en *Apps & Credentials* con *Sandbox* activado y crea una aplicación.
+2. Copia *Client ID* y *Secret* en `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET` de `backend/.env.localdb` y reinicia el backend.
+3. Para pagar, usa la cuenta de comprador de *Testing Tools > Sandbox Accounts*.
 
 ## Limitaciones
 
@@ -127,7 +137,8 @@ El proyecto envía correos en dos lugares y **ninguno viene configurado en el re
   1. En [Google Cloud](https://console.cloud.google.com), configura la pantalla de consentimiento y crea un ID de cliente OAuth de tipo *Aplicación web*.
   2. Añade `http://localhost:3100/api/auth/google/callback` como URI de redireccionamiento autorizado.
   3. Copia los valores en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` de `backend/.env.localdb` y reinicia el backend.
-- Los pagos no cobran dinero real: la tarjeta no se envía a ningún banco y PayPal abre una ventana simulada.
+- Los pagos no cobran dinero real: las tarjetas son de prueba y PayPal usa su entorno de pruebas.
+- Un pedido solo de bar no se puede cancelar, porque no tiene una función con hora.
 
 ## Estructura
 
@@ -141,7 +152,7 @@ frontend/                    Aplicación Angular (componentes independientes, si
 backend/
   server.js                  Arranque de Express
   src/modules/<nombre>/      Rutas, controlador, reglas, consultas y validación de cada módulo
-  src/shared/                Configuración, base de datos, errores y middleware
+  src/shared/                Configuración, base de datos, correos, errores y middleware
   db/                        Esquema, migraciones, datos de prueba y scripts (ver su README)
   public/assets/             Imágenes del catálogo, servidas por la API en /assets
 compose.yaml                 Base de datos de desarrollo (Docker)
