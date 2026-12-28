@@ -55,7 +55,7 @@ describe('PayPal', () => {
   };
 
   beforeAll(async () => {
-    e = await crearEntorno({ PAYPAL_CLIENT_ID: 'cliente-de-prueba', PAYPAL_CLIENT_SECRET: 'secreto-de-prueba' });
+    e = await crearEntorno({ PAYPAL_OFICIAL: 'true', PAYPAL_CLIENT_ID: 'cliente-de-prueba', PAYPAL_CLIENT_SECRET: 'secreto-de-prueba' });
   });
   beforeEach(async () => {
     ordenes = new Map();
@@ -235,5 +235,15 @@ describe('PayPal', () => {
     process.env.PAYPAL_CLIENT_SECRET = 'secreto-de-prueba';
     expect(opciones.body.data.paypal.clientId).toBeNull();
     expect(res.body.code).toBe('PAYPAL_NOT_CONFIGURED');
+  });
+
+  test('con credenciales pero sin activarlo, el oficial no se ofrece ni se acepta', async () => {
+    process.env.PAYPAL_OFICIAL = 'false';
+    const opciones = await e.pedir('get', '/checkout/options', 'cliente');
+    const { res } = await abrir();
+    process.env.PAYPAL_OFICIAL = 'true';
+    expect(opciones.body.data.paypal.clientId).toBeNull();
+    expect(res.body.code).toBe('PAYPAL_NOT_CONFIGURED');
+    expect(llamadas).toEqual([]);
   });
 });

@@ -119,6 +119,21 @@ describe('Checkout', () => {
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/order', 'orden-1'], expect.anything());
   });
 
+  it('el PayPal simulado se paga en un clic, sin pedir cuenta, y el oficial solo sale si está activado', async () => {
+    await open(quoteData());
+    expect(page.querySelector('input[name="metodoPago"][value="paypal"]')).toBeNull();
+
+    page.querySelector<HTMLInputElement>('input[name="metodoPago"][value="paypal_demo"]')!.click();
+    await accept();
+    expect(page.querySelector('input[type="password"], app-paypal-button')).toBeNull();
+    expect(payButton().textContent).toContain('Pagar con PayPal $4.54');
+    payButton().click();
+
+    const { body } = expectUrl('/checkout/payments').request;
+    expect(body).toMatchObject({ metodo: 'paypal_demo', totalEsperado: 4.54 });
+    expect(body.tarjeta).toBeUndefined();
+  });
+
   it('la opción de PayPal no ocupa window.paypal, el nombre que usa su SDK', async () => {
     await open(quoteData(), null, { ...OPTIONS, paypal: { clientId: 'cliente' } });
 

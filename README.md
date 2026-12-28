@@ -9,7 +9,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 **Para el cliente**
 - Cartelera, estrenos, búsqueda y detalle de película con tráiler y reseñas.
 - Compra de entradas: función, asientos (con zona VIP) y tipo de entrada (adulto, niño, tercera edad o persona con discapacidad). Los asientos quedan apartados 10 minutos, con un contador a la vista.
-- Pago en modo demo: tarjetas de prueba (aprobada, rechazada y sin respuesta) o PayPal en su entorno de pruebas. Nadie escribe un número de tarjeta.
+- Pago en modo demo: tarjetas de prueba (aprobada, rechazada y sin respuesta) o PayPal simulado, en un clic. Nadie escribe un número de tarjeta ni una contraseña.
 - Bar con combos, tamaños y extras; carrito único para entradas y productos.
 - Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
 - Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar.
@@ -29,7 +29,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 | Frontend | Angular 22, TypeScript, Bootstrap 5 |
 | Backend | Node.js, Express, JWT, Passport (Google), Nodemailer |
 | Base de datos | PostgreSQL 17 en Docker |
-| Pagos | PayPal (Orders v2 y JavaScript SDK v6, solo en modo de pruebas) y tarjetas de prueba |
+| Pagos | Tarjetas de prueba, PayPal simulado y, si se activa, PayPal oficial en modo de pruebas (Orders v2 y JavaScript SDK v6) |
 | Correo | Nodemailer con Gmail |
 
 ## Probarlo en tu computador
@@ -124,11 +124,13 @@ Los envía el backend con Nodemailer: el **comprobante de compra** y la **recupe
 
 ## PayPal
 
-Es opcional: sin credenciales, el botón no aparece y se paga con las tarjetas de prueba. El código solo conoce el entorno de pruebas (*sandbox*): no puede cobrar dinero real.
+La opción *PayPal (simulado)* siempre está: no pide cuenta ni sale a internet.
+
+La integración oficial es opcional y viene apagada, porque quien paga necesita una cuenta de prueba de PayPal. El código solo conoce el entorno de pruebas (*sandbox*): no puede cobrar dinero real.
 
 1. En [developer.paypal.com](https://developer.paypal.com), entra en *Apps & Credentials* con *Sandbox* activado y crea una aplicación.
-2. Copia *Client ID* y *Secret* en `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET` de `backend/.env.localdb` y reinicia el backend.
-3. Para pagar, usa la cuenta de comprador de *Testing Tools > Sandbox Accounts*.
+2. Copia *Client ID* y *Secret* en `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET` de `backend/.env.localdb`, pon `PAYPAL_OFICIAL=true` y reinicia el backend.
+3. Para pagar, elige *PayPal oficial (sandbox)* y usa la cuenta de comprador de *Testing Tools > Sandbox Accounts*.
 
 ## Limitaciones
 
@@ -137,7 +139,7 @@ Es opcional: sin credenciales, el botón no aparece y se paga con las tarjetas d
   1. En [Google Cloud](https://console.cloud.google.com), configura la pantalla de consentimiento y crea un ID de cliente OAuth de tipo *Aplicación web*.
   2. Añade `http://localhost:3100/api/auth/google/callback` como URI de redireccionamiento autorizado.
   3. Copia los valores en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` de `backend/.env.localdb` y reinicia el backend.
-- Los pagos no cobran dinero real: las tarjetas son de prueba y PayPal usa su entorno de pruebas.
+- Los pagos no cobran dinero real: las tarjetas y PayPal son simulados, y el PayPal oficial usa su entorno de pruebas.
 - Un pedido solo de bar no se puede cancelar, porque no tiene una función con hora.
 
 ## Estructura

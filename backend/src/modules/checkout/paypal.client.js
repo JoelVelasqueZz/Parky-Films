@@ -15,7 +15,8 @@ class PayPalError extends Error {
 }
 
 const clientId = () => process.env.PAYPAL_CLIENT_ID || null;
-const isConfigured = () => Boolean(clientId() && process.env.PAYPAL_CLIENT_SECRET);
+/** El oficial se activa a propósito: quien paga necesita una cuenta de pruebas. Sin él queda el PayPal simulado */
+const isEnabled = () => process.env.PAYPAL_OFICIAL === 'true' && Boolean(clientId() && process.env.PAYPAL_CLIENT_SECRET);
 
 const send = async (path, options) => {
   let response;
@@ -109,4 +110,4 @@ const refund = async (captureId, amount, requestId) =>
     })
   ).status;
 
-module.exports = { PayPalError, isConfigured, clientId, createOrder, captureOrder, getOrder, refund };
+module.exports = { PayPalError, isEnabled, clientId, createOrder, captureOrder, getOrder, refund };

@@ -10,7 +10,7 @@ import { HeldSeat, HeldShowtime } from './hold-store';
 export interface CheckoutOptions {
   modoDemo: boolean;
   tarjetas: { id: string; nombre: string; descripcion: string }[];
-  /** `clientId` es null si PayPal no está configurado */
+  /** El PayPal oficial. `clientId` es null si no está activado; el simulado siempre está */
   paypal: { clientId: string | null };
   /** El servidor manda comprobantes por correo */
   comprobantePorCorreo: boolean;
@@ -55,7 +55,7 @@ export interface Quote {
   total: number;
 }
 
-export type PaymentMethod = 'tarjeta' | 'paypal' | 'puntos';
+export type PaymentMethod = 'tarjeta' | 'paypal_demo' | 'paypal' | 'puntos';
 
 export interface PaymentRequest extends Purchase {
   /** La misma clave nunca cobra dos veces */

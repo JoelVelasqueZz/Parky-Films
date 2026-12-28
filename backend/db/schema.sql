@@ -893,7 +893,7 @@ CREATE VIEW public.vista_reporte_ventas AS
     avg(total) AS ticket_promedio,
     count(
         CASE
-            WHEN ((metodo_pago)::text = 'PayPal'::text) THEN 1
+            WHEN ((metodo_pago)::text ~~ 'PayPal%'::text) THEN 1
             ELSE NULL::integer
         END) AS pagos_paypal,
     count(
@@ -1994,7 +1994,7 @@ CREATE TABLE IF NOT EXISTS pagos (
   clave UUID NOT NULL,
   huella TEXT NOT NULL,
   reserva_id UUID REFERENCES reservas(id) ON DELETE SET NULL,
-  metodo VARCHAR(20) NOT NULL CHECK (metodo IN ('tarjeta', 'paypal', 'puntos')),
+  metodo VARCHAR(20) NOT NULL CHECK (metodo IN ('tarjeta', 'paypal_demo', 'paypal', 'puntos')),
   estado VARCHAR(20) NOT NULL
     CHECK (estado IN ('esperando', 'en_proceso', 'aprobado', 'rechazado', 'sin_respuesta', 'cancelado')),
   total NUMERIC(10,2) NOT NULL CHECK (total >= 0),

@@ -4,7 +4,7 @@ const validation = require('../../shared/middleware/validation');
 const { TEST_CARDS } = require('./test-cards');
 
 const MAX_PER_PRODUCT = 10;
-const METHODS = ['tarjeta', 'paypal', 'puntos'];
+const METHODS = ['tarjeta', 'paypal_demo', 'paypal', 'puntos'];
 
 const isIdList = (value) =>
   Array.isArray(value) && value.length <= 50 && value.every((id) => esEntero(id)) && new Set(value.map(Number)).size === value.length;

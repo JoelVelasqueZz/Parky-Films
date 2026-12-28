@@ -125,6 +125,45 @@ describe('Compra', () => {
     });
   });
 
+  describe('PayPal simulado', () => {
+    const pagarDemo = (cambios) => pagar('cliente', { metodo: 'paypal_demo', tarjeta: undefined, ...cambios });
+
+    test('se aprueba en un paso, sin salir a internet, con el total del servidor', async () => {
+      const fetch = jest.spyOn(global, 'fetch');
+      const reservaId = await reservar('cliente', ['A1', 'A2']);
+      const { total } = (await cotizar('cliente', { reservaId })).body.data;
+      const res = await pagarDemo({ reservaId, total: 0.01, precio: 0.01 });
+      expect(res.status).toBe(201);
+      expect(res.body.data).toMatchObject({ estado: 'aprobado', metodo: 'paypal_demo', total, paypalOrdenId: null });
+      expect(fetch).not.toHaveBeenCalled();
+      fetch.mockRestore();
+
+      const pedido = (await e.pedir('get', `/orders/${res.body.data.ordenId}`, 'cliente')).body.data;
+      expect(pedido).toMatchObject({ estado: 'completada', total, metodoPago: 'PayPal (simulado)' });
+      expect(await reserva(reservaId)).toBe('pagada');
+      expect((await e.query('SELECT pagos_paypal::int AS n FROM vista_reporte_ventas')).rows).toEqual([{ n: 1 }]);
+    });
+
+    test('repetir la clave a la vez cobra una sola vez, y al cancelar se devuelve todo', async () => {
+      const reservaId = await reservar('cliente', ['A1']);
+      const clave = randomUUID();
+      const respuestas = await Promise.all([1, 2, 3].map(() => pagarDemo({ reservaId, clave })));
+      expect(respuestas.filter((res) => res.status === 201)).toHaveLength(1);
+      expect(await contar('ordenes')).toBe(1);
+
+      const { ordenId, total } = (await e.pedir('get', `/checkout/payments/${clave}`, 'cliente')).body.data;
+      const res = await e.pedir('post', `/orders/${ordenId}/cancel`, 'cliente', {});
+      expect(res.body.data).toMatchObject({ estado: 'cancelada', reembolsoEstado: 'completado', reembolso: total });
+    });
+
+    test('una reserva vencida no se puede pagar', async () => {
+      const reservaId = await reservar('cliente', ['A1']);
+      await e.query("UPDATE reservas SET vence = now() - interval '1 second' WHERE id = $1", [reservaId]);
+      expect((await pagarDemo({ reservaId })).status).toBe(409);
+      expect(await contar('ordenes')).toBe(0);
+    });
+  });
+
   describe('pago con tarjeta', () => {
     test('aprobada: guarda el pedido, ocupa los asientos, suma puntos y anota el historial', async () => {
       const reservaId = await reservar('cliente', ['A1', 'A2:nino', 'A3']);

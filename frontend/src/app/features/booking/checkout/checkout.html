@@ -98,6 +98,17 @@
                 />
                 <span><i class="fas fa-credit-card" aria-hidden="true"></i> Tarjeta de prueba</span>
               </label>
+              <label class="metodo" [class.on]="method() === 'paypal_demo'" for="metodo-paypal-demo">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  name="metodoPago"
+                  id="metodo-paypal-demo"
+                  value="paypal_demo"
+                  [(ngModel)]="chosenMethod"
+                />
+                <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal (simulado)</span>
+              </label>
               @if (options()?.paypal?.clientId) {
                 <label class="metodo" [class.on]="method() === 'paypal'" for="metodo-paypal">
                   <input
@@ -108,7 +119,7 @@
                     value="paypal"
                     [(ngModel)]="chosenMethod"
                   />
-                  <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal (pruebas)</span>
+                  <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal oficial (sandbox)</span>
                 </label>
               }
             </div>
@@ -130,9 +141,12 @@
                   </label>
                 }
               </fieldset>
+            } @else if (method() === 'paypal_demo') {
+              <p class="aviso">Pago simulado a nombre de {{ email() }}. No necesitas cuenta de PayPal ni contraseña.</p>
             } @else {
               <p class="aviso">
-                Se abre PayPal en su entorno de pruebas. Entra con una cuenta de prueba (sandbox), no con la tuya.
+                Se abre PayPal en su entorno de pruebas. Entra con una cuenta de prueba (sandbox), no con la tuya. Si no
+                tienes una, elige PayPal (simulado).
               </p>
             }
           }
@@ -164,7 +178,7 @@
                 paying()
                   ? 'Procesando pago…'
                   : precio.total
-                    ? 'Pagar ' + (precio.total | currency: 'USD')
+                    ? (method() === 'paypal_demo' ? 'Pagar con PayPal ' : 'Pagar ') + (precio.total | currency: 'USD')
                     : 'Confirmar compra con puntos'
               }}
             </button>

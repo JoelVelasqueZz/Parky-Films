@@ -3,7 +3,7 @@ const sales = require('./sales.repository');
 const history = require('../history/history.repository');
 const points = require('../points/points.service');
 
-const METHOD_NAMES = { tarjeta: 'Tarjeta de prueba', paypal: 'PayPal', puntos: 'Puntos' };
+const METHOD_NAMES = { tarjeta: 'Tarjeta de prueba', paypal_demo: 'PayPal (simulado)', paypal: 'PayPal', puntos: 'Puntos' };
 
 /** Entradas con el mismo tipo, asiento y precio van en una sola línea del pedido */
 const groupTickets = (tickets) => {

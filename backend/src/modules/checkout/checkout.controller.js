@@ -12,7 +12,7 @@ const getOptions = (req, res) => {
     data: {
       modoDemo: true,
       tarjetas: testCards.list(),
-      paypal: { clientId: paypal.isConfigured() ? paypal.clientId() : null },
+      paypal: { clientId: paypal.isEnabled() ? paypal.clientId() : null },
       comprobantePorCorreo: mailer.isConfigured()
     }
   });

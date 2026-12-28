@@ -3,7 +3,12 @@ const mailer = require('../../shared/email/mailer');
 const { COLORS, escapeHtml } = require('../../shared/email/layout');
 const { ticketName } = require('../holds/tickets');
 
-const METHODS = { tarjeta: 'Tarjeta de prueba (modo demo)', paypal: 'PayPal (entorno de pruebas)', puntos: 'Puntos' };
+const METHODS = {
+  tarjeta: 'Tarjeta de prueba (modo demo)',
+  paypal_demo: 'PayPal simulado (modo demo)',
+  paypal: 'PayPal (entorno de pruebas)',
+  puntos: 'Puntos'
+};
 const NOT_AN_INVOICE = 'Este comprobante no es una factura ni tiene valor tributario.';
 const SHOW_ID = 'Si compraste entradas con tarifa reducida, muestra la identificación en la entrada del cine.';
 

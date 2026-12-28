@@ -7,7 +7,7 @@ describe('Cancelación', () => {
   let e;
   let asientos;
   beforeAll(async () => {
-    e = await crearEntorno({ PAYPAL_CLIENT_ID: 'cliente-de-prueba', PAYPAL_CLIENT_SECRET: 'secreto-de-prueba' });
+    e = await crearEntorno({ PAYPAL_OFICIAL: 'true', PAYPAL_CLIENT_ID: 'cliente-de-prueba', PAYPAL_CLIENT_SECRET: 'secreto-de-prueba' });
   });
   beforeEach(async () => {
     await e.query('TRUNCATE ordenes, pagos, reservas, asientos, puntos_usuario, transacciones_puntos CASCADE');

@@ -176,7 +176,7 @@ const payByCard = async (userId, key, card) => {
 
 /** `request`: { metodo, tarjeta, reservaId, productos, puntos, cliente }, ya validado y sin nada más */
 const pay = async (userId, key, request, expectedTotal) => {
-  if (request.metodo === 'paypal' && !paypal.isConfigured()) {
+  if (request.metodo === 'paypal' && !paypal.isEnabled()) {
     throw badRequest('PayPal no está disponible', 'PAYPAL_NOT_CONFIGURED');
   }
   await getSettings(); // queda en la caché: la transacción no necesita otra conexión
@@ -188,7 +188,8 @@ const pay = async (userId, key, request, expectedTotal) => {
   }
 
   if (payment.estado === 'esperando' && !payment.paypalOrdenId) await openPayPalOrder(userId, payment);
-  else if (created && request.metodo === 'puntos') await complete(userId, key);
+  // Ni los puntos ni el PayPal simulado consultan a nadie: se aprueban siempre
+  else if (created && ['puntos', 'paypal_demo'].includes(request.metodo)) await complete(userId, key);
   else if (created && request.metodo === 'tarjeta') await payByCard(userId, key, request.tarjeta);
 
   payment = await payments.findByKey(userId, key);
