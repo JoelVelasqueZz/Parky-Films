@@ -7,8 +7,8 @@
           <p class="text-muted mb-0">Administra usuarios, roles y permisos del sistema</p>
         </div>
         <div>
-          <button class="btn btn-outline-primary" (click)="refreshData()" [disabled]="loading">
-            <i class="fas fa-sync-alt me-1" [class.fa-spin]="loading"></i>
+          <button class="btn btn-outline-primary" (click)="refresh()" [disabled]="loading()">
+            <i class="fas fa-sync-alt me-1" [class.fa-spin]="loading()"></i>
             Actualizar
           </button>
         </div>
@@ -23,7 +23,7 @@
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <div class="stat-number">{{ getTotalUsers() }}</div>
+              <div class="stat-number">{{ totals().total }}</div>
               <div class="stat-label">Total Usuarios</div>
             </div>
             <div class="stat-icon">
@@ -39,7 +39,7 @@
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <div class="stat-number">{{ getActiveUsers() }}</div>
+              <div class="stat-number">{{ totals().active }}</div>
               <div class="stat-label">Usuarios Activos</div>
             </div>
             <div class="stat-icon">
@@ -55,7 +55,7 @@
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <div class="stat-number">{{ getAdminUsers() }}</div>
+              <div class="stat-number">{{ totals().admins }}</div>
               <div class="stat-label">Administradores</div>
             </div>
             <div class="stat-icon">
@@ -71,7 +71,7 @@
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <div class="stat-number">{{ getRecentUsers() }}</div>
+              <div class="stat-number">{{ totals().recent }}</div>
               <div class="stat-label">Nuevos (30d)</div>
             </div>
             <div class="stat-icon">
@@ -92,19 +92,13 @@
             <!-- Búsqueda -->
             <div class="col-lg-4 col-md-6">
               <label class="form-label fw-semibold"> <i class="fas fa-search me-1"></i>Buscar Usuario </label>
-              <input
-                type="text"
-                class="form-control"
-                placeholder="Nombre o email..."
-                [(ngModel)]="searchTerm"
-                (input)="applyFilters()"
-              />
+              <input type="text" class="form-control" placeholder="Nombre o email..." [(ngModel)]="searchTerm" />
             </div>
 
             <!-- Filtro por rol -->
             <div class="col-lg-2 col-md-3">
               <label class="form-label fw-semibold"> <i class="fas fa-filter me-1"></i>Rol </label>
-              <select class="form-select" [(ngModel)]="roleFilter" (change)="applyFilters()">
+              <select class="form-select" [(ngModel)]="roleFilter">
                 <option value="">Todos</option>
                 <option value="admin">Admin</option>
                 <option value="cliente">Cliente</option>
@@ -114,7 +108,7 @@
             <!-- Filtro por estado -->
             <div class="col-lg-2 col-md-3">
               <label class="form-label fw-semibold"> <i class="fas fa-toggle-on me-1"></i>Estado </label>
-              <select class="form-select" [(ngModel)]="statusFilter" (change)="applyFilters()">
+              <select class="form-select" [(ngModel)]="statusFilter">
                 <option value="">Todos</option>
                 <option value="true">Activos</option>
                 <option value="false">Inactivos</option>
@@ -124,7 +118,7 @@
             <!-- Ordenamiento -->
             <div class="col-lg-2 col-md-6">
               <label class="form-label fw-semibold"> <i class="fas fa-sort me-1"></i>Ordenar por </label>
-              <select class="form-select" [(ngModel)]="sortBy" (change)="applyFilters()">
+              <select class="form-select" [(ngModel)]="sortBy">
                 <option value="nombre">Nombre</option>
                 <option value="email">Email</option>
                 <option value="fechaRegistro">Fecha Registro</option>
@@ -134,7 +128,11 @@
 
             <!-- Botón limpiar filtros -->
             <div class="col-lg-2 col-md-6 d-flex align-items-end">
-              <button class="btn btn-outline-secondary w-100" (click)="clearFilters()" [disabled]="!hasActiveFilters()">
+              <button
+                class="btn btn-outline-secondary w-100"
+                (click)="clearFilters()"
+                [disabled]="activeFilters().length === 0"
+              >
                 <i class="fas fa-times me-1"></i>Limpiar
               </button>
             </div>
@@ -145,28 +143,28 @@
   </div>
 
   <!-- Acciones masivas -->
-  @if (selectedUsers.length > 0) {
+  @if (selection().length > 0) {
     <div class="row mb-3">
       <div class="col-12">
         <div class="alert alert-warning">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <strong>{{ selectedUsers.length }} usuario(s) seleccionado(s)</strong>
+              <strong>{{ selection().length }} usuario(s) seleccionado(s)</strong>
             </div>
             <div class="btn-group">
-              <button class="btn btn-warning btn-sm" (click)="bulkChangeRole('admin')" [disabled]="processing">
+              <button class="btn btn-warning btn-sm" (click)="bulkChangeRole('admin')" [disabled]="processing()">
                 <i class="fas fa-crown me-1"></i>Hacer Admin
               </button>
-              <button class="btn btn-primary btn-sm" (click)="bulkChangeRole('cliente')" [disabled]="processing">
+              <button class="btn btn-primary btn-sm" (click)="bulkChangeRole('cliente')" [disabled]="processing()">
                 <i class="fas fa-user me-1"></i>Hacer Cliente
               </button>
-              <button class="btn btn-success btn-sm" (click)="bulkActivate(true)" [disabled]="processing">
+              <button class="btn btn-success btn-sm" (click)="bulkActivate(true)" [disabled]="processing()">
                 <i class="fas fa-user-check me-1"></i>Activar
               </button>
-              <button class="btn btn-danger btn-sm" (click)="bulkActivate(false)" [disabled]="processing">
+              <button class="btn btn-danger btn-sm" (click)="bulkActivate(false)" [disabled]="processing()">
                 <i class="fas fa-user-slash me-1"></i>Desactivar
               </button>
-              <button class="btn btn-outline-secondary btn-sm" (click)="clearSelection()">
+              <button class="btn btn-outline-secondary btn-sm" (click)="selection.set([])">
                 <i class="fas fa-times me-1"></i>Cancelar
               </button>
             </div>
@@ -184,13 +182,13 @@
           <div class="d-flex justify-content-between align-items-center">
             <h6 class="mb-0">
               <i class="fas fa-table me-2"></i>
-              Lista de Usuarios ({{ filteredUsers.length }})
+              Lista de Usuarios ({{ filteredUsers().length }})
             </h6>
             <div class="d-flex gap-2 flex-wrap">
-              <button class="btn btn-sm btn-outline-primary" (click)="exportUsers()" [disabled]="processing">
+              <button class="btn btn-sm btn-outline-primary" (click)="exportList()" [disabled]="processing()">
                 <i class="fas fa-download me-1"></i>Exportar
               </button>
-              <button class="btn btn-sm btn-outline-success" (click)="generateUserReport()" [disabled]="processing">
+              <button class="btn btn-sm btn-outline-success" (click)="exportSummary()" [disabled]="processing()">
                 <i class="fas fa-file-alt me-1"></i>Reporte
               </button>
             </div>
@@ -198,7 +196,7 @@
         </div>
         <div class="card-body p-0">
           <!-- Loading -->
-          @if (loading) {
+          @if (loading()) {
             <div class="text-center p-4">
               <div class="spinner-border text-primary"></div>
               <p class="mt-2 text-muted">Cargando usuarios...</p>
@@ -206,7 +204,7 @@
           }
 
           <!-- Tabla -->
-          @if (!loading) {
+          @if (!loading()) {
             <div class="table-responsive">
               <table class="table table-hover mb-0">
                 <thead class="bg-light">
@@ -215,8 +213,8 @@
                       <input
                         type="checkbox"
                         class="form-check-input"
-                        [(ngModel)]="selectAll"
-                        (change)="toggleSelectAll()"
+                        [checked]="allSelected()"
+                        (change)="toggleSelectAll($event)"
                       />
                     </th>
                     <th>Usuario</th>
@@ -229,15 +227,15 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (user of filteredUsers; track trackUser($index, user)) {
-                    <tr [class.table-warning]="isUserSelected(user.id)">
+                  @for (user of filteredUsers(); track user.id) {
+                    <tr [class.table-warning]="selection().includes(user.id)">
                       <!-- Checkbox -->
                       <td>
                         <input
                           type="checkbox"
                           class="form-check-input"
-                          [checked]="isUserSelected(user.id)"
-                          (change)="toggleUserSelection(user.id)"
+                          [checked]="selection().includes(user.id)"
+                          (change)="toggleSelection(user.id)"
                         />
                       </td>
                       <!-- Usuario -->
@@ -272,8 +270,8 @@
                             [class.btn-dark]="user.role === 'admin'"
                             [class.btn-outline-secondary]="user.role === 'cliente'"
                             [class.btn-light]="user.role !== 'admin' && user.role !== 'cliente'"
-                            (click)="toggleUserRole(user)"
-                            [disabled]="user.id === currentUserId || processing"
+                            (click)="toggleRole(user)"
+                            [disabled]="user.id === currentUserId || processing()"
                           >
                             @if (user.role === 'admin') {
                               <i class="fas fa-crown me-1"></i>
@@ -295,11 +293,9 @@
                       <td>
                         <small class="text-muted">
                           <i class="fas fa-calendar me-1"></i>
-                          {{ formatDate(user.fechaRegistro || '') }}
+                          {{ formatDate(user.fechaRegistro ?? '') }}
                           <br />
-                          <span class="badge bg-light text-dark">
-                            {{ getDaysAgo(user.fechaRegistro ?? '') }} días
-                          </span>
+                          <span class="badge bg-light text-dark"> {{ daysSince(user.fechaRegistro ?? '') }} días </span>
                         </small>
                       </td>
                       <!-- Estadísticas -->
@@ -307,32 +303,31 @@
                         <div class="small text-muted">
                           <div>
                             <i class="fas fa-heart text-danger me-1"></i>
-                            {{ getUserFavorites(user.id) }} favoritas
+                            {{ activity()[user.id]?.favorites ?? 0 }} favoritas
                           </div>
                           <div>
                             <i class="fas fa-history text-info me-1"></i>
-                            {{ getUserHistory(user.id) }} vistas
+                            {{ activity()[user.id]?.history ?? 0 }} vistas
                           </div>
                         </div>
                       </td>
                       <!-- Acciones -->
                       <td>
                         <div class="btn-group btn-group-sm">
-                          <button class="btn btn-outline-info" (click)="viewUserDetails(user)" title="Ver detalles">
+                          <button class="btn btn-outline-info" (click)="showDetails(user)" title="Ver detalles">
                             <i class="fas fa-eye"></i>
                           </button>
-                          <!--   BOTÓN DE HISTORIAL -->
                           <button
                             class="btn btn-outline-success"
-                            (click)="viewUserHistory(user)"
+                            (click)="showHistory(user)"
                             title="Ver historial de actividad"
                           >
                             <i class="fas fa-history"></i>
                           </button>
                           <button
                             class="btn btn-outline-primary"
-                            (click)="editUser(user)"
-                            [disabled]="user.id === currentUserId || processing"
+                            (click)="edit(user)"
+                            [disabled]="user.id === currentUserId || processing()"
                             [title]="user.id === currentUserId ? 'Edita tu cuenta en Mi perfil' : 'Editar usuario'"
                             aria-label="Editar usuario"
                           >
@@ -342,8 +337,8 @@
                             class="btn"
                             [class.btn-outline-danger]="user.isActive"
                             [class.btn-outline-success]="!user.isActive"
-                            (click)="toggleUserStatus(user)"
-                            [disabled]="user.id === currentUserId || processing"
+                            (click)="toggleStatus(user)"
+                            [disabled]="user.id === currentUserId || processing()"
                             [title]="user.isActive ? 'Desactivar cuenta' : 'Activar cuenta'"
                             [attr.aria-label]="user.isActive ? 'Desactivar cuenta' : 'Activar cuenta'"
                           >
@@ -363,19 +358,19 @@
           }
 
           <!-- Sin resultados -->
-          @if (!loading && filteredUsers.length === 0) {
+          @if (!loading() && filteredUsers().length === 0) {
             <div class="text-center p-4">
               <i class="fas fa-users fa-3x text-muted mb-3"></i>
               <h5 class="text-muted">No se encontraron usuarios</h5>
               <p class="text-muted">
-                @if (hasActiveFilters()) {
+                @if (activeFilters().length > 0) {
                   <span> Intenta cambiar los filtros de búsqueda. </span>
                 }
-                @if (!hasActiveFilters()) {
+                @if (activeFilters().length === 0) {
                   <span> No hay usuarios registrados en el sistema. </span>
                 }
               </p>
-              @if (hasActiveFilters()) {
+              @if (activeFilters().length > 0) {
                 <button class="btn btn-outline-primary" (click)="clearFilters()">
                   <i class="fas fa-times me-2"></i>Limpiar Filtros
                 </button>
@@ -388,143 +383,5 @@
   </div>
 </div>
 
-<!-- Modal para editar usuario -->
-<div class="modal fade" id="userEditModal" tabindex="-1" aria-labelledby="userEditTitle" aria-hidden="true">
-  <div class="modal-dialog">
-    @if (editingUser) {
-      <form class="modal-content" (ngSubmit)="saveUser()" #formEdicion="ngForm">
-        <div class="modal-header">
-          <h5 class="modal-title" id="userEditTitle">Editar usuario</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          @if (editError) {
-            <div class="alert alert-danger" role="alert">{{ editError }}</div>
-          }
-          <div class="mb-3">
-            <label for="editNombre" class="form-label">Nombre</label>
-            <input
-              type="text"
-              class="form-control"
-              id="editNombre"
-              name="nombre"
-              [(ngModel)]="editForm.nombre"
-              required
-              maxlength="255"
-            />
-          </div>
-          <div class="mb-3">
-            <label for="editEmail" class="form-label">Correo electrónico</label>
-            <input
-              type="email"
-              class="form-control"
-              id="editEmail"
-              name="email"
-              [(ngModel)]="editForm.email"
-              required
-              email
-              maxlength="255"
-            />
-          </div>
-          <div>
-            <label for="editRole" class="form-label">Rol</label>
-            <select class="form-select" id="editRole" name="role" [(ngModel)]="editForm.role">
-              <option value="cliente">Cliente</option>
-              <option value="admin">Administrador</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-primary" [disabled]="processing || formEdicion.invalid">
-            {{ processing ? 'Guardando…' : 'Guardar cambios' }}
-          </button>
-        </div>
-      </form>
-    }
-  </div>
-</div>
-
-<!-- Modal para detalles de usuario -->
-<div class="modal fade" id="userDetailsModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header bg-info text-white">
-        <h5 class="modal-title">
-          <i class="fas fa-user-circle me-2"></i>
-          Detalles del Usuario
-        </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      @if (selectedUserDetails) {
-        <div class="modal-body">
-          <div class="row">
-            <div class="col-md-4 text-center">
-              <img
-                appImagen
-                [src]="selectedUserDetails.avatar"
-                class="rounded-circle mb-3"
-                width="120"
-                height="120"
-                [alt]="selectedUserDetails.nombre"
-              />
-              <h5>{{ selectedUserDetails.nombre }}</h5>
-              <span
-                class="badge fs-6 px-3 py-2"
-                [class.bg-danger]="selectedUserDetails.role === 'admin'"
-                [class.bg-primary]="selectedUserDetails.role === 'cliente'"
-              >
-                @if (selectedUserDetails.role === 'admin') {
-                  <i class="fas fa-crown me-1"></i>
-                }
-                @if (selectedUserDetails.role === 'cliente') {
-                  <i class="fas fa-user me-1"></i>
-                }
-                {{ selectedUserDetails.role }}
-              </span>
-            </div>
-            <div class="col-md-8">
-              <table class="table table-borderless">
-                <tr>
-                  <td class="fw-semibold">Email:</td>
-                  <td>{{ selectedUserDetails.email }}</td>
-                </tr>
-                <tr>
-                  <td class="fw-semibold">ID:</td>
-                  <td>{{ selectedUserDetails.id }}</td>
-                </tr>
-                <tr>
-                  <td class="fw-semibold">Estado:</td>
-                  <td>
-                    <span
-                      class="badge"
-                      [class.bg-success]="selectedUserDetails.isActive"
-                      [class.bg-secondary]="!selectedUserDetails.isActive"
-                    >
-                      {{ selectedUserDetails.isActive ? 'Activo' : 'Inactivo' }}
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="fw-semibold">Registro:</td>
-                  <td>{{ formatDate(selectedUserDetails.fechaRegistro || '') }}</td>
-                </tr>
-                <tr>
-                  <td class="fw-semibold">Favoritas:</td>
-                  <td>{{ getUserFavorites(selectedUserDetails.id) }} películas</td>
-                </tr>
-                <tr>
-                  <td class="fw-semibold">Historial:</td>
-                  <td>{{ getUserHistory(selectedUserDetails.id) }} películas vistas</td>
-                </tr>
-              </table>
-            </div>
-          </div>
-        </div>
-      }
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-      </div>
-    </div>
-  </div>
-</div>
+<app-user-edit-dialog [user]="editing()" (saved)="replace($event)" />
+<app-user-details-dialog [user]="viewing()" [activity]="activity()[viewing()?.id ?? 0]" />

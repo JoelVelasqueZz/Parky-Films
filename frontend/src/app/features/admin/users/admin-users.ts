@@ -1,862 +1,342 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { EMPTY, Observable, concat } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { concat, EMPTY, Observable } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
+
 import { AuthSession, User } from '../../../core/auth/auth-session';
+import { openModal } from '../../../shared/modal';
+import { ImageFallback } from '../../../shared/poster';
+import { Toaster } from '../../../shared/toast/toaster';
 import { FavoritesApi } from '../../account/favorites-api';
 import { HistoryApi } from '../../account/history-api';
 import { UserApi } from '../../account/user-api';
-import { Toaster } from '../../../shared/toast/toaster';
-// Importar jsPDF al inicio del archivo
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ImageFallback } from '../../../shared/poster';
+import { historySummary } from './history-summary';
+import { UserDetailsDialog } from './user-details-dialog/user-details-dialog';
+import { UserEditDialog } from './user-edit-dialog/user-edit-dialog';
+import { exportUserList, formatRegistration, saveUsersSummary, UserActivity, userTotals } from './user-reports';
 
+type SortKey = 'nombre' | 'email' | 'fechaRegistro' | 'role';
+
+const HISTORY_LIMIT = 50;
+
+/** Cuentas del cine: búsqueda, roles, activación y reportes */
 @Component({
   selector: 'app-admin-users',
   templateUrl: './admin-users.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-users.css'],
-  imports: [ReactiveFormsModule, FormsModule, ImageFallback]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, ImageFallback, UserDetailsDialog, UserEditDialog]
 })
-export class AdminUsers implements OnInit {
-  private authService = inject(AuthSession);
-  private userService = inject(UserApi);
-  private favoritesApi = inject(FavoritesApi);
-  private historyApi = inject(HistoryApi);
-  private toastService = inject(Toaster);
-  private router = inject(Router);
+export class AdminUsers {
+  private readonly session = inject(AuthSession);
+  private readonly userApi = inject(UserApi);
+  private readonly favoritesApi = inject(FavoritesApi);
+  private readonly historyApi = inject(HistoryApi);
+  private readonly toaster = inject(Toaster);
 
-  // Datos de usuarios
-  allUsers: User[] = [];
-  filteredUsers: User[] = [];
-  selectedUserDetails: User | null = null;
+  /** Nadie puede cambiar su propia cuenta desde aquí */
+  protected readonly currentUserId = this.session.user()?.id ?? 0;
 
-  // Edición
-  editingUser: User | null = null;
-  editForm: { nombre: string; email: string; role: 'admin' | 'cliente' } = { nombre: '', email: '', role: 'cliente' };
-  editError = '';
+  private readonly users = signal<User[]>([]);
+  protected readonly activity = signal<UserActivity>({});
+  protected readonly loading = signal(true);
+  protected readonly processing = signal(false);
+  protected readonly editing = signal<User | null>(null);
+  protected readonly viewing = signal<User | null>(null);
 
-  // Estados de carga
-  loading = true;
-  processing = false;
+  protected readonly searchTerm = signal('');
+  protected readonly roleFilter = signal('');
+  protected readonly statusFilter = signal('');
+  protected readonly sortBy = signal<SortKey>('nombre');
 
-  // Filtros
-  searchTerm = '';
-  roleFilter = '';
-  statusFilter = '';
-  sortBy = 'nombre';
+  protected readonly totals = computed(() => userTotals(this.users()));
 
-  // Selección múltiple
-  selectedUsers: number[] = [];
-  selectAll = false;
+  /** Los filtros puestos, escritos como salen en el PDF */
+  protected readonly activeFilters = computed(() => {
+    const filters: string[] = [];
+    if (this.searchTerm().trim()) filters.push(`Búsqueda: "${this.searchTerm()}"`);
+    if (this.roleFilter()) filters.push(`Rol: ${this.roleFilter()}`);
+    if (this.statusFilter()) filters.push(`Estado: ${this.statusFilter() === 'true' ? 'Activos' : 'Inactivos'}`);
+    return filters;
+  });
 
-  // Usuario actual (no puede modificarse a sí mismo)
-  currentUserId: number;
+  protected readonly filteredUsers = computed(() => {
+    const term = this.searchTerm().trim() ? this.searchTerm().toLowerCase() : '';
+    const role = this.roleFilter();
+    const status = this.statusFilter();
+    const sortBy = this.sortBy();
 
-  //  Cache para favoritas y historial POR USUARIO ESPECÍFICO
-  userStats: Record<
-    number,
-    {
-      favoritas: number;
-      historial: number;
-      loading: boolean;
-      lastUpdated: number; // timestamp para cache
-    }
-  > = {};
+    return this.users()
+      .filter((user) => !term || [user.nombre, user.email].some((text) => text.toLowerCase().includes(term)))
+      .filter((user) => !role || user.role === role)
+      .filter((user) => !status || user.isActive === (status === 'true'))
+      .sort((a, b) =>
+        sortBy === 'fechaRegistro'
+          ? new Date(b.fechaRegistro ?? '').getTime() - new Date(a.fechaRegistro ?? '').getTime()
+          : a[sortBy].localeCompare(b[sortBy])
+      );
+  });
+
+  // La selección se vacía cuando cambia la lista que se está viendo
+  protected readonly selection = linkedSignal<User[], number[]>({
+    source: this.filteredUsers,
+    computation: () => []
+  });
+
+  private readonly selectableIds = computed(() =>
+    this.filteredUsers()
+      .map((user) => user.id)
+      .filter((id) => id !== this.currentUserId)
+  );
+
+  protected readonly allSelected = computed(
+    () => this.selectableIds().length > 0 && this.selectableIds().every((id) => this.selection().includes(id))
+  );
+
+  protected readonly formatDate = formatRegistration;
 
   constructor() {
-    this.currentUserId = this.authService.user()?.id || 0;
+    this.load();
   }
 
-  ngOnInit(): void {
-    // Verificar permisos de admin
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para acceder a esta sección');
-      this.router.navigate(['/home']);
-      return;
-    }
-    this.loadUsers();
-  }
+  private load(): void {
+    this.loading.set(true);
 
-  // ==================== CARGA DE DATOS ====================
-
-  /**
-   * Cargar lista de usuarios
-   */
-  loadUsers(): void {
-    this.loading = true;
-
-    this.userService.getAll().subscribe({
+    this.userApi.getAll().subscribe({
       next: (users) => {
-        this.allUsers = users;
-        this.applyFilters();
-        this.loading = false;
-
-        //  Cargar estadísticas de usuarios individualmente
-        this.loadUserStatsIndividually();
+        this.users.set(users);
+        this.loading.set(false);
+        users.forEach((user) => this.loadActivity(user.id));
       },
       error: (error) => {
         console.error('Error al cargar usuarios:', error);
-        this.toastService.showError('Error al cargar la lista de usuarios');
-        this.allUsers = [];
-        this.filteredUsers = [];
-        this.loading = false;
+        this.toaster.showError('Error al cargar la lista de usuarios');
+        this.users.set([]);
+        this.loading.set(false);
       }
     });
   }
 
-  /**
-   *  Cargar estadísticas por usuario específico
-   */
-  private loadUserStatsIndividually(): void {
-    this.allUsers.forEach((user) => {
-      //  IMPORTANTE: Crear cache específico para cada usuario
-      this.userStats[user.id] = {
-        favoritas: 0,
-        historial: 0,
-        loading: true,
-        lastUpdated: Date.now()
-      };
+  private loadActivity(userId: number): void {
+    const save = (field: 'favorites' | 'history', count: number) =>
+      this.activity.update((activity) => ({
+        ...activity,
+        [userId]: { ...(activity[userId] ?? { favorites: 0, history: 0 }), [field]: count }
+      }));
 
-      //  Cargar favoritas ESPECÍFICAS del usuario usando API
-      this.favoritesApi.getByUser(user.id).subscribe({
-        next: (favoritas) => {
-          //  Actualizar cache específico del usuario
-          if (this.userStats[user.id]) {
-            this.userStats[user.id].favoritas = favoritas.length;
-            this.checkIfStatsComplete(user.id);
-          }
-        },
-        error: (error) => {
-          console.error(`Error cargando favoritas para usuario ${user.id}:`, error);
-
-          if (this.userStats[user.id]) {
-            this.userStats[user.id].favoritas = 0;
-            this.checkIfStatsComplete(user.id);
-          }
-        }
-      });
-
-      //   Cargar historial ESPECÍFICO del usuario usando API
-      this.historyApi.getByUser(user.id, { limit: 50 }).subscribe({
-        next: (historial) => {
-          if (this.userStats[user.id]) {
-            this.userStats[user.id].historial = historial.length;
-            this.checkIfStatsComplete(user.id);
-          }
-        },
-        error: (error) => {
-          console.error(`Error cargando historial para usuario ${user.id}:`, error);
-          if (this.userStats[user.id]) {
-            this.userStats[user.id].historial = 0;
-            this.checkIfStatsComplete(user.id);
-          }
-        }
-      });
-    });
-  }
-
-  private checkIfStatsComplete(userId: number): void {
-    const stats = this.userStats[userId];
-    if (stats) {
-      // Solo marcar como completado cuando ambos requests hayan terminado
-      // (esto es una simplificación, en un caso real podrías usar forkJoin)
-      stats.loading = false;
-      stats.lastUpdated = Date.now();
-    }
-  }
-
-  /**
-   * Refrescar datos
-   */
-  refreshData(): void {
-    this.clearSelection();
-
-    //  Limpiar cache de estadísticas
-    this.userStats = {};
-
-    this.loadUsers();
-    this.toastService.showInfo('Actualizando lista de usuarios...');
-  }
-
-  // ==================== FILTROS Y BÚSQUEDA ====================
-
-  applyFilters(): void {
-    let filtered = [...this.allUsers];
-
-    // Filtro por búsqueda (nombre o email)
-    if (this.searchTerm.trim()) {
-      const term = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(
-        (user) => user.nombre.toLowerCase().includes(term) || user.email.toLowerCase().includes(term)
-      );
-    }
-
-    // Filtro por rol
-    if (this.roleFilter) {
-      filtered = filtered.filter((user) => user.role === this.roleFilter);
-    }
-
-    // Filtro por estado
-    if (this.statusFilter !== '') {
-      const isActive = this.statusFilter === 'true';
-      filtered = filtered.filter((user) => user.isActive === isActive);
-    }
-
-    // Ordenamiento
-    filtered.sort((a, b) => {
-      switch (this.sortBy) {
-        case 'nombre':
-          return a.nombre.localeCompare(b.nombre);
-        case 'email':
-          return a.email.localeCompare(b.email);
-        case 'fechaRegistro':
-          return new Date(b.fechaRegistro ?? '').getTime() - new Date(a.fechaRegistro ?? '').getTime();
-        case 'role':
-          return a.role.localeCompare(b.role);
-        default:
-          return 0;
-      }
-    });
-
-    this.filteredUsers = filtered;
-    this.clearSelection();
-  }
-
-  clearFilters(): void {
-    this.searchTerm = '';
-    this.roleFilter = '';
-    this.statusFilter = '';
-    this.sortBy = 'nombre';
-    this.applyFilters();
-  }
-
-  hasActiveFilters(): boolean {
-    return this.searchTerm.trim() !== '' || this.roleFilter !== '' || this.statusFilter !== '';
-  }
-
-  // ==================== ESTADÍSTICAS ====================
-
-  getTotalUsers(): number {
-    return this.allUsers.length;
-  }
-
-  getActiveUsers(): number {
-    return this.allUsers.filter((user) => user.isActive).length;
-  }
-
-  getAdminUsers(): number {
-    return this.allUsers.filter((user) => user.role === 'admin' && user.isActive).length;
-  }
-
-  getRecentUsers(): number {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    return this.allUsers.filter((user) => new Date(user.fechaRegistro ?? '') >= thirtyDaysAgo).length;
-  }
-
-  //  MÉTODOS Usar cache específico por usuario
-  getUserFavorites(userId: number): number {
-    const stats = this.userStats[userId];
-    if (!stats) {
-      console.warn(`No hay estadísticas cargadas para usuario ID: ${userId}`);
-      return 0;
-    }
-
-    return stats.favoritas;
-  }
-
-  getUserHistory(userId: number): number {
-    const stats = this.userStats[userId];
-    if (!stats) {
-      console.warn(`No hay estadísticas de historial para usuario ID: ${userId}`);
-      return 0;
-    }
-
-    return stats.historial;
-  }
-
-  //  Forzar recarga de estadísticas para un usuario específico
-  refreshUserStats(userId: number): void {
-    if (this.userStats[userId]) {
-      this.userStats[userId].loading = true;
-    }
-
-    // Recargar favoritas usando API específica para admin
     this.favoritesApi.getByUser(userId).subscribe({
-      next: (favoritas) => {
-        if (this.userStats[userId]) {
-          this.userStats[userId].favoritas = favoritas.length;
-          this.userStats[userId].lastUpdated = Date.now();
-          // No cambiar loading aquí, esperar a que termine el historial también
-        }
-      },
+      next: (favorites) => save('favorites', favorites.length),
       error: (error) => {
-        console.error(`Error recargando favoritas para usuario ${userId}:`, error);
-        if (this.userStats[userId]) {
-          this.userStats[userId].favoritas = 0;
-        }
+        console.error(`Error cargando favoritas para usuario ${userId}:`, error);
+        save('favorites', 0);
       }
     });
-
-    //   Recargar historial usando API específica para admin
-    this.historyApi.getByUser(userId, { limit: 50 }).subscribe({
-      next: (historial) => {
-        if (this.userStats[userId]) {
-          this.userStats[userId].historial = historial.length;
-          this.userStats[userId].loading = false;
-          this.userStats[userId].lastUpdated = Date.now();
-        }
-      },
+    this.historyApi.getByUser(userId, { limit: HISTORY_LIMIT }).subscribe({
+      next: (history) => save('history', history.length),
       error: (error) => {
-        console.error(`Error recargando historial para usuario ${userId}:`, error);
-        if (this.userStats[userId]) {
-          this.userStats[userId].historial = 0;
-          this.userStats[userId].loading = false;
-        }
+        console.error(`Error cargando historial para usuario ${userId}:`, error);
+        save('history', 0);
       }
     });
   }
 
-  // ==================== GESTIÓN DE USUARIOS ====================
+  protected refresh(): void {
+    this.selection.set([]);
+    this.activity.set({});
+    this.load();
+    this.toaster.showInfo('Actualizando lista de usuarios...');
+  }
 
-  toggleUserRole(user: User): void {
+  protected clearFilters(): void {
+    this.searchTerm.set('');
+    this.roleFilter.set('');
+    this.statusFilter.set('');
+    this.sortBy.set('nombre');
+  }
+
+  protected daysSince(date: string): number {
+    return Math.ceil(Math.abs(Date.now() - new Date(date).getTime()) / (1000 * 60 * 60 * 24));
+  }
+
+  protected toggleRole(user: User): void {
     if (user.id === this.currentUserId) {
-      this.toastService.showWarning('No puedes cambiar tu propio rol');
+      this.toaster.showWarning('No puedes cambiar tu propio rol');
       return;
     }
+    if (this.processing()) return;
 
-    if (this.processing) return;
+    const role = user.role === 'admin' ? 'cliente' : 'admin';
+    if (confirm(`¿Estás seguro de cambiar el rol de "${user.nombre}" a ${role}?`)) {
+      this.applyChange(this.userApi.update(user.id, { role }), `Rol de ${user.nombre} cambiado a ${role}`);
+    }
+  }
 
-    const nuevoRol = user.role === 'admin' ? 'cliente' : 'admin';
-    const confirmar = confirm(`¿Estás seguro de cambiar el rol de "${user.nombre}" a ${nuevoRol}?`);
+  protected toggleStatus(user: User): void {
+    if (user.id === this.currentUserId) {
+      this.toaster.showWarning('No puedes desactivar tu propia cuenta');
+      return;
+    }
+    if (this.processing()) return;
 
-    if (confirmar) {
-      this.guardarCambio(
-        this.userService.update(user.id, { role: nuevoRol }),
-        `Rol de ${user.nombre} cambiado a ${nuevoRol}`
+    const activate = !user.isActive;
+    const confirmed = confirm(
+      `¿Estás seguro de ${activate ? 'activar' : 'desactivar'} la cuenta de "${user.nombre}"?\n\n` +
+        (activate
+          ? 'Podrá volver a iniciar sesión.'
+          : 'Se cerrarán sus sesiones y no podrá entrar. Sus datos y sus compras se conservan, y puedes activarla de nuevo.')
+    );
+
+    if (confirmed) {
+      this.applyChange(
+        this.userApi.setStatus(user.id, activate),
+        `Usuario ${user.nombre} ${activate ? 'activado' : 'desactivado'}`
       );
     }
   }
 
   /** Aplica en la lista lo que devuelve el servidor, o muestra por qué lo rechazó */
-  private guardarCambio(peticion: Observable<User>, mensaje: string): void {
-    this.processing = true;
-    peticion.subscribe({
-      next: (usuario) => {
-        this.reemplazarUsuario(usuario);
-        this.toastService.showSuccess(mensaje);
-        this.processing = false;
+  private applyChange(request: Observable<User>, message: string): void {
+    this.processing.set(true);
+    request.subscribe({
+      next: (user) => {
+        this.replace(user);
+        this.toaster.showSuccess(message);
+        this.processing.set(false);
       },
       error: (error: Error) => {
-        this.toastService.showError(error.message);
-        this.processing = false;
+        this.toaster.showError(error.message);
+        this.processing.set(false);
       }
     });
   }
 
-  private reemplazarUsuario(usuario: User): void {
-    this.allUsers = this.allUsers.map((u) => (u.id === usuario.id ? usuario : u));
-    this.applyFilters();
+  protected replace(updated: User): void {
+    this.users.update((users) => users.map((user) => (user.id === updated.id ? updated : user)));
   }
 
-  toggleUserStatus(user: User): void {
-    if (user.id === this.currentUserId) {
-      this.toastService.showWarning('No puedes desactivar tu propia cuenta');
-      return;
-    }
-
-    if (this.processing) return;
-
-    const nuevoEstado = !user.isActive;
-    const accion = nuevoEstado ? 'activar' : 'desactivar';
-
-    const confirmar = confirm(
-      `¿Estás seguro de ${accion} la cuenta de "${user.nombre}"?\n\n` +
-        (nuevoEstado
-          ? 'Podrá volver a iniciar sesión.'
-          : 'Se cerrarán sus sesiones y no podrá entrar. Sus datos y sus compras se conservan, y puedes activarla de nuevo.')
-    );
-
-    if (confirmar) {
-      this.guardarCambio(
-        this.userService.setStatus(user.id, nuevoEstado),
-        `Usuario ${user.nombre} ${nuevoEstado ? 'activado' : 'desactivado'}`
-      );
-    }
+  protected edit(user: User): void {
+    // Copia: así el formulario se reinicia aunque se abra dos veces la misma cuenta
+    this.editing.set({ ...user });
+    openModal('userEditModal');
   }
 
-  editUser(user: User): void {
-    this.editingUser = user;
-    this.editForm = { nombre: user.nombre, email: user.email, role: user.role };
-    this.editError = '';
-    this.modalEdicion()?.show();
+  protected showDetails(user: User): void {
+    this.viewing.set(user);
+    this.loadActivity(user.id);
+    openModal('userDetailsModal');
   }
 
-  saveUser(): void {
-    if (!this.editingUser || this.processing) return;
-
-    this.processing = true;
-    this.editError = '';
-    this.userService.update(this.editingUser.id, this.editForm).subscribe({
-      next: (usuario) => {
-        this.reemplazarUsuario(usuario);
-        this.toastService.showSuccess(`Datos de ${usuario.nombre} actualizados`);
-        this.processing = false;
-        this.modalEdicion()?.hide();
-      },
-      error: (error: Error) => {
-        this.editError = error.message;
-        this.processing = false;
+  protected showHistory(user: User): void {
+    this.historyApi.getByUser(user.id, { limit: HISTORY_LIMIT }).subscribe({
+      next: (history) => alert(historySummary(user, history)),
+      error: (error) => {
+        console.error(`Error al obtener historial para usuario ${user.id}:`, error);
+        this.toaster.showError(`Error al cargar historial de ${user.nombre}`);
       }
     });
   }
 
-  private modalEdicion(): any {
-    const modal = document.getElementById('userEditModal');
-    return modal && (window as any).bootstrap?.Modal.getOrCreateInstance(modal);
+  protected toggleSelection(userId: number): void {
+    this.selection.update((ids) => (ids.includes(userId) ? ids.filter((id) => id !== userId) : [...ids, userId]));
   }
 
-  viewUserDetails(user: User): void {
-    this.selectedUserDetails = user;
-
-    //  Refrescar estadísticas del usuario seleccionado
-    this.refreshUserStats(user.id);
-
-    // Abrir modal (usando Bootstrap)
-    const modal = document.getElementById('userDetailsModal');
-    if (modal && (window as any).bootstrap) {
-      const bootstrapModal = new (window as any).bootstrap.Modal(modal);
-      bootstrapModal.show();
-    }
+  protected toggleSelectAll(event: Event): void {
+    this.selection.set((event.target as HTMLInputElement).checked ? this.selectableIds() : []);
   }
 
-  // ==================== SELECCIÓN MÚLTIPLE ====================
+  protected bulkChangeRole(role: User['role']): void {
+    const ids = this.selection();
+    if (ids.length === 0) return;
 
-  isUserSelected(userId: number): boolean {
-    return this.selectedUsers.includes(userId);
-  }
-
-  toggleUserSelection(userId: number): void {
-    const index = this.selectedUsers.indexOf(userId);
-    if (index === -1) {
-      this.selectedUsers.push(userId);
-    } else {
-      this.selectedUsers.splice(index, 1);
-    }
-
-    this.updateSelectAllState();
-  }
-
-  toggleSelectAll(): void {
-    if (this.selectAll) {
-      this.selectedUsers = this.filteredUsers.filter((user) => user.id !== this.currentUserId).map((user) => user.id);
-    } else {
-      this.selectedUsers = [];
-    }
-  }
-
-  private updateSelectAllState(): void {
-    const selectableUsers = this.filteredUsers.filter((user) => user.id !== this.currentUserId);
-    this.selectAll = selectableUsers.length > 0 && selectableUsers.every((user) => this.isUserSelected(user.id));
-  }
-
-  clearSelection(): void {
-    this.selectedUsers = [];
-    this.selectAll = false;
-  }
-
-  // ==================== ACCIONES MASIVAS ====================
-
-  bulkChangeRole(newRole: 'admin' | 'cliente'): void {
-    if (this.selectedUsers.length === 0) return;
-
-    const confirmar = confirm(
-      `¿Estás seguro de cambiar el rol de ${this.selectedUsers.length} usuario(s) a ${newRole}?`
-    );
-
-    if (confirmar) {
-      this.cambiarVarios(
-        this.selectedUsers.map((id) => this.userService.update(id, { role: newRole })),
-        `cambiados a ${newRole}`
+    if (confirm(`¿Estás seguro de cambiar el rol de ${ids.length} usuario(s) a ${role}?`)) {
+      this.changeMany(
+        ids.map((id) => this.userApi.update(id, { role })),
+        `cambiados a ${role}`
       );
     }
   }
 
-  bulkActivate(activate: boolean): void {
-    const cambian = this.selectedUsers.filter((id) => this.allUsers.find((u) => u.id === id)?.isActive !== activate);
-    if (cambian.length === 0) {
-      this.toastService.showInfo(`Las cuentas seleccionadas ya están ${activate ? 'activas' : 'desactivadas'}`);
+  protected bulkActivate(activate: boolean): void {
+    const ids = this.selection().filter((id) => this.users().find((user) => user.id === id)?.isActive !== activate);
+    if (ids.length === 0) {
+      this.toaster.showInfo(`Las cuentas seleccionadas ya están ${activate ? 'activas' : 'desactivadas'}`);
       return;
     }
 
-    if (confirm(`¿Estás seguro de ${activate ? 'activar' : 'desactivar'} ${cambian.length} usuario(s)?`)) {
-      this.cambiarVarios(
-        cambian.map((id) => this.userService.setStatus(id, activate)),
+    if (confirm(`¿Estás seguro de ${activate ? 'activar' : 'desactivar'} ${ids.length} usuario(s)?`)) {
+      this.changeMany(
+        ids.map((id) => this.userApi.setStatus(id, activate)),
         activate ? 'activados' : 'desactivados'
       );
     }
   }
 
   // Uno detrás de otro. Si alguno falla, los demás siguen y se muestra el motivo
-  private cambiarVarios(peticiones: Observable<User>[], resultado: string): void {
-    this.processing = true;
-    let cambiados = 0;
-    const motivos = new Set<string>();
+  private changeMany(requests: Observable<User>[], outcome: string): void {
+    this.processing.set(true);
+    let changed = 0;
+    const reasons = new Set<string>();
 
     concat(
-      ...peticiones.map((peticion) =>
-        peticion.pipe(
-          tap((usuario) => {
-            cambiados++;
-            this.allUsers = this.allUsers.map((u) => (u.id === usuario.id ? usuario : u));
+      ...requests.map((request) =>
+        request.pipe(
+          tap((user) => {
+            changed++;
+            this.replace(user);
           }),
           catchError((error: Error) => {
-            motivos.add(error.message);
+            reasons.add(error.message);
             return EMPTY;
           })
         )
       )
     ).subscribe({
       complete: () => {
-        if (cambiados) this.toastService.showSuccess(`${cambiados} usuario(s) ${resultado}`);
-        motivos.forEach((motivo) => this.toastService.showError(motivo));
-        this.applyFilters();
-        this.processing = false;
+        if (changed) this.toaster.showSuccess(`${changed} usuario(s) ${outcome}`);
+        reasons.forEach((reason) => this.toaster.showError(reason));
+        this.selection.set([]);
+        this.processing.set(false);
       }
     });
   }
 
-  // ==================== MÉTODOS PARA VER HISTORIAL DE USUARIO ====================
-
-  /**
-   * Ver historial detallado de un usuario específico
-   */
-  viewUserHistory(user: User): void {
-    this.historyApi.getByUser(user.id, { limit: 50 }).subscribe({
-      next: (historial) => {
-        // Mostrar historial en alert
-        this.showUserHistoryAlert(user, historial);
-      },
-      error: (error) => {
-        console.error(`Error al obtener historial para usuario ${user.id}:`, error);
-        this.toastService.showError(`Error al cargar historial de ${user.nombre}`);
-      }
-    });
+  protected exportList(): void {
+    this.generate(
+      'Generando exportación de usuarios en PDF...',
+      'Exportación de usuarios completada en PDF',
+      'Error al generar la exportación PDF',
+      1000,
+      () => exportUserList(this.filteredUsers(), this.activity(), this.activeFilters(), this.authorName())
+    );
   }
 
-  /**
-   * Mostrar historial en un alert (puedes mejorarlo con modal después)
-   */
-  private showUserHistoryAlert(user: User, historial: any[]): void {
-    if (historial.length === 0) {
-      alert(`📋 ${user.nombre} no tiene historial de actividad.`);
-      return;
-    }
-
-    const totalVistas = historial.filter((h) => h.tipoAccion === 'vista').length;
-    const totalCompradas = historial.filter((h) => h.tipoAccion === 'comprada').length;
-    const generos = [...new Set(historial.map((h) => h.genero))];
-
-    let mensaje = `📋 Historial de ${user.nombre}\n`;
-    mensaje += `═══════════════════════════════\n\n`;
-
-    mensaje += `📊 RESUMEN:\n`;
-    mensaje += `• Total actividades: ${historial.length}\n`;
-    mensaje += `• Películas vistas: ${totalVistas}\n`;
-    mensaje += `• Películas compradas: ${totalCompradas}\n`;
-    mensaje += `• Géneros diferentes: ${generos.length}\n\n`;
-
-    mensaje += `🎬 ÚLTIMAS 10 ACTIVIDADES:\n`;
-    mensaje += `─────────────────────────────\n`;
-
-    historial.slice(0, 10).forEach((item, index) => {
-      const tipo = item.tipoAccion === 'vista' ? '👁️ Vista' : '🛒 Comprada';
-      const fecha = new Date(item.fechaVista).toLocaleDateString('es-ES', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
-      const hora = new Date(item.fechaVista).toLocaleTimeString('es-ES', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-
-      mensaje += `${index + 1}. ${tipo} - ${item.titulo}\n`;
-      mensaje += `   📅 ${fecha} a las ${hora}\n`;
-      mensaje += `   🎭 ${item.genero} (${item.anio})\n\n`;
-    });
-
-    if (historial.length > 10) {
-      mensaje += `... y ${historial.length - 10} actividades más\n\n`;
-    }
-
-    mensaje += `═══════════════════════════════\n`;
-    mensaje += `📈 Para análisis más detallado, exporta el reporte de usuarios`;
-
-    alert(mensaje);
+  protected exportSummary(): void {
+    this.generate(
+      'Generando reporte completo de usuarios...',
+      'Reporte completo de usuarios generado en PDF',
+      'Error al generar el reporte PDF',
+      2000,
+      () => saveUsersSummary(this.users(), this.activity(), this.authorName())
+    );
   }
 
-  // ==================== REPORTES Y EXPORTACIÓN ====================
-
-  exportUsers(): void {
-    this.processing = true;
-    this.toastService.showInfo('Generando exportación de usuarios en PDF...');
+  private generate(start: string, done: string, failed: string, delay: number, write: () => void): void {
+    this.processing.set(true);
+    this.toaster.showInfo(start);
 
     setTimeout(() => {
       try {
-        const doc = new jsPDF();
-
-        this.setupPDFHeader(
-          doc,
-          'EXPORTACIÓN DE USUARIOS',
-          `Lista filtrada de usuarios del sistema - ${this.filteredUsers.length} usuarios`
-        );
-
-        let currentY = 110;
-
-        if (this.hasActiveFilters()) {
-          doc.setFillColor(240, 240, 240);
-          doc.rect(20, currentY - 5, 170, 15, 'F');
-          doc.setFontSize(12);
-          doc.setTextColor(52, 73, 94);
-          doc.text('FILTROS APLICADOS', 25, currentY + 5);
-          currentY += 20;
-
-          const filtros = [];
-          if (this.searchTerm) filtros.push(`Búsqueda: "${this.searchTerm}"`);
-          if (this.roleFilter) filtros.push(`Rol: ${this.roleFilter}`);
-          if (this.statusFilter !== '')
-            filtros.push(`Estado: ${this.statusFilter === 'true' ? 'Activos' : 'Inactivos'}`);
-
-          doc.setFontSize(10);
-          doc.setTextColor(100, 100, 100);
-          filtros.forEach((filtro) => {
-            doc.text(`• ${filtro}`, 25, currentY);
-            currentY += 8;
-          });
-          currentY += 10;
-        }
-
-        const usuariosData = this.filteredUsers.map((usuario, index) => [
-          (index + 1).toString(),
-          usuario.nombre,
-          usuario.email.length > 30 ? usuario.email.substring(0, 30) + '...' : usuario.email,
-          usuario.role === 'admin' ? 'Admin' : 'Cliente',
-          usuario.isActive ? 'Activo' : 'Inactivo',
-          this.formatDate(usuario.fechaRegistro ?? ''),
-          this.getUserFavorites(usuario.id).toString(),
-          this.getUserHistory(usuario.id).toString()
-        ]);
-
-        autoTable(doc, {
-          head: [['#', 'Nombre', 'Email', 'Rol', 'Estado', 'Registro', 'Favoritas', 'Vistas']],
-          body: usuariosData,
-          startY: currentY,
-          theme: 'striped',
-          headStyles: {
-            fillColor: [52, 152, 219],
-            textColor: [255, 255, 255],
-            fontSize: 10,
-            fontStyle: 'bold'
-          },
-          styles: {
-            fontSize: 8,
-            cellPadding: { top: 3, right: 4, bottom: 3, left: 4 }
-          },
-          columnStyles: {
-            0: { cellWidth: 15, halign: 'center' },
-            1: { cellWidth: 30 },
-            2: { cellWidth: 45 },
-            3: { cellWidth: 20, halign: 'center' },
-            4: { cellWidth: 20, halign: 'center' },
-            5: { cellWidth: 25, halign: 'center' },
-            6: { cellWidth: 18, halign: 'center' },
-            7: { cellWidth: 18, halign: 'center' }
-          },
-          alternateRowStyles: { fillColor: [248, 249, 250] }
-        });
-
-        this.setupPDFFooter(doc);
-        doc.save(`usuarios-export-${new Date().toISOString().split('T')[0]}.pdf`);
-
-        this.processing = false;
-        this.toastService.showSuccess('Exportación de usuarios completada en PDF');
+        write();
+        this.toaster.showSuccess(done);
       } catch (error) {
-        console.error('Error generando exportación:', error);
-        this.processing = false;
-        this.toastService.showError('Error al generar la exportación PDF');
+        console.error('Error generando PDF:', error);
+        this.toaster.showError(failed);
       }
-    }, 1000);
+      this.processing.set(false);
+    }, delay);
   }
 
-  generateUserReport(): void {
-    this.processing = true;
-    this.toastService.showInfo('Generando reporte completo de usuarios...');
-
-    setTimeout(() => {
-      try {
-        const doc = new jsPDF();
-
-        this.setupPDFHeader(
-          doc,
-          'REPORTE COMPLETO DE USUARIOS',
-          'Análisis detallado de la base de usuarios del sistema'
-        );
-
-        let currentY = 110;
-
-        doc.setFillColor(240, 240, 240);
-        doc.rect(20, currentY - 5, 170, 15, 'F');
-        doc.setFontSize(14);
-        doc.setTextColor(52, 73, 94);
-        doc.text('RESUMEN EJECUTIVO', 25, currentY + 5);
-        currentY += 20;
-
-        const resumenData = [
-          ['Total de Usuarios', this.getTotalUsers().toString()],
-          [
-            'Usuarios Activos',
-            `${this.getActiveUsers()} (${Math.round((this.getActiveUsers() / this.getTotalUsers()) * 100)}%)`
-          ],
-          [
-            'Usuarios Inactivos',
-            `${this.getTotalUsers() - this.getActiveUsers()} (${Math.round(((this.getTotalUsers() - this.getActiveUsers()) / this.getTotalUsers()) * 100)}%)`
-          ],
-          [
-            'Administradores',
-            `${this.getAdminUsers()} (${Math.round((this.getAdminUsers() / this.getTotalUsers()) * 100)}%)`
-          ],
-          [
-            'Clientes',
-            `${this.getTotalUsers() - this.getAdminUsers()} (${Math.round(((this.getTotalUsers() - this.getAdminUsers()) / this.getTotalUsers()) * 100)}%)`
-          ],
-          ['Nuevos Usuarios (30d)', this.getRecentUsers().toString()],
-          ['Promedio Favoritas', this.getAverageFavorites().toString()],
-          ['Promedio Historial', this.getAverageHistory().toString()]
-        ];
-
-        autoTable(doc, {
-          body: resumenData,
-          startY: currentY,
-          theme: 'plain',
-          styles: {
-            fontSize: 11,
-            cellPadding: { top: 5, right: 10, bottom: 5, left: 10 }
-          },
-          columnStyles: {
-            0: { fontStyle: 'bold', cellWidth: 100, fillColor: [248, 249, 250] },
-            1: { cellWidth: 70, halign: 'center', fillColor: [255, 255, 255] }
-          }
-        });
-
-        this.setupPDFFooter(doc);
-        doc.save(`reporte-usuarios-completo-${new Date().toISOString().split('T')[0]}.pdf`);
-
-        this.processing = false;
-        this.toastService.showSuccess('Reporte completo de usuarios generado en PDF');
-      } catch (error) {
-        console.error('Error generando reporte:', error);
-        this.processing = false;
-        this.toastService.showError('Error al generar el reporte PDF');
-      }
-    }, 2000);
-  }
-
-  // ==================== MÉTODOS AUXILIARES PARA PDF ====================
-
-  private setupPDFHeader(doc: jsPDF, titulo: string, subtitulo?: string): void {
-    doc.setFillColor(41, 128, 185);
-    doc.rect(0, 0, 210, 45, 'F');
-
-    doc.setFontSize(24);
-    doc.setTextColor(255, 255, 255);
-    doc.text('ParkyFilms', 20, 25);
-
-    doc.setFontSize(12);
-    doc.text('Gestión de Usuarios', 20, 35);
-
-    doc.setFontSize(18);
-    doc.setTextColor(0, 0, 0);
-    doc.text(titulo, 20, 60);
-
-    if (subtitulo) {
-      doc.setFontSize(12);
-      doc.setTextColor(100, 100, 100);
-      doc.text(subtitulo, 20, 72);
-    }
-
-    doc.setFontSize(10);
-    doc.setTextColor(150, 150, 150);
-    const fechaGeneracion = new Date().toLocaleString('es-ES');
-    doc.text(`Generado el: ${fechaGeneracion}`, 20, 85);
-    doc.text(`Por: ${this.authService.user()?.nombre || 'Admin'}`, 20, 95);
-
-    doc.setDrawColor(200, 200, 200);
-    doc.setLineWidth(0.5);
-    doc.line(20, 100, 190, 100);
-  }
-
-  private setupPDFFooter(doc: jsPDF): void {
-    const pageCount = (doc as any).internal.getNumberOfPages();
-
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-
-      doc.setDrawColor(41, 128, 185);
-      doc.setLineWidth(1);
-      doc.line(20, 275, 190, 275);
-
-      doc.setFontSize(8);
-      doc.setTextColor(100, 100, 100);
-      doc.text('ParkyFilms - Gestión de Usuarios', 20, 282);
-      doc.text('Documento Confidencial - Solo uso interno', 20, 287);
-
-      doc.setTextColor(41, 128, 185);
-      doc.text(`Página ${i} de ${pageCount}`, 150, 282);
-
-      const timestamp = new Date().toLocaleTimeString('es-ES', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      doc.text(`Hora: ${timestamp}`, 150, 287);
-    }
-  }
-
-  // ==================== UTILIDADES ====================
-
-  formatDate(fecha: string): string {
-    return new Date(fecha).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  }
-
-  getDaysAgo(fecha: string): number {
-    const now = new Date();
-    const then = new Date(fecha);
-    const diffTime = Math.abs(now.getTime() - then.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
-  }
-
-  trackUser(index: number, user: User): number {
-    return user.id;
-  }
-
-  private getAverageFavorites(): number {
-    if (this.allUsers.length === 0) return 0;
-    const total = this.allUsers.reduce((sum, user) => sum + this.getUserFavorites(user.id), 0);
-    return Math.round((total / this.allUsers.length) * 10) / 10;
-  }
-
-  private getAverageHistory(): number {
-    if (this.allUsers.length === 0) return 0;
-    const total = this.allUsers.reduce((sum, user) => sum + this.getUserHistory(user.id), 0);
-    return Math.round((total / this.allUsers.length) * 10) / 10;
+  private authorName(): string {
+    return this.session.user()?.nombre || 'Admin';
   }
 }

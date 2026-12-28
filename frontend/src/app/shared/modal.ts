@@ -12,11 +12,16 @@ declare const bootstrap: {
 };
 
 export function openModal(id: string): void {
-  const element = document.getElementById(id);
+  const element = find(id);
   if (element) bootstrap.Modal.getOrCreateInstance(element).show();
 }
 
 export function closeModal(id: string): void {
-  const element = document.getElementById(id);
+  const element = find(id);
   if (element) bootstrap.Modal.getInstance(element)?.hide();
+}
+
+// Las pruebas no cargan Bootstrap: sin él no hay ventana que abrir
+function find(id: string): HTMLElement | null {
+  return typeof bootstrap === 'undefined' ? null : document.getElementById(id);
 }

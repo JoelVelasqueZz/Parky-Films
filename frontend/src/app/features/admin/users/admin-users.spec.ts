@@ -3,7 +3,6 @@ import { HttpTestingController } from '@angular/common/http/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
 import { environment } from '../../../../environments/environment';
-import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AdminUsers } from './admin-users';
 
@@ -12,18 +11,21 @@ const ana = { id: 2, nombre: 'Ana', email: 'ana@cine.test', role: 'cliente', ava
 const luis = { id: 3, nombre: 'Luis', email: 'luis@cine.test', role: 'cliente', avatar: '', isActive: false };
 
 describe('AdminUsers', () => {
-  let component: AdminUsers;
   let fixture: ComponentFixture<AdminUsers>;
   let servidor: HttpTestingController;
+  let page: HTMLElement;
+
+  const rows = () => page.querySelectorAll<HTMLTableRowElement>('tbody tr');
+  const button = (text: string) =>
+    [...page.querySelectorAll('button')].find((item) => item.textContent?.trim() === text)!;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule).compileComponents();
 
-    vi.spyOn(TestBed.inject(AuthSession), 'isAdmin').mockReturnValue(true);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     servidor = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AdminUsers);
-    component = fixture.componentInstance;
+    page = fixture.nativeElement;
     fixture.detectChanges();
     servidor.expectOne(`${API}/users`).flush({ data: [ana, luis] });
     fixture.detectChanges();
@@ -33,47 +35,57 @@ describe('AdminUsers', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('muestra las cuentas inactivas y permite activarlas', () => {
-    const filas = fixture.nativeElement.querySelectorAll('tbody tr');
-    expect(filas.length).toBe(2);
-    expect(filas[1].textContent).toContain('Inactivo');
+    expect(rows().length).toBe(2);
+    expect(rows()[1].textContent).toContain('Inactivo');
 
-    filas[1].querySelector('[aria-label="Activar cuenta"]').click();
+    rows()[1].querySelector<HTMLButtonElement>('[aria-label="Activar cuenta"]')!.click();
     const peticion = servidor.expectOne(`${API}/users/3/status`);
     expect(peticion.request.body).toEqual({ activo: true });
     peticion.flush({ data: { ...luis, isActive: true } });
-    expect(component.allUsers[1].isActive).toBe(true);
+    fixture.detectChanges();
+    expect(rows()[1].textContent).not.toContain('Inactivo');
   });
 
-  it('al editar, muestra el motivo si el servidor lo rechaza', () => {
-    component.editUser(component.allUsers[0]);
-    component.editForm.email = 'luis@cine.test';
-    component.saveUser();
-    servidor
-      .expectOne(`${API}/users/2`)
-      .flush({ code: 'EMAIL_TAKEN', error: 'Ese correo no está disponible' }, { status: 409, statusText: 'Conflict' });
+  it('al editar, muestra el motivo si el servidor lo rechaza', async () => {
+    rows()[0].querySelector<HTMLButtonElement>('[aria-label="Editar usuario"]')!.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#userEditModal [role="alert"]').textContent).toContain(
-      'Ese correo no está disponible'
+    await fixture.whenStable();
+    const email = page.querySelector<HTMLInputElement>('#editEmail')!;
+    email.value = 'luis@cine.test';
+    email.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('#userEditModal [type="submit"]')!.click();
+
+    const peticion = servidor.expectOne(`${API}/users/2`);
+    expect(peticion.request.body.email).toBe('luis@cine.test');
+    peticion.flush(
+      { code: 'EMAIL_TAKEN', error: 'Ese correo no está disponible' },
+      { status: 409, statusText: 'Conflict' }
     );
-    expect(component.allUsers[0].email).toBe('ana@cine.test');
+    fixture.detectChanges();
+    expect(page.querySelector('#userEditModal [role="alert"]')!.textContent).toContain('Ese correo no está disponible');
+    expect(rows()[0].textContent).toContain('ana@cine.test');
   });
 
   it('en las acciones masivas cuenta solo los que cambiaron y dice por qué falló el resto', () => {
     const toast = TestBed.inject(Toaster);
     const exito = vi.spyOn(toast, 'showSuccess').mockReturnValue(undefined);
     const error = vi.spyOn(toast, 'showError').mockReturnValue(undefined);
-    component.selectedUsers = [2, 3];
-    component.bulkChangeRole('admin');
+    page.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!.click();
+    fixture.detectChanges();
+    button('Hacer Admin').click();
+
     servidor.expectOne(`${API}/users/2`).flush({ error: 'No se pudo' }, { status: 409, statusText: 'Conflict' });
     servidor.expectOne(`${API}/users/3`).flush({ data: { ...luis, role: 'admin' } });
+    fixture.detectChanges();
     expect(exito).toHaveBeenCalledTimes(1);
     expect(exito).toHaveBeenCalledWith('1 usuario(s) cambiados a admin');
     expect(error).toHaveBeenCalledTimes(1);
     expect(error).toHaveBeenCalledWith('No se pudo');
-    expect(component.processing).toBe(false);
+    expect(rows()[0].querySelector<HTMLButtonElement>('[aria-label="Editar usuario"]')!.disabled).toBe(false);
   });
 });
