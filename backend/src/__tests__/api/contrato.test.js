@@ -247,6 +247,7 @@ describe('Contrato de la API', () => {
     await acierta('GET /orders/', '/orders', 'cliente');
     await acierta('GET /orders/stats', '/orders/stats', 'cliente');
     await acierta('GET /orders/:orderId', `/orders/${compra.orderId}`, 'cliente');
+    await acierta('GET /orders/:orderId/cancellation', `/orders/${compra.orderId}/cancellation`, 'cliente');
     await acierta('POST /orders/:orderId/cancel', `/orders/${await e.crearOrden('cliente')}/cancel`, 'cliente');
 
     // Puntos y recompensas

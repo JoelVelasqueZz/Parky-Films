@@ -70,6 +70,7 @@ const readCapture = (order) => {
   const capture = order.purchase_units?.[0]?.payments?.captures?.[0];
   return {
     orderStatus: order.status,
+    refunded: (order.purchase_units?.[0]?.payments?.refunds ?? []).some((item) => ['COMPLETED', 'PENDING'].includes(item.status)),
     capture: capture
       ? {
           id: capture.id,

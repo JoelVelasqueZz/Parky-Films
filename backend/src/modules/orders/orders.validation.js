@@ -42,4 +42,6 @@ const listRules = [
   query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Límite debe estar entre 1 y 100')
 ];
 
-module.exports = { cartRules, applyPointsRules, paymentRules, listRules };
+const cancelRules = [campo('reembolsoEsperado', (v) => esDecimal(v, 0, 1000000), 'El reembolso no es válido', { opcional: true })];
+
+module.exports = { cartRules, applyPointsRules, paymentRules, listRules, cancelRules };

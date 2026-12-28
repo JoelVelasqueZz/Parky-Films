@@ -24,7 +24,7 @@ const sales = async (from, to) => {
       totalIngresos: sum(days, 'ingresosTotal'),
       totalSubtotal: sum(days, 'subtotalTotal'),
       totalImpuestos: sum(days, 'impuestosTotal'),
-      promedioTicket: average(sum(days, 'ticketPromedio'), days.length)
+      promedioTicket: average(sum(days, 'ingresosTotal'), sum(days, 'totalOrdenes'))
     },
     periodo: { desde: from || 'Inicio', hasta: to || 'Hoy', totalDias: days.length }
   };
@@ -157,8 +157,10 @@ const combined = async () => {
       totalIngresosPeliculas: income.entradas,
       totalIngresosBar: income.bar,
       ingresosTotales: income.total,
-      entradasVendidas: peliculas.estadisticas.totalEntradas,
-      productosVendidos: barReport.estadisticas.totalVentas,
+      cargosEImpuestos: income.cargosEImpuestos,
+      descuentoPuntos: income.descuentoPuntos,
+      entradasVendidas: income.entradasVendidas,
+      productosVendidos: income.productosVendidos,
       peliculasActivas: peliculas.estadisticas.totalPeliculas,
       productosActivos: barReport.estadisticas.totalProductos
     }
@@ -179,11 +181,11 @@ const executive = async () => {
     timestamp: new Date().toISOString(),
     resumenEjecutivo: {
       totalIngresos: income.total,
-      totalOrdenes: ventas.resumen.totalOrdenes,
-      ticketPromedio: ventas.resumen.promedioTicket,
+      totalOrdenes: income.ordenes,
+      ticketPromedio: average(income.total, income.ordenes),
       peliculasActivas: peliculas.estadisticas.totalPeliculas,
       productosBar: barReport.estadisticas.totalProductos,
-      usuariosActivos: usuarios.estadisticas.totalUsuarios
+      usuariosActivos: income.usuariosActivos
     },
     ventas,
     peliculas,

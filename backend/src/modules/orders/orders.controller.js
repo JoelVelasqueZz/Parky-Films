@@ -1,7 +1,9 @@
 const orders = require('./orders.repository');
 const checkout = require('./checkout.service');
+const cancellation = require('./cancellation.service');
+const { getSettings } = require('../../shared/settings/settings.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
-const { badRequest, forbidden, notFound } = require('../../shared/errors');
+const { forbidden, notFound } = require('../../shared/errors');
 
 const orderNotFound = () => notFound('Orden no encontrada', 'ORDER_NOT_FOUND');
 
@@ -24,8 +26,12 @@ const processPayment = asyncHandler(async (req, res) => {
 const getUserOrders = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 20;
-  const data = await orders.findByUser(req.user.id, limit, (page - 1) * limit);
-  res.json({ data, pagination: { page, limit, total: data.length, hasMore: data.length === limit } });
+  const { cancelacionMinutos } = await getSettings();
+  const [data, total] = await Promise.all([
+    orders.findByUser(req.user.id, limit, (page - 1) * limit, cancelacionMinutos),
+    orders.countByUser(req.user.id)
+  ]);
+  res.json({ data, pagination: { page, limit, total, hasMore: page * limit < total } });
 });
 
 const getOrderStats = asyncHandler(async (req, res) => {
@@ -41,17 +47,14 @@ const getOrderById = asyncHandler(async (req, res) => {
   res.json({ data: order });
 });
 
+const getCancellation = asyncHandler(async (req, res) => {
+  res.json({ data: await cancellation.preview(req.params.orderId, req.user) });
+});
+
+/** `reembolsoEsperado`: lo que vio quien cancela. Si ya no es eso, se avisa antes de cancelar */
 const cancelOrder = asyncHandler(async (req, res) => {
-  const { orderId } = req.params;
-  const userId = req.user.role === 'admin' ? null : req.user.id;
-
-  const cancelled = await orders.cancelPending(orderId, userId);
-  if (cancelled) return res.json({ data: cancelled });
-
-  // No se canceló: o no es suya (o no existe), o ya no estaba pendiente
-  const order = await orders.findOwner(orderId);
-  if (!order || (userId !== null && order.usuarioId !== userId)) throw orderNotFound();
-  throw badRequest('Solo se pueden cancelar órdenes pendientes', 'ORDER_NOT_PENDING');
+  const expected = req.body?.reembolsoEsperado;
+  res.json({ data: await cancellation.cancel(req.params.orderId, req.user, expected == null ? undefined : Number(expected)) });
 });
 
 module.exports = {
@@ -62,5 +65,6 @@ module.exports = {
   getUserOrders,
   getOrderStats,
   getOrderById,
+  getCancellation,
   cancelOrder
 };

@@ -4,7 +4,7 @@ require('../../shared/middleware/validators').validarParametros(router);
 const controller = require('./orders.controller');
 const { authenticateToken } = require('../auth/auth.middleware');
 const validation = require('../../shared/middleware/validation');
-const { cartRules, applyPointsRules, paymentRules, listRules } = require('./orders.validation');
+const { cartRules, applyPointsRules, paymentRules, listRules, cancelRules } = require('./orders.validation');
 
 router.use(authenticateToken);
 
@@ -16,6 +16,7 @@ router.post('/checkout/process', paymentRules, validation, controller.processPay
 router.get('/', listRules, validation, controller.getUserOrders);
 router.get('/stats', controller.getOrderStats);
 router.get('/:orderId', controller.getOrderById);
-router.post('/:orderId/cancel', controller.cancelOrder);
+router.get('/:orderId/cancellation', controller.getCancellation);
+router.post('/:orderId/cancel', cancelRules, validation, controller.cancelOrder);
 
 module.exports = router;

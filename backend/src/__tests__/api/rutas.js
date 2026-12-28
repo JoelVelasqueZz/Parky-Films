@@ -33,7 +33,7 @@ const RUTAS = {
   ],
   dueno: [
     'PUT /users/:id',
-    'GET /orders/:orderId', 'POST /orders/:orderId/cancel',
+    'GET /orders/:orderId', 'GET /orders/:orderId/cancellation', 'POST /orders/:orderId/cancel',
     'PATCH /rewards/use/:codigo',
     'PUT /comments/:id', 'DELETE /comments/:id', 'DELETE /comments/replies/:reply_id'
   ],

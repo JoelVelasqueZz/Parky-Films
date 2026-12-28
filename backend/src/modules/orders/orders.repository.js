@@ -89,6 +89,7 @@ const findById = (orderId) =>
          'subtotal', oip.subtotal,
          'asientosSeleccionados', oip.asientos_seleccionados,
          'tipoAsiento', oip.tipo_asiento,
+         'tipoEntrada', oip.tipo_entrada,
          'peliculaTitulo', COALESCE(p.titulo, 'Película no disponible'),
          'peliculaPoster', p.poster,
          'funcionFecha', fc.fecha,
@@ -126,31 +127,68 @@ const findById = (orderId) =>
     [orderId]
   );
 
-const findByUser = (userId, limit, offset) =>
+// Cuándo empieza la función de una orden. Las compras solo del bar no tienen
+const START = `(SELECT MIN(f.fecha + f.hora) FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id WHERE i.orden_id = o.id)`;
+
+const findByUser = (userId, limit, offset, minutes) =>
   many(
-    `SELECT o.id, o.total, o.subtotal, o.estado, o.metodo_pago, o.fecha_creacion,
-          COALESCE(SUM(oip.cantidad), 0) AS total_entradas,
-          COALESCE(SUM(oib.cantidad), 0) AS total_productos_bar
+    `SELECT o.id, o.total, o.subtotal, o.estado, o.metodo_pago, o.fecha_creacion, o.reembolso_monto, o.reembolso_estado,
+          COALESCE((SELECT SUM(cantidad) FROM orden_items_peliculas WHERE orden_id = o.id), 0) AS total_entradas,
+          COALESCE((SELECT SUM(cantidad) FROM orden_items_bar WHERE orden_id = o.id), 0) AS total_productos_bar,
+          COALESCE(o.estado = 'completada' AND ${START} - make_interval(mins => $4) > LOCALTIMESTAMP, false) AS cancelable
    FROM ordenes o
-   LEFT JOIN orden_items_peliculas oip ON o.id = oip.orden_id
-   LEFT JOIN orden_items_bar oib ON o.id = oib.orden_id
    WHERE o.usuario_id = $1
-   GROUP BY o.id
    ORDER BY o.fecha_creacion DESC
    LIMIT $2 OFFSET $3`,
-    [userId, limit, offset]
+    [userId, limit, offset, minutes]
   );
 
-/** Solo cancela órdenes pendientes. Sin `userId` cancela la de cualquier usuario */
-const cancelPending = (orderId, userId) =>
+const countByUser = async (userId) => (await one('SELECT COUNT(*) AS total FROM ordenes WHERE usuario_id = $1', [userId])).total;
+
+// ==================== CANCELACIÓN ====================
+
+const findForCancellation = (orderId, minutes, db) =>
   one(
-    `UPDATE ordenes SET estado = 'cancelada', fecha_actualizacion = CURRENT_TIMESTAMP
-   WHERE id = $1 AND estado = 'pendiente' AND ($2::int IS NULL OR usuario_id = $2)
-   RETURNING id, estado`,
-    [orderId, userId]
+    `SELECT o.id, o.usuario_id, o.estado, o.total, o.puntos_usados, o.metodo_pago,
+          (${START} - make_interval(mins => $2))::timestamptz AS limite,
+          ${START} - make_interval(mins => $2) <= LOCALTIMESTAMP AS vencido,
+          ARRAY(SELECT DISTINCT funcion_id::text FROM orden_items_peliculas WHERE orden_id = o.id AND funcion_id IS NOT NULL) AS funciones,
+          (SELECT COALESCE(SUM(puntos), 0) FROM transacciones_puntos
+            WHERE usuario_id = o.usuario_id AND tipo = 'ganancia' AND metadata->>'orden_id' = o.id::text) AS puntos_ganados,
+          (SELECT paypal_captura_id FROM pagos WHERE orden_id = o.id) AS paypal_captura_id
+     FROM ordenes o WHERE o.id = $1`,
+    [orderId, minutes],
+    db
   );
 
-const findOwner = (orderId) => one('SELECT usuario_id FROM ordenes WHERE id = $1', [orderId]);
+const lock = (orderId, db) => db.query('SELECT 1 FROM ordenes WHERE id = $1 FOR UPDATE', [orderId]);
+
+/** Las entradas dejan de valer y sus asientos vuelven a la venta */
+const freeSeats = (orderId, db) =>
+  db.query(
+    `WITH anuladas AS (UPDATE entradas SET activa = false WHERE orden_id = $1 AND activa RETURNING asiento_id)
+     UPDATE asientos SET esta_ocupado = false WHERE id IN (SELECT asiento_id FROM anuladas)`,
+    [orderId]
+  );
+
+const markCancelled = (orderId, amount, refundState, db) =>
+  db.query(
+    `UPDATE ordenes SET estado = 'cancelada', fecha_cancelacion = now(), reembolso_monto = $2, reembolso_estado = $3 WHERE id = $1`,
+    [orderId, amount, refundState]
+  );
+
+const setRefundState = (orderId, state) => one('UPDATE ordenes SET reembolso_estado = $2 WHERE id = $1 RETURNING id', [orderId, state]);
+
+const findRefundState = async (orderId) =>
+  (await one('SELECT reembolso_estado FROM ordenes WHERE id = $1', [orderId])).reembolsoEstado;
+
+/** Reembolsos que PayPal no confirmó. Se espera un minuto para no cruzarse con quien está cancelando */
+const findPendingRefunds = () =>
+  many(
+    `SELECT o.id, o.reembolso_monto, p.paypal_captura_id, p.paypal_orden_id
+       FROM ordenes o JOIN pagos p ON p.orden_id = o.id
+      WHERE o.reembolso_estado = 'pendiente' AND o.fecha_cancelacion < now() - interval '1 minute' LIMIT 50`
+  );
 
 /** Sin `userId`, las de todo el cine */
 const stats = (userId) =>
@@ -192,8 +230,14 @@ module.exports = {
   create,
   findById,
   findByUser,
-  cancelPending,
-  findOwner,
+  countByUser,
+  findForCancellation,
+  lock,
+  freeSeats,
+  markCancelled,
+  setRefundState,
+  findRefundState,
+  findPendingRefunds,
   stats,
   findActiveShowtimes,
   findFreeSeats,
