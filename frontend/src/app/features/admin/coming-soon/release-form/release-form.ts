@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Toaster } from '../../../../shared/toast/toaster';
 import { ComingSoonApi, ComingSoonMovie } from '../../../movies/coming-soon-api';
 import { GENRES } from '../../catalog/genres';
-import { PosterExample, PosterField } from '../../catalog/poster-field/poster-field';
+import { ImageExample, ImageField } from '../../catalog/image-field/image-field';
 
 /** Lo que se está editando: `release` es null al crear un estreno */
 export interface ReleaseDraft {
@@ -45,13 +45,13 @@ function emptyRelease(): ComingSoonMovie {
   selector: 'app-release-form',
   templateUrl: './release-form.html',
   styles: `
-    .poster-preview-container ::ng-deep img {
+    app-image-field ::ng-deep .image-preview-container img {
       border-radius: 10px;
       border: 2px solid var(--lobby);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PosterField]
+  imports: [FormsModule, ImageField]
 })
 export class ReleaseForm {
   private readonly comingSoonApi = inject(ComingSoonApi);
@@ -69,7 +69,7 @@ export class ReleaseForm {
 
   protected readonly genres = GENRES;
   protected readonly studios = STUDIOS;
-  protected readonly posterExamples: PosterExample[] = [
+  protected readonly posterExamples: ImageExample[] = [
     { url: 'assets/movies/werwulf.jpg', label: 'Assets', icon: 'fas fa-folder' },
     {
       url: 'https://via.placeholder.com/300x450/28a745/ffffff?text=Próximo+Estreno',

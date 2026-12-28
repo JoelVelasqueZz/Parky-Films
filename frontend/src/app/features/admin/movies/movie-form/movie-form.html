@@ -172,11 +172,14 @@
               <small class="form-text text-muted"> Solo el ID del video de YouTube (11 caracteres) </small>
             </div>
             <div class="col-12">
-              <app-poster-field
+              <app-image-field
+                name="poster"
+                label="URL del Poster *"
                 [url]="movie().poster"
                 (urlChange)="setPoster($event)"
-                [title]="movie().titulo"
-                folder="assets/movies"
+                [alt]="movie().titulo"
+                placeholder="https://ejemplo.com/imagen.jpg o assets/movies/pelicula.png"
+                hint="Puedes usar URLs de internet o rutas locales como assets/movies/imagen.png"
                 [examples]="posterExamples"
               />
             </div>

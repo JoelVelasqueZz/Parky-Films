@@ -1,32 +1,30 @@
-<label class="form-label fw-semibold" for="poster">
-  <i class="fas fa-image me-1 text-primary"></i>
-  URL del Poster *
+<label class="form-label fw-semibold" [for]="name()">
+  <i class="fas fa-image me-1" [class]="accent()"></i>
+  {{ label() }}
 </label>
 <div class="row">
   <div class="col-md-8">
     <input
       type="text"
       class="form-control"
-      id="poster"
-      name="poster"
+      [id]="name()"
+      [name]="name()"
       [ngModel]="url()"
       (ngModelChange)="url.set($event)"
-      [placeholder]="'https://ejemplo.com/imagen.jpg o ' + folder() + '/pelicula.png'"
+      [placeholder]="placeholder()"
       required
     />
-    <small class="form-text text-muted">
-      Puedes usar URLs de internet o rutas locales como {{ folder() }}/imagen.png
-    </small>
+    <small class="form-text text-muted">{{ hint() }}</small>
   </div>
   <div class="col-md-4">
-    <div class="poster-preview-container text-center">
+    <div class="image-preview-container text-center">
       @if (url().trim()) {
         <div class="border rounded p-2 bg-light">
           <img
             [src]="url()"
             class="img-fluid rounded"
-            style="max-height: 120px; max-width: 100%"
-            [alt]="title() || 'Vista previa'"
+            style="max-height: 120px; max-width: 100%; object-fit: cover"
+            [alt]="alt() || 'Vista previa'"
             (error)="status.set('error')"
             (load)="status.set('ok')"
           />
@@ -41,16 +39,18 @@
         </div>
       } @else {
         <div class="border rounded p-3 bg-light text-muted">
-          <i class="fas fa-image fa-2x"></i>
+          <i class="fas fa-2x" [class]="emptyIcon()"></i>
           <br />
-          <small>Vista previa</small>
+          <small>{{ emptyText() }}</small>
         </div>
       }
     </div>
   </div>
 </div>
 <div class="mt-2">
-  <small class="text-muted"><strong>Ejemplos:</strong></small>
+  <small class="text-muted"
+    ><strong>{{ examplesTitle() }}</strong></small
+  >
   <div class="d-flex flex-wrap gap-2 mt-1">
     @for (example of examples(); track example.url) {
       <button type="button" class="btn btn-outline-secondary btn-sm" (click)="url.set(example.url)">

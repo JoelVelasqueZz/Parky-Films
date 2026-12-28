@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Toaster } from '../../../../shared/toast/toaster';
 import { Movie, MovieApi } from '../../../movies/movie-api';
 import { GENRES } from '../../catalog/genres';
-import { PosterExample, PosterField } from '../../catalog/poster-field/poster-field';
+import { ImageExample, ImageField } from '../../catalog/image-field/image-field';
 
 /** Lo que se está editando: `movie` es null al crear una película */
 export interface MovieDraft {
@@ -46,7 +46,7 @@ function emptyMovie(): Movie {
   selector: 'app-movie-form',
   templateUrl: './movie-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PosterField]
+  imports: [FormsModule, ImageField]
 })
 export class MovieForm {
   private readonly movieApi = inject(MovieApi);
@@ -63,7 +63,7 @@ export class MovieForm {
   protected readonly genres = GENRES;
   protected readonly studios = STUDIOS;
   protected readonly maxYear = new Date().getFullYear() + 5;
-  protected readonly posterExamples: PosterExample[] = [
+  protected readonly posterExamples: ImageExample[] = [
     { url: 'assets/movies/moana.jpg', label: 'Assets', icon: 'fas fa-folder' },
     {
       url: 'https://via.placeholder.com/300x450/007bff/ffffff?text=Poster',

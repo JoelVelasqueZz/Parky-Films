@@ -166,11 +166,14 @@
               <small class="form-text text-muted"> Separar actores con comas </small>
             </div>
             <div class="col-12">
-              <app-poster-field
+              <app-image-field
+                name="poster"
+                label="URL del Poster *"
                 [url]="release().poster"
                 (urlChange)="setPoster($event)"
-                [title]="release().titulo"
-                folder="assets/coming-soon"
+                [alt]="release().titulo"
+                placeholder="https://ejemplo.com/imagen.jpg o assets/coming-soon/pelicula.png"
+                hint="Puedes usar URLs de internet o rutas locales como assets/coming-soon/imagen.png"
                 [examples]="posterExamples"
               />
             </div>

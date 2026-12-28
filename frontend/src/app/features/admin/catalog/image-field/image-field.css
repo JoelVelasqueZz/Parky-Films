@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+:host(.tall-preview) .image-preview-container {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 768px) {
+  :host(.tall-preview) .image-preview-container {
+    min-height: 80px;
+  }
+}
