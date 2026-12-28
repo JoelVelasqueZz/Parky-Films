@@ -22,6 +22,9 @@
   align-items: start;
   padding-bottom: 4.5rem;
 }
+app-purchase-simulator {
+  order: -1;
+}
 .config-grupos {
   display: grid;
   gap: var(--s-4);
@@ -85,54 +88,6 @@
   align-items: center;
 }
 
-.simulador {
-  order: -1;
-  background: var(--sala);
-  color: #fff;
-  border-radius: var(--r-panel);
-  padding: var(--s-4);
-}
-.simulador .grupo-titulo {
-  color: #fff;
-}
-.simulador .grupo-texto {
-  color: var(--sala-texto);
-}
-.simulador .ajuste-nombre {
-  color: #fff;
-}
-.sim-lista {
-  margin: 0;
-}
-.sim-lista > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-2);
-  padding: 0.4rem 0;
-  border-top: 1px solid var(--linea-sala);
-}
-.sim-lista dt {
-  font-weight: 400;
-  color: var(--sala-texto);
-}
-.sim-lista dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.sim-total dt {
-  color: #fff;
-  font-weight: 700;
-}
-.sim-total dd {
-  font-size: 1.25rem;
-}
-.sim-nota {
-  margin: var(--s-3) 0 0;
-  font-size: 0.92rem;
-  color: var(--sala-texto);
-}
-
 .barra-guardado {
   position: fixed;
   left: 50%;
@@ -155,7 +110,7 @@
   .config-cuerpo {
     grid-template-columns: minmax(0, 1fr) 320px;
   }
-  .simulador {
+  app-purchase-simulator {
     position: sticky;
     top: var(--s-3);
     order: 0;

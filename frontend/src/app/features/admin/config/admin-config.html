@@ -4,168 +4,118 @@
       Estos valores se aplican en toda la aplicación apenas los guardas: carrito, pago, asientos, puntos y alertas.
     </p>
     <div class="d-flex gap-2 flex-wrap">
-      <button class="btn btn-outline-secondary" (click)="refreshConfiguraciones()" [disabled]="cargando">
-        <i class="fas fa-sync-alt me-1" [class.fa-spin]="cargando"></i> Actualizar
+      <button class="btn btn-outline-secondary" (click)="load()" [disabled]="loading()">
+        <i class="fas fa-sync-alt me-1" [class.fa-spin]="loading()"></i> Actualizar
       </button>
-      <button class="btn btn-outline-secondary" (click)="exportarConfiguraciones()" [disabled]="cargando">
+      <button class="btn btn-outline-secondary" (click)="exportPdf()" [disabled]="loading()">
         <i class="fas fa-file-pdf me-1"></i> Exportar PDF
       </button>
     </div>
   </header>
 
-  @if (cargando) {
+  @if (loading()) {
     <div class="text-center py-5">
       <div class="spinner-border mb-3"></div>
       <p class="text-muted mb-0">Cargando configuración…</p>
     </div>
   }
 
-  @if (!cargando) {
+  @if (!loading()) {
     <div class="config-cuerpo">
       <div class="config-grupos">
-        @for (g of grupos; track g) {
-          @if (filasDeGrupo(g.id).length > 0) {
-            <section class="grupo" [attr.aria-labelledby]="'g-' + g.id">
-              <h2 class="grupo-titulo" [id]="'g-' + g.id">
-                <i class="fas {{ g.icono }} me-2" aria-hidden="true"></i>{{ g.titulo }}
-              </h2>
-              @if (g.texto) {
-                <p class="grupo-texto">{{ g.texto }}</p>
-              }
-              @for (c of filasDeGrupo(g.id); track trackConfig($index, c)) {
-                <div class="ajuste" [class.ajuste-modificado]="modificada(c)">
-                  <div class="ajuste-texto">
-                    <label class="ajuste-nombre" [for]="'aj-' + c.clave">{{
-                      meta(c.clave)?.etiqueta || c.clave
-                    }}</label>
-                    <p class="ajuste-ayuda">{{ meta(c.clave)?.ayuda || c.descripcion }}</p>
-                    @if (errorDe(c)) {
-                      <p class="ajuste-error" role="alert">{{ errorDe(c) }}</p>
-                    }
-                  </div>
-                  <div class="ajuste-control">
-                    @if (c.tipo === 'number' || c.tipo === 'string') {
-                      <div class="input-group">
-                        <input
-                          class="form-control"
-                          [id]="'aj-' + c.clave"
-                          [type]="c.tipo === 'number' ? 'number' : 'text'"
-                          [attr.step]="meta(c.clave)?.paso || null"
-                          [attr.min]="meta(c.clave)?.min ?? null"
-                          [attr.max]="meta(c.clave)?.max ?? null"
-                          [class.is-invalid]="!!errorDe(c)"
-                          [ngModel]="valorEditado(c)"
-                          (ngModelChange)="cambiar(c, $event)"
-                          (keydown.enter)="guardar(c)"
-                          [name]="c.clave"
-                        />
-                        @if (meta(c.clave)?.unidad) {
-                          <span class="input-group-text">{{ meta(c.clave)?.unidad }}</span>
-                        }
-                      </div>
-                    }
-                    @if (c.tipo === 'boolean') {
-                      <select
-                        class="form-select"
-                        [id]="'aj-' + c.clave"
-                        [ngModel]="valorEditado(c)"
-                        (ngModelChange)="cambiar(c, $event)"
-                        [name]="c.clave"
-                      >
-                        <option value="true">Activado</option>
-                        <option value="false">Desactivado</option>
-                      </select>
-                    }
-                    @if (c.tipo === 'json') {
-                      <textarea
+        @for (group of groups(); track group.id) {
+          <section class="grupo" [attr.aria-labelledby]="'g-' + group.id">
+            <h2 class="grupo-titulo" [id]="'g-' + group.id">
+              <i class="fas {{ group.icon }} me-2" aria-hidden="true"></i>{{ group.title }}
+            </h2>
+            <p class="grupo-texto">{{ group.text }}</p>
+            @for (row of group.rows; track row.setting.clave) {
+              <div class="ajuste" [class.ajuste-modificado]="row.modified">
+                <div class="ajuste-texto">
+                  <label class="ajuste-nombre" [for]="'aj-' + row.setting.clave">{{ row.meta.label }}</label>
+                  <p class="ajuste-ayuda">{{ row.meta.help }}</p>
+                  @if (row.error) {
+                    <p class="ajuste-error" role="alert">{{ row.error }}</p>
+                  }
+                </div>
+                <div class="ajuste-control">
+                  @if (row.setting.tipo === 'number' || row.setting.tipo === 'string') {
+                    <div class="input-group">
+                      <input
                         class="form-control"
-                        rows="2"
-                        [id]="'aj-' + c.clave"
-                        [ngModel]="valorEditado(c)"
-                        (ngModelChange)="cambiar(c, $event)"
-                        [name]="c.clave"
-                      ></textarea>
-                    }
-                    <div class="ajuste-acciones">
-                      @if (modificada(c)) {
-                        <button
-                          class="btn btn-primary btn-sm"
-                          (click)="guardar(c)"
-                          [disabled]="!!errorDe(c) || guardando[c.clave]"
-                        >
-                          {{ guardando[c.clave] ? 'Guardando…' : 'Guardar' }}
-                        </button>
-                        <button class="btn btn-outline-secondary btn-sm" (click)="descartar(c)">Descartar</button>
-                      }
-                      @if (!modificada(c) && esDistintoDelDefecto(c)) {
-                        <button class="btn btn-link btn-sm px-0" (click)="restablecer(c)">
-                          Volver a {{ meta(c.clave)?.defecto }}
-                        </button>
+                        [id]="'aj-' + row.setting.clave"
+                        [type]="row.setting.tipo === 'number' ? 'number' : 'text'"
+                        [attr.step]="row.meta.step || null"
+                        [attr.min]="row.meta.min ?? null"
+                        [attr.max]="row.meta.max ?? null"
+                        [class.is-invalid]="!!row.error"
+                        [ngModel]="row.value"
+                        (ngModelChange)="edit(row.setting.clave, $event)"
+                        (keydown.enter)="save(row)"
+                        [name]="row.setting.clave"
+                      />
+                      @if (row.meta.unit) {
+                        <span class="input-group-text">{{ row.meta.unit }}</span>
                       }
                     </div>
+                  }
+                  @if (row.setting.tipo === 'boolean') {
+                    <select
+                      class="form-select"
+                      [id]="'aj-' + row.setting.clave"
+                      [ngModel]="row.value"
+                      (ngModelChange)="edit(row.setting.clave, $event)"
+                      [name]="row.setting.clave"
+                    >
+                      <option value="true">Activado</option>
+                      <option value="false">Desactivado</option>
+                    </select>
+                  }
+                  @if (row.setting.tipo === 'json') {
+                    <textarea
+                      class="form-control"
+                      rows="2"
+                      [id]="'aj-' + row.setting.clave"
+                      [ngModel]="row.value"
+                      (ngModelChange)="edit(row.setting.clave, $event)"
+                      [name]="row.setting.clave"
+                    ></textarea>
+                  }
+                  <div class="ajuste-acciones">
+                    @if (row.modified) {
+                      <button
+                        class="btn btn-primary btn-sm"
+                        (click)="save(row)"
+                        [disabled]="!!row.error || saving()[row.setting.clave]"
+                      >
+                        {{ saving()[row.setting.clave] ? 'Guardando…' : 'Guardar' }}
+                      </button>
+                      <button class="btn btn-outline-secondary btn-sm" (click)="discard(row.setting.clave)">
+                        Descartar
+                      </button>
+                    }
+                    @if (row.canReset) {
+                      <button class="btn btn-link btn-sm px-0" (click)="edit(row.setting.clave, row.meta.fallback!)">
+                        Volver a {{ row.meta.fallback }}
+                      </button>
+                    }
                   </div>
                 </div>
-              }
-            </section>
-          }
+              </div>
+            }
+          </section>
         }
       </div>
-      <aside class="simulador" aria-labelledby="sim-titulo">
-        <h2 class="grupo-titulo" id="sim-titulo">
-          <i class="fas fa-calculator me-2" aria-hidden="true"></i>Así quedaría una compra
-        </h2>
-        <p class="grupo-texto">Usa los valores de la pantalla, incluso los que aún no guardaste.</p>
-        <label class="ajuste-nombre" for="sim-subtotal">Subtotal de la compra</label>
-        <div class="input-group mb-3">
-          <span class="input-group-text">US$</span>
-          <input
-            id="sim-subtotal"
-            type="number"
-            min="0"
-            step="1"
-            class="form-control"
-            [(ngModel)]="simSubtotal"
-            name="sim-subtotal"
-          />
-        </div>
-        <dl class="sim-lista">
-          <div>
-            <dt>Subtotal</dt>
-            <dd>{{ simulacion.subtotal | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
-          </div>
-          <div>
-            <dt>Cargo por servicio</dt>
-            <dd>{{ simulacion.cargo | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
-          </div>
-          <div>
-            <dt>Impuestos</dt>
-            <dd>{{ simulacion.impuestos | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
-          </div>
-          <div class="sim-total">
-            <dt>El cliente paga</dt>
-            <dd>{{ simulacion.total | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
-          </div>
-          <div>
-            <dt>Puntos que gana</dt>
-            <dd>{{ simulacion.puntos }} pts</dd>
-          </div>
-        </dl>
-        <p class="sim-nota">
-          Entrada estándar {{ simulacion.entrada | currency: 'USD' : 'symbol' : '1.2-2' }} · asiento VIP
-          {{ simulacion.entradaVip | currency: 'USD' : 'symbol' : '1.2-2' }}
-        </p>
-      </aside>
+      <app-purchase-simulator [rates]="rates()" [(subtotal)]="subtotal" />
     </div>
   }
 
-  @if (cantidadModificadas > 0) {
+  @if (modifiedCount() > 0) {
     <div class="barra-guardado" role="status">
-      <span
-        >{{ cantidadModificadas }} {{ cantidadModificadas === 1 ? 'cambio sin guardar' : 'cambios sin guardar' }}</span
-      >
+      <span>{{ modifiedCount() }} {{ modifiedCount() === 1 ? 'cambio sin guardar' : 'cambios sin guardar' }}</span>
       <span class="d-flex gap-2">
-        <button class="btn btn-outline-light btn-sm" (click)="descartarTodo()">Descartar todo</button>
-        <button class="btn btn-primary btn-sm" (click)="guardarTodo()" [disabled]="hayErrores()">Guardar todo</button>
+        <button class="btn btn-outline-light btn-sm" (click)="discardAll()">Descartar todo</button>
+        <button class="btn btn-primary btn-sm" (click)="saveAll()" [disabled]="hasErrors()">Guardar todo</button>
       </span>
     </div>
   }

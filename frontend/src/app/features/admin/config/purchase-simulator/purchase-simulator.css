@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  background: var(--sala);
+  color: #fff;
+  border-radius: var(--r-panel);
+  padding: var(--s-4);
+}
+.grupo-titulo {
+  font-size: 1.2rem;
+  margin: 0 0 var(--s-1);
+  color: #fff;
+}
+.grupo-texto {
+  margin: 0 0 var(--s-3);
+  color: var(--sala-texto);
+  font-size: 0.9rem;
+}
+.ajuste-nombre {
+  font-weight: 600;
+  display: block;
+  color: #fff;
+}
+.sim-lista {
+  margin: 0;
+}
+.sim-lista > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--linea-sala);
+}
+.sim-lista dt {
+  font-weight: 400;
+  color: var(--sala-texto);
+}
+.sim-lista dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.sim-total dt {
+  color: #fff;
+  font-weight: 700;
+}
+.sim-total dd {
+  font-size: 1.25rem;
+}
+.sim-nota {
+  margin: var(--s-3) 0 0;
+  font-size: 0.92rem;
+  color: var(--sala-texto);
+}
