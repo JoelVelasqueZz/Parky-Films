@@ -60,9 +60,4 @@ const totalsInCents = (subtotal, settings) => {
   return { subtotal, serviceFee, taxes, total: subtotal + serviceFee + taxes };
 };
 
-const calculateTotals = async (subtotal) => {
-  const cents = totalsInCents(Math.round(subtotal * 100), await getSettings());
-  return Object.fromEntries(Object.entries(cents).map(([name, amount]) => [name, amount / 100]));
-};
-
-module.exports = { getSettings, clearSettingsCache, calculateTotals, totalsInCents };
+module.exports = { getSettings, clearSettingsCache, totalsInCents };

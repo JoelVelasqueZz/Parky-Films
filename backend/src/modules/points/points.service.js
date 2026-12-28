@@ -50,8 +50,6 @@ const returnPoints = (userId, points, concept, metadata = null, db) => move(user
 /** Quita puntos que se habían ganado */
 const revokePoints = (userId, points, concept, metadata = null, db) => move(userId, 'reverso', points, concept, metadata, db);
 
-const canUsePoints = async (userId, points) => ((await getBalance(userId)).puntosActuales || 0) >= points;
-
 /** Los puntos de bienvenida se otorgan una sola vez, aunque lleguen dos peticiones juntas */
 const giveWelcomePoints = async (userId) => {
   const { puntosBienvenida } = await getSettings();
@@ -94,7 +92,6 @@ module.exports = {
   returnPoints,
   revokePoints,
   pointsFor,
-  canUsePoints,
   giveWelcomePoints,
   rewardPurchase,
   getHistory

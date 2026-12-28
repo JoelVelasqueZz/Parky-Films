@@ -341,6 +341,18 @@ describe('Compra', () => {
     });
   });
 
+  test('un producto retirado del bar no se vende y se dice cuál es', async () => {
+    await e.query('UPDATE productos_bar SET disponible = false WHERE id = $1', [combo]);
+    const compra = { productos: [{ productoId: palomitas.id, cantidad: 1, tamanoId: palomitas.chico }, { productoId: combo, cantidad: 1 }] };
+    for (const res of [await cotizar('cliente', compra), await pagar('cliente', compra)]) {
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('PRODUCT_UNAVAILABLE');
+      expect(res.body.fields.map(({ field }) => field)).toEqual(['productos[1]']);
+    }
+    expect(await contar('ordenes')).toBe(0);
+    await e.query('UPDATE productos_bar SET disponible = true WHERE id = $1', [combo]);
+  });
+
   test('un producto con varios tamaños y extras no los repite', async () => {
     await e.query("INSERT INTO producto_extras (producto_id, nombre, precio) VALUES ($1, 'Caramelo', 0.5)", [palomitas.id]);
     const { data } = (await e.pedir('get', '/bar')).body;

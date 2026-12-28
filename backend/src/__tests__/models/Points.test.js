@@ -72,8 +72,7 @@ describe('Points', () => {
     saldo = 10;
     await expect(points.usePoints(1, 11, 'Canje')).rejects.toThrow('Puntos insuficientes');
     expect(saldo).toBe(10);
-    expect(await points.canUsePoints(1, 10)).toBe(true);
-    expect(await points.canUsePoints(1, 11)).toBe(false);
+    expect(await points.usePoints(1, 10, 'Canje')).toMatchObject({ puntosNuevos: 0 });
   });
 
   test('100 puntos equivalen a un dólar', () => {

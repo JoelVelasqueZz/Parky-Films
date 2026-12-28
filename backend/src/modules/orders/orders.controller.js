@@ -1,27 +1,10 @@
 const orders = require('./orders.repository');
-const checkout = require('./checkout.service');
 const cancellation = require('./cancellation.service');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
 const { forbidden, notFound } = require('../../shared/errors');
 
 const orderNotFound = () => notFound('Orden no encontrada', 'ORDER_NOT_FOUND');
-
-const initializeCheckout = asyncHandler(async (req, res) => {
-  res.json({ data: await checkout.initialize(req.user.id, req.body.cartItems) });
-});
-
-const validateAvailability = asyncHandler(async (req, res) => {
-  res.json({ data: await checkout.checkAvailability(req.body.cartItems) });
-});
-
-const applyPoints = asyncHandler(async (req, res) => {
-  res.json({ data: await checkout.applyPoints(req.user.id, Number(req.body.puntosAUsar), Number(req.body.total)) });
-});
-
-const processPayment = asyncHandler(async (req, res) => {
-  res.status(201).json({ data: await checkout.pay(req.user.id, req.body) });
-});
 
 const getUserOrders = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page) || 1;
@@ -58,10 +41,6 @@ const cancelOrder = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
-  initializeCheckout,
-  validateAvailability,
-  applyPoints,
-  processPayment,
   getUserOrders,
   getOrderStats,
   getOrderById,

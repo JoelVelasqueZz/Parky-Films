@@ -203,8 +203,13 @@ describe('Contrato de la API', () => {
     const clavePayPal = '00000000-0000-4000-8000-0000000000aa';
     await acierta('GET /checkout/options', '/checkout/options', 'cliente');
     await acierta('POST /checkout/quote', '/checkout/quote', 'cliente', compraNueva);
-    await acierta('POST /checkout/payments', '/checkout/payments', 'cliente', {
+    const { id: reservaId } = await acierta('POST /holds/', '/holds', 'cliente', {
+      funcionId: ids.funcion,
+      asientos: [{ asientoId: elegidos[0].id, tipoEntrada: 'nino' }]
+    });
+    const compra = await acierta('POST /checkout/payments', '/checkout/payments', 'cliente', {
       ...compraNueva,
+      reservaId,
       cliente,
       clave: '00000000-0000-4000-8000-0000000000bb',
       metodo: 'tarjeta',
@@ -219,35 +224,11 @@ describe('Contrato de la API', () => {
     await acierta('POST /checkout/payments/:clave/cancel', `/checkout/payments/${clavePayPal}/cancel`, 'cliente');
 
     // Compras
-    const cartItems = [
-      {
-        tipo: 'pelicula',
-        cantidad: 1,
-        precio: 5,
-        pelicula: { id: ids.pelicula },
-        funcion: { id: ids.funcion },
-        asientosSeleccionados: ['A2']
-      },
-      { tipo: 'bar', cantidad: 2, precio: 4, productoId: ids.producto }
-    ];
     await acierta('POST /points/welcome', '/points/welcome', 'cliente');
-    await acierta('POST /orders/checkout/initialize', '/orders/checkout/initialize', 'cliente', { cartItems });
-    await acierta('POST /orders/checkout/validate', '/orders/checkout/validate', 'cliente', { cartItems });
-    await acierta('POST /orders/checkout/apply-points', '/orders/checkout/apply-points', 'cliente', {
-      cartItems,
-      total: 13,
-      puntosAUsar: 10
-    });
-    const compra = await acierta('POST /orders/checkout/process', '/orders/checkout/process', 'cliente', {
-      nombreCliente: 'Cliente',
-      emailCliente: 'cliente@cine.test',
-      metodoPago: 'tarjeta',
-      cartItems
-    });
     await acierta('GET /orders/', '/orders', 'cliente');
     await acierta('GET /orders/stats', '/orders/stats', 'cliente');
-    await acierta('GET /orders/:orderId', `/orders/${compra.orderId}`, 'cliente');
-    await acierta('GET /orders/:orderId/cancellation', `/orders/${compra.orderId}/cancellation`, 'cliente');
+    await acierta('GET /orders/:orderId', `/orders/${compra.ordenId}`, 'cliente');
+    await acierta('GET /orders/:orderId/cancellation', `/orders/${compra.ordenId}/cancellation`, 'cliente');
     await acierta('POST /orders/:orderId/cancel', `/orders/${await e.crearOrden('cliente')}/cancel`, 'cliente');
 
     // Puntos y recompensas

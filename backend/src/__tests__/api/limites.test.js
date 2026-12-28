@@ -83,10 +83,11 @@ describe('Límites, cabeceras y registros', () => {
   });
 
   test('los errores de validación no devuelven lo que se escribió', async () => {
-    const res = await e.pedir('post', '/orders/checkout/process', 'cliente', {
-      nombreCliente: 'x',
-      emailCliente: 'secreto-escrito',
-      metodoPago: 'secreto-escrito'
+    require('../../shared/middleware/limits').compra.resetKey(String(e.usuarios.cliente.id));
+    const res = await e.pedir('post', '/checkout/payments', 'cliente', {
+      clave: 'secreto-escrito',
+      metodo: 'secreto-escrito',
+      cliente: { nombre: 'x', email: 'secreto-escrito' }
     });
     expect(res.status).toBe(400);
     expect(res.body.fields.length).toBeGreaterThan(0);
