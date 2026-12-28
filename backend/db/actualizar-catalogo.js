@@ -132,7 +132,7 @@ function sentar(f, cuantos, vip) {
 
     const usuarios = await q(`SELECT id, nombre, email, role, fecha_registro FROM usuarios WHERE is_active ORDER BY id`);
     if (!usuarios.length) throw new Error('No hay usuarios. Corre primero db/seed.js.');
-    const ajustes = Object.fromEntries((await q('SELECT clave, valor FROM configuracion_sistema')).map(r => [r.clave, +r.valor]));
+    const ajustes = Object.fromEntries((await q('SELECT clave, valor FROM configuracion_sistema WHERE tipo = \'number\'')).map(r => [r.clave, +r.valor]));
     const pct = (k, def) => (Number.isFinite(ajustes[k]) ? ajustes[k] : def);
 
     // Puntos que cada usuario tenía sin contar compras (bienvenida, carga inicial): se conservan
@@ -143,7 +143,7 @@ function sentar(f, cuantos, vip) {
 
     // ---------- limpiar ----------
     for (const t of ['ordenes', 'productos_bar', 'recompensas']) await c.query(`ALTER TABLE ${t} DISABLE TRIGGER USER`);
-    await c.query(`TRUNCATE orden_items_peliculas, orden_items_bar, ordenes, asientos, funciones_cine, favoritas, historial,
+    await c.query(`TRUNCATE entradas, pagos, reserva_asientos, reservas, orden_items_peliculas, orden_items_bar, ordenes, asientos, funciones_cine, favoritas, historial,
       comentarios_reacciones, respuestas_comentarios, comentarios, canjes_recompensas, transacciones_puntos,
       alertas_sistema, auditoria_sistema, peliculas, proximos_estrenos RESTART IDENTITY`);
     await c.query(`DELETE FROM productos_bar WHERE nombre LIKE 'Prueba CRUD%'`);
@@ -194,9 +194,11 @@ function sentar(f, cuantos, vip) {
       const n = antiguedad < 7 ? 3 : u.role === 'admin' ? 4 : cupos[i % cupos.length];
       for (let k = 0; k < n; k++) {
         // Más compras recientes y más en fin de semana
-        let t;
+        let t, intentos = 0;
         do { t = new Date(+AHORA - Math.pow(azar(), 1.45) * (AHORA - desde)); t.setHours(porPeso([10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21], h => (h >= 16 ? 3 : 1)), entre(0, 59), entre(0, 59)); }
-        while (t > AHORA || +t < desde || (![0, 5, 6].includes(t.getDay()) && azar() < .35));
+        while ((t > AHORA || +t < desde || (![0, 5, 6].includes(t.getDay()) && azar() < .35)) && ++intentos < 200);
+        // Una cuenta recién creada de noche no tiene horas de compra: vale cualquier momento desde su registro
+        if (t > AHORA || +t < desde) t = new Date(desde + azar() * (AHORA - desde));
         compras.push({ u, t });
       }
     });
@@ -240,8 +242,9 @@ function sentar(f, cuantos, vip) {
         o.bar.push({ p, tamano, extras, precio, cantidad: p.es_combo ? 1 : entre(1, 2) });
       }
       o.subtotal = r2(o.entradas.reduce((s, e) => s + e.precio * e.asientos.length, 0) + o.bar.reduce((s, b) => s + b.precio * b.cantidad, 0));
-      o.impuestos = r2(o.subtotal * pct('impuesto_porcentaje', 8) / 100);
+      // Igual que en la API: el impuesto se calcula sobre el subtotal más el cargo por servicio
       o.servicio = r2(o.subtotal * pct('cargo_servicio_porcentaje', 5) / 100);
+      o.impuestos = r2((o.subtotal + o.servicio) * pct('impuesto_porcentaje', 8) / 100);
       o.total = r2(o.subtotal + o.impuestos + o.servicio);
       o.cambio = o.estado === 'completada' || o.estado === 'pendiente' ? o.t : new Date(Math.min(+AHORA, +o.t + entre(20, 90) * 60000));
     }
@@ -262,6 +265,11 @@ function sentar(f, cuantos, vip) {
         o.metodo === 'PayPal' ? { completada: 'COMPLETED', pendiente: 'PENDING', cancelada: 'VOIDED', reembolsada: 'REFUNDED' }[o.estado] : null, marca(o.t), marca(o.cambio)]));
     await insertar(c, 'orden_items_peliculas', ['orden_id', 'funcion_id', 'cantidad', 'precio_unitario', 'subtotal', 'asientos_seleccionados', 'tipo_asiento'],
       compras.flatMap(o => o.entradas.map(e => [o.id, e.f.id, e.asientos.length, e.precio, r2(e.precio * e.asientos.length), e.asientos, e.tipo])));
+    await c.query(`INSERT INTO entradas (orden_id, funcion_id, asiento_id, precio, activa)
+      SELECT o.id, i.funcion_id, a.id, i.precio_unitario, o.estado IN ('completada', 'pendiente')
+        FROM ordenes o JOIN orden_items_peliculas i ON i.orden_id = o.id
+        CROSS JOIN LATERAL unnest(i.asientos_seleccionados) AS elegido(asiento)
+        JOIN asientos a ON a.funcion_id = i.funcion_id AND a.fila || a.numero = elegido.asiento`);
     await insertar(c, 'orden_items_bar', ['orden_id', 'producto_id', 'cantidad', 'precio_unitario', 'subtotal', 'tamano_seleccionado', 'extras_seleccionados'],
       compras.flatMap(o => o.bar.map(b => [o.id, b.p.id, b.cantidad, b.precio, r2(b.precio * b.cantidad), b.tamano && JSON.stringify(b.tamano), JSON.stringify(b.extras)])));
 

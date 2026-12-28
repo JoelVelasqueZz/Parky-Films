@@ -81,9 +81,9 @@ BEGIN
     END IF;
 
     UPDATE ordenes SET subtotal = sub,
-                       impuestos = round(sub * 0.08, 2),
                        cargo_servicio = round(sub * 0.05, 2),
-                       total = round(sub * 1.13, 2)
+                       impuestos = round((sub + round(sub * 0.05, 2)) * 0.08, 2),
+                       total = sub + round(sub * 0.05, 2) + round((sub + round(sub * 0.05, 2)) * 0.08, 2)
     WHERE id = oid;
   END LOOP;
 

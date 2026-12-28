@@ -43,9 +43,8 @@ const BAR = [
   ['Combo familiar', 'combo-familiar', 'Combos', 14.0, true],
 ];
 const REWARDS = [
-  ['Descuento 15%', '15', 'descuentos', 150, 'descuento'], ['Descuento 25%', '25', 'descuentos', 250, 'descuento'],
-  ['Descuento 50%', '50', 'descuentos', 500, 'descuento'], ['Combo de palomitas', 'combopalomitas', 'bar', 300, 'producto'],
-  ['Combo de dulces', 'combodulces', 'bar', 200, 'producto'], ['Acceso VIP', 'vip', 'especial', 800, 'experiencia'],
+  ['Combo de palomitas', 'combopalomitas', 'bar', 300, 'producto'], ['Combo de dulces', 'combodulces', 'bar', 200, 'producto'],
+  ['Acceso VIP', 'vip', 'especial', 800, 'experiencia'],
 ];
 
 (async () => {
@@ -81,10 +80,8 @@ const REWARDS = [
           [n, `${n} (dato de prueba)`, p, c, `assets/bar/${f}.png`, combo]);
     if ((await q('SELECT 1 FROM recompensas LIMIT 1')).rowCount === 0)
       for (const [n, f, c, pts, tipo] of REWARDS)
-        await q(`INSERT INTO recompensas (nombre,descripcion,categoria,puntos_requeridos,imagen,tipo,valor) VALUES ($1,$2,$3,$4,$5,$6,10)`,
+        await q(`INSERT INTO recompensas (nombre,descripcion,categoria,puntos_requeridos,imagen,tipo,valor,stock) VALUES ($1,$2,$3,$4,$5,$6,10,50)`,
           [n, `${n} (dato de prueba)`, c, pts, `assets/recompensas/${f}.png`, tipo]);
-    for (const [k, v] of [['puntos_por_dolar', '10'], ['puntos_bienvenida', '100']])
-      await q(`INSERT INTO configuracion_sistema (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING`, [k, v]);
     const c = await q(`SELECT (SELECT count(*) FROM usuarios) u,(SELECT count(*) FROM peliculas) p,(SELECT count(*) FROM funciones_cine) f,(SELECT count(*) FROM productos_bar) b,(SELECT count(*) FROM recompensas) r`);
     console.log('Seed OK:', c.rows[0]);
   } catch (e) { console.error('Seed ERROR:', e.message); process.exitCode = 1; } finally { await pool.end(); }
