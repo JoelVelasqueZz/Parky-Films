@@ -10,7 +10,11 @@ const { RUTAS, partes } = require('./rutas');
 // Responden con una redirección a Google, no con datos
 const REDIRECCIONES = ['GET /auth/google', 'GET /auth/google/callback'];
 // Para acertar necesita la cookie que deja Google al volver; su forma correcta se cubre en google.test.js
-const SOLO_FALLO = ['POST /auth/oauth/complete'];
+const SOLO_FALLO = [
+  'POST /auth/oauth/complete',
+  // Necesita a PayPal: se cubre en paypal.test.js
+  'POST /checkout/payments/:clave/capture'
+];
 
 const MANANA = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
@@ -192,6 +196,27 @@ describe('Contrato de la API', () => {
     });
     await acierta('GET /holds/current', '/holds/current', 'cliente');
     await acierta('DELETE /holds/:id', `/holds/${reserva.id}`, 'cliente');
+
+    // Pago
+    const compraNueva = { productos: [{ productoId: ids.producto, cantidad: 1 }] };
+    const cliente = { nombre: 'Cliente', email: 'cliente@cine.test' };
+    const clavePayPal = '00000000-0000-4000-8000-0000000000aa';
+    await acierta('GET /checkout/options', '/checkout/options', 'cliente');
+    await acierta('POST /checkout/quote', '/checkout/quote', 'cliente', compraNueva);
+    await acierta('POST /checkout/payments', '/checkout/payments', 'cliente', {
+      ...compraNueva,
+      cliente,
+      clave: '00000000-0000-4000-8000-0000000000bb',
+      metodo: 'tarjeta',
+      tarjeta: 'aprobada'
+    });
+    await e.query(
+      `INSERT INTO pagos (usuario_id, clave, huella, metodo, estado, total, compra)
+       SELECT usuario_id, $1, huella, 'paypal', 'esperando', total, compra FROM pagos LIMIT 1`,
+      [clavePayPal]
+    );
+    await acierta('GET /checkout/payments/:clave', `/checkout/payments/${clavePayPal}`, 'cliente');
+    await acierta('POST /checkout/payments/:clave/cancel', `/checkout/payments/${clavePayPal}/cancel`, 'cliente');
 
     // Compras
     const cartItems = [
