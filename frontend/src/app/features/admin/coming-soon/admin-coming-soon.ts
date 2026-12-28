@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { AuthSession } from '../../../core/auth/auth-session';
+import { rejectionReason } from '../../../core/http/api-error';
 import { dateOnly } from '../../../shared/dates';
 import { ReportTheme, saveListReport, shorten } from '../../../shared/pdf-report';
 import { ImageFallback } from '../../../shared/poster';
@@ -170,16 +171,12 @@ export class AdminComingSoon {
     const id = this.draft()?.release?.id;
 
     if (id) {
-      this.send(
-        this.comingSoonApi.update(id, release),
-        'Próximo estreno actualizado exitosamente',
-        'Error al actualizar el próximo estreno'
+      this.send(this.comingSoonApi.update(id, release), 'Próximo estreno actualizado exitosamente', (error) =>
+        rejectionReason(error, 'Error al actualizar el próximo estreno')
       );
     } else {
-      this.send(
-        this.comingSoonApi.create(release),
-        'Próximo estreno agregado exitosamente',
-        'Error al agregar el próximo estreno'
+      this.send(this.comingSoonApi.create(release), 'Próximo estreno agregado exitosamente', (error) =>
+        rejectionReason(error, 'Error al agregar el próximo estreno')
       );
     }
   }
@@ -191,23 +188,26 @@ export class AdminComingSoon {
     this.send(
       this.comingSoonApi.delete(id),
       'Próximo estreno eliminado exitosamente',
-      'Error al eliminar el próximo estreno'
+      () => 'Error al eliminar el próximo estreno'
     );
   }
 
-  private send(request: Observable<boolean>, done: string, failed: string): void {
+  private send(request: Observable<unknown>, done: string, explain: (error: unknown) => string): void {
     this.busy.set(true);
-    request.subscribe((success) => {
-      this.busy.set(false);
-      this.deleting.set(null);
-
-      if (!success) {
-        this.toaster.showError(failed);
-        return;
+    request.subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.deleting.set(null);
+        this.toaster.showSuccess(done);
+        this.draft.set(null);
+        this.load();
+      },
+      error: (error) => {
+        console.error(error);
+        this.busy.set(false);
+        this.deleting.set(null);
+        this.toaster.showError(explain(error));
       }
-      this.toaster.showSuccess(done);
-      this.draft.set(null);
-      this.load();
     });
   }
 

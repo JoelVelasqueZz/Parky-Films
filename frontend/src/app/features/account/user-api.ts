@@ -4,7 +4,8 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
-import { User, rejectionReason } from '../../core/auth/auth-session';
+import { User } from '../../core/auth/auth-session';
+import { rejectionReason } from '../../core/http/api-error';
 import { ApiResponse } from '../../core/http/api-response';
 
 export interface UpdateProfileData {

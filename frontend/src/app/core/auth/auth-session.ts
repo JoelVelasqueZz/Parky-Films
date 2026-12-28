@@ -5,14 +5,10 @@ import { Observable, of, throwError } from 'rxjs';
 import { map, catchError, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Toaster } from '../../shared/toast/toaster';
-import { apiError, errorMessage } from '../../core/http/api-error';
+import { rejectionReason } from '../../core/http/api-error';
 import { ApiResponse } from '../../core/http/api-response';
 
 /** Motivo que dio el servidor al rechazar una petición */
-export function rejectionReason(error: unknown, fallback: string): string {
-  return apiError(error).fields?.[0]?.message || errorMessage(error, fallback);
-}
-
 /**
  * Sesión del usuario. La duración la decide el servidor: aquí solo se guarda el token
  * y se reacciona cuando deja de servir.

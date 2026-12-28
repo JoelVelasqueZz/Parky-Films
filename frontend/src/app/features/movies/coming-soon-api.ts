@@ -46,16 +46,16 @@ export class ComingSoonApi {
     );
   }
 
-  create(movie: Partial<ComingSoonMovie>): Observable<boolean> {
-    return this.succeeds(this.http.post(this.url, toPayload(movie)), 'Error al crear próximo estreno:');
+  create(movie: Partial<ComingSoonMovie>): Observable<unknown> {
+    return this.http.post(this.url, toPayload(movie));
   }
 
-  update(id: number, movie: Partial<ComingSoonMovie>): Observable<boolean> {
-    return this.succeeds(this.http.put(`${this.url}/${id}`, toPayload(movie)), 'Error al actualizar próximo estreno:');
+  update(id: number, movie: Partial<ComingSoonMovie>): Observable<unknown> {
+    return this.http.put(`${this.url}/${id}`, toPayload(movie));
   }
 
-  delete(id: number): Observable<boolean> {
-    return this.succeeds(this.http.delete(`${this.url}/${id}`), 'Error al eliminar próximo estreno:');
+  delete(id: number): Observable<unknown> {
+    return this.http.delete(`${this.url}/${id}`);
   }
 
   validate(movie: Partial<ComingSoonMovie>): { valid: boolean; errors: string[] } {
@@ -79,16 +79,6 @@ export class ComingSoonApi {
     }
 
     return { valid: errors.length === 0, errors };
-  }
-
-  private succeeds(request: Observable<unknown>, message: string): Observable<boolean> {
-    return request.pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error(message, error);
-        return of(false);
-      })
-    );
   }
 }
 

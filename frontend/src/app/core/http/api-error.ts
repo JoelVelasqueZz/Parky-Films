@@ -15,3 +15,7 @@ export const errorMessage = (error: unknown, fallback: string): string => {
   const body = apiError(error);
   return body.code === 'INTERNAL_ERROR' ? fallback : body.message || body.error || fallback;
 };
+
+/** Para un formulario rechazado: el primer campo que falla dice más que el motivo general */
+export const rejectionReason = (error: unknown, fallback: string): string =>
+  apiError(error).fields?.[0]?.message || errorMessage(error, fallback);

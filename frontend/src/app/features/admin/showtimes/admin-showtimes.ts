@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { rejectionReason } from '../../../core/auth/auth-session';
+import { rejectionReason } from '../../../core/http/api-error';
 import { Toaster } from '../../../shared/toast/toaster';
 import {
   formatPrice,

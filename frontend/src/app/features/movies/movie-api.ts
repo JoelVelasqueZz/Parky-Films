@@ -62,16 +62,16 @@ export class MovieApi {
     );
   }
 
-  create(movie: Partial<Movie>): Observable<boolean> {
-    return this.succeeds(this.http.post(this.url, toPayload(movie)), 'Error al crear película:');
+  create(movie: Partial<Movie>): Observable<unknown> {
+    return this.http.post(this.url, toPayload(movie));
   }
 
-  update(id: number, movie: Partial<Movie>): Observable<boolean> {
-    return this.succeeds(this.http.put(`${this.url}/${id}`, toPayload(movie)), 'Error al actualizar película:');
+  update(id: number, movie: Partial<Movie>): Observable<unknown> {
+    return this.http.put(`${this.url}/${id}`, toPayload(movie));
   }
 
-  delete(id: number): Observable<boolean> {
-    return this.succeeds(this.http.delete(`${this.url}/${id}`), 'Error al eliminar película:');
+  delete(id: number): Observable<unknown> {
+    return this.http.delete(`${this.url}/${id}`);
   }
 
   validate(movie: Partial<Movie>): { valid: boolean; errors: string[] } {
@@ -99,16 +99,6 @@ export class MovieApi {
       catchError((error) => {
         console.error(message, error);
         return of([]);
-      })
-    );
-  }
-
-  private succeeds(request: Observable<unknown>, message: string): Observable<boolean> {
-    return request.pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error(message, error);
-        return of(false);
       })
     );
   }

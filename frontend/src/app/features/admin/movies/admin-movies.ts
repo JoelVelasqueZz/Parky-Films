@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { AuthSession } from '../../../core/auth/auth-session';
+import { rejectionReason } from '../../../core/http/api-error';
 import { ReportTheme, saveListReport, shorten } from '../../../shared/pdf-report';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Movie, MovieApi } from '../../movies/movie-api';
@@ -162,13 +163,13 @@ export class AdminMovies {
     const id = this.draft()?.movie?.id;
 
     if (id) {
-      this.send(
-        this.movieApi.update(id, movie),
-        'Película actualizada exitosamente',
-        'Error al actualizar la película'
+      this.send(this.movieApi.update(id, movie), 'Película actualizada exitosamente', (error) =>
+        rejectionReason(error, 'Error al actualizar la película')
       );
     } else {
-      this.send(this.movieApi.create(movie), 'Película agregada exitosamente', 'Error al agregar la película');
+      this.send(this.movieApi.create(movie), 'Película agregada exitosamente', (error) =>
+        rejectionReason(error, 'Error al agregar la película')
+      );
     }
   }
 
@@ -176,23 +177,26 @@ export class AdminMovies {
     const id = this.deleting()?.id;
     if (!id) return;
 
-    this.send(this.movieApi.delete(id), 'Película eliminada exitosamente', 'Error al eliminar la película');
+    this.send(this.movieApi.delete(id), 'Película eliminada exitosamente', () => 'Error al eliminar la película');
   }
 
-  private send(request: Observable<boolean>, done: string, failed: string): void {
+  private send(request: Observable<unknown>, done: string, explain: (error: unknown) => string): void {
     this.busy.set(true);
-    request.subscribe((success) => {
-      this.busy.set(false);
-      this.deleting.set(null);
-
-      if (!success) {
-        this.toaster.showError(failed);
-        return;
+    request.subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.deleting.set(null);
+        this.adminApi.invalidateCache();
+        this.toaster.showSuccess(done);
+        this.draft.set(null);
+        this.load();
+      },
+      error: (error) => {
+        console.error(error);
+        this.busy.set(false);
+        this.deleting.set(null);
+        this.toaster.showError(explain(error));
       }
-      this.adminApi.invalidateCache();
-      this.toaster.showSuccess(done);
-      this.draft.set(null);
-      this.load();
     });
   }
 
