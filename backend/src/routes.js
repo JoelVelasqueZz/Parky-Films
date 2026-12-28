@@ -30,6 +30,7 @@ router.use('/functions', require('./modules/showtimes/showtimes.routes'));
 router.use('/bar', require('./modules/bar/bar.routes'));
 
 // Compras y puntos
+router.use('/holds', require('./modules/holds/holds.routes'));
 router.use('/orders', require('./modules/orders/orders.routes'));
 router.use('/points', require('./modules/points/points.routes'));
 router.use('/rewards', require('./modules/rewards/rewards.routes'));

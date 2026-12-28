@@ -1,6 +1,8 @@
 const showtimes = require('./showtimes.repository');
-const { generateSeats } = require('./seats.service');
+const { createSeats, generateSeats } = require('./seats.service');
 const movies = require('../movies/movies.repository');
+const { transaction } = require('../../shared/db');
+const { getSettings } = require('../../shared/settings/settings.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
 const { ApiError, badRequest, notFound, conflict } = require('../../shared/errors');
 
@@ -9,16 +11,11 @@ const found = (showtime) => {
   return showtime;
 };
 
-const getAllShowtimes = asyncHandler(async (req, res) => {
-  res.json({ data: await showtimes.listActive() });
-});
-
-const getShowtimesByMovie = asyncHandler(async (req, res) => {
-  res.json({ data: await showtimes.listUpcomingByMovie(req.params.peliculaId) });
-});
-
-const getShowtimesByDate = asyncHandler(async (req, res) => {
-  res.json({ data: await showtimes.listByDate(req.params.fecha) });
+/** Las funciones que ya empezaron solo las pide el panel, con ?incluirPasadas=true */
+const listShowtimes = asyncHandler(async (req, res) => {
+  const { peliculaId: movieId, fecha: date } = req.params;
+  const includeStarted = req.query.incluirPasadas === 'true' && req.user?.role === 'admin';
+  res.json({ data: await showtimes.list({ movieId, date, includeStarted }) });
 });
 
 const getShowtimeById = asyncHandler(async (req, res) => {
@@ -54,7 +51,25 @@ const updateShowtime = asyncHandler(async (req, res) => {
   if (!showtimes.FIELDS.some((field) => req.body[field] !== undefined)) {
     throw badRequest('No se proporcionaron campos para actualizar');
   }
-  res.json({ data: await showtimes.update(funcionId, req.body) });
+  const data = await transaction(async (db) => {
+    const current = await showtimes.lock(funcionId, db);
+    const { precio, asientosDisponibles } = req.body;
+    const hasSeats = (await showtimes.countSeats(funcionId, db)) > 0;
+    const resize = hasSeats && asientosDisponibles !== undefined && Number(asientosDisponibles) !== current.asientosLibres;
+    if (resize && (await showtimes.hasTakenSeats(funcionId, db))) {
+      throw conflict('La función ya tiene entradas vendidas o reservadas: no se puede cambiar la cantidad de asientos', 'SEATS_TAKEN');
+    }
+
+    const saved = await showtimes.update(funcionId, req.body, db);
+    if (resize) {
+      await showtimes.removeSeats(funcionId, db);
+      await createSeats(saved, db);
+    } else if (hasSeats && precio !== undefined && Number(precio) !== current.precio) {
+      await showtimes.repriceSeats(funcionId, precio, (await getSettings()).precioVipMultiplicador, db);
+    }
+    return saved;
+  });
+  res.json({ data });
 });
 
 const deleteShowtime = asyncHandler(async (req, res) => {
@@ -63,7 +78,8 @@ const deleteShowtime = asyncHandler(async (req, res) => {
 
 const getSeats = asyncHandler(async (req, res) => {
   const { funcionId } = req.params;
-  found(await showtimes.findActive(funcionId));
+  const showtime = found(await showtimes.findActive(funcionId));
+  if (showtime.empezada) throw conflict('Esta función ya empezó', 'SHOWTIME_STARTED');
 
   if ((await showtimes.countSeats(funcionId)) === 0) {
     await generateSeats(funcionId).catch((error) => {
@@ -71,13 +87,11 @@ const getSeats = asyncHandler(async (req, res) => {
       throw new ApiError(500, 'SEATS_NOT_GENERATED', 'Error al generar asientos para esta función');
     });
   }
-  res.json({ data: await showtimes.listSeats(funcionId) });
+  res.json({ data: await showtimes.listSeats(funcionId, req.user?.id) });
 });
 
 module.exports = {
-  getAllShowtimes,
-  getShowtimesByMovie,
-  getShowtimesByDate,
+  listShowtimes,
   getShowtimeById,
   createShowtime,
   updateShowtime,

@@ -22,6 +22,7 @@ const RUTAS = {
     'GET /movies/recommendations',
     'GET /favorites/', 'GET /favorites/check/:peliculaId', 'POST /favorites/', 'DELETE /favorites/clear', 'DELETE /favorites/:peliculaId',
     'GET /history/', 'GET /history/stats', 'POST /history/', 'DELETE /history/clear',
+    'POST /holds/', 'GET /holds/current', 'DELETE /holds/:id',
     'POST /orders/checkout/initialize', 'POST /orders/checkout/validate', 'POST /orders/checkout/apply-points', 'POST /orders/checkout/process',
     'GET /orders/', 'GET /orders/stats',
     'GET /points/', 'GET /points/history', 'GET /points/value/:puntos', 'POST /points/welcome',

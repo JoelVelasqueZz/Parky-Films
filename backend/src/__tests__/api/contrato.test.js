@@ -184,6 +184,15 @@ describe('Contrato de la API', () => {
     await acierta('GET /history/stats', '/history/stats', 'cliente');
     await acierta('GET /history/:userId', `/history/${e.usuarios.cliente.id}`, 'admin');
 
+    // Reservas
+    const { rows: elegidos } = await e.query("SELECT id FROM asientos WHERE funcion_id = $1 AND fila || numero = 'A2'", [ids.funcion]);
+    const reserva = await acierta('POST /holds/', '/holds', 'cliente', {
+      funcionId: ids.funcion,
+      asientos: [{ asientoId: elegidos[0].id, tipoEntrada: 'nino' }]
+    });
+    await acierta('GET /holds/current', '/holds/current', 'cliente');
+    await acierta('DELETE /holds/:id', `/holds/${reserva.id}`, 'cliente');
+
     // Compras
     const cartItems = [
       {

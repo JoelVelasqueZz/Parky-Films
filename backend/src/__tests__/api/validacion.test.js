@@ -126,7 +126,7 @@ describe('Datos inválidos', () => {
       ['post /bar', producto, 201],
       [`put /bar/${e.ids.producto}`, producto, 200],
       ['post /functions', funcion, 201],
-      [`put /functions/${e.ids.funcion}`, { ...funcion, sala: 'Sala 2', peliculaId: undefined, activo: true }, 200],
+      [`put /functions/${e.ids.funcion}`, { ...funcion, sala: 'Sala 2', asientosDisponibles: 1, peliculaId: undefined, activo: true }, 200],
       ['post /rewards', recompensa, 201],
       [`put /rewards/${e.ids.recompensa}`, recompensa, 200],
       [
