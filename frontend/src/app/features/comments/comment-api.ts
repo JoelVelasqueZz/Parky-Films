@@ -1,13 +1,18 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
+
+export type CommentKind = 'pelicula' | 'sistema' | 'sugerencia';
+export type Reaction = 'like' | 'dislike';
 
 export interface Comment {
   id: number;
   usuarioId: number;
-  tipo: 'pelicula' | 'sistema' | 'sugerencia';
+  tipo: CommentKind;
   peliculaId?: number;
   titulo: string;
   contenido: string;
@@ -22,11 +27,10 @@ export interface Comment {
   peliculaPoster?: string;
   totalLikes?: number;
   totalDislikes?: number;
-  totalReplies?: number; //  CONTADOR DE RESPUESTAS
-  userReaction?: 'like' | 'dislike' | null;
+  totalReplies?: number;
+  userReaction?: Reaction | null;
 }
 
-//  INTERFAZ PARA RESPUESTAS
 export interface CommentReply {
   id: number;
   comentarioId: number;
@@ -49,150 +53,83 @@ export interface CommentStats {
   };
 }
 
-export interface CreateCommentData {
-  tipo: 'pelicula' | 'sistema' | 'sugerencia';
-  peliculaId?: number;
+export interface CommentData {
   titulo: string;
   contenido: string;
   puntuacion?: number;
 }
 
-//  INTERFAZ PARA CREAR RESPUESTA
-export interface CreateReplyData {
-  contenido: string;
+export interface NewComment extends CommentData {
+  tipo: CommentKind;
+  peliculaId?: number;
 }
 
-export interface UpdateCommentData {
-  titulo?: string;
-  contenido?: string;
-  puntuacion?: number;
+export interface ReactionResult {
+  action: 'created' | 'updated' | 'removed';
+  stats: { totalLikes: number; totalDislikes: number };
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+export const formatCommentDate = (date: string): string =>
+  new Date(date).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+@Injectable({ providedIn: 'root' })
 export class CommentApi {
   private http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/comments`;
 
-  private apiUrl = `${environment.apiUrl}/comments`;
-
-  // ==================== MÉTODOS PÚBLICOS CON AUTENTICACIÓN ====================
-
-  /**
-   *  CREAR COMENTARIO CON TOKEN
-   */
-  create(commentData: CreateCommentData): Observable<ApiResponse<Comment>> {
-    return this.http.post<ApiResponse<Comment>>(`${this.apiUrl}`, commentData);
+  getByMovie(movieId: number, page = 1, limit = 20) {
+    return this.page<{ comentarios: Comment[]; estadisticas: CommentStats }>(
+      `movie/${movieId}/with-reactions`,
+      page,
+      limit
+    );
   }
 
-  /**
-   *  ACTUALIZAR COMENTARIO CON TOKEN
-   */
-  update(id: number, updateData: UpdateCommentData): Observable<ApiResponse<Comment>> {
-    return this.http.put<ApiResponse<Comment>>(`${this.apiUrl}/${id}`, updateData);
+  getSuggestions(page = 1, limit = 10) {
+    return this.page<Comment[]>('suggestions-with-reactions', page, limit);
   }
 
-  /**
-   *  ELIMINAR COMENTARIO CON TOKEN
-   */
-  delete(id: number): Observable<ApiResponse<any>> {
-    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/${id}`);
+  getMine(page = 1, limit = 20) {
+    return this.page<Comment[]>('user/my-comments-with-reactions', page, limit);
   }
 
-  // ==================== MÉTODOS DE RESPUESTAS ====================
-
-  /**
-   *  CREAR RESPUESTA A COMENTARIO
-   */
-  createReply(commentId: number, replyData: CreateReplyData): Observable<ApiResponse<CommentReply>> {
-    return this.http.post<ApiResponse<CommentReply>>(`${this.apiUrl}/${commentId}/replies`, replyData);
+  create(comment: NewComment): Observable<unknown> {
+    return this.http.post(this.url, comment);
   }
 
-  /**
-   *  OBTENER RESPUESTAS DE UN COMENTARIO
-   */
-  getReplies(commentId: number, page = 1, limit = 10): Observable<ApiResponse<CommentReply[]>> {
-    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
-    return this.http.get<ApiResponse<CommentReply[]>>(`${this.apiUrl}/${commentId}/replies`, { params });
+  update(id: number, changes: CommentData): Observable<unknown> {
+    return this.http.put(`${this.url}/${id}`, changes);
   }
 
-  /**
-   *  ELIMINAR RESPUESTA
-   */
-  deleteReply(replyId: number): Observable<ApiResponse<any>> {
-    return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/replies/${replyId}`);
+  delete(id: number): Observable<unknown> {
+    return this.http.delete(`${this.url}/${id}`);
   }
 
-  // ==================== MÉTODOS AUXILIARES (SIN CAMBIOS) ====================
-
-  getStarsArray(rating: number): { filled: boolean; half: boolean }[] {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-
-    for (let i = 1; i <= 5; i++) {
-      stars.push({
-        filled: i <= fullStars,
-        half: i === fullStars + 1 && hasHalfStar
-      });
-    }
-
-    return stars;
+  react(id: number, tipo: Reaction): Observable<ReactionResult> {
+    return this.http
+      .post<ApiResponse<ReactionResult>>(`${this.url}/${id}/reactions`, { tipo })
+      .pipe(map(({ data }) => data));
   }
 
-  formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+  getReplies(commentId: number, page = 1, limit = 10): Observable<CommentReply[]> {
+    return this.page<CommentReply[]>(`${commentId}/replies`, page, limit).pipe(map(({ data }) => data));
   }
 
-  getTypeText(tipo: string): string {
-    const typeMap = {
-      pelicula: 'Reseña de película',
-      sistema: 'Comentario del sistema',
-      sugerencia: 'Sugerencia'
-    };
-    return typeMap[tipo as keyof typeof typeMap] || tipo;
+  createReply(commentId: number, contenido: string): Observable<unknown> {
+    return this.http.post(`${this.url}/${commentId}/replies`, { contenido });
   }
 
-  //  MÉTODO PARA VERIFICAR SI EL USUARIO ESTÁ AUTENTICADO
-  isAuthenticated(): boolean {
-    const token = localStorage.getItem('auth_token');
-    const isAuth = localStorage.getItem('is_authenticated') === 'true';
-
-    return !!(token && isAuth);
+  deleteReply(replyId: number): Observable<unknown> {
+    return this.http.delete(`${this.url}/replies/${replyId}`);
   }
 
-  addReaction(commentId: number, tipo: 'like' | 'dislike'): Observable<ApiResponse<any>> {
-    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${commentId}/reactions`, { tipo });
-  }
-
-  getByMovieWithReactions(peliculaId: number, page = 1, limit = 20): Observable<ApiResponse<any>> {
-    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
-
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/movie/${peliculaId}/with-reactions`, {
-      params
-    });
-  }
-
-  getMyCommentsWithReactions(page = 1, limit = 20): Observable<ApiResponse<any>> {
-    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
-
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/user/my-comments-with-reactions`, {
-      params
-    });
-  }
-
-  getSystemFeedbackWithReactions(page = 1, limit = 10): Observable<any> {
-    const params = new HttpParams().set('page', page.toString()).set('limit', limit.toString());
-
-    return this.http.get<any>(`${this.apiUrl}/suggestions-with-reactions`, {
-      params
-    });
+  private page<T>(path: string, page: number, limit: number): Observable<ApiResponse<T>> {
+    return this.http.get<ApiResponse<T>>(`${this.url}/${path}`, { params: { page, limit } });
   }
 }

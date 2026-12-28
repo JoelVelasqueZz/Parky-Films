@@ -1,522 +1,142 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
-import { CommentApi, Comment, CommentStats, CreateCommentData, CommentReply, CreateReplyData } from '../comment-api';
-import { AuthSession } from '../../../core/auth/auth-session';
-import { Toaster } from '../../../shared/toast/toaster';
-import { RevealOnView } from '../../../shared/motion';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { errorMessage } from '../../../core/http/api-error';
 
+import { AuthSession } from '../../../core/auth/auth-session';
+import { errorMessage } from '../../../core/http/api-error';
+import { Toaster } from '../../../shared/toast/toaster';
+import { CommentItem } from '../comment-item/comment-item';
+import { Comment, CommentApi, CommentStats } from '../comment-api';
+import { RatingSummary } from '../rating-summary/rating-summary';
+
+const PAGE_SIZE = 10;
+const MIN_TITLE_LENGTH = 3;
+const MIN_CONTENT_LENGTH = 10;
+
+/** Reseñas de una película o sugerencias: la lista y el formulario para escribir */
 @Component({
   selector: 'app-comments',
   templateUrl: './comments.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./comments.css'],
-  imports: [RevealOnView, ReactiveFormsModule, FormsModule, RouterLink]
+  styleUrls: ['../comments-shared.css', './comments.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink, CommentItem, RatingSummary]
 })
 export class Comments implements OnInit {
-  private commentService = inject(CommentApi);
-  private authService = inject(AuthSession);
-  private toastService = inject(Toaster);
+  private commentApi = inject(CommentApi);
+  private toaster = inject(Toaster);
+  protected readonly auth = inject(AuthSession);
 
-  readonly peliculaId = input<number>();
-  @Input() tipo: 'pelicula' | 'sistema' | 'sugerencia' = 'pelicula';
-  @Input() showCreateForm = true;
+  readonly kind = input<'pelicula' | 'sugerencia'>('pelicula');
+  readonly movieId = input<number>();
 
-  // Estado del componente
-  comentarios: Comment[] = [];
-  estadisticas?: CommentStats;
-  loading = false;
-  submitting = false;
+  protected readonly comments = signal<Comment[]>([]);
+  protected readonly stats = signal<CommentStats | undefined>(undefined);
+  protected readonly loading = signal(false);
+  protected readonly editingId = signal<number | null>(null);
 
-  // Formulario de nuevo comentario
-  showForm = false;
-  nuevoComentario: CreateCommentData = {
-    tipo: 'pelicula',
-    titulo: '',
-    contenido: '',
-    puntuacion: 5
-  };
+  protected readonly page = signal(1);
+  protected readonly totalPages = signal(1);
+  protected readonly pages = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
 
-  // Edición
-  editingComment: Comment | null = null;
-  editForm: any = {};
+  protected readonly formOpen = signal(false);
+  protected readonly submitting = signal(false);
+  protected readonly title = signal('');
+  protected readonly content = signal('');
+  protected readonly rating = signal(5);
 
-  //  ESTADO PARA RESPUESTAS
-  repliesVisible: Record<number, boolean> = {};
-  repliesData: Record<number, CommentReply[]> = {};
-  loadingReplies: Record<number, boolean> = {};
-  showReplyForm: Record<number, boolean> = {};
-  replyForm: Record<number, CreateReplyData> = {};
-  submittingReply: Record<number, boolean> = {};
-
-  //  ESTADO PARA TRACKING DE REACCIONES
-  reactionStates: Record<number, { isLiking: boolean; isDisliking: boolean }> = {};
-
-  // Paginación
-  currentPage = 1;
-  totalPages = 1;
-  limit = 10;
-
-  // Usuario actual
-  // Se lee al vuelo: al recargar la página la sesión se restaura después de crear este componente
-  get currentUser(): any {
-    return this.authService.user();
+  ngOnInit(): void {
+    this.load();
   }
 
-  ngOnInit() {
-    this.nuevoComentario.tipo = this.tipo;
-    this.nuevoComentario.peliculaId = this.peliculaId();
-
-    this.loadComments();
+  protected load(): void {
+    const movieId = this.movieId();
+    if (this.kind() === 'sugerencia') {
+      this.loading.set(true);
+      this.commentApi.getSuggestions(this.page(), PAGE_SIZE).subscribe({
+        next: ({ data, pagination }) => this.show(data, pagination?.totalPages),
+        error: (error) => this.loadFailed(error)
+      });
+    } else if (movieId) {
+      this.loading.set(true);
+      this.commentApi.getByMovie(movieId, this.page(), PAGE_SIZE).subscribe({
+        next: ({ data, pagination }) => {
+          this.stats.set(data.estadisticas);
+          this.show(data.comentarios, pagination?.totalPages);
+        },
+        error: (error) => this.loadFailed(error)
+      });
+    }
   }
 
-  // ==================== CARGAR DATOS ====================
+  protected goTo(page: number): void {
+    this.page.set(page);
+    this.load();
+  }
 
-  loadComments(): void {
-    if (this.tipo === 'sugerencia' || this.tipo === 'sistema') {
-      this.loadSystemFeedbackWithReactions();
+  protected toggleForm(): void {
+    this.formOpen.update((open) => !open);
+    if (!this.formOpen()) this.resetForm();
+  }
+
+  protected publish(): void {
+    const problem = this.problem();
+    if (problem) {
+      this.toaster.showWarning(problem);
       return;
     }
 
-    const peliculaId = this.peliculaId();
-    if (!peliculaId) return;
-
-    this.loading = true;
-    this.commentService.getByMovieWithReactions(peliculaId!, this.currentPage, this.limit).subscribe({
-      next: (response: any) => {
-        this.comentarios = response.data.comentarios;
-        this.estadisticas = response.data.estadisticas;
-        this.totalPages = response.pagination?.totalPages || 1;
-        this.loading = false;
-      },
-      error: (error: any) => {
-        console.error('Error cargando comentarios:', error);
-        this.loading = false;
-      }
-    });
-  }
-  loadSystemFeedbackWithReactions(): void {
-    this.loading = true;
-    this.commentService.getSystemFeedbackWithReactions(this.currentPage, this.limit).subscribe({
-      next: (response: any) => {
-        this.comentarios = response.data;
-        this.totalPages = response.pagination?.totalPages || 1;
-        this.loading = false;
-      },
-      error: (error: any) => {
-        console.error('Error cargando feedback:', error);
-        this.loading = false;
-      }
-    });
-  }
-
-  // ==================== MÉTODOS DE REACCIONES ====================
-
-  toggleReaction(commentId: number, tipo: 'like' | 'dislike'): void {
-    if (!this.isAuthenticated()) {
-      this.toastService.showWarning('Debes iniciar sesión para reaccionar');
-      return;
-    }
-
-    //  PREVENIR MÚLTIPLES CLICS
-    if (this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking) {
-      return;
-    }
-
-    const comment = this.comentarios.find((c) => c.id === commentId);
-    if (!comment) return;
-
-    //  INICIALIZAR ESTADO DE REACCIÓN
-    if (!this.reactionStates[commentId]) {
-      this.reactionStates[commentId] = { isLiking: false, isDisliking: false };
-    }
-
-    //  MARCAR COMO EN PROGRESO
-    if (tipo === 'like') {
-      this.reactionStates[commentId].isLiking = true;
-    } else {
-      this.reactionStates[commentId].isDisliking = true;
-    }
-
-    //  ENVIAR AL SERVIDOR (SIN ACTUALIZACIÓN OPTIMISTA)
-    this.commentService.addReaction(commentId, tipo).subscribe({
-      next: (response) => {
-        //  ACTUALIZAR CON DATOS REALES DEL SERVIDOR
-        comment.totalLikes = response.data.stats.totalLikes;
-        comment.totalDislikes = response.data.stats.totalDislikes;
-
-        //  DETERMINAR REACCIÓN
-        if (response.data.action === 'removed') {
-          comment.userReaction = null;
-          this.toastService.showInfo('Reacción eliminada');
-        } else if (response.data.action === 'created') {
-          comment.userReaction = tipo;
-          this.toastService.showSuccess(`¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`);
-        } else if (response.data.action === 'updated') {
-          comment.userReaction = tipo;
-          this.toastService.showInfo(`Cambiado a ${tipo === 'like' ? 'me gusta' : 'no me gusta'}`);
+    this.submitting.set(true);
+    this.commentApi
+      .create({
+        tipo: this.kind(),
+        peliculaId: this.movieId(),
+        titulo: this.title(),
+        contenido: this.content(),
+        puntuacion: this.rating()
+      })
+      .subscribe({
+        next: () => {
+          this.toaster.showSuccess('Comentario creado exitosamente');
+          this.resetForm();
+          this.formOpen.set(false);
+          this.submitting.set(false);
+          this.load();
+        },
+        error: (error) => {
+          console.error('Error creating comment:', error);
+          this.toaster.showError(errorMessage(error, 'Error al crear comentario'));
+          this.submitting.set(false);
         }
-        this.resetReactionState(commentId, tipo);
-      },
-      error: (error) => {
-        console.error('Error al reaccionar:', error);
-        this.toastService.showError('Error al procesar reacción');
-        this.resetReactionState(commentId, tipo);
-      }
-    });
+      });
   }
 
-  //  MÉTODO PARA RESETEAR ESTADO DE REACCIÓN
-  private resetReactionState(commentId: number, tipo: 'like' | 'dislike'): void {
-    if (this.reactionStates[commentId]) {
-      if (tipo === 'like') {
-        this.reactionStates[commentId].isLiking = false;
-      } else {
-        this.reactionStates[commentId].isDisliking = false;
-      }
+  /** Lo que impide publicar, si algo lo impide */
+  private problem(): string | null {
+    const title = this.title();
+    const content = this.content();
+    if (!title.trim()) return 'El título es requerido';
+    if (title.length < MIN_TITLE_LENGTH) return `El título debe tener al menos ${MIN_TITLE_LENGTH} caracteres`;
+    if (!content.trim()) return 'El contenido es requerido';
+    if (content.length < MIN_CONTENT_LENGTH) {
+      return `El contenido debe tener al menos ${MIN_CONTENT_LENGTH} caracteres`;
     }
-  }
-  isReactionActive(comment: Comment, tipo: 'like' | 'dislike'): boolean {
-    return comment.userReaction === tipo && !this.isReactionProcessing(comment.id);
+    return null;
   }
 
-  //  MÉTODO PARA VERIFICAR SI UNA REACCIÓN ESTÁ EN PROGRESO
-  isReactionProcessing(commentId: number): boolean {
-    return this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking || false;
+  private resetForm(): void {
+    this.title.set('');
+    this.content.set('');
+    this.rating.set(5);
   }
 
-  // ==================== MÉTODOS DE RESPUESTAS ====================
-
-  /**
-   *  Alternar visibilidad de respuestas
-   */
-  toggleReplies(commentId: number): void {
-    if (!this.repliesVisible[commentId]) {
-      // Si no están visibles, cargarlas
-      this.loadReplies(commentId);
-    }
-
-    this.repliesVisible[commentId] = !this.repliesVisible[commentId];
+  private show(comments: Comment[], totalPages = 1): void {
+    this.comments.set(comments);
+    this.totalPages.set(totalPages);
+    this.loading.set(false);
   }
 
-  /**
-   *  Cargar respuestas de un comentario
-   */
-  loadReplies(commentId: number): void {
-    if (this.repliesData[commentId]) {
-      // Ya están cargadas
-      return;
-    }
-
-    this.loadingReplies[commentId] = true;
-
-    this.commentService.getReplies(commentId, 1, 10).subscribe({
-      next: (response) => {
-        this.repliesData[commentId] = response.data;
-        this.loadingReplies[commentId] = false;
-      },
-      error: (error) => {
-        console.error('Error cargando respuestas:', error);
-        this.toastService.showError('Error al cargar respuestas');
-        this.loadingReplies[commentId] = false;
-      }
-    });
-  }
-
-  /**
-   *  Mostrar/ocultar formulario de respuesta
-   */
-  toggleReplyForm(commentId: number): void {
-    if (!this.currentUser) {
-      this.toastService.showWarning('Debes iniciar sesión para responder');
-      return;
-    }
-
-    this.showReplyForm[commentId] = !this.showReplyForm[commentId];
-
-    if (this.showReplyForm[commentId]) {
-      // Inicializar formulario
-      this.replyForm[commentId] = {
-        contenido: ''
-      };
-    } else {
-      // Limpiar formulario
-      delete this.replyForm[commentId];
-    }
-  }
-
-  /**
-   *  Crear respuesta a comentario
-   */
-  createReply(commentId: number): void {
-    if (!this.currentUser) {
-      this.toastService.showWarning('Debes iniciar sesión para responder');
-      return;
-    }
-
-    const replyData = this.replyForm[commentId];
-    if (!replyData || !replyData.contenido.trim()) {
-      this.toastService.showWarning('El contenido de la respuesta es requerido');
-      return;
-    }
-
-    if (replyData.contenido.length < 3) {
-      this.toastService.showWarning('La respuesta debe tener al menos 3 caracteres');
-      return;
-    }
-
-    this.submittingReply[commentId] = true;
-
-    this.commentService.createReply(commentId, replyData).subscribe({
-      next: (response) => {
-        this.toastService.showSuccess('Respuesta enviada exitosamente');
-
-        // Actualizar contador de respuestas
-        const comment = this.comentarios.find((c) => c.id === commentId);
-        if (comment) {
-          comment.totalReplies = (comment.totalReplies || 0) + 1;
-        }
-
-        // Recargar respuestas
-        delete this.repliesData[commentId];
-        this.loadReplies(commentId);
-        this.repliesVisible[commentId] = true;
-
-        // Ocultar formulario
-        this.showReplyForm[commentId] = false;
-        delete this.replyForm[commentId];
-        this.submittingReply[commentId] = false;
-      },
-      error: (error) => {
-        console.error('Error creando respuesta:', error);
-        this.toastService.showError('Error al enviar respuesta');
-        this.submittingReply[commentId] = false;
-      }
-    });
-  }
-
-  /**
-   *  Eliminar respuesta
-   */
-  deleteReply(replyId: number, commentId: number): void {
-    if (!confirm('¿Estás seguro de que quieres eliminar esta respuesta?')) {
-      return;
-    }
-
-    this.commentService.deleteReply(replyId).subscribe({
-      next: (response) => {
-        this.toastService.showSuccess('Respuesta eliminada exitosamente');
-
-        // Actualizar contador de respuestas
-        const comment = this.comentarios.find((c) => c.id === commentId);
-        if (comment && comment.totalReplies) {
-          comment.totalReplies = comment.totalReplies - 1;
-        }
-
-        // Recargar respuestas
-        delete this.repliesData[commentId];
-        this.loadReplies(commentId);
-      },
-      error: (error) => {
-        console.error('Error eliminando respuesta:', error);
-        this.toastService.showError('Error al eliminar respuesta');
-      }
-    });
-  }
-
-  /**
-   *  Verificar si el usuario puede editar una respuesta
-   */
-  canEditReply(reply: CommentReply): boolean {
-    return this.currentUser && this.currentUser.id === reply.usuarioId;
-  }
-
-  // ==================== MÉTODOS EXISTENTES (MANTENIDOS) ====================
-
-  createComment() {
-    if (!this.currentUser) {
-      this.toastService.showWarning('Debes iniciar sesión para comentar');
-      return;
-    }
-
-    if (!this.validateForm()) {
-      return;
-    }
-
-    this.submitting = true;
-
-    this.commentService.create(this.nuevoComentario).subscribe({
-      next: (response) => {
-        this.toastService.showSuccess('Comentario creado exitosamente');
-        this.resetForm();
-        this.showForm = false;
-        this.loadComments();
-        this.submitting = false;
-      },
-      error: (error) => {
-        console.error('Error creating comment:', error);
-        this.toastService.showError(errorMessage(error, 'Error al crear comentario'));
-        this.submitting = false;
-      }
-    });
-  }
-
-  validateForm(): boolean {
-    if (!this.nuevoComentario.titulo.trim()) {
-      this.toastService.showWarning('El título es requerido');
-      return false;
-    }
-
-    if (this.nuevoComentario.titulo.length < 3) {
-      this.toastService.showWarning('El título debe tener al menos 3 caracteres');
-      return false;
-    }
-
-    if (!this.nuevoComentario.contenido.trim()) {
-      this.toastService.showWarning('El contenido es requerido');
-      return false;
-    }
-
-    if (this.nuevoComentario.contenido.length < 10) {
-      this.toastService.showWarning('El contenido debe tener al menos 10 caracteres');
-      return false;
-    }
-
-    if (
-      this.tipo === 'pelicula' &&
-      (!this.nuevoComentario.puntuacion || this.nuevoComentario.puntuacion < 1 || this.nuevoComentario.puntuacion > 5)
-    ) {
-      this.toastService.showWarning('Debes seleccionar una puntuación entre 1 y 5 estrellas');
-      return false;
-    }
-
-    return true;
-  }
-
-  resetForm() {
-    this.nuevoComentario = {
-      tipo: this.tipo,
-      peliculaId: this.peliculaId(),
-      titulo: '',
-      contenido: '',
-      puntuacion: 5
-    };
-  }
-
-  toggleForm() {
-    if (!this.currentUser) {
-      this.toastService.showWarning('Debes iniciar sesión para comentar');
-      return;
-    }
-    this.showForm = !this.showForm;
-    if (!this.showForm) {
-      this.resetForm();
-    }
-  }
-
-  startEdit(comment: Comment) {
-    if (!this.canEditComment(comment)) {
-      this.toastService.showWarning('No tienes permisos para editar este comentario');
-      return;
-    }
-
-    this.editingComment = comment;
-    this.editForm = {
-      titulo: comment.titulo,
-      contenido: comment.contenido,
-      puntuacion: comment.puntuacion
-    };
-  }
-
-  cancelEdit() {
-    this.editingComment = null;
-    this.editForm = {};
-  }
-
-  saveEdit() {
-    if (!this.editingComment) return;
-
-    this.submitting = true;
-
-    this.commentService.update(this.editingComment.id, this.editForm).subscribe({
-      next: (response) => {
-        this.toastService.showSuccess('Comentario actualizado exitosamente');
-        this.cancelEdit();
-        this.loadComments();
-        this.submitting = false;
-      },
-      error: (error) => {
-        console.error('Error updating comment:', error);
-        this.toastService.showError('Error al actualizar comentario');
-        this.submitting = false;
-      }
-    });
-  }
-
-  deleteComment(comment: Comment) {
-    if (!this.canEditComment(comment)) {
-      this.toastService.showWarning('No tienes permisos para eliminar este comentario');
-      return;
-    }
-
-    if (!confirm('¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.')) {
-      return;
-    }
-
-    this.commentService.delete(comment.id).subscribe({
-      next: (response) => {
-        this.toastService.showSuccess('Comentario eliminado exitosamente');
-        this.loadComments();
-      },
-      error: (error) => {
-        console.error('Error deleting comment:', error);
-        this.toastService.showError('Error al eliminar comentario');
-      }
-    });
-  }
-
-  changePage(page: number) {
-    if (page >= 1 && page <= this.totalPages) {
-      this.currentPage = page;
-      this.loadComments();
-    }
-  }
-
-  canEditComment(comment: Comment): boolean {
-    return this.currentUser && this.currentUser.id === comment.usuarioId;
-  }
-
-  isAuthenticated(): boolean {
-    return this.commentService.isAuthenticated();
-  }
-
-  getStars(rating: number): { filled: boolean; half: boolean }[] {
-    return this.commentService.getStarsArray(rating);
-  }
-
-  formatDate(dateString: string): string {
-    return this.commentService.formatDate(dateString);
-  }
-
-  getTypeText(tipo: string): string {
-    return this.commentService.getTypeText(tipo);
-  }
-
-  setRating(rating: number) {
-    this.nuevoComentario.puntuacion = rating;
-  }
-
-  setEditRating(rating: number) {
-    this.editForm.puntuacion = rating;
-  }
-
-  trackByCommentId(index: number, comment: Comment): number {
-    return comment.id;
-  }
-
-  //  TRACK BY PARA RESPUESTAS
-  trackByReplyId(index: number, reply: CommentReply): number {
-    return reply.id;
+  private loadFailed(error: unknown): void {
+    console.error('Error cargando comentarios:', error);
+    this.loading.set(false);
   }
 }

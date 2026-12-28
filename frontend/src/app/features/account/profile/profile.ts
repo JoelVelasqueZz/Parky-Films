@@ -129,7 +129,7 @@ export class Profile implements OnInit {
 
     this.loadingUserComments = true;
 
-    this.commentService.getMyCommentsWithReactions(this.userCommentsCurrentPage, this.userCommentsLimit).subscribe({
+    this.commentService.getMine(this.userCommentsCurrentPage, this.userCommentsLimit).subscribe({
       next: (response: any) => {
         this.userComments = response.data;
         this.userCommentsTotalPages = response.pagination?.totalPages || 1;
@@ -183,15 +183,13 @@ export class Profile implements OnInit {
     }
 
     // Llamar al servicio
-    this.commentService.addReaction(commentId, tipo).subscribe({
+    this.commentService.react(commentId, tipo).subscribe({
       next: (response) => {
-        comment.totalLikes = response.data.stats.totalLikes;
-        comment.totalDislikes = response.data.stats.totalDislikes;
+        comment.totalLikes = response.stats.totalLikes;
+        comment.totalDislikes = response.stats.totalDislikes;
 
         this.toastService.showSuccess(
-          response.data.action === 'removed'
-            ? 'Reacción eliminada'
-            : `¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`
+          response.action === 'removed' ? 'Reacción eliminada' : `¡${tipo === 'like' ? 'Me gusta' : 'No me gusta'}!`
         );
       },
       error: (error) => {
