@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Pricing } from '../../../booking/pricing';
 import { Showtime, ShowtimeData } from '../../../booking/showtime-api';
 import { Movie } from '../../../movies/movie-api';
+import { today } from '../../../../shared/dates';
 
 const DEFAULT_SEATS = 50;
 
@@ -38,7 +39,7 @@ export class ShowtimeForm implements OnInit {
     'Sala Premium'
   ];
   protected readonly formats = ['2D', '3D', 'IMAX', '4DX', 'ScreenX'];
-  protected readonly minDate = new Date().toISOString().split('T')[0];
+  protected readonly minDate = today();
 
   protected readonly form = new FormGroup({
     peliculaId: new FormControl<number | null>(null, Validators.required),
