@@ -1,66 +1,34 @@
 const express = require('express');
 const router = express.Router();
+const controller = require('./auth.controller');
+const passwordReset = require('./password-reset.controller');
+const oauth = require('./oauth.controller');
 const { authenticateToken } = require('./auth.middleware');
 const limites = require('../../shared/middleware/limits');
-const {
-  register,
-  login,
-  verifyToken,
-  logout,
-  changePassword
-} = require('./auth.controller');
+const { asyncHandler } = require('../../shared/middleware/error-handler');
 
-//  IMPORTAR CONTROLADORES DE RECUPERACIÓN DE CONTRASEÑA
-const {
-  requestPasswordReset,
-  validateResetToken,
-  resetPassword
-} = require('./password-reset.controller');
+router.post('/register', limites.registro, asyncHandler(controller.register));
+router.post('/login', limites.loginPorEquipo, limites.loginPorCorreo, asyncHandler(controller.login));
 
-//  IMPORTAR CONTROLADOR DE OAUTH
-const { providers, iniciarGoogle, volverDeGoogle, completarGoogle } = require('./oauth.controller');
+// Recuperación de contraseña
+router.post(
+  '/forgot-password',
+  limites.recuperacionPorEquipo,
+  limites.recuperacionPorCorreo,
+  passwordReset.requestPasswordReset
+);
+router.get('/validate-reset-token/:token', limites.enlace, asyncHandler(passwordReset.validateResetToken));
+router.post('/reset-password', limites.enlace, asyncHandler(passwordReset.resetPassword));
 
-// ==================== RUTAS PÚBLICAS ====================
+// Acceso con Google: ir, volver y entregar la sesión a la app una sola vez
+router.get('/providers', oauth.providers);
+router.get('/google', oauth.iniciarGoogle);
+router.get('/google/callback', oauth.volverDeGoogle);
+router.post('/oauth/complete', asyncHandler(oauth.completarGoogle));
 
-// POST /api/auth/register - Registrar nuevo usuario
-router.post('/register', limites.registro, register);
-
-// POST /api/auth/login - Iniciar sesión
-router.post('/login', limites.loginPorEquipo, limites.loginPorCorreo, login);
-
-//  RUTAS DE RECUPERACIÓN DE CONTRASEÑA (PÚBLICAS)
-// POST /api/auth/forgot-password - Solicitar recuperación de contraseña
-router.post('/forgot-password', limites.recuperacionPorEquipo, limites.recuperacionPorCorreo, requestPasswordReset);
-
-// GET /api/auth/validate-reset-token/:token - Validar token de recuperación
-router.get('/validate-reset-token/:token', limites.enlace, validateResetToken);
-
-// POST /api/auth/reset-password - Restablecer contraseña
-router.post('/reset-password', limites.enlace, resetPassword);
-
-// ==================== RUTAS OAUTH ====================
-
-// GET /api/auth/providers - Formas de entrar disponibles
-router.get('/providers', providers);
-
-// GET /api/auth/google - Ir a Google
-router.get('/google', iniciarGoogle);
-
-// GET /api/auth/google/callback - Volver de Google
-router.get('/google/callback', volverDeGoogle);
-
-// POST /api/auth/oauth/complete - Entregar la sesión a la app, una sola vez
-router.post('/oauth/complete', completarGoogle);
-
-// ==================== RUTAS PROTEGIDAS ====================
-
-// GET /api/auth/verify - Verificar token y obtener info del usuario
-router.get('/verify', authenticateToken, verifyToken);
-
-// POST /api/auth/logout - Cerrar sesión
-router.post('/logout', authenticateToken, logout);
-
-// PUT /api/auth/change-password - Cambiar contraseña
-router.put('/change-password', authenticateToken, limites.cambioDeContrasena, changePassword);
+// Con sesión iniciada
+router.get('/verify', authenticateToken, controller.verifyToken);
+router.post('/logout', authenticateToken, asyncHandler(controller.logout));
+router.put('/change-password', authenticateToken, limites.cambioDeContrasena, asyncHandler(controller.changePassword));
 
 module.exports = router;

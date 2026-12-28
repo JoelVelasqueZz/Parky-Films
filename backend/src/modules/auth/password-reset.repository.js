@@ -1,87 +1,49 @@
 const crypto = require('crypto');
-const bcrypt = require('bcryptjs');
-const { query, transaction } = require('../../shared/db');
-const Sesion = require('./sessions.repository');
+const { one } = require('../../shared/db');
 
-// En la base solo queda la huella del token: quien lea la tabla no puede usarla para entrar
-const huella = (token) => crypto.createHash('sha256').update(token).digest('hex');
+// En la base solo se guarda la huella del token, no el token
+const fingerprint = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
-class PasswordReset {
+const findActiveUser = (email) =>
+  one(
+    `SELECT id, nombre, email FROM usuarios WHERE LOWER(email) = $2 AND is_active = true
+     ORDER BY email = $1 DESC, id LIMIT 1`,
+    [email, email.toLowerCase()]
+  );
 
-    /**
-     * Crear un enlace de un solo uso, válido durante 1 hora. Anula los anteriores.
-     * Devuelve null si no hay una cuenta activa con ese correo.
-     */
-    static async createToken(email, ipAddress = null, userAgent = null) {
-        const { rows } = await query(
-            `SELECT id, nombre, email FROM usuarios WHERE LOWER(email) = $2 AND is_active = true
-             ORDER BY email = $1 DESC, id LIMIT 1`,
-            [email, email.toLowerCase()]
-        );
-        const usuario = rows[0];
-        if (!usuario) return null;
+/** Anula los enlaces pendientes de una cuenta. `db` es la transacción en curso */
+const invalidate = (db, userId) =>
+  db.query('UPDATE password_reset_tokens SET used = true WHERE usuario_id = $1 AND used = false', [userId]);
 
-        const token = crypto.randomBytes(32).toString('hex');
+const insert = (db, { userId, token, email, ipAddress, userAgent }) =>
+  db.query(
+    `INSERT INTO password_reset_tokens (usuario_id, token, email, expires_at, ip_address, user_agent)
+     VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL '1 hour', $4, $5)`,
+    [userId, fingerprint(token), email, ipAddress, userAgent]
+  );
 
-        await transaction(async (db) => {
-            await db.query(
-                'UPDATE password_reset_tokens SET used = true WHERE usuario_id = $1 AND used = false',
-                [usuario.id]
-            );
-            await db.query(`
-                INSERT INTO password_reset_tokens
-                (usuario_id, token, email, expires_at, ip_address, user_agent)
-                VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL '1 hour', $4, $5)
-            `, [usuario.id, huella(token), usuario.email, ipAddress, userAgent]);
-        });
+/** El correo y el nombre de la cuenta de un enlace vigente */
+const findValid = (token) =>
+  one(
+    `SELECT u.email, u.nombre
+     FROM password_reset_tokens prt
+     JOIN usuarios u ON prt.usuario_id = u.id
+     WHERE prt.token = $1 AND prt.used = false AND prt.expires_at > CURRENT_TIMESTAMP AND u.is_active = true`,
+    [fingerprint(token)]
+  );
 
-        return { token, email: usuario.email, nombre: usuario.nombre };
-    }
+/** Marca el enlace como usado. Devuelve la cuenta solo si seguía vigente, así vale una sola vez */
+const consume = async (db, token, ipAddress) => {
+  const { rows } = await db.query(
+    `UPDATE password_reset_tokens prt
+     SET used = true, fecha_uso = CURRENT_TIMESTAMP, ip_address = $2
+     FROM usuarios u
+     WHERE prt.token = $1 AND prt.used = false AND prt.expires_at > CURRENT_TIMESTAMP
+       AND u.id = prt.usuario_id AND u.is_active = true
+     RETURNING prt.usuario_id`,
+    [fingerprint(token), ipAddress]
+  );
+  return rows[0]?.usuario_id;
+};
 
-    /**
-     * Devuelve los datos de la cuenta si el token sigue vigente, o null
-     */
-    static async validateToken(token) {
-        const { rows } = await query(`
-            SELECT u.email, u.nombre
-            FROM password_reset_tokens prt
-            JOIN usuarios u ON prt.usuario_id = u.id
-            WHERE prt.token = $1
-            AND prt.used = false
-            AND prt.expires_at > CURRENT_TIMESTAMP
-            AND u.is_active = true
-        `, [huella(token)]);
-
-        return rows[0] || null;
-    }
-
-    /**
-     * Gasta el token y cambia la contraseña en una sola operación: dos peticiones a la vez no pueden usar
-     * el mismo enlace, y si algo falla el enlace sigue sirviendo. Cierra todas las sesiones. Devuelve false si el token ya no vale.
-     */
-    static async consumeToken(token, newPassword, ipAddress = null) {
-        return transaction(async (db) => {
-            const { rows } = await db.query(`
-                UPDATE password_reset_tokens prt
-                SET used = true, fecha_uso = CURRENT_TIMESTAMP, ip_address = $2
-                FROM usuarios u
-                WHERE prt.token = $1
-                AND prt.used = false
-                AND prt.expires_at > CURRENT_TIMESTAMP
-                AND u.id = prt.usuario_id
-                AND u.is_active = true
-                RETURNING prt.usuario_id
-            `, [huella(token), ipAddress]);
-            if (rows.length === 0) return false;
-
-            await db.query(
-                'UPDATE usuarios SET password_hash = $1, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id = $2',
-                [await bcrypt.hash(newPassword, 12), rows[0].usuario_id]
-            );
-            await Sesion.cerrarTodas(db, rows[0].usuario_id);
-            return true;
-        });
-    }
-}
-
-module.exports = PasswordReset;
+module.exports = { findActiveUser, invalidate, insert, findValid, consume };

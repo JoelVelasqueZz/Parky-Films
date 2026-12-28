@@ -8,8 +8,8 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { AdminUsers } from './admin-users';
 
 const API = environment.apiUrl;
-const ana = { id: 2, nombre: 'Ana', email: 'ana@cine.test', role: 'cliente', avatar: '', is_active: true };
-const luis = { id: 3, nombre: 'Luis', email: 'luis@cine.test', role: 'cliente', avatar: '', is_active: false };
+const ana = { id: 2, nombre: 'Ana', email: 'ana@cine.test', role: 'cliente', avatar: '', isActive: true };
+const luis = { id: 3, nombre: 'Luis', email: 'luis@cine.test', role: 'cliente', avatar: '', isActive: false };
 
 describe('AdminUsers', () => {
   let component: AdminUsers;
@@ -25,7 +25,7 @@ describe('AdminUsers', () => {
     fixture = TestBed.createComponent(AdminUsers);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    servidor.expectOne(`${API}/users`).flush({ success: true, data: [ana, luis] });
+    servidor.expectOne(`${API}/users`).flush({ data: [ana, luis] });
     fixture.detectChanges();
   });
 
@@ -44,7 +44,7 @@ describe('AdminUsers', () => {
     filas[1].querySelector('[aria-label="Activar cuenta"]').click();
     const peticion = servidor.expectOne(`${API}/users/3/status`);
     expect(peticion.request.body).toEqual({ activo: true });
-    peticion.flush({ success: true, data: { ...luis, is_active: true } });
+    peticion.flush({ data: { ...luis, isActive: true } });
     expect(component.allUsers[1].isActive).toBe(true);
   });
 
@@ -54,7 +54,7 @@ describe('AdminUsers', () => {
     component.saveUser();
     servidor
       .expectOne(`${API}/users/2`)
-      .flush({ success: false, error: 'Ese correo no está disponible' }, { status: 409, statusText: 'Conflict' });
+      .flush({ code: 'EMAIL_TAKEN', error: 'Ese correo no está disponible' }, { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#userEditModal [role="alert"]').textContent).toContain(
       'Ese correo no está disponible'
@@ -69,7 +69,7 @@ describe('AdminUsers', () => {
     component.selectedUsers = [2, 3];
     component.bulkChangeRole('admin');
     servidor.expectOne(`${API}/users/2`).flush({ error: 'No se pudo' }, { status: 409, statusText: 'Conflict' });
-    servidor.expectOne(`${API}/users/3`).flush({ success: true, data: { ...luis, role: 'admin' } });
+    servidor.expectOne(`${API}/users/3`).flush({ data: { ...luis, role: 'admin' } });
     expect(exito).toHaveBeenCalledTimes(1);
     expect(exito).toHaveBeenCalledWith('1 usuario(s) cambiados a admin');
     expect(error).toHaveBeenCalledTimes(1);

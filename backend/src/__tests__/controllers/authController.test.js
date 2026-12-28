@@ -6,12 +6,22 @@
  */
 
 const authController = require('../../modules/auth/auth.controller');
-const User = require('../../modules/users/users.repository');
-const Sesion = require('../../modules/auth/sessions.repository');
+const users = require('../../modules/users/users.repository');
+const accounts = require('../../modules/users/users.service');
+const sessions = require('../../modules/auth/sessions.service');
+const points = require('../../modules/points/points.service');
+const password = require('../../modules/auth/password');
+const { asyncHandler, errorHandler } = require('../../shared/middleware/error-handler');
 
 // Mocks
 jest.mock('../../modules/users/users.repository');
-jest.mock('../../modules/auth/sessions.repository');
+jest.mock('../../modules/users/users.service');
+jest.mock('../../modules/auth/sessions.service');
+jest.mock('../../modules/points/points.service');
+
+// Igual que en la app: si el controlador falla, responde el manejador de errores
+const llamar = (controlador, req, res) =>
+  asyncHandler(controlador)(req, res, (error) => errorHandler(error, req, res, () => {}));
 
 describe('AuthController - Pruebas Unitarias', () => {
   let mockReq;
@@ -26,7 +36,11 @@ describe('AuthController - Pruebas Unitarias', () => {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis()
     };
+    jest.restoreAllMocks();
     jest.clearAllMocks();
+    jest.spyOn(password, 'hashPassword').mockResolvedValue('hash-nuevo');
+    jest.spyOn(password, 'verifyPassword').mockResolvedValue(true);
+    points.giveWelcomePoints.mockResolvedValue({});
   });
 
   /**
@@ -39,13 +53,12 @@ describe('AuthController - Pruebas Unitarias', () => {
     test('Debe rechazar registro sin campos obligatorios', async () => {
       mockReq.body = {};
 
-      await authController.register(mockReq, mockRes);
+      await llamar(authController.register, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Todos los campos son obligatorios'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'Todos los campos son obligatorios' })
+      );
     });
 
     test('Debe rechazar cuando las contraseñas no coinciden', async () => {
@@ -56,13 +69,12 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmarPassword: 'password456'
       };
 
-      await authController.register(mockReq, mockRes);
+      await llamar(authController.register, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Las contraseñas no coinciden'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'Las contraseñas no coinciden' })
+      );
     });
 
     test('Debe rechazar contraseña menor a 8 caracteres', async () => {
@@ -73,13 +85,12 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmarPassword: '1234567'
       };
 
-      await authController.register(mockReq, mockRes);
+      await llamar(authController.register, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'La contraseña debe tener al menos 8 caracteres'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'La contraseña debe tener al menos 8 caracteres' })
+      );
     });
 
     test('Debe rechazar email con formato inválido', async () => {
@@ -90,13 +101,12 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmarPassword: 'password123'
       };
 
-      await authController.register(mockReq, mockRes);
+      await llamar(authController.register, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Formato de email inválido'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'Formato de email inválido' })
+      );
     });
   });
 
@@ -115,26 +125,24 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmarPassword: 'password123'
       };
 
-      User.emailExists.mockResolvedValue(false);
-      User.create.mockResolvedValue({
+      users.emailExists.mockResolvedValue(false);
+      users.insert.mockResolvedValue({
         id: 1,
         nombre: 'Test User',
         email: 'test@example.com',
         role: 'cliente',
         avatar: 'https://ui-avatars.com/api/?name=TU&background=4CAF50&color=fff&size=128&bold=true',
-        fecha_registro: new Date()
+        fechaRegistro: new Date()
       });
-      Sesion.abrir.mockResolvedValue('fake-jwt-token');
+      sessions.open.mockResolvedValue('fake-jwt-token');
 
-      await authController.register(mockReq, mockRes);
+      await llamar(authController.register, mockReq, mockRes);
 
-      expect(User.emailExists).toHaveBeenCalledWith('test@example.com');
-      expect(User.create).toHaveBeenCalled();
+      expect(users.emailExists).toHaveBeenCalledWith('test@example.com');
+      expect(users.insert).toHaveBeenCalled();
       expect(mockRes.status).toHaveBeenCalledWith(201);
       expect(mockRes.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          success: true,
-          message: 'Usuario registrado exitosamente',
           data: expect.objectContaining({
             user: expect.any(Object),
             token: 'fake-jwt-token'
@@ -151,15 +159,14 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmarPassword: 'password123'
       };
 
-      User.emailExists.mockResolvedValue(true);
+      users.emailExists.mockResolvedValue(true);
 
-      await authController.register(mockReq, mockRes);
+      await llamar(authController.register, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(409);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Ese correo no está disponible'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'EMAIL_TAKEN', error: 'Ese correo no está disponible' })
+      );
     });
   });
 
@@ -173,13 +180,12 @@ describe('AuthController - Pruebas Unitarias', () => {
     test('Debe rechazar login sin email o password', async () => {
       mockReq.body = {};
 
-      await authController.login(mockReq, mockRes);
+      await llamar(authController.login, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Email y contraseña son obligatorios'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'Email y contraseña son obligatorios' })
+      );
     });
 
     test('Debe rechazar credenciales incorrectas - usuario no existe', async () => {
@@ -188,15 +194,14 @@ describe('AuthController - Pruebas Unitarias', () => {
         password: 'password123'
       };
 
-      User.findByEmail.mockResolvedValue(null);
+      users.findByEmail.mockResolvedValue(null);
 
-      await authController.login(mockReq, mockRes);
+      await llamar(authController.login, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(401);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Credenciales incorrectas'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_CREDENTIALS', error: 'Credenciales incorrectas' })
+      );
     });
 
     test('Debe rechazar credenciales incorrectas - contraseña inválida', async () => {
@@ -205,20 +210,19 @@ describe('AuthController - Pruebas Unitarias', () => {
         password: 'wrongpassword'
       };
 
-      User.findByEmail.mockResolvedValue({
+      users.findByEmail.mockResolvedValue({
         id: 1,
         email: 'test@example.com',
-        password_hash: 'hashed_password'
+        passwordHash: 'hashed_password'
       });
-      User.verifyPassword.mockResolvedValue(false);
+      password.verifyPassword.mockResolvedValue(false);
 
-      await authController.login(mockReq, mockRes);
+      await llamar(authController.login, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(401);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Credenciales incorrectas'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_CREDENTIALS', error: 'Credenciales incorrectas' })
+      );
     });
   });
 
@@ -241,22 +245,20 @@ describe('AuthController - Pruebas Unitarias', () => {
         email: 'test@example.com',
         role: 'cliente',
         avatar: 'avatar-url',
-        password_hash: 'hashed_password',
-        fecha_registro: new Date()
+        passwordHash: 'hashed_password',
+        fechaRegistro: new Date()
       };
 
-      User.findByEmail.mockResolvedValue(mockUser);
-      User.verifyPassword.mockResolvedValue(true);
-      Sesion.abrir.mockResolvedValue('fake-jwt-token');
+      users.findByEmail.mockResolvedValue(mockUser);
+      password.verifyPassword.mockResolvedValue(true);
+      sessions.open.mockResolvedValue('fake-jwt-token');
 
-      await authController.login(mockReq, mockRes);
+      await llamar(authController.login, mockReq, mockRes);
 
-      expect(User.findByEmail).toHaveBeenCalledWith('test@example.com');
-      expect(User.verifyPassword).toHaveBeenCalledWith('password123', 'hashed_password');
-      expect(Sesion.abrir).toHaveBeenCalledWith(1, { recordar: false, passwordHash: 'hashed_password' });
+      expect(users.findByEmail).toHaveBeenCalledWith('test@example.com');
+      expect(password.verifyPassword).toHaveBeenCalledWith('password123', 'hashed_password');
+      expect(sessions.open).toHaveBeenCalledWith(1, { remember: false, passwordHash: 'hashed_password' });
       expect(mockRes.json).toHaveBeenCalledWith({
-        success: true,
-        message: 'Login exitoso',
         data: {
           user: {
             id: 1,
@@ -264,7 +266,7 @@ describe('AuthController - Pruebas Unitarias', () => {
             email: 'test@example.com',
             role: 'cliente',
             avatar: 'avatar-url',
-            fechaRegistro: mockUser.fecha_registro,
+            fechaRegistro: mockUser.fechaRegistro,
             oauthProvider: null,
             tienePassword: true
           },
@@ -292,13 +294,12 @@ describe('AuthController - Pruebas Unitarias', () => {
     test('Debe rechazar si faltan campos', async () => {
       mockReq.body = {};
 
-      await authController.changePassword(mockReq, mockRes);
+      await llamar(authController.changePassword, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Todos los campos son obligatorios'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'Todos los campos son obligatorios' })
+      );
     });
 
     test('Debe rechazar si nuevas contraseñas no coinciden', async () => {
@@ -308,13 +309,12 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmNewPassword: 'differentpass'
       };
 
-      await authController.changePassword(mockReq, mockRes);
+      await llamar(authController.changePassword, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Las nuevas contraseñas no coinciden'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'Las nuevas contraseñas no coinciden' })
+      );
     });
 
     test('Debe rechazar nueva contraseña < 8 caracteres', async () => {
@@ -324,13 +324,12 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmNewPassword: '1234567'
       };
 
-      await authController.changePassword(mockReq, mockRes);
+      await llamar(authController.changePassword, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'La contraseña debe tener al menos 8 caracteres'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'INVALID_DATA', error: 'La contraseña debe tener al menos 8 caracteres' })
+      );
     });
 
     test('Debe rechazar si contraseña actual es incorrecta', async () => {
@@ -340,20 +339,19 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmNewPassword: 'newpass123'
       };
 
-      User.findByEmail.mockResolvedValue({
+      users.findByEmail.mockResolvedValue({
         id: 1,
         email: 'test@example.com',
-        password_hash: 'hashed'
+        passwordHash: 'hashed'
       });
-      User.verifyPassword.mockResolvedValue(false);
+      password.verifyPassword.mockResolvedValue(false);
 
-      await authController.changePassword(mockReq, mockRes);
+      await llamar(authController.changePassword, mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(401);
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: false,
-        error: 'Contraseña actual incorrecta'
-      });
+      expect(mockRes.json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'WRONG_PASSWORD', error: 'Contraseña actual incorrecta' })
+      );
     });
 
     test('Debe cambiar contraseña exitosamente', async () => {
@@ -363,23 +361,21 @@ describe('AuthController - Pruebas Unitarias', () => {
         confirmNewPassword: 'newpass123'
       };
 
-      User.findByEmail.mockResolvedValue({
+      users.findByEmail.mockResolvedValue({
         id: 1,
         email: 'test@example.com',
-        password_hash: 'hashed'
+        passwordHash: 'hashed'
       });
-      User.verifyPassword.mockResolvedValue(true);
-      User.updatePassword.mockResolvedValue(true);
+      password.verifyPassword.mockResolvedValue(true);
+      accounts.replacePassword.mockResolvedValue(true);
 
-      await authController.changePassword(mockReq, mockRes);
+      await llamar(authController.changePassword, mockReq, mockRes);
 
-      expect(User.updatePassword).toHaveBeenCalledWith(1, 'newpass123',
-        { passwordHash: 'hashed', sesionActual: 'sesion-actual' });
-      expect(mockRes.json).toHaveBeenCalledWith({
-        success: true,
-        message: 'Contraseña actualizada. Cerramos tus otras sesiones.'
+      expect(accounts.replacePassword).toHaveBeenCalledWith(1, 'newpass123', {
+        previousHash: 'hashed',
+        currentSession: 'sesion-actual'
       });
+      expect(mockRes.json).toHaveBeenCalledWith({ data: null });
     });
   });
-
 });

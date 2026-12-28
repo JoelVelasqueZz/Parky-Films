@@ -16,13 +16,13 @@ describe('Usuarios', () => {
 
   test('desactivar cierra las sesiones; reactivar no las revive, pero deja entrar', async () => {
     expect((await e.pedir('get', '/orders', 'temporal')).status).toBe(200);
-    expect((await estado('temporal', false)).body.data.is_active).toBe(false);
+    expect((await estado('temporal', false)).body.data.isActive).toBe(false);
     expect((await e.pedir('get', '/orders', 'temporal')).status).toBe(401);
     expect((await entrar('temporal@cine.test')).status).toBe(401);
 
     // El panel la sigue viendo, el registro no la reactiva y no revela que está desactivada
     const lista = (await e.pedir('get', '/users', 'admin')).body.data;
-    expect(lista.find((u) => u.id === id('temporal')).is_active).toBe(false);
+    expect(lista.find((u) => u.id === id('temporal')).isActive).toBe(false);
     expect(JSON.stringify(lista)).not.toContain('password_hash');
     const registro = await registrar('Temporal@cine.test');
     expect([registro.status, registro.body.error]).toEqual([409, 'Ese correo no está disponible']);
@@ -34,22 +34,22 @@ describe('Usuarios', () => {
 
   test('repetir la misma orden no cambia el estado', async () => {
     await estado('temporal', false);
-    expect((await estado('temporal', false)).body.data.is_active).toBe(false);
+    expect((await estado('temporal', false)).body.data.isActive).toBe(false);
     await estado('temporal', true);
     expect((await e.pedir('patch', `/users/${id('temporal')}/status`, 'admin', {})).status).toBe(400);
   });
 
   test('un enlace de recuperación no sirve tras desactivar la cuenta ni tras cambiar su correo', async () => {
-    const PasswordReset = require('../../modules/auth/password-reset.repository');
+    const resets = require('../../modules/auth/password-reset.service');
     const usar = async (token) => (await e.pedir('post', '/auth/reset-password', null,
       { token, newPassword: 'clave-robada', confirmPassword: 'clave-robada' })).status;
 
-    const uno = await PasswordReset.createToken('temporal@cine.test');
+    const uno = await resets.createToken('temporal@cine.test');
     await estado('temporal', false);
     await estado('temporal', true);
     expect(await usar(uno.token)).toBe(400);
 
-    const dos = await PasswordReset.createToken('temporal@cine.test');
+    const dos = await resets.createToken('temporal@cine.test');
     expect((await editar('temporal', { email: 'temporal2@cine.test' })).status).toBe(200);
     expect(await usar(dos.token)).toBe(400);
     expect((await entrar('temporal2@cine.test')).status).toBe(200);

@@ -76,22 +76,22 @@ describe('Sesiones', () => {
   });
 
   test('no se abre una sesión si la contraseña cambió mientras se comprobaba', async () => {
-    const Sesion = require('../../modules/auth/sessions.repository');
-    expect(await Sesion.abrir(e.usuarios.cliente.id, { passwordHash: 'la-anterior' })).toBeNull();
+    const sessions = require('../../modules/auth/sessions.service');
+    expect(await sessions.open(e.usuarios.cliente.id, { passwordHash: 'la-anterior' })).toBeNull();
   });
 
   test('recuperar la contraseña cierra todas las sesiones', async () => {
-    const PasswordReset = require('../../modules/auth/password-reset.repository');
+    const resets = require('../../modules/auth/password-reset.service');
     const abiertas = [await entrar('admin2'), await entrar('admin2', { recordar: true })];
-    const { token } = await PasswordReset.createToken('admin2@cine.test');
+    const { token } = await resets.createToken('admin2@cine.test');
     const cuerpo = { token, newPassword: 'clave-recuperada', confirmPassword: 'clave-recuperada' };
     expect((await e.pedir('post', '/auth/reset-password', null, cuerpo)).status).toBe(200);
     for (const abierta of abiertas) expect(await vive(abierta)).toBe(false);
   });
 
   test('si la base falla, responde 500 y no da la sesión por terminada', async () => {
-    const Sesion = require('../../modules/auth/sessions.repository');
-    const espias = [jest.spyOn(Sesion, 'usuario').mockRejectedValue(new Error('sin conexión')), jest.spyOn(console, 'error').mockImplementation(() => {})];
+    const sessions = require('../../modules/auth/sessions.service');
+    const espias = [jest.spyOn(sessions, 'findUser').mockRejectedValue(new Error('sin conexión')), jest.spyOn(console, 'error').mockImplementation(() => {})];
     expect((await e.pedir('get', '/auth/verify', 'cliente')).status).toBe(500);
     espias.forEach((espia) => espia.mockRestore());
   });
@@ -104,14 +104,15 @@ describe('Sesiones', () => {
   });
 
   test('un cambio de contraseña o de correo a medias no pisa una recuperación', async () => {
-    const User = require('../../modules/users/users.repository');
-    const PasswordReset = require('../../modules/auth/password-reset.repository');
-    const { id, password_hash: comprobado } = await User.findByEmail('temporal@cine.test');
-    const { token } = await PasswordReset.createToken('temporal@cine.test');
-    await PasswordReset.consumeToken(token, 'clave-del-dueno');
+    const users = require('../../modules/users/users.repository');
+    const accounts = require('../../modules/users/users.service');
+    const resets = require('../../modules/auth/password-reset.service');
+    const { id, passwordHash: comprobado } = await users.findByEmail('temporal@cine.test');
+    const { token } = await resets.createToken('temporal@cine.test');
+    await resets.consumeToken(token, 'clave-del-dueno');
 
-    expect(await User.updatePassword(id, 'clave-del-intruso', { passwordHash: comprobado, sesionActual: null })).toBeUndefined();
-    await expect(User.cambiar(id, { email: 'intruso@cine.test' }, { passwordHash: comprobado })).rejects.toMatchObject({ status: 409 });
+    expect(await accounts.replacePassword(id, 'clave-del-intruso', { previousHash: comprobado, currentSession: null })).toBe(false);
+    await expect(accounts.apply(id, { email: 'intruso@cine.test' }, { passwordHash: comprobado })).rejects.toMatchObject({ status: 409 });
     expect(await vive(await entrar('temporal', {}, 'clave-del-dueno'))).toBe(true);
   });
 });

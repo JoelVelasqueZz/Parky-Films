@@ -22,21 +22,15 @@ export class PasswordResetApi {
     const body = { email };
 
     return this.http.post<any>(`${this.API_URL}/auth/forgot-password`, body).pipe(
-      map((response) => {
-        if (response.success) {
-          return {
-            success: true,
-            message:
-              response.message || 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.'
-          };
-        }
-        throw new Error(response.error || 'Error al solicitar recuperación');
-      }),
+      map(() => ({
+        success: true,
+        message: 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.'
+      })),
       catchError((error) => {
         console.error('Error en solicitud de recuperación:', error);
         return of({
           success: false,
-          message: error.error?.error || error.error?.message || 'Error al enviar el email de recuperación'
+          message: error.error?.error || 'Error al enviar el email de recuperación'
         });
       })
     );
@@ -47,24 +41,16 @@ export class PasswordResetApi {
    */
   validateResetToken(token: string): Observable<TokenValidationResponse> {
     return this.http.get<any>(`${this.API_URL}/auth/validate-reset-token/${token}`).pipe(
-      map((response) => {
-        if (response.success && response.data) {
-          return {
-            success: true,
-            message: response.message || 'Token válido',
-            data: {
-              email: response.data.email,
-              nombre: response.data.nombre
-            }
-          };
-        }
-        throw new Error(response.error || 'Token inválido');
-      }),
+      map(({ data }) => ({
+        success: true,
+        message: 'Token válido',
+        data: { email: data.email, nombre: data.nombre }
+      })),
       catchError((error) => {
         console.error('Error validando token:', error);
         return of({
           success: false,
-          message: error.error?.error || error.error?.message || 'Token inválido o expirado'
+          message: error.error?.error || 'Token inválido o expirado'
         });
       })
     );
@@ -81,20 +67,12 @@ export class PasswordResetApi {
     };
 
     return this.http.post<any>(`${this.API_URL}/auth/reset-password`, body).pipe(
-      map((response) => {
-        if (response.success) {
-          return {
-            success: true,
-            message: response.message || 'Contraseña restablecida exitosamente'
-          };
-        }
-        throw new Error(response.error || 'Error al restablecer contraseña');
-      }),
+      map(() => ({ success: true, message: 'Contraseña restablecida exitosamente' })),
       catchError((error) => {
         console.error('Error restableciendo contraseña:', error);
         return of({
           success: false,
-          message: error.error?.error || error.error?.message || 'Error al restablecer la contraseña'
+          message: error.error?.error || 'Error al restablecer la contraseña'
         });
       })
     );

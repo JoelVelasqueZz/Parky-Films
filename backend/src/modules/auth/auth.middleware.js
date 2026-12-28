@@ -1,49 +1,45 @@
-const JWTUtils = require('./jwt');
-const Sesion = require('./sessions.repository');
+const sessions = require('./sessions.service');
+const jwt = require('./jwt');
 const { unauthorized, forbidden } = require('../../shared/errors');
 
-const sinSesion = (next, code, message) => next(unauthorized(message, code));
+const SESION_TERMINADA = 'Tu sesión terminó. Vuelve a iniciar sesión.';
 
-// Middleware para verificar autenticación: el token debe ser válido y su sesión seguir abierta
+/**
+ * Exige un token de una sesión vigente. El rol y el estado de la cuenta se leen de la base en cada petición,
+ * así un cambio de rol o una desactivación valen de inmediato
+ */
 const authenticateToken = async (req, res, next) => {
   const token = req.headers['authorization']?.split(' ')[1]; // Bearer TOKEN
-  if (!token) return sinSesion(next, 'NO_TOKEN', 'Token de acceso requerido');
+  if (!token) return next(unauthorized('Token de acceso requerido', 'NO_TOKEN'));
 
-  let datos;
+  let claims;
   try {
-    datos = JWTUtils.verifyToken(token);
+    claims = jwt.verifyToken(token);
   } catch {
-    return sinSesion(next, 'INVALID_TOKEN', 'Tu sesión terminó. Vuelve a iniciar sesión.');
+    return next(unauthorized(SESION_TERMINADA, 'INVALID_TOKEN'));
   }
-  // Los tokens anteriores a la tabla de sesiones no la llevan
-  if (!datos.sesion) return sinSesion(next, 'INVALID_TOKEN', 'Tu sesión terminó. Vuelve a iniciar sesión.');
+  // Los tokens emitidos antes de que existieran las sesiones ya no sirven
+  if (!claims.sesion) return next(unauthorized(SESION_TERMINADA, 'INVALID_TOKEN'));
 
   try {
-    const usuario = await Sesion.usuario(datos.sesion, datos.id);
-    if (!usuario) return sinSesion(next, 'SESSION_CLOSED', 'Tu sesión terminó. Vuelve a iniciar sesión.');
-
-    req.user = usuario;
-    req.sesionId = datos.sesion;
+    const user = await sessions.findUser(claims.sesion, claims.id);
+    if (!user) return next(unauthorized(SESION_TERMINADA, 'SESSION_CLOSED'));
+    req.user = user;
+    req.sesionId = claims.sesion;
     next();
   } catch (error) {
-    // Un fallo de la base no significa que la sesión sea inválida
-    console.error('Error en autenticación:', error);
     next(error);
   }
 };
 
-/** Solo administradores */
 const requireAdmin = (req, res, next) =>
-  req.user?.role === 'admin' ? next() : next(forbidden('Acceso denegado. Se requieren permisos de administrador', 'INSUFFICIENT_PERMISSIONS'));
+  req.user?.role === 'admin'
+    ? next()
+    : next(forbidden('Acceso denegado. Se requieren permisos de administrador', 'INSUFFICIENT_PERMISSIONS'));
 
-/** El propio usuario (según :id) o un administrador */
 const requireAdminOrSelf = (req, res, next) =>
   req.user.role === 'admin' || req.user.id === parseInt(req.params.id)
     ? next()
     : next(forbidden('Solo puedes acceder a tu propia información o ser administrador'));
 
-module.exports = {
-  authenticateToken,
-  requireAdmin,
-  requireAdminOrSelf
-};
+module.exports = { authenticateToken, requireAdmin, requireAdminOrSelf };

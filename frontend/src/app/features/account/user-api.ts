@@ -20,9 +20,9 @@ export class UserApi {
    * Obtener todos los usuarios (solo admin)
    */
   getAllUsers(): Observable<Usuario[]> {
-    return this.http.get<any>(`${this.API_URL}/users`).pipe(
+    return this.http.get<{ data: Usuario[] }>(`${this.API_URL}/users`).pipe(
       map((response) => {
-        return (response.data || []).map((user: any) => this.convertApiToLocal(user));
+        return response.data;
       }),
       catchError((error) => {
         console.error('Error al obtener usuarios:', error);
@@ -36,17 +36,17 @@ export class UserApi {
    * Si el servidor lo rechaza, el error lleva el motivo.
    */
   updateUser(userId: number, datos: UpdateUserData): Observable<Usuario> {
-    return this.guardar(this.http.put<any>(`${this.API_URL}/users/${userId}`, datos));
+    return this.guardar(this.http.put<{ data: Usuario }>(`${this.API_URL}/users/${userId}`, datos));
   }
 
   /** Activar o desactivar una cuenta (solo admin). Desactivarla cierra sus sesiones y conserva sus datos */
   setUserStatus(userId: number, activo: boolean): Observable<Usuario> {
-    return this.guardar(this.http.patch<any>(`${this.API_URL}/users/${userId}/status`, { activo }));
+    return this.guardar(this.http.patch<{ data: Usuario }>(`${this.API_URL}/users/${userId}/status`, { activo }));
   }
 
-  private guardar(peticion: Observable<any>): Observable<Usuario> {
+  private guardar(peticion: Observable<{ data: Usuario }>): Observable<Usuario> {
     return peticion.pipe(
-      map((response) => this.convertApiToLocal(response.data)),
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error al guardar el usuario:', error);
         return throwError(() => new Error(motivoDelRechazo(error, 'No se pudieron guardar los cambios')));
@@ -417,23 +417,6 @@ export class UserApi {
   /** Una película sin calificar llega sin rating */
   private withRating(favorite: PeliculaFavorita): PeliculaFavorita {
     return { ...favorite, rating: favorite.rating ?? 0 };
-  }
-
-  /**
-   * Convertir usuario de API a formato local
-   */
-  private convertApiToLocal(apiUser: any): Usuario {
-    return {
-      id: apiUser.id,
-      nombre: apiUser.nombre,
-      email: apiUser.email,
-      role: apiUser.role as 'admin' | 'cliente',
-      avatar: apiUser.avatar,
-      fechaRegistro: apiUser.fecha_registro,
-      isActive: apiUser.is_active,
-      oauthProvider: apiUser.oauth_provider,
-      tienePassword: apiUser.tiene_password
-    };
   }
 
   /**

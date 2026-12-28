@@ -47,19 +47,24 @@ export class AuthSession {
 
   register(registroData: RegistroUsuario): Observable<AuthResponse> {
     const { nombre, email, password, confirmarPassword } = registroData;
-    return this.entrar('register', { nombre, email, password, confirmarPassword }, 'Error al registrar usuario');
+    return this.entrar(
+      'register',
+      { nombre, email, password, confirmarPassword },
+      'Usuario registrado exitosamente',
+      'Error al registrar usuario'
+    );
   }
 
   /** Con `recordar`, la sesión dura 30 días. Sin él, se cierra tras 2 horas sin actividad */
   login(email: string, password: string, recordar = false): Observable<AuthResponse> {
-    return this.entrar('login', { email, password, recordar }, 'Error al iniciar sesión');
+    return this.entrar('login', { email, password, recordar }, 'Login exitoso', 'Error al iniciar sesión');
   }
 
-  private entrar(ruta: string, cuerpo: object, porDefecto: string): Observable<AuthResponse> {
+  private entrar(ruta: string, cuerpo: object, exito: string, porDefecto: string): Observable<AuthResponse> {
     return this.http.post<any>(`${this.API_URL}/auth/${ruta}`, cuerpo).pipe(
       map((response) => {
         this.guardarSesion(response.data.token, response.data.user);
-        return { success: true, message: response.message, user: this.currentUser! };
+        return { success: true, message: exito, user: this.currentUser! };
       }),
       catchError((error) => {
         console.error('Error de acceso:', error);
@@ -109,7 +114,7 @@ export class AuthSession {
   changePassword(currentPassword: string, newPassword: string, confirmNewPassword: string): Observable<string> {
     const cuerpo = { currentPassword, newPassword, confirmNewPassword };
     return this.http.put<any>(`${this.API_URL}/auth/change-password`, cuerpo).pipe(
-      map((response) => response.message),
+      map(() => 'Contraseña actualizada. Cerramos tus otras sesiones.'),
       catchError((error) => throwError(() => new Error(motivoDelRechazo(error, 'No se pudo cambiar la contraseña'))))
     );
   }

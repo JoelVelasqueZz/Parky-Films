@@ -28,7 +28,7 @@ describe('Login', () => {
     };
     const peticion = TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/auth/providers`);
     expect(boton()).toBeNull();
-    peticion.flush({ success: true, data: { google: true } });
+    peticion.flush({ data: { google: true } });
     expect(boton()).not.toBeNull();
   });
 });

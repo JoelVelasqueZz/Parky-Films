@@ -63,8 +63,8 @@ describe('Entrar con Google', () => {
 
   test('enlaza una cuenta con contraseña: la anula, cierra sus sesiones y conserva sus datos', async () => {
     await e.crearOrden('cliente');
-    const PasswordReset = require('../../modules/auth/password-reset.repository');
-    const enlace = await PasswordReset.createToken('cliente@cine.test');
+    const resets = require('../../modules/auth/password-reset.service');
+    const enlace = await resets.createToken('cliente@cine.test');
 
     const { nav } = await entrar({ id: 'g-cliente', email: 'Cliente@cine.test' });
     const { body } = await completar(nav);
@@ -82,8 +82,8 @@ describe('Entrar con Google', () => {
   });
 
   test('después puede crear una contraseña y usar las dos formas de entrar', async () => {
-    const PasswordReset = require('../../modules/auth/password-reset.repository');
-    const { token } = await PasswordReset.createToken('cliente@cine.test');
+    const resets = require('../../modules/auth/password-reset.service');
+    const { token } = await resets.createToken('cliente@cine.test');
     await e.pedir('post', '/auth/reset-password', null, { token, newPassword: 'clave-elegida', confirmPassword: 'clave-elegida' });
     const { nav } = await entrar({ id: 'g-cliente', email: 'cliente@cine.test' });
     expect((await completar(nav)).body.data.user.tienePassword).toBe(true);

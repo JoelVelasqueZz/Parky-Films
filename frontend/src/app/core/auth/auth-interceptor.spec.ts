@@ -22,7 +22,7 @@ describe('Sesión en el navegador', () => {
     auth.login('ana@cine.test', 'clave', true).subscribe();
     const peticion = servidor.expectOne(`${API}/auth/login`);
     expect(peticion.request.body.recordar).toBe(true);
-    peticion.flush({ success: true, data: { token, user: usuario } });
+    peticion.flush({ data: { token, user: usuario } });
   };
   const terminada = { status: 401, statusText: 'Unauthorized' };
 
@@ -100,7 +100,7 @@ describe('Sesión en el navegador', () => {
     const negada = { status: 403, statusText: 'Forbidden' };
     servidor.expectOne(`${API}/users`).flush({}, negada);
     servidor.expectOne(`${API}/logs`).flush({}, negada);
-    servidor.expectOne(`${API}/auth/verify`).flush({ success: true, data: { user: usuario } });
+    servidor.expectOne(`${API}/auth/verify`).flush({ data: { user: usuario } });
     expect(auth.isAdmin()).toBe(false);
     expect(auth.isLoggedIn()).toBe(true);
     expect(navegar).toHaveBeenCalledTimes(1);

@@ -1,175 +1,29 @@
-const PasswordReset = require('./password-reset.repository');
-const { errorDeContrasena } = require('./password');
-const { esCorreo } = require('../../shared/middleware/validators');
-const nodemailer = require('nodemailer');
+const resets = require('./password-reset.service');
+const validation = require('./auth.validation');
+const { badRequest } = require('../../shared/errors');
 
-const MENSAJE_GENERICO = 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.';
+const invalidLink = () => badRequest('Token inválido o expirado', 'INVALID_RESET_TOKEN');
 
-const correoConfigurado = () => {
-    const user = process.env.EMAIL_USER;
-    const pass = process.env.EMAIL_PASSWORD;
-    return Boolean(user && pass && !/tu_app_password/i.test(pass));
-};
-
-// Configuración del transporter de email (variables EMAIL_SERVICE, EMAIL_USER, EMAIL_PASSWORD)
-const createEmailTransporter = () => {
-    return nodemailer.createTransport({
-        service: process.env.EMAIL_SERVICE || 'gmail',
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASSWORD
-        }
-    });
-};
-
-const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-// Correo con la identidad de Parky Films: colores sólidos y estructura de tablas, que es lo que los clientes de correo soportan bien
-const armarCorreoRecuperacion = (nombre, resetUrl) => `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f2f7;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
-  <tr><td align="center">
-    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
-      <tr><td style="background:#15132f;padding:24px 32px;color:#ffffff;font-size:22px;font-weight:bold;">Parky Films</td></tr>
-      <tr><td style="padding:32px;color:#1c1a3d;">
-        <h1 style="margin:0 0 16px;font-size:22px;">Restablece tu contraseña</h1>
-        <p style="margin:0 0 12px;line-height:1.6;">Hola ${escaparHtml(nombre || '')}, recibimos una solicitud para cambiar la contraseña de tu cuenta.</p>
-        <p style="margin:0 0 24px;line-height:1.6;">El enlace funciona una sola vez y vence en 1 hora.</p>
-        <p style="margin:0 0 24px;"><a href="${resetUrl}" style="background:#d9304f;color:#ffffff;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Elegir nueva contraseña</a></p>
-        <p style="margin:0 0 8px;font-size:13px;color:#6b6a84;">Si el botón no funciona, copia este enlace en tu navegador:</p>
-        <p style="margin:0 0 24px;font-size:13px;word-break:break-all;"><a href="${resetUrl}" style="color:#1c1a3d;">${resetUrl}</a></p>
-        <p style="margin:0;font-size:13px;color:#6b6a84;">Si no pediste este cambio, ignora este correo: tu contraseña no se modifica.</p>
-      </td></tr>
-      <tr><td style="background:#f3f2f7;padding:16px 32px;font-size:12px;color:#6b6a84;">© ${new Date().getFullYear()} Parky Films</td></tr>
-    </table>
-  </td></tr>
-</table>`;
-
-/**
- * Crear el enlace y enviarlo. Corre después de responder: así ni la respuesta ni el tiempo que tarda
- * revelan si el correo está registrado.
- */
-const enviarEnlace = async (email, ipAddress, userAgent) => {
-    const datos = await PasswordReset.createToken(email, ipAddress, userAgent);
-    if (!datos) return;
-
-    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:4200'}/reset-password/${datos.token}`;
-
-    if (!correoConfigurado()) {
-        // El enlace permite entrar a la cuenta: solo se muestra en la terminal de quien desarrolla
-        console.warn(process.env.NODE_ENV === 'development'
-            ? `\nCorreo sin configurar. Enlace para restablecer la contraseña (vence en 1 hora):\n${resetUrl}\n`
-            : 'Correo sin configurar: no se envió el enlace de recuperación.');
-        return;
-    }
-
-    await createEmailTransporter().sendMail({
-        from: `"Parky Films" <${process.env.EMAIL_USER}>`,
-        to: datos.email,
-        subject: 'Restablece tu contraseña de Parky Films',
-        text: `Para elegir una nueva contraseña entra a: ${resetUrl}\nEl enlace vence en 1 hora. Si no lo pediste, ignora este correo.`,
-        html: armarCorreoRecuperacion(datos.nombre, resetUrl)
-    });
-};
-
-/**
- * Solicitar recuperación de contraseña
- */
+// Se responde siempre igual y antes de buscar la cuenta, para no revelar qué correos están registrados
 const requestPasswordReset = (req, res) => {
-    const { email } = req.body;
+  validation.assertResetRequest(req.body);
+  res.json({ data: null });
 
-    if (!email) {
-        return res.status(400).json({ success: false, error: 'El email es obligatorio' });
-    }
-
-    if (!esCorreo(email)) {
-        return res.status(400).json({ success: false, error: 'Formato de email inválido' });
-    }
-
-    res.json({ success: true, message: MENSAJE_GENERICO });
-
-    // Solo el código del error: el mensaje del servidor de correo puede incluir la dirección
-    enviarEnlace(email, req.ip, req.get('User-Agent'))
-        .catch((error) => console.error('No se pudo enviar el correo de recuperación:', error.code || error.name));
+  resets
+    .sendLink(req.body.email, req.ip, req.get('User-Agent'))
+    .catch((error) => console.error('No se pudo enviar el correo de recuperación:', error.code || error.name));
 };
 
-/**
- * Validar token de recuperación
- */
 const validateResetToken = async (req, res) => {
-    try {
-        const tokenData = await PasswordReset.validateToken(req.params.token);
-
-        if (!tokenData) {
-            return res.status(400).json({
-                success: false,
-                error: 'Token inválido o expirado'
-            });
-        }
-
-        res.json({
-            success: true,
-            message: 'Token válido',
-            data: tokenData
-        });
-
-    } catch (error) {
-        console.error('Error validando token:', error);
-        res.status(500).json({
-            success: false,
-            error: 'Error interno del servidor'
-        });
-    }
+  const account = await resets.validateToken(req.params.token);
+  if (!account) throw invalidLink();
+  res.json({ data: account });
 };
 
-/**
- * Restablecer contraseña
- */
 const resetPassword = async (req, res) => {
-    try {
-        const { token, newPassword, confirmPassword } = req.body;
-
-        if (!token || typeof token !== 'string' || !newPassword || !confirmPassword) {
-            return res.status(400).json({
-                success: false,
-                error: 'Todos los campos son obligatorios'
-            });
-        }
-
-        if (newPassword !== confirmPassword) {
-            return res.status(400).json({
-                success: false,
-                error: 'Las contraseñas no coinciden'
-            });
-        }
-
-        const errorPassword = errorDeContrasena(newPassword);
-        if (errorPassword) {
-            return res.status(400).json({ success: false, error: errorPassword });
-        }
-
-        if (!await PasswordReset.consumeToken(token, newPassword, req.ip)) {
-            return res.status(400).json({
-                success: false,
-                error: 'Token inválido o expirado'
-            });
-        }
-
-        res.json({
-            success: true,
-            message: 'Contraseña restablecida exitosamente'
-        });
-
-    } catch (error) {
-        console.error('Error restableciendo contraseña:', error);
-        res.status(500).json({
-            success: false,
-            error: 'Error interno del servidor'
-        });
-    }
+  validation.assertPasswordReset(req.body);
+  if (!(await resets.consumeToken(req.body.token, req.body.newPassword, req.ip))) throw invalidLink();
+  res.json({ data: null });
 };
 
-module.exports = {
-    requestPasswordReset,
-    validateResetToken,
-    resetPassword
-};
+module.exports = { requestPasswordReset, validateResetToken, resetPassword };

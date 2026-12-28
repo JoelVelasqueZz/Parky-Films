@@ -113,10 +113,10 @@ describe('Límites, cabeceras y registros', () => {
   });
 
   test('cambiar una letra por su parecida en Unicode no abre otra cuenta de intentos', async () => {
-    const User = require('../../modules/users/users.repository');
-    const PasswordReset = require('../../modules/auth/password-reset.repository');
-    expect(await User.findByEmail('CLIENTE@cine.test')).toBeTruthy();
-    expect(await User.findByEmail('clİente@cine.test')).toBeUndefined();
-    expect(await PasswordReset.createToken('clİente@cine.test')).toBeNull();
+    const users = require('../../modules/users/users.repository');
+    const resets = require('../../modules/auth/password-reset.service');
+    expect(await users.findByEmail('CLIENTE@cine.test')).toBeTruthy();
+    expect(await users.findByEmail('clİente@cine.test')).toBeFalsy();
+    expect(await resets.createToken('clİente@cine.test')).toBeNull();
   });
 });
