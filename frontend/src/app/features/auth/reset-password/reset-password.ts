@@ -1,160 +1,88 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PasswordResetApi, PasswordStrength } from '../password-reset-api';
+
+import { apiError } from '../../../core/http/api-error';
 import { Toaster } from '../../../shared/toast/toaster';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { PasswordResetApi } from '../password-reset-api';
+import { passwordStrength } from '../validation';
 
 @Component({
   selector: 'app-reset-password',
   templateUrl: './reset-password.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./reset-password.css'],
-  imports: [RouterLink, ReactiveFormsModule, FormsModule]
+  styleUrl: './reset-password.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink]
 })
 export class ResetPassword implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private passwordResetService = inject(PasswordResetApi);
-  private toastService = inject(Toaster);
+  private resetApi = inject(PasswordResetApi);
+  private toaster = inject(Toaster);
 
-  token = '';
-  newPassword = '';
-  confirmPassword = '';
-  mensajeError = '';
-  mensajeExito = '';
-  cargando = false;
-  tokenValido = false;
-  verificandoToken = true;
-  mostrarPassword = false;
-  mostrarConfirmPassword = false;
+  private token = '';
+  /** Se comprueba el enlace, y según eso se pide la contraseña nueva o se avisa de que ya no sirve */
+  protected readonly step = signal<'checking' | 'invalid' | 'form' | 'done'>('checking');
+  protected readonly email = signal('');
+  protected readonly password = signal('');
+  protected readonly confirmation = signal('');
+  protected readonly errorText = signal('');
+  protected readonly loading = signal(false);
+  protected readonly showPassword = signal(false);
+  protected readonly showConfirmation = signal(false);
+  protected readonly strength = computed(() => passwordStrength(this.password()));
+  protected readonly mismatch = computed(
+    () => this.confirmation().length > 0 && this.password() !== this.confirmation()
+  );
 
-  // Datos del usuario
-  userData = {
-    email: '',
-    nombre: ''
-  };
-
-  ngOnInit() {
-    // Obtener token de la URL
+  ngOnInit(): void {
     this.token = this.route.snapshot.paramMap.get('token') || '';
 
     if (!this.token) {
-      this.toastService.showError('Token de recuperación inválido');
+      this.toaster.showError('Token de recuperación inválido');
       this.router.navigate(['/login']);
       return;
     }
 
-    // Validar token
-    this.validarToken();
-  }
-
-  /**
-   * Validar token con el servidor
-   */
-  validarToken() {
-    this.verificandoToken = true;
-
-    this.passwordResetService.validateResetToken(this.token).subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.tokenValido = true;
-          this.userData.email = response.data.email;
-          this.userData.nombre = response.data.nombre;
-        } else {
-          this.tokenValido = false;
-        }
-
-        this.verificandoToken = false;
+    this.resetApi.validateToken(this.token).subscribe({
+      next: ({ email }) => {
+        this.email.set(email);
+        this.step.set('form');
       },
       error: (error) => {
         console.error('Error validando token:', error);
-        this.tokenValido = false;
-        this.verificandoToken = false;
+        this.step.set('invalid');
       }
     });
   }
 
-  /**
-   * Procesar restablecimiento de contraseña
-   */
-  onSubmit() {
-    this.cargando = true;
-    this.mensajeError = '';
-    this.mensajeExito = '';
+  protected save(): void {
+    this.errorText.set('');
 
-    // Validaciones
-    if (!this.newPassword || !this.confirmPassword) {
-      this.mensajeError = 'Escribe y repite la contraseña.';
-      this.cargando = false;
+    const problem = this.problem();
+    if (problem) {
+      this.errorText.set(problem);
       return;
     }
 
-    if (this.newPassword !== this.confirmPassword) {
-      this.mensajeError = 'Las contraseñas no coinciden.';
-      this.cargando = false;
-      return;
-    }
-
-    const passwordStrength = this.getPasswordStrength(this.newPassword);
-    if (!passwordStrength.valid) {
-      this.mensajeError = 'Usa entre 8 y 72 caracteres.';
-      this.cargando = false;
-      return;
-    }
-
-    // Enviar solicitud
-    this.passwordResetService.resetPassword(this.token, this.newPassword, this.confirmPassword).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.mensajeExito = response.message;
-
-          // Redirigir al login después de 3 segundos
-          setTimeout(() => {
-            this.router.navigate(['/login']);
-          }, 3000);
-        } else {
-          this.mensajeError = response.message;
-        }
-
-        this.cargando = false;
+    this.loading.set(true);
+    this.resetApi.reset(this.token, this.password(), this.confirmation()).subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.step.set('done');
+        setTimeout(() => this.router.navigate(['/login']), 3000);
       },
       error: (error) => {
-        console.error('Error en reset password:', error);
-        this.mensajeError = 'No pudimos conectar con el servidor. Inténtalo de nuevo.';
-        this.cargando = false;
+        console.error('Error restableciendo contraseña:', error);
+        this.loading.set(false);
+        this.errorText.set(apiError(error).error || 'Error al restablecer la contraseña');
       }
     });
   }
 
-  /**
-   * Obtener fortaleza de contraseña
-   */
-  getPasswordStrength(password: string): PasswordStrength {
-    return this.passwordResetService.validatePasswordStrength(password);
-  }
-
-  /**
-   * Verificar si las contraseñas coinciden
-   */
-  passwordsMatch(): boolean {
-    return this.newPassword === this.confirmPassword;
-  }
-
-  /**
-   * Verificar si las contraseñas no coinciden
-   */
-  passwordsNoCoinciden(): boolean {
-    return this.confirmPassword.length > 0 && !this.passwordsMatch();
-  }
-
-  /**
-   * Toggle password visibility
-   */
-  togglePassword() {
-    this.mostrarPassword = !this.mostrarPassword;
-  }
-
-  toggleConfirmPassword() {
-    this.mostrarConfirmPassword = !this.mostrarConfirmPassword;
+  private problem(): string | null {
+    if (!this.password() || !this.confirmation()) return 'Escribe y repite la contraseña.';
+    if (this.password() !== this.confirmation()) return 'Las contraseñas no coinciden.';
+    return this.strength().valid ? null : 'Usa entre 8 y 72 caracteres.';
   }
 }

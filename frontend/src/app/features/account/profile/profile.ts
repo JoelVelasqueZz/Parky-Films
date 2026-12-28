@@ -6,7 +6,7 @@ import { PointsApi, PointsStats } from '../../rewards/points-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CommentApi } from '../../comments/comment-api';
 import { Pricing } from '../../booking/pricing';
-import { PasswordResetApi } from '../../auth/password-reset-api';
+import { passwordStrength } from '../../auth/validation';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @Component({
@@ -24,7 +24,6 @@ export class Profile implements OnInit {
   private router = inject(Router);
   private commentService = inject(CommentApi);
   private tarifasService = inject(Pricing);
-  private passwordResetService = inject(PasswordResetApi);
 
   currentUser: User | null = null;
   userStats: UserStats | null = null;
@@ -322,7 +321,7 @@ export class Profile implements OnInit {
 
     if (!actual) {
       this.errorPassword = 'Escribe tu contraseña actual.';
-    } else if (!this.passwordResetService.validatePasswordStrength(nueva).valid) {
+    } else if (!passwordStrength(nueva).valid) {
       this.errorPassword = 'Usa una contraseña nueva de entre 8 y 72 caracteres.';
     } else if (nueva !== confirmar) {
       this.errorPassword = 'Las contraseñas nuevas no coinciden.';

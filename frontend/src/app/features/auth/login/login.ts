@@ -1,155 +1,91 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { AuthSession } from '../../../core/auth/auth-session';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+
+import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+
+/** Motivos con los que el servidor devuelve al login cuando falla el acceso con Google */
+const GOOGLE_ERRORS: Record<string, string> = {
+  oauth_failed: 'No se pudo entrar con Google. Inténtalo de nuevo.',
+  oauth_error: 'Ocurrió un error al entrar con Google. Inténtalo más tarde.',
+  access_denied: 'Cancelaste el acceso con Google.',
+  correo_sin_verificar: 'Google no confirma que ese correo sea tuyo. Entra con tu correo y contraseña.',
+  cuenta_inactiva: 'Esta cuenta está desactivada. Pide a un administrador que la active.',
+  otra_cuenta_google: 'Ese correo ya está enlazado con otra cuenta de Google.',
+  google_no_disponible: 'El acceso con Google no está configurado en este servidor.'
+};
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./login.css'],
-  imports: [ReactiveFormsModule, FormsModule, RouterLink]
+  styleUrl: './login.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink]
 })
 export class Login implements OnInit {
-  private authService = inject(AuthSession);
+  private auth = inject(AuthSession);
   private router = inject(Router);
-  private toastService = inject(Toaster);
+  private toaster = inject(Toaster);
 
-  loginData = {
-    email: '',
-    password: ''
-  };
-  mensajeError = '';
-  mensajeExito = '';
-  mostrarPassword = false;
-  recordarSesion = false;
-  cargando = false;
-  googleDisponible = false;
+  protected readonly email = signal('');
+  protected readonly password = signal('');
+  protected readonly remember = signal(false);
+  protected readonly showPassword = signal(false);
+  protected readonly loading = signal(false);
+  protected readonly errorText = signal('');
+  protected readonly successText = signal('');
+  protected readonly googleAvailable = toSignal(this.auth.googleAvailable(), { initialValue: false });
 
-  // ==================== MÉTODOS DE AUTENTICACIÓN TRADICIONAL ====================
-  onLogin() {
-    this.cargando = true;
-    this.mensajeError = '';
-    this.mensajeExito = '';
+  ngOnInit(): void {
+    const error = new URLSearchParams(window.location.search).get('error');
+    if (error) this.showGoogleError(error);
+  }
 
-    // Validaciones básicas
-    if (!this.loginData.email.trim()) {
-      this.toastService.showWarning('El email es requerido');
-      this.cargando = false;
+  protected logIn(): void {
+    this.errorText.set('');
+    this.successText.set('');
+
+    if (!this.email().trim()) {
+      this.toaster.showWarning('El email es requerido');
       return;
     }
-    if (!this.loginData.password.trim()) {
-      this.toastService.showWarning('La contraseña es requerida');
-      this.cargando = false;
+    if (!this.password().trim()) {
+      this.toaster.showWarning('La contraseña es requerida');
       return;
     }
 
-    // Usar el método Observable
-    this.authService.login(this.loginData.email, this.loginData.password, this.recordarSesion).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.toastService.showSuccess(response.message || '¡Bienvenido de vuelta!');
-          this.mensajeExito = response.message || '¡Bienvenido de vuelta!';
-
-          // Verificar si hay URL de redirección
-          const redirectUrl = localStorage.getItem('redirectUrl');
-          if (redirectUrl) {
-            localStorage.removeItem('redirectUrl');
-            setTimeout(() => {
-              window.location.href = redirectUrl;
-            }, 1000);
-          } else {
-            // Redirigir según el rol del usuario
-            setTimeout(() => {
-              if (response.user?.role === 'admin') {
-                this.router.navigate(['/admin']);
-              } else {
-                this.router.navigate(['/home']);
-              }
-            }, 1000);
-          }
-        } else {
-          this.toastService.showError(response.message || 'Email o contraseña incorrectos');
-          this.mensajeError = response.message || 'Email o contraseña incorrectos';
-        }
-
-        this.cargando = false;
-      },
-      error: (error) => {
-        console.error('Error en login:', error);
-        this.toastService.showError('Error de conexión. Intenta de nuevo.');
-        this.mensajeError = 'Error de conexión. Intenta de nuevo.';
-        this.cargando = false;
+    this.loading.set(true);
+    this.auth.login(this.email(), this.password(), this.remember()).subscribe(({ success, message, user }) => {
+      this.loading.set(false);
+      if (!success) {
+        this.toaster.showError(message);
+        this.errorText.set(message);
+        return;
       }
+
+      this.toaster.showSuccess(message);
+      this.successText.set(message);
+
+      const redirectUrl = localStorage.getItem('redirectUrl');
+      localStorage.removeItem('redirectUrl');
+      setTimeout(() => {
+        if (redirectUrl) window.location.href = redirectUrl;
+        else this.router.navigate([user?.role === 'admin' ? '/admin' : '/home']);
+      }, 1000);
     });
   }
 
-  togglePassword() {
-    this.mostrarPassword = !this.mostrarPassword;
+  protected logInWithGoogle(): void {
+    this.toaster.showInfo('Redirigiendo a Google...');
+    this.auth.loginWithGoogle(this.remember());
   }
 
-  // ==================== MÉTODO DE OAUTH (SOLO GOOGLE) ====================
-  /**
-   *  Iniciar autenticación con Google
-   */
-  loginWithGoogle() {
-    if (this.cargando) return;
-
-    this.toastService.showInfo('Redirigiendo a Google...');
-
-    this.authService.loginWithGoogle(this.recordarSesion);
-  }
-
-  // ==================== MÉTODOS DE CICLO DE VIDA ====================
-  ngOnInit() {
-    this.authService.googleAvailable().subscribe((disponible) => (this.googleDisponible = disponible));
-
-    // Verificar si hay parámetros de error en la URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const error = urlParams.get('error');
-
-    if (error) {
-      this.mostrarErrorOAuth(error);
-    }
-  }
-
-  /**
-   * Mostrar error de OAuth basado en el parámetro
-   */
-  private mostrarErrorOAuth(error: string) {
-    let mensaje = '';
-
-    switch (error) {
-      case 'oauth_failed':
-        mensaje = 'No se pudo entrar con Google. Inténtalo de nuevo.';
-        break;
-      case 'oauth_error':
-        mensaje = 'Ocurrió un error al entrar con Google. Inténtalo más tarde.';
-        break;
-      case 'access_denied':
-        mensaje = 'Cancelaste el acceso con Google.';
-        break;
-      case 'correo_sin_verificar':
-        mensaje = 'Google no confirma que ese correo sea tuyo. Entra con tu correo y contraseña.';
-        break;
-      case 'cuenta_inactiva':
-        mensaje = 'Esta cuenta está desactivada. Pide a un administrador que la active.';
-        break;
-      case 'otra_cuenta_google':
-        mensaje = 'Ese correo ya está enlazado con otra cuenta de Google.';
-        break;
-      case 'google_no_disponible':
-        mensaje = 'El acceso con Google no está configurado en este servidor.';
-        break;
-      default:
-        mensaje = 'No se pudo iniciar sesión. Inténtalo de nuevo.';
-    }
-
-    this.toastService.showError(mensaje);
-    this.mensajeError = mensaje;
-
-    // Limpiar la URL
+  private showGoogleError(error: string): void {
+    const message = GOOGLE_ERRORS[error] ?? 'No se pudo iniciar sesión. Inténtalo de nuevo.';
+    this.toaster.showError(message);
+    this.errorText.set(message);
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 }

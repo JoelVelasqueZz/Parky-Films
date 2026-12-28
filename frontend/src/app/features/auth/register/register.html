@@ -21,14 +21,14 @@
   <section class="acceso-form">
     <h1>Crear cuenta</h1>
 
-    @if (mensajeError) {
-      <div class="alert alert-danger" role="alert">{{ mensajeError }}</div>
+    @if (errorText()) {
+      <div class="alert alert-danger" role="alert">{{ errorText() }}</div>
     }
-    @if (mensajeExito) {
-      <div class="alert alert-success" role="status">{{ mensajeExito }}</div>
+    @if (successText()) {
+      <div class="alert alert-success" role="status">{{ successText() }}</div>
     }
 
-    <form (ngSubmit)="onRegister()" #registerForm="ngForm" novalidate>
+    <form (ngSubmit)="createAccount()" #registerForm="ngForm" novalidate>
       <div class="mb-3">
         <label for="nombre" class="form-label">Nombre completo</label>
         <input
@@ -36,19 +36,19 @@
           class="form-control"
           id="nombre"
           name="nombre"
-          [(ngModel)]="registerData.nombre"
+          [(ngModel)]="name"
           required
           minlength="2"
-          #nombre="ngModel"
-          [class.is-invalid]="nombre.invalid && nombre.touched"
+          #nameField="ngModel"
+          [class.is-invalid]="nameField.invalid && nameField.touched"
           autocomplete="name"
         />
-        @if (nombre.invalid && nombre.touched) {
+        @if (nameField.invalid && nameField.touched) {
           <div class="invalid-feedback">
-            @if (nombre.errors?.['required']) {
+            @if (nameField.errors?.['required']) {
               <span>Escribe tu nombre.</span>
             }
-            @if (nombre.errors?.['minlength']) {
+            @if (nameField.errors?.['minlength']) {
               <span>Usa al menos 2 caracteres.</span>
             }
           </div>
@@ -62,20 +62,20 @@
           class="form-control"
           id="email"
           name="email"
-          [(ngModel)]="registerData.email"
+          [(ngModel)]="email"
           required
           email
-          #email="ngModel"
-          [class.is-invalid]="email.invalid && email.touched"
+          #emailField="ngModel"
+          [class.is-invalid]="emailField.invalid && emailField.touched"
           autocomplete="email"
           placeholder="nombre@correo.com"
         />
-        @if (email.invalid && email.touched) {
+        @if (emailField.invalid && emailField.touched) {
           <div class="invalid-feedback">
-            @if (email.errors?.['required']) {
+            @if (emailField.errors?.['required']) {
               <span>Escribe tu correo.</span>
             }
-            @if (email.errors?.['email']) {
+            @if (emailField.errors?.['email']) {
               <span>Revisa el formato del correo.</span>
             }
           </div>
@@ -86,31 +86,31 @@
         <label for="password" class="form-label">Contraseña</label>
         <div class="input-group">
           <input
-            [type]="mostrarPassword ? 'text' : 'password'"
+            [type]="showPassword() ? 'text' : 'password'"
             class="form-control"
             id="password"
             name="password"
-            [(ngModel)]="registerData.password"
+            [(ngModel)]="password"
             required
             minlength="8"
-            #password="ngModel"
-            [class.is-invalid]="password.invalid && password.touched"
+            #passwordField="ngModel"
+            [class.is-invalid]="passwordField.invalid && passwordField.touched"
             autocomplete="new-password"
           />
           <button
             type="button"
             class="btn btn-outline-secondary"
-            (click)="togglePassword()"
-            [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
           >
-            <i [class]="mostrarPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" aria-hidden="true"></i>
+            <i [class]="showPassword() ? 'fas fa-eye-slash' : 'fas fa-eye'" aria-hidden="true"></i>
           </button>
-          @if (password.invalid && password.touched) {
+          @if (passwordField.invalid && passwordField.touched) {
             <div class="invalid-feedback">
-              @if (password.errors?.['required']) {
+              @if (passwordField.errors?.['required']) {
                 <span>Escribe una contraseña.</span>
               }
-              @if (password.errors?.['minlength']) {
+              @if (passwordField.errors?.['minlength']) {
                 <span>Usa al menos 8 caracteres.</span>
               }
             </div>
@@ -122,36 +122,32 @@
         <label for="confirmarPassword" class="form-label">Repite la contraseña</label>
         <div class="input-group">
           <input
-            [type]="mostrarConfirmPassword ? 'text' : 'password'"
+            [type]="showConfirmation() ? 'text' : 'password'"
             class="form-control"
             id="confirmarPassword"
             name="confirmarPassword"
-            [(ngModel)]="registerData.confirmarPassword"
+            [(ngModel)]="confirmation"
             required
-            #confirmarPassword="ngModel"
+            #confirmationField="ngModel"
             autocomplete="new-password"
             [class.is-invalid]="
-              (confirmarPassword.invalid && confirmarPassword.touched) ||
-              (passwordsNoCoinciden() && confirmarPassword.touched)
+              (confirmationField.invalid && confirmationField.touched) || (mismatch() && confirmationField.touched)
             "
           />
           <button
             type="button"
             class="btn btn-outline-secondary"
-            (click)="toggleConfirmPassword()"
-            [attr.aria-label]="mostrarConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            (click)="showConfirmation.set(!showConfirmation())"
+            [attr.aria-label]="showConfirmation() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
           >
-            <i [class]="mostrarConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" aria-hidden="true"></i>
+            <i [class]="showConfirmation() ? 'fas fa-eye-slash' : 'fas fa-eye'" aria-hidden="true"></i>
           </button>
-          @if (
-            (confirmarPassword.invalid && confirmarPassword.touched) ||
-            (passwordsNoCoinciden() && confirmarPassword.touched)
-          ) {
+          @if ((confirmationField.invalid && confirmationField.touched) || (mismatch() && confirmationField.touched)) {
             <div class="invalid-feedback">
-              @if (confirmarPassword.errors?.['required']) {
+              @if (confirmationField.errors?.['required']) {
                 <span>Repite tu contraseña.</span>
               }
-              @if (passwordsNoCoinciden() && !confirmarPassword.errors?.['required']) {
+              @if (mismatch() && !confirmationField.errors?.['required']) {
                 <span>Las contraseñas no coinciden.</span>
               }
             </div>
@@ -163,7 +159,7 @@
         <input
           type="checkbox"
           class="form-check-input"
-          [(ngModel)]="aceptarTerminos"
+          [(ngModel)]="acceptTerms"
           name="terminos"
           required
           #terminos="ngModel"
@@ -179,9 +175,9 @@
       <button
         type="submit"
         class="btn btn-primary btn-lg w-100"
-        [disabled]="registerForm.invalid || passwordsNoCoinciden() || cargando"
+        [disabled]="registerForm.invalid || mismatch() || loading()"
       >
-        {{ cargando ? 'Creando tu cuenta…' : 'Crear cuenta' }}
+        {{ loading() ? 'Creando tu cuenta…' : 'Crear cuenta' }}
       </button>
     </form>
 

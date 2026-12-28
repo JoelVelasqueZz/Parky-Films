@@ -1,56 +1,57 @@
-import { Component, isDevMode, ChangeDetectionStrategy, inject } from '@angular/core';
-import { PasswordResetApi } from '../password-reset-api';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, isDevMode, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+
+import { apiError } from '../../../core/http/api-error';
+import { PasswordResetApi } from '../password-reset-api';
+import { isValidEmail } from '../validation';
 
 @Component({
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./forgot-password.css'],
-  imports: [ReactiveFormsModule, FormsModule, RouterLink]
+  styleUrl: './forgot-password.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink]
 })
 export class ForgotPassword {
-  private passwordResetService = inject(PasswordResetApi);
+  private resetApi = inject(PasswordResetApi);
 
-  email = '';
-  mensajeError = '';
-  cargando = false;
-  emailEnviado = false;
+  protected readonly email = signal('');
+  protected readonly errorText = signal('');
+  protected readonly loading = signal(false);
+  protected readonly sent = signal(false);
   /** En desarrollo, la pantalla explica dónde aparece el enlace si el servidor no tiene correo */
-  readonly modoDesarrollo = isDevMode();
+  protected readonly devMode = isDevMode();
 
-  onSubmit(): void {
-    this.mensajeError = '';
+  protected send(): void {
+    this.errorText.set('');
+    const email = this.email().trim();
 
-    if (!this.email.trim()) {
-      this.mensajeError = 'Escribe tu correo.';
+    if (!email) {
+      this.errorText.set('Escribe tu correo.');
       return;
     }
-    if (!this.passwordResetService.isValidEmail(this.email)) {
-      this.mensajeError = 'Revisa el formato del correo.';
+    if (!isValidEmail(this.email())) {
+      this.errorText.set('Revisa el formato del correo.');
       return;
     }
 
-    this.cargando = true;
-    this.passwordResetService.requestPasswordReset(this.email.trim()).subscribe({
-      next: (response) => {
-        this.cargando = false;
-        if (response.success) {
-          this.emailEnviado = true;
-        } else {
-          this.mensajeError = response.message;
-        }
+    this.loading.set(true);
+    this.resetApi.requestReset(email).subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.sent.set(true);
       },
-      error: () => {
-        this.cargando = false;
-        this.mensajeError = 'No pudimos conectar con el servidor. Inténtalo de nuevo.';
+      error: (error) => {
+        console.error('Error en solicitud de recuperación:', error);
+        this.loading.set(false);
+        this.errorText.set(apiError(error).error || 'Error al enviar el email de recuperación');
       }
     });
   }
 
-  usarOtroCorreo(): void {
-    this.emailEnviado = false;
-    this.mensajeError = '';
+  protected useAnotherEmail(): void {
+    this.sent.set(false);
+    this.errorText.set('');
   }
 }
