@@ -41,12 +41,13 @@ const findRecent = (userId, movieId, action, since) =>
     [userId, movieId, action, since]
   );
 
-const add = (userId, movieId, action) =>
+const add = (userId, movieId, action, db) =>
   one(
     `INSERT INTO historial (usuario_id, pelicula_id, tipo_accion, fecha_vista)
      VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
      RETURNING id, usuario_id, pelicula_id, tipo_accion, fecha_vista`,
-    [userId, movieId, action]
+    [userId, movieId, action],
+    db
   );
 
 const removeAll = async (userId) => (await query('DELETE FROM historial WHERE usuario_id = $1', [userId])).rowCount;
