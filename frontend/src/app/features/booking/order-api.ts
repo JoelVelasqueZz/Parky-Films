@@ -17,6 +17,16 @@ export interface Order {
   fechaCreacion: string;
   totalEntradas: number;
   totalProductosBar: number;
+  /** De la función comprada; `null` si solo se compró del bar */
+  peliculaTitulo: string | null;
+  peliculaPoster: string | null;
+  funcionFecha: string | null;
+  funcionHora: string | null;
+  funcionSala: string | null;
+  /** «1 × Canguil, 2 × Agua»; `null` si no hay productos del bar */
+  productos: string | null;
+  /** La función todavía no termina */
+  porAsistir: boolean;
   /** Falta más de una hora (o lo que diga la configuración) para la función */
   cancelable: boolean;
   reembolsoMonto: number | null;
@@ -92,14 +102,19 @@ export interface BarOrderItem {
   notas: string | null;
 }
 
+export type OrderKind = 'entradas' | 'bar';
+
 @Injectable({ providedIn: 'root' })
 export class OrderApi {
   private http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/orders`;
 
-  getUserOrders(page = 1, limit = 20): Observable<{ orders: Order[]; hasMore: boolean }> {
+  /** Sin `kind`, todas. Una compra con entradas y productos sale en los dos tipos */
+  getUserOrders(page = 1, limit = 20, kind?: OrderKind): Observable<{ orders: Order[]; hasMore: boolean }> {
     return this.http
-      .get<ApiResponse<Order[]> & { pagination: { hasMore: boolean } }>(this.url, { params: { page, limit } })
+      .get<ApiResponse<Order[]> & { pagination: { hasMore: boolean } }>(this.url, {
+        params: { page, limit, ...(kind && { tipo: kind }) }
+      })
       .pipe(map(({ data, pagination }) => ({ orders: data, hasMore: pagination.hasMore })));
   }
 

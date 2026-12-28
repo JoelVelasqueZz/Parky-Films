@@ -10,10 +10,11 @@ const orderNotFound = () => notFound('Orden no encontrada', 'ORDER_NOT_FOUND');
 const getUserOrders = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 20;
+  const kind = req.query.tipo;
   const { cancelacionMinutos } = await getSettings();
   const [data, total] = await Promise.all([
-    orders.findByUser(req.user.id, limit, (page - 1) * limit, cancelacionMinutos),
-    orders.countByUser(req.user.id)
+    orders.findByUser(req.user.id, { kind, limit, offset: (page - 1) * limit, minutes: cancelacionMinutos }),
+    orders.countByUser(req.user.id, kind)
   ]);
   res.json({ data, pagination: { page, limit, total, hasMore: page * limit < total } });
 });

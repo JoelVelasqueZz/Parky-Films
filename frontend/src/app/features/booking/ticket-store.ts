@@ -82,11 +82,14 @@ export class TicketStore {
   }
 }
 
-/** «Hoy», «Mañana» o «Mié.» */
-export function shortDay(date: string): string {
-  const days = daysUntil(date);
-  if (days === 0) return 'Hoy';
-  if (days === 1) return 'Mañana';
+const weekday = (date: string): string => {
   const day = dateOnly(date).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}.`;
-}
+};
+
+/** «Hoy», «Mañana» o «Mié.» */
+export const shortDay = (date: string): string => ({ 0: 'Hoy', 1: 'Mañana' })[daysUntil(date)] ?? weekday(date);
+
+/** «Mié. 30 dic»; con `relative`, también «Hoy 30 dic» */
+export const shortDate = (date: string, relative = true): string =>
+  `${relative ? shortDay(date) : weekday(date)} ${dateOnly(date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`;

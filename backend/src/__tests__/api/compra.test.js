@@ -125,6 +125,24 @@ describe('Compra', () => {
     });
   });
 
+  test('Mis compras dice qué se compró y separa entradas y bar', async () => {
+    const reservaId = await reservar('cliente', ['A1', 'A2']);
+    await pagar('cliente', { reservaId, productos: [{ productoId: combo, cantidad: 2 }] });
+    await pagar('cliente', { productos: [{ productoId: combo, cantidad: 1 }] });
+    const listar = async (query = '') => (await e.pedir('get', `/orders${query}`, 'cliente')).body;
+
+    const [bar, mixta] = (await listar()).data;
+    expect(bar).toMatchObject({ peliculaTitulo: null, porAsistir: false, productos: '1 × Combo' });
+    expect(mixta).toMatchObject({ peliculaTitulo: expect.any(String), porAsistir: true, funcionSala: 'Sala 1', productos: '2 × Combo' });
+    expect((await listar('?tipo=entradas')).data.map(({ id }) => id)).toEqual([mixta.id]);
+    expect((await listar('?tipo=bar')).data.map(({ id }) => id)).toEqual([bar.id, mixta.id]);
+    expect((await listar('?tipo=entradas&limit=1')).pagination).toMatchObject({ total: 1, hasMore: false });
+    expect((await e.pedir('get', '/orders?tipo=otro', 'cliente')).status).toBe(400);
+
+    await e.query('UPDATE funciones_cine SET fecha = CURRENT_DATE - 2 WHERE id = $1', [e.ids.funcion]);
+    expect((await listar('?tipo=entradas')).data[0].porAsistir).toBe(false);
+  });
+
   describe('PayPal simulado', () => {
     const pagarDemo = (cambios) => pagar('cliente', { metodo: 'paypal_demo', tarjeta: undefined, ...cambios });
 

@@ -14,7 +14,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 - Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
 - Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar.
 - Perfil, favoritas, historial de actividad, historial de compras y de puntos, sugerencias.
-- Código QR en cada compra con entradas. La próxima función aparece como un boleto en la barra y abre «Tus entradas» en el perfil.
+- Código QR en cada compra con entradas. La próxima función aparece como un boleto en la barra y abre «Tus entradas» en el perfil, donde se puede descargar como imagen.
 - Comprobante de compra y recuperación de contraseña por correo.
 
 **Para el administrador** (`/admin`)

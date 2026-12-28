@@ -1,4 +1,7 @@
 <section class="pagina">
+  @if (!pricing.isEmpty()) {
+    <app-purchase-steps current="carrito" />
+  }
   <div class="pagina-titulo">
     <h1>
       Carrito

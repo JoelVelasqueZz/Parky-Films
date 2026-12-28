@@ -3,7 +3,7 @@
     @for (ticket of store.tickets(); track ticket.ordenId) {
       <li class="pase sala">
         <h2>{{ ticket.peliculaTitulo }}</h2>
-        <p class="cuando">{{ when(ticket.fecha) }} · {{ ticket.hora }}</p>
+        <p class="cuando">{{ shortDate(ticket.fecha) }} · {{ ticket.hora }}</p>
         <p class="falta">{{ store.countdown(ticket) }}</p>
         <img [src]="ticket.codigoQr" width="230" height="230" [alt]="'Código QR para ' + ticket.peliculaTitulo" />
         <p class="codigo">{{ ticket.codigoEntrada }}</p>
@@ -14,11 +14,16 @@
             <li>{{ seat }}</li>
           }
         </ul>
-        <a [routerLink]="['/order', ticket.ordenId]">Ver detalles</a>
+        <div class="acciones">
+          <button type="button" class="btn btn-warning" (click)="download(ticket)">Descargar</button>
+          <a [routerLink]="['/order', ticket.ordenId]">Ver detalles</a>
+        </div>
       </li>
     }
   </ul>
-  <p class="ayuda">Muestra el QR en la entrada del cine. Un solo código vale para todo el grupo.</p>
+  <p class="ayuda">
+    Muestra el QR en la entrada del cine. Un solo código vale para todo el grupo. Descárgalo por si no tienes conexión.
+  </p>
 } @else if (store.state() === 'error') {
   <h2>No pudimos cargar tus entradas</h2>
   <p>Revisa tu conexión e inténtalo otra vez.</p>

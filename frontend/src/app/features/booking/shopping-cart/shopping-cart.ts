@@ -7,6 +7,7 @@ import { ImageFallback } from '../../../shared/poster';
 import { CartStore, MAX_PER_PRODUCT } from '../cart-store';
 import { HoldStore } from '../hold-store';
 import { PurchaseQuote } from '../purchase-quote';
+import { PurchaseSteps } from '../purchase-steps/purchase-steps';
 import { formatShowtimeDate } from '../showtime-api';
 import { SHOW_ID_NOTICE, ticketLabel } from '../tickets';
 
@@ -15,7 +16,7 @@ import { SHOW_ID_NOTICE, ticketLabel } from '../tickets';
   templateUrl: './shopping-cart.html',
   styleUrl: './shopping-cart.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ImageFallback, CurrencyPipe],
+  imports: [RouterLink, ImageFallback, PurchaseSteps, CurrencyPipe],
   providers: [PurchaseQuote]
 })
 export class ShoppingCart {

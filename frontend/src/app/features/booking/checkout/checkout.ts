@@ -13,6 +13,7 @@ import { CheckoutApi, CheckoutOptions, Payment, PaymentMethod, PaymentRequest } 
 import { HoldStore } from '../hold-store';
 import { TicketStore } from '../ticket-store';
 import { PurchaseQuote } from '../purchase-quote';
+import { PurchaseSteps } from '../purchase-steps/purchase-steps';
 import { OrderSummary } from './order-summary/order-summary';
 import { PaymentFlow } from './payment-flow';
 import { PaypalButton } from './paypal-button/paypal-button';
@@ -29,7 +30,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   templateUrl: './checkout.html',
   styleUrl: './checkout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, CurrencyPipe, PointsRedeem, OrderSummary, PaypalButton, PaypalDemo],
+  imports: [RouterLink, FormsModule, PurchaseSteps, CurrencyPipe, PointsRedeem, OrderSummary, PaypalButton, PaypalDemo],
   providers: [PurchaseQuote]
 })
 export class Checkout implements OnInit {

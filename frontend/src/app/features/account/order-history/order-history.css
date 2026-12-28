@@ -4,3 +4,36 @@
 .filtros {
   margin-bottom: var(--s-4);
 }
+.tipos {
+  margin-bottom: var(--s-4);
+}
+.mini-poster {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 90px;
+  border-radius: var(--r-poster);
+  object-fit: cover;
+  background: var(--lobby);
+  color: var(--niebla);
+  font-size: 1.4rem;
+}
+.mini-poster.sin-imagen {
+  padding: 12px;
+  object-fit: contain;
+}
+.funcion {
+  margin: 3px 0 0;
+}
+@media (max-width: 560px) {
+  .fila-c-cuerpo {
+    flex-basis: 60%;
+  }
+}
+.fila-c-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}

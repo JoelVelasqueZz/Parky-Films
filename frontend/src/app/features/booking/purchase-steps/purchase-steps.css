@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  margin-bottom: 1.75rem;
+}
+ol {
+  display: flex;
+  gap: 0.6rem;
+  max-width: 460px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  flex: 1;
+  padding-top: 0.5rem;
+  border-top: 4px solid var(--linea);
+  font-size: 0.95rem;
+  color: var(--niebla);
+}
+.hecho,
+.actual {
+  border-top-color: var(--butaca);
+}
+.actual {
+  font-weight: 650;
+  color: var(--tinta);
+}
+a {
+  color: inherit;
+}
+/* En el mapa de asientos el fondo es oscuro */
+:host-context(.sala) li {
+  color: var(--sala-tenue);
+  border-top-color: rgba(255, 255, 255, 0.22);
+}
+:host-context(.sala) .actual {
+  color: #fff;
+  border-top-color: var(--marquesina);
+}

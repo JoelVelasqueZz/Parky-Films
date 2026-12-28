@@ -8,11 +8,12 @@ import { csvBlob } from '../../../shared/csv';
 import { downloadFile } from '../../../shared/download';
 import { formatDateTime, today } from '../../../shared/dates';
 import { closeModal, openModal } from '../../../shared/modal';
+import { ImageFallback } from '../../../shared/poster';
 import { Toaster } from '../../../shared/toast/toaster';
-import { Cancellation, Order, OrderApi, OrderDetails, OrderStats } from '../../booking/order-api';
+import { Cancellation, Order, OrderApi, OrderDetails, OrderKind, OrderStats } from '../../booking/order-api';
 import { OrderDetail } from '../../booking/order-detail/order-detail';
 import { STATUS_CLASS, STATUS_TEXT, methodText, refundText } from '../../booking/order-labels';
-import { TicketStore } from '../../booking/ticket-store';
+import { TicketStore, shortDate } from '../../booking/ticket-store';
 import { PointsApi } from '../../rewards/points-api';
 
 const PAGE_SIZE = 10;
@@ -39,7 +40,7 @@ const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD
   templateUrl: './order-history.html',
   styleUrl: './order-history.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, OrderDetail]
+  imports: [RouterLink, FormsModule, OrderDetail, ImageFallback]
 })
 export class OrderHistory implements OnInit {
   private orderApi = inject(OrderApi);
@@ -58,6 +59,13 @@ export class OrderHistory implements OnInit {
   private readonly loadingMore = signal(false);
   private readonly page = signal(1);
   protected readonly hasMore = signal(false);
+
+  protected readonly kinds: { id: OrderKind | undefined; label: string }[] = [
+    { id: undefined, label: 'Todas' },
+    { id: 'entradas', label: 'Entradas' },
+    { id: 'bar', label: 'Bar' }
+  ];
+  protected readonly kind = signal<OrderKind | undefined>(undefined);
 
   protected readonly showFilters = signal(false);
   protected readonly status = signal('all');
@@ -82,7 +90,7 @@ export class OrderHistory implements OnInit {
   protected readonly statusClass = STATUS_CLASS;
   protected readonly methodText = methodText;
   protected readonly refundText = refundText;
-  protected readonly itemCount = itemCount;
+  protected readonly shortDate = shortDate;
   protected readonly formatDate = formatDateTime;
 
   ngOnInit(): void {
@@ -102,6 +110,12 @@ export class OrderHistory implements OnInit {
 
   protected loadMore(): void {
     if (this.hasMore() && !this.loadingMore()) this.load(this.page() + 1);
+  }
+
+  protected show(kind: OrderKind | undefined): void {
+    if (kind === this.kind()) return;
+    this.kind.set(kind);
+    this.load();
   }
 
   protected resetFilters(): void {
@@ -217,8 +231,10 @@ export class OrderHistory implements OnInit {
     this.loadFailed.set(false);
     (page === 1 ? this.loading : this.loadingMore).set(true);
 
-    this.orderApi.getUserOrders(page, PAGE_SIZE).subscribe({
+    const kind = this.kind();
+    this.orderApi.getUserOrders(page, PAGE_SIZE, kind).subscribe({
       next: ({ orders, hasMore }) => {
+        if (kind !== this.kind()) return; // Llegó tarde: ya se eligió otro tipo
         this.orders.update((shown) => (page === 1 ? orders : [...shown, ...orders]));
         this.hasMore.set(hasMore);
         this.page.set(page);

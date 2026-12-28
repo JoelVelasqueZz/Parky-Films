@@ -54,22 +54,41 @@ const findById = (orderId) =>
 // Cuándo empieza la función de una orden. Las compras solo del bar no tienen
 const START = `(SELECT MIN(f.fecha + f.hora) FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id WHERE i.orden_id = o.id)`;
 
-const findByUser = (userId, limit, offset, minutes) =>
+// Sin la duración en minutos, una función cuenta como próxima hasta 3 horas después de empezar
+const UPCOMING = "f.fecha + f.hora > LOCALTIMESTAMP - interval '3 hours'";
+
+// «Mis compras» separa lo que tiene entradas de lo que tiene productos; una compra con ambos sale en los dos
+const KINDS = {
+  entradas: 'AND EXISTS (SELECT 1 FROM orden_items_peliculas WHERE orden_id = o.id)',
+  bar: 'AND EXISTS (SELECT 1 FROM orden_items_bar WHERE orden_id = o.id)'
+};
+
+const findByUser = (userId, { kind, limit, offset, minutes }) =>
   many(
     `SELECT o.id, o.total, o.subtotal, o.estado, o.metodo_pago, o.fecha_creacion, o.reembolso_monto, o.reembolso_estado,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_peliculas WHERE orden_id = o.id), 0) AS total_entradas,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_bar WHERE orden_id = o.id), 0) AS total_productos_bar,
-          COALESCE(o.estado = 'completada' AND ${START} - make_interval(mins => $4) > LOCALTIMESTAMP, false) AS cancelable
+          COALESCE(o.estado = 'completada' AND ${START} - make_interval(mins => $4) > LOCALTIMESTAMP, false) AS cancelable,
+          show.*, COALESCE(o.estado = 'completada' AND show.proxima, false) AS por_asistir,
+          (SELECT string_agg(b.cantidad || ' × ' || COALESCE(pb.nombre, 'Producto no disponible'), ', ' ORDER BY b.id)
+             FROM orden_items_bar b LEFT JOIN productos_bar pb ON pb.id = b.producto_id WHERE b.orden_id = o.id) AS productos
    FROM ordenes o
-   WHERE o.usuario_id = $1
+   LEFT JOIN LATERAL (
+     SELECT p.titulo AS pelicula_titulo, p.poster AS pelicula_poster, f.fecha AS funcion_fecha,
+            to_char(f.hora, 'HH24:MI') AS funcion_hora, f.sala AS funcion_sala, ${UPCOMING} AS proxima
+       FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id JOIN peliculas p ON p.id = f.pelicula_id
+      WHERE i.orden_id = o.id ORDER BY f.fecha, f.hora LIMIT 1
+   ) show ON true
+   WHERE o.usuario_id = $1 ${KINDS[kind] ?? ''}
    ORDER BY o.fecha_creacion DESC
    LIMIT $2 OFFSET $3`,
     [userId, limit, offset, minutes]
   );
 
-const countByUser = async (userId) => (await one('SELECT COUNT(*) AS total FROM ordenes WHERE usuario_id = $1', [userId])).total;
+const countByUser = async (userId, kind) =>
+  (await one(`SELECT COUNT(*) AS total FROM ordenes o WHERE o.usuario_id = $1 ${KINDS[kind] ?? ''}`, [userId])).total;
 
-/** Entradas de funciones que no han terminado. Sin la duración en minutos, se cuentan 3 horas desde que empieza */
+/** Entradas de funciones que no han terminado */
 const findUpcomingTickets = (userId) =>
   many(
     `SELECT o.id AS orden_id, o.codigo_entrada, p.titulo AS pelicula_titulo, f.fecha, to_char(f.hora, 'HH24:MI') AS hora, f.sala,
@@ -81,7 +100,7 @@ const findUpcomingTickets = (userId) =>
        JOIN funciones_cine f ON f.id = e.funcion_id
        JOIN peliculas p ON p.id = f.pelicula_id
       WHERE o.usuario_id = $1 AND o.estado = 'completada' AND o.codigo_entrada IS NOT NULL
-        AND f.fecha + f.hora > LOCALTIMESTAMP - interval '3 hours'
+        AND ${UPCOMING}
       GROUP BY o.id, f.id, p.id
       ORDER BY f.fecha + f.hora, o.fecha_creacion`,
     [userId]

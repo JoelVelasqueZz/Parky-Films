@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { TicketStore, shortDay } from '../ticket-store';
-import { dateOnly } from '../../../shared/dates';
+import { Toaster } from '../../../shared/toast/toaster';
+import { downloadTicket } from '../ticket-image';
+import { TicketStore, UpcomingTicket, shortDate } from '../ticket-store';
 
 /** Los boletos de las próximas funciones, dentro del perfil */
 @Component({
@@ -14,9 +15,23 @@ import { dateOnly } from '../../../shared/dates';
 })
 export class MyTickets {
   protected readonly store = inject(TicketStore);
+  private toaster = inject(Toaster);
+  protected readonly shortDate = shortDate;
 
-  protected when(date: string): string {
-    const day = dateOnly(date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-    return `${shortDay(date)} ${day}`;
+  protected async download(ticket: UpcomingTicket): Promise<void> {
+    try {
+      await downloadTicket({
+        titulo: ticket.peliculaTitulo,
+        // Con el día de la semana y no «Hoy»: la imagen se abre después
+        cuando: `${shortDate(ticket.fecha, false)} · ${ticket.hora}`,
+        sala: ticket.sala,
+        asientos: ticket.asientos,
+        codigo: ticket.codigoEntrada,
+        qr: ticket.codigoQr
+      });
+    } catch (error) {
+      console.error('Error al descargar la entrada:', error);
+      this.toaster.showError('No se pudo descargar la entrada. Puedes hacer una captura de pantalla.');
+    }
   }
 }

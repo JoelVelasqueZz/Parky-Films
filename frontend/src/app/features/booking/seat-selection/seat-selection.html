@@ -6,6 +6,8 @@
       <span aria-current="page">Elegir asientos</span>
     </nav>
 
+    <app-purchase-steps current="eleccion" />
+
     @if (loading()) {
       <p class="cargando" aria-busy="true">Cargando la sala…</p>
     }

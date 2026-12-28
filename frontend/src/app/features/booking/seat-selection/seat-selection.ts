@@ -10,6 +10,7 @@ import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { HoldStore } from '../hold-store';
 import { Pricing } from '../pricing';
+import { PurchaseSteps } from '../purchase-steps/purchase-steps';
 import { Seat, Showtime, ShowtimeApi, formatPrice, formatShowtimeDate, isPastShowtime } from '../showtime-api';
 import { SHOW_ID_NOTICE, TICKET_TYPES, TicketType, ticketPrice } from '../tickets';
 
@@ -23,7 +24,7 @@ interface Choice {
   templateUrl: './seat-selection.html',
   styleUrl: './seat-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PosterTint, RouterLink, CurrencyPipe, FormsModule]
+  imports: [PosterTint, PurchaseSteps, RouterLink, CurrencyPipe, FormsModule]
 })
 export class SeatSelection implements OnInit {
   private router = inject(Router);
