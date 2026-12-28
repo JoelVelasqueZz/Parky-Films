@@ -18,8 +18,10 @@ const PORT = process.env.PORT || 3100;
 async function startServer() {
   try {
     await connectDB();
-    const { rows } = await query("SELECT to_regclass('public.sesiones') AS tabla");
-    if (!rows[0].tabla) throw new Error('falta una migración de la base. Ejecuta: npm run migrate');
+    const { rows } = await query(
+      "SELECT to_regclass('public.sesiones') IS NOT NULL AND to_regclass('public.entradas') IS NOT NULL AS al_dia"
+    );
+    if (!rows[0].al_dia) throw new Error('falta una migración de la base. Ejecuta: npm run migrate');
     createApp().listen(PORT, () => console.log(`Parky Films API en http://localhost:${PORT}/api`));
   } catch (error) {
     console.error('No se pudo iniciar el servidor:', error.message);
