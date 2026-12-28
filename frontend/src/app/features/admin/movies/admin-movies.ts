@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Movie } from '../../movies/movie-api';
+import { MovieApi, Movie } from '../../movies/movie-api';
 import { AdminApi } from '../admin-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -9,6 +9,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { NgClass } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { AdminRefresh } from '../admin-refresh';
 
 @Component({
   selector: 'app-admin-movies',
@@ -19,6 +20,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 })
 export class AdminMovies implements OnInit, OnDestroy {
   private adminService = inject(AdminApi);
+  private movieService = inject(MovieApi);
   private authService = inject(AuthSession);
   private toastService = inject(Toaster);
   private router = inject(Router);
@@ -87,6 +89,7 @@ export class AdminMovies implements OnInit, OnDestroy {
 
   connectionStatus = 'connected'; // Siempre conectado con nueva API
   private subscriptions = new Subscription();
+  private adminRefresh = inject(AdminRefresh);
 
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {
@@ -96,6 +99,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     }
 
     this.cargarPeliculas();
+    this.subscriptions.add(this.adminRefresh.requested.subscribe(() => this.cargarPeliculas()));
 
     this.subscriptions.add(
       this.route.queryParams.subscribe((params) => {
@@ -104,13 +108,10 @@ export class AdminMovies implements OnInit, OnDestroy {
         }
       })
     );
-
-    window.addEventListener('adminDataRefresh', this.handleDataRefresh.bind(this));
   }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
-    window.removeEventListener('adminDataRefresh', this.handleDataRefresh.bind(this));
   }
 
   cargarPeliculas(): void {
@@ -118,7 +119,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     this.connectionStatus = 'connected';
 
     //   Usar AdminApi con Observables
-    this.adminService.getAllPeliculas().subscribe(
+    this.movieService.getAll().subscribe(
       (peliculas) => {
         this.peliculas = peliculas.map((pelicula, index) => ({
           ...pelicula,
@@ -218,12 +219,6 @@ export class AdminMovies implements OnInit, OnDestroy {
     ];
   }
 
-  private handleDataRefresh(event: any): void {
-    if (event.detail.section === 'Gestión de Películas') {
-      this.cargarPeliculas();
-    }
-  }
-
   cambiarVista(vista: 'lista' | 'agregar' | 'editar'): void {
     this.vistaActual = vista;
     if (vista === 'lista') {
@@ -256,7 +251,7 @@ export class AdminMovies implements OnInit, OnDestroy {
   }
 
   guardarPelicula(): void {
-    const validacion = this.adminService.validatePeliculaData(this.peliculaForm);
+    const validacion = this.movieService.validate(this.peliculaForm);
 
     if (!validacion.valid) {
       this.erroresValidacion = validacion.errors;
@@ -278,11 +273,12 @@ export class AdminMovies implements OnInit, OnDestroy {
 
   private crearPelicula(): void {
     //   Usar AdminApi Observable
-    this.adminService.createPelicula(this.peliculaForm as Omit<Movie, 'idx' | 'id'>).subscribe(
+    this.movieService.create(this.peliculaForm as Omit<Movie, 'idx' | 'id'>).subscribe(
       (success) => {
         this.procesando = false;
 
         if (success) {
+          this.adminService.invalidateCache();
           this.toastService.showSuccess('Película agregada exitosamente');
           this.cargarPeliculas();
           this.vistaActual = 'lista';
@@ -316,11 +312,12 @@ export class AdminMovies implements OnInit, OnDestroy {
     }
 
     //   Usar AdminApi Observable
-    this.adminService.updatePelicula(peliculaId, this.peliculaForm).subscribe(
+    this.movieService.update(peliculaId, this.peliculaForm).subscribe(
       (success) => {
         this.procesando = false;
 
         if (success) {
+          this.adminService.invalidateCache();
           this.toastService.showSuccess('Película actualizada exitosamente');
           this.cargarPeliculas();
           this.vistaActual = 'lista';
@@ -370,11 +367,12 @@ export class AdminMovies implements OnInit, OnDestroy {
       }
 
       //   Usar AdminApi Observable
-      this.adminService.deletePelicula(peliculaId).subscribe(
+      this.movieService.delete(peliculaId).subscribe(
         (success) => {
           this.procesando = false;
 
           if (success) {
+            this.adminService.invalidateCache();
             this.toastService.showSuccess('Película eliminada exitosamente');
             this.cargarPeliculas();
             this.cerrarModalConfirmacion();

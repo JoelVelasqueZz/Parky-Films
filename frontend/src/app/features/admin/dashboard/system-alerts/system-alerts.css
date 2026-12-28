@@ -1,0 +1,45 @@
+:host {
+  display: contents;
+}
+.alertas {
+  background: var(--marquesina-suave);
+  border-radius: var(--r-panel);
+  padding: 1.5rem;
+}
+.alertas-cab {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--s-2);
+}
+.alertas-cab h2 {
+  margin: 0;
+}
+.alertas-cab div {
+  display: flex;
+  gap: var(--s-2);
+}
+.cuenta {
+  color: var(--marquesina-texto);
+  margin-left: 0.3rem;
+}
+.alertas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.alertas li {
+  display: flex;
+  gap: var(--s-3);
+  align-items: baseline;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--linea);
+}
+.alertas li span {
+  flex: 1;
+}
+.alertas small {
+  color: var(--niebla);
+}

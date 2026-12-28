@@ -1,282 +1,157 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router, NavigationEnd, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
-import { AuthSession } from '../../../core/auth/auth-session';
-import { MovieApi } from '../../movies/movie-api';
-import { ComingSoonApi } from '../../movies/coming-soon-api';
-import { Toaster } from '../../../shared/toast/toaster';
-import { BarApi } from '../../bar/bar-api';
-import { UserApi } from '../../account/user-api';
-import { RewardApi } from '../../rewards/reward-api';
-import { Observable, Subscription } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
-import { ShowtimeApi } from '../../booking/showtime-api';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Observable } from 'rxjs';
+import { filter, map, startWith } from 'rxjs/operators';
 
+import { AuthSession } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
+import { UserApi } from '../../account/user-api';
+import { BarApi } from '../../bar/bar-api';
+import { ShowtimeApi } from '../../booking/showtime-api';
+import { ComingSoonApi } from '../../movies/coming-soon-api';
+import { MovieApi } from '../../movies/movie-api';
+import { RewardApi } from '../../rewards/reward-api';
+import { AdminRefresh } from '../admin-refresh';
+
+/** Acceso directo del menú «Crear» */
+interface Shortcut {
+  label: string;
+  path: string;
+  /** La sección abre su formulario de alta al recibir `action=add` */
+  opensForm: boolean;
+  message: string;
+}
+
+const NO_TOTALS = { movies: 0, comingSoon: 0, showtimes: 0, bar: 0, rewards: 0, users: 0 };
+
+/** Marco del panel: menú lateral con los totales, barra superior y la sección abierta */
 @Component({
   selector: 'app-admin-layout',
   templateUrl: './admin-layout.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-layout.css'],
-  imports: [RouterLinkActive, RouterLink, RouterOutlet]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterLinkActive, RouterOutlet]
 })
-export class AdminLayout implements OnInit, OnDestroy {
-  authService = inject(AuthSession);
-  private router = inject(Router);
-  private movieService = inject(MovieApi);
-  private comingSoonApi = inject(ComingSoonApi);
-  private toastService = inject(Toaster);
-  private barService = inject(BarApi);
-  private userService = inject(UserApi);
-  private rewardsService = inject(RewardApi);
-  private functionService = inject(ShowtimeApi);
+export class AdminLayout {
+  protected readonly session = inject(AuthSession);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly toaster = inject(Toaster);
+  private readonly adminRefresh = inject(AdminRefresh);
+  private readonly movieApi = inject(MovieApi);
+  private readonly comingSoonApi = inject(ComingSoonApi);
+  private readonly barApi = inject(BarApi);
+  private readonly userApi = inject(UserApi);
+  private readonly rewardApi = inject(RewardApi);
+  private readonly showtimeApi = inject(ShowtimeApi);
 
-  currentSection = 'Dashboard';
-  loading = false;
-  refreshing = false;
-  lastUpdate = '';
+  protected readonly totals = signal(NO_TOTALS);
+  protected readonly refreshing = signal(false);
+  private readonly now = signal(new Date());
+  private readonly lastUpdate = signal(this.currentTime());
 
-  //  PROPIEDADES PARA CACHE DE DATOS REALES
-  private totalMovies = 0;
-  private totalUsers = 0;
-  private totalBarProducts = 0;
-  private totalComingSoon = 0;
-  private totalFunctions = 0;
-  private totalRewards = 0;
+  protected readonly currentSection = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      startWith(null),
+      map((): string => this.route.snapshot.firstChild?.data['section'] ?? 'Resumen')
+    ),
+    { requireSync: true }
+  );
 
-  private routerSubscription: Subscription = new Subscription();
-
-  ngOnInit(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para acceder al panel de administración');
-      this.router.navigate(['/home']);
-      return;
-    }
-
-    this.loadInitialData();
-
-    this.routerSubscription = this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.updateCurrentSection(event.urlAfterRedirects);
-      });
-
-    this.updateCurrentSection(this.router.url);
-
-    this.updateLastUpdate();
-
-    setInterval(() => {
-      this.updateLastUpdate();
-    }, 60000);
-  }
-
-  // Totales del menú lateral
-  private loadInitialData(): void {
-    this.contar('películas', this.movieService.getAll(), (n) => (this.totalMovies = n));
-    this.contar('próximos estrenos', this.comingSoonApi.getAll(), (n) => (this.totalComingSoon = n));
-    this.contar('productos del bar', this.barService.getAll(), (n) => (this.totalBarProducts = n));
-    this.contar('usuarios', this.userService.getAll(), (n) => (this.totalUsers = n));
-    this.contar('recompensas', this.rewardsService.getAllRewards(), (n) => (this.totalRewards = n));
-    this.contar(
-      'funciones',
-      this.functionService.getAll().pipe(map((funciones) => funciones.filter((f) => f.activo !== false))),
-      (n) => (this.totalFunctions = n)
-    );
-  }
-
-  private contar(nombre: string, datos: Observable<unknown[]>, guardar: (total: number) => void): void {
-    datos.subscribe({
-      next: (lista) => guardar(lista.length),
-      error: (error) => {
-        console.error(`Error al cargar ${nombre}:`, error);
-        guardar(0);
-      }
-    });
-  }
-
-  ngOnDestroy(): void {
-    if (this.routerSubscription) {
-      this.routerSubscription.unsubscribe();
-    }
-  }
-
-  // ==================== MÉTODOS GETTER ====================
-
-  getTotalMovies(): number {
-    return this.totalMovies;
-  }
-
-  getTotalUsers(): number {
-    return this.totalUsers;
-  }
-
-  getTotalBarProducts(): number {
-    return this.totalBarProducts;
-  }
-
-  getTotalComingSoon(): number {
-    return this.totalComingSoon;
-  }
-
-  getTotalFunctions(): number {
-    return this.totalFunctions;
-  }
-
-  getTotalRewards(): number {
-    return this.totalRewards;
-  }
-
-  // ==================== MÉTODO REFRESH ====================
-
-  refreshData(): void {
-    this.refreshing = true;
-
-    // Recargar todos los datos reales
-    this.loadInitialData();
-
-    setTimeout(() => {
-      this.refreshing = false;
-      this.updateLastUpdate();
-      this.toastService.showSuccess('Datos actualizados correctamente');
-
-      // Recargar datos de la sección actual
-      this.reloadCurrentSectionData();
-    }, 1500);
-  }
-
-  private updateCurrentSection(url: string): void {
-    if (url.includes('/admin/dashboard')) {
-      this.currentSection = 'Resumen';
-    } else if (url.includes('/admin/movies')) {
-      this.currentSection = 'Gestión de Películas';
-    } else if (url.includes('/admin/coming-soon')) {
-      this.currentSection = 'Gestión de Próximos Estrenos';
-    } else if (url.includes('/admin/functions')) {
-      this.currentSection = 'Gestión de Funciones';
-    } else if (url.includes('/admin/bar')) {
-      this.currentSection = 'Gestión del Bar';
-    } else if (url.includes('/admin/rewards')) {
-      this.currentSection = 'Gestión de Recompensas';
-    } else if (url.includes('/admin/users')) {
-      this.currentSection = 'Gestión de Usuarios';
-    } else if (url.includes('/admin/reports')) {
-      this.currentSection = 'Reportes';
-    } else if (url.includes('/admin/config')) {
-      this.currentSection = 'Configuración';
-    } else if (url.includes('/admin/settings')) {
-      this.currentSection = 'Configuración';
-    } else if (url.includes('/admin/logs')) {
-      this.currentSection = 'Logs del Sistema';
-    } else {
-      this.currentSection = 'Resumen';
-    }
-  }
-
-  // ==================== MÉTODOS DE ACCIONES RÁPIDAS ====================
-
-  quickAddComingSoon(): void {
-    this.router.navigate(['/admin/coming-soon'], {
-      queryParams: { action: 'add' }
-    });
-
-    this.toastService.showInfo('Redirigiendo a agregar próximo estreno...');
-  }
-
-  quickAddFuncion(): void {
-    this.router.navigate(['/admin/functions'], {
-      queryParams: { action: 'add' }
-    });
-
-    this.toastService.showInfo('⏰ Redirigiendo a agregar función...');
-  }
-
-  quickAddReward(): void {
-    this.router.navigate(['/admin/rewards']).then(() => {
-      this.toastService.showInfo('Redirigiendo a agregar recompensa...');
-    });
-  }
-
-  quickAddMovie(): void {
-    this.router.navigate(['/admin/movies'], {
-      queryParams: { action: 'add' }
-    });
-
-    this.toastService.showInfo('Redirigiendo a agregar película...');
-  }
-
-  quickAddBarProduct(): void {
-    this.router.navigate(['/admin/bar'], {
-      queryParams: { action: 'add' }
-    });
-
-    this.toastService.showInfo('Redirigiendo a agregar producto del bar...');
-  }
-
-  private getSystemStatus(): any {
-    return {
-      peliculas: this.totalMovies,
-      proximosEstrenos: this.totalComingSoon,
-      funciones: this.totalFunctions,
-      usuarios: this.totalUsers,
-      productosBar: this.totalBarProducts,
-      recompensas: this.totalRewards,
-      ultimaActualizacion: this.lastUpdate
-    };
-  }
-
-  viewSystemStatus(): void {
-    const status = this.getSystemStatus();
-
-    const mensaje =
-      `🖥️ Estado del Sistema:\n\n` +
-      `• Películas: ${status.peliculas} registradas\n` +
-      `• Próximos Estrenos: ${status.proximosEstrenos} programados\n` +
-      `• Funciones: ${status.funciones} programadas\n` +
-      `• Usuarios: ${status.usuarios} activos\n` +
-      `• Productos del Bar: ${status.productosBar} registrados\n` +
-      `• Recompensas: ${status.recompensas} disponibles\n` +
-      `• Última actualización: ${this.lastUpdate}`;
-
-    alert(mensaje);
-  }
-
-  // ==================== RESTO DE MÉTODOS (SIN CAMBIOS) ====================
-
-  setCurrentSection(section: string): void {
-    this.currentSection = section;
-  }
-
-  getCurrentDateTime(): string {
-    return new Date().toLocaleString('es-ES', {
+  protected readonly currentDateTime = computed(() =>
+    this.now().toLocaleString('es-ES', {
       weekday: 'short',
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
-    });
+    })
+  );
+
+  protected readonly shortcuts: Shortcut[] = [
+    { label: 'Película', path: 'movies', opensForm: true, message: 'Redirigiendo a agregar película...' },
+    { label: 'Estreno', path: 'coming-soon', opensForm: true, message: 'Redirigiendo a agregar próximo estreno...' },
+    { label: 'Función', path: 'functions', opensForm: true, message: '⏰ Redirigiendo a agregar función...' },
+    { label: 'Producto del bar', path: 'bar', opensForm: true, message: 'Redirigiendo a agregar producto del bar...' },
+    { label: 'Recompensa', path: 'rewards', opensForm: false, message: 'Redirigiendo a agregar recompensa...' }
+  ];
+
+  constructor() {
+    this.loadTotals();
+    const clock = setInterval(() => {
+      this.now.set(new Date());
+      this.lastUpdate.set(this.currentTime());
+    }, 60000);
+    inject(DestroyRef).onDestroy(() => clearInterval(clock));
   }
 
-  private updateLastUpdate(): void {
-    this.lastUpdate = new Date().toLocaleTimeString('es-ES', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  private reloadCurrentSectionData(): void {
-    window.dispatchEvent(
-      new CustomEvent('adminDataRefresh', {
-        detail: { section: this.currentSection }
-      })
+  private loadTotals(): void {
+    this.count('movies', 'películas', this.movieApi.getAll());
+    this.count('comingSoon', 'próximos estrenos', this.comingSoonApi.getAll());
+    this.count('bar', 'productos del bar', this.barApi.getAll());
+    this.count('users', 'usuarios', this.userApi.getAll());
+    this.count('rewards', 'recompensas', this.rewardApi.getAllRewards());
+    this.count(
+      'showtimes',
+      'funciones',
+      this.showtimeApi.getAll().pipe(map((showtimes) => showtimes.filter((showtime) => showtime.activo !== false)))
     );
   }
 
-  logout(): void {
-    const confirmar = confirm('¿Estás seguro de que quieres cerrar sesión?');
+  private count(key: keyof typeof NO_TOTALS, name: string, items: Observable<unknown[]>): void {
+    const save = (total: number) => this.totals.update((totals) => ({ ...totals, [key]: total }));
+    items.subscribe({
+      next: (list) => save(list.length),
+      error: (error) => {
+        console.error(`Error al cargar ${name}:`, error);
+        save(0);
+      }
+    });
+  }
 
-    if (confirmar) {
-      this.authService.logout();
-      this.toastService.showInfo('Sesión cerrada. ¡Hasta pronto!');
-      this.router.navigate(['/home']);
-    }
+  protected refreshData(): void {
+    this.refreshing.set(true);
+    this.loadTotals();
+
+    setTimeout(() => {
+      this.refreshing.set(false);
+      this.lastUpdate.set(this.currentTime());
+      this.toaster.showSuccess('Datos actualizados correctamente');
+      this.adminRefresh.request();
+    }, 1500);
+  }
+
+  protected create({ path, opensForm, message }: Shortcut): void {
+    this.router.navigate(['/admin', path], opensForm ? { queryParams: { action: 'add' } } : {});
+    this.toaster.showInfo(message);
+  }
+
+  protected showSystemStatus(): void {
+    const totals = this.totals();
+    alert(
+      `🖥️ Estado del Sistema:\n\n` +
+        `• Películas: ${totals.movies} registradas\n` +
+        `• Próximos Estrenos: ${totals.comingSoon} programados\n` +
+        `• Funciones: ${totals.showtimes} programadas\n` +
+        `• Usuarios: ${totals.users} activos\n` +
+        `• Productos del Bar: ${totals.bar} registrados\n` +
+        `• Recompensas: ${totals.rewards} disponibles\n` +
+        `• Última actualización: ${this.lastUpdate()}`
+    );
+  }
+
+  protected logout(): void {
+    if (!confirm('¿Estás seguro de que quieres cerrar sesión?')) return;
+
+    this.session.logout();
+    this.toaster.showInfo('Sesión cerrada. ¡Hasta pronto!');
+    this.router.navigate(['/home']);
+  }
+
+  private currentTime(): string {
+    return new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   }
 }

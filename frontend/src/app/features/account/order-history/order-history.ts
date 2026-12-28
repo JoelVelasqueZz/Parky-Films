@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { downloadFile } from '../../../shared/download';
 import { dateOnly, formatDateTime } from '../../../shared/dates';
 import { closeModal, openModal } from '../../../shared/modal';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -173,12 +174,10 @@ export class OrderHistory implements OnInit {
     ]);
     const csv = [headers, ...rows].map((row) => row.join(',')).join('\n');
 
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `historial-ordenes-${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadFile(
+      new Blob([csv], { type: 'text/csv' }),
+      `historial-ordenes-${new Date().toISOString().split('T')[0]}.csv`
+    );
 
     this.toaster.showSuccess('Historial exportado exitosamente');
   }

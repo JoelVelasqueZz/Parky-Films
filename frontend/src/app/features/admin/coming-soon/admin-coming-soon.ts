@@ -11,6 +11,7 @@ import { ComingSoonApi, ComingSoonMovie } from '../../movies/coming-soon-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { dateOnly } from '../../../shared/dates';
+import { AdminRefresh } from '../admin-refresh';
 
 @Component({
   selector: 'app-admin-coming-soon',
@@ -97,6 +98,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   // ==================== SUBSCRIPCIONES ====================
   private subscriptions = new Subscription();
+  private adminRefresh = inject(AdminRefresh);
 
   // ==================== LIFECYCLE HOOKS ====================
 
@@ -108,6 +110,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
     }
 
     this.cargarEstrenos();
+    this.subscriptions.add(this.adminRefresh.requested.subscribe(() => this.cargarEstrenos()));
 
     this.subscriptions.add(
       this.route.queryParams.subscribe((params) => {
@@ -116,13 +119,10 @@ export class AdminComingSoon implements OnInit, OnDestroy {
         }
       })
     );
-
-    window.addEventListener('adminDataRefresh', this.handleDataRefresh.bind(this));
   }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
-    window.removeEventListener('adminDataRefresh', this.handleDataRefresh.bind(this));
   }
 
   // ==================== CARGA DE DATOS ====================
@@ -150,12 +150,6 @@ export class AdminComingSoon implements OnInit, OnDestroy {
         console.error('Error cargando estrenos:', error);
       }
     );
-  }
-
-  private handleDataRefresh(event: any): void {
-    if (event.detail.section === 'Gestión de Próximos Estrenos') {
-      this.cargarEstrenos();
-    }
   }
 
   // ==================== CRUD DE ESTRENOS ====================

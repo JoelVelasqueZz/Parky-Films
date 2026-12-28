@@ -3,69 +3,57 @@
     <p class="lateral-titulo">Administración</p>
 
     <nav class="lateral-grupo" aria-label="Contenido">
-      <a [routerLink]="['/admin/dashboard']" routerLinkActive="activo" (click)="setCurrentSection('Resumen')"
-        >Resumen</a
+      <a [routerLink]="['/admin/dashboard']" routerLinkActive="activo">Resumen</a>
+      <a [routerLink]="['/admin/movies']" routerLinkActive="activo"
+        >Películas <span>{{ totals().movies }}</span></a
       >
-      <a [routerLink]="['/admin/movies']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Películas')"
-        >Películas <span>{{ getTotalMovies() }}</span></a
+      <a [routerLink]="['/admin/coming-soon']" routerLinkActive="activo"
+        >Próximos estrenos <span>{{ totals().comingSoon }}</span></a
       >
-      <a
-        [routerLink]="['/admin/coming-soon']"
-        routerLinkActive="activo"
-        (click)="setCurrentSection('Gestión de Próximos Estrenos')"
-        >Próximos estrenos <span>{{ getTotalComingSoon() }}</span></a
+      <a [routerLink]="['/admin/functions']" routerLinkActive="activo"
+        >Funciones <span>{{ totals().showtimes }}</span></a
       >
-      <a
-        [routerLink]="['/admin/functions']"
-        routerLinkActive="activo"
-        (click)="setCurrentSection('Gestión de Funciones')"
-        >Funciones <span>{{ getTotalFunctions() }}</span></a
+      <a [routerLink]="['/admin/bar']" routerLinkActive="activo"
+        >Bar <span>{{ totals().bar }}</span></a
       >
-      <a [routerLink]="['/admin/bar']" routerLinkActive="activo" (click)="setCurrentSection('Gestión del Bar')"
-        >Bar <span>{{ getTotalBarProducts() }}</span></a
+      <a [routerLink]="['/admin/rewards']" routerLinkActive="activo"
+        >Recompensas <span>{{ totals().rewards }}</span></a
       >
-      <a
-        [routerLink]="['/admin/rewards']"
-        routerLinkActive="activo"
-        (click)="setCurrentSection('Gestión de Recompensas')"
-        >Recompensas <span>{{ getTotalRewards() }}</span></a
-      >
-      <a [routerLink]="['/admin/users']" routerLinkActive="activo" (click)="setCurrentSection('Gestión de Usuarios')"
-        >Usuarios <span>{{ getTotalUsers() }}</span></a
+      <a [routerLink]="['/admin/users']" routerLinkActive="activo"
+        >Usuarios <span>{{ totals().users }}</span></a
       >
     </nav>
 
     <nav class="lateral-grupo" aria-label="Sistema">
       <p class="lateral-sub">Sistema</p>
-      <a [routerLink]="['/admin/config']" routerLinkActive="activo" (click)="setCurrentSection('Configuración')"
-        >Configuración</a
-      >
-      <a [routerLink]="['/admin/logs']" routerLinkActive="activo" (click)="setCurrentSection('Logs del Sistema')"
-        >Registros</a
-      >
+      <a [routerLink]="['/admin/config']" routerLinkActive="activo">Configuración</a>
+      <a [routerLink]="['/admin/logs']" routerLinkActive="activo">Registros</a>
     </nav>
 
     <div class="lateral-grupo">
       <p class="lateral-sub">Crear</p>
-      <button type="button" (click)="quickAddMovie()">Película</button>
-      <button type="button" (click)="quickAddComingSoon()">Estreno</button>
-      <button type="button" (click)="quickAddFuncion()">Función</button>
-      <button type="button" (click)="quickAddBarProduct()">Producto del bar</button>
-      <button type="button" (click)="quickAddReward()">Recompensa</button>
+      @for (shortcut of shortcuts; track shortcut.path) {
+        <button type="button" (click)="create(shortcut)">{{ shortcut.label }}</button>
+      }
     </div>
   </aside>
 
   <div class="principal">
     <header class="barra-admin">
       <div>
-        <h1>{{ currentSection }}</h1>
-        <p class="barra-sub">{{ authService.userName() }}, {{ getCurrentDateTime() }}</p>
+        <h1>{{ currentSection() }}</h1>
+        <p class="barra-sub">{{ session.userName() }}, {{ currentDateTime() }}</p>
       </div>
       <div class="barra-acciones">
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="refreshData()" [disabled]="refreshing">
-          {{ refreshing ? 'Actualizando…' : 'Actualizar' }}
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          (click)="refreshData()"
+          [disabled]="refreshing()"
+        >
+          {{ refreshing() ? 'Actualizando…' : 'Actualizar' }}
         </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="viewSystemStatus()">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="showSystemStatus()">
           Estado del sistema
         </button>
         <button type="button" class="btn btn-outline-secondary btn-sm" [routerLink]="['/home']">Ver sitio</button>
@@ -74,10 +62,7 @@
     </header>
 
     <div class="contenido">
-      @if (loading) {
-        <p class="cargando" aria-busy="true">Cargando datos…</p>
-      }
-      <router-outlet></router-outlet>
+      <router-outlet />
     </div>
   </div>
 

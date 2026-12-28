@@ -1,11 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { map, catchError, tap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
-import { MovieApi, Movie } from '../movies/movie-api';
+import { Observable, of } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../core/http/api-response';
 
-// Interfaces (mantener todas las existentes)
 export interface AdminStats {
   totalPeliculas: number;
   totalUsuarios: number;
@@ -118,177 +117,56 @@ export interface BarTrends {
   promedioIngresoDiario: number;
 }
 
-const SIN_DATOS_BAR: BarStats = {
-  totalProductos: 0,
-  productosDisponibles: 0,
-  productosNoDisponibles: 0,
-  totalCombos: 0,
-  totalCategorias: 0,
-  precioPromedio: 0,
-  precioMinimo: 0,
-  precioMaximo: 0,
-  ahorroTotalCombos: 0,
-  productosPorCategoria: [],
-  productosPopularesBar: []
-};
+export type ReportKind = 'ventas' | 'bar' | 'usuarios' | 'peliculas' | 'combinado' | 'ejecutivo';
 
-@Injectable({
-  providedIn: 'root'
-})
+const CACHE_DURATION = 5 * 60 * 1000;
+
+interface Cached<T> {
+  data: T;
+  at: number;
+}
+
+/** Cifras y reportes del panel. Las cifras se reutilizan cinco minutos */
+@Injectable({ providedIn: 'root' })
 export class AdminApi {
-  private http = inject(HttpClient);
-  private movieService = inject(MovieApi);
+  private readonly http = inject(HttpClient);
+  private readonly url = environment.apiUrl;
 
-  private readonly API_URL = environment.apiUrl;
+  private stats?: Cached<AdminStats>;
+  private barStats?: Cached<BarStats>;
 
-  // Cache para estadísticas
-  private statsCache: AdminStats | null = null;
-  private barStatsCache: BarStats | null = null;
-  private lastStatsUpdate = 0;
-  private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
-  private updatingBarStats = false;
-  public barStatsError = false;
+  getStats(): Observable<AdminStats> {
+    if (this.isFresh(this.stats)) return of(this.stats.data);
+    return this.get<AdminStats>('stats').pipe(tap((data) => (this.stats = { data, at: Date.now() })));
+  }
 
-  // ==================== MÉTODOS DE LOG CONTROLADOS ====================
+  getBarStats(): Observable<BarStats> {
+    if (this.isFresh(this.barStats)) return of(this.barStats.data);
+    return this.get<BarStats>('bar-stats').pipe(tap((data) => (this.barStats = { data, at: Date.now() })));
+  }
 
-  private verificarBackend(): Observable<boolean> {
-    return this.http.get<any>(`${this.API_URL}/health`).pipe(
+  /** Para que la próxima consulta vuelva al servidor */
+  invalidateCache(): void {
+    this.stats = undefined;
+    this.barStats = undefined;
+  }
+
+  isAvailable(): Observable<boolean> {
+    return this.http.get(`${this.url}/health`).pipe(
       map(() => true),
       catchError(() => of(false))
     );
   }
 
-  // ==================== ESTADÍSTICAS DEL PANEL ====================
-
-  getAdminStats(): Observable<AdminStats> {
-    // Verificar cache
-    if (this.statsCache && Date.now() - this.lastStatsUpdate < this.CACHE_DURATION) {
-      return of(this.statsCache);
-    }
-
-    return this.http.get<{ data: AdminStats }>(`${this.API_URL}/admin/stats`).pipe(
-      map(({ data }) => {
-        this.statsCache = data;
-        this.lastStatsUpdate = Date.now();
-        return data;
-      }),
-      catchError((error) => {
-        console.error('Error al obtener estadísticas:', error);
-        return throwError(() => error);
-      })
-    );
+  getReport(kind: ReportKind): Observable<Blob> {
+    return this.http.get(`${this.url}/reports/${kind}?formato=pdf`, { responseType: 'blob' });
   }
 
-  // ==================== MÉTODOS DEL BAR ====================
-
-  getBarStats(): BarStats {
-    //   Verificar cache SIN log repetitivo
-    if (this.barStatsCache && Date.now() - this.lastStatsUpdate < this.CACHE_DURATION) {
-      return this.barStatsCache;
-    }
-
-    // Mientras responde el servidor (o si falla) no hay cifras que mostrar
-    this.updateBarStatsCacheAsync();
-    return this.barStatsCache || SIN_DATOS_BAR;
+  private get<T>(path: string): Observable<T> {
+    return this.http.get<ApiResponse<T>>(`${this.url}/admin/${path}`).pipe(map(({ data }) => data));
   }
 
-  private updateBarStatsCacheAsync(): void {
-    if (this.updatingBarStats) {
-      return;
-    }
-
-    this.updatingBarStats = true;
-
-    this.getBarStatsObservable().subscribe({
-      next: () => {
-        this.barStatsError = false;
-        this.updatingBarStats = false;
-      },
-      error: () => {
-        // Se guarda el estado vacío para no repetir la petición en cada refresco de la pantalla
-        this.barStatsCache = SIN_DATOS_BAR;
-        this.lastStatsUpdate = Date.now();
-        this.barStatsError = true;
-        this.updatingBarStats = false;
-      }
-    });
-  }
-
-  getBarStatsObservable(): Observable<BarStats> {
-    return this.http.get<{ data: BarStats }>(`${this.API_URL}/admin/bar-stats`).pipe(
-      map(({ data }) => {
-        this.barStatsCache = data;
-        this.lastStatsUpdate = Date.now();
-        return data;
-      }),
-      catchError((error) => {
-        console.error('Error al obtener estadísticas del bar:', error);
-        return throwError(() => error);
-      })
-    );
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  invalidateCache(): void {
-    this.statsCache = null;
-    this.barStatsCache = null;
-    this.lastStatsUpdate = 0;
-  }
-
-  // ==================== RESTO DE MÉTODOS ORIGINALES ====================
-
-  getAllPeliculas(): Observable<Movie[]> {
-    return this.movieService.getAll();
-  }
-
-  createPelicula(peliculaData: Omit<Movie, 'idx' | 'id'>): Observable<boolean> {
-    return this.movieService.create(peliculaData).pipe(
-      tap((success) => {
-        if (success) {
-          this.invalidateCache();
-        }
-      })
-    );
-  }
-
-  updatePelicula(peliculaId: number, peliculaData: Partial<Movie>): Observable<boolean> {
-    return this.movieService.update(peliculaId, peliculaData).pipe(
-      tap((success) => {
-        if (success) {
-          this.invalidateCache();
-        }
-      })
-    );
-  }
-
-  deletePelicula(peliculaId: number): Observable<boolean> {
-    return this.movieService.delete(peliculaId).pipe(
-      tap((success) => {
-        if (success) {
-          this.invalidateCache();
-        }
-      })
-    );
-  }
-
-  validatePeliculaData(pelicula: Partial<Movie>): { valid: boolean; errors: string[] } {
-    return this.movieService.validate(pelicula);
-  }
-
-  checkDatabaseConnection(): Observable<boolean> {
-    return this.verificarBackend();
-  }
-
-  getDataStatus(): Observable<any> {
-    return this.getAdminStats().pipe(
-      map((stats) => ({
-        totalPeliculas: stats.totalPeliculas,
-        totalUsuarios: stats.totalUsuarios,
-        totalVentas: stats.totalVentas,
-        source: 'Base de datos',
-        lastUpdate: new Date().toISOString()
-      }))
-    );
+  private isFresh<T>(entry: Cached<T> | undefined): entry is Cached<T> {
+    return !!entry && Date.now() - entry.at < CACHE_DURATION;
   }
 }

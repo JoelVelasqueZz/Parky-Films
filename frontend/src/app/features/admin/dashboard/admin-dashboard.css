@@ -6,9 +6,6 @@
   gap: var(--s-5);
   max-width: 1100px;
 }
-.resumen h2 {
-  margin: 0 0 var(--s-3);
-}
 .sec-cab {
   display: flex;
   justify-content: space-between;
@@ -41,92 +38,6 @@
   margin: 0;
   color: var(--niebla);
   font-size: 0.9rem;
-}
-
-.alertas {
-  background: var(--marquesina-suave);
-  border-radius: var(--r-panel);
-  padding: 1.5rem;
-}
-.alertas-cab {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: var(--s-2);
-}
-.alertas-cab h2 {
-  margin: 0;
-}
-.alertas-cab div {
-  display: flex;
-  gap: var(--s-2);
-}
-.cuenta {
-  color: var(--marquesina-texto);
-  margin-left: 0.3rem;
-}
-.alertas ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.alertas li {
-  display: flex;
-  gap: var(--s-3);
-  align-items: baseline;
-  padding: var(--s-2) 0;
-  border-top: 1px solid var(--linea);
-}
-.alertas li span {
-  flex: 1;
-}
-.alertas small {
-  color: var(--niebla);
-}
-
-/* Cifras: números grandes sin cajas de colores */
-.cifras {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  border-radius: var(--r-panel);
-  background: var(--lobby);
-  padding: 1.25rem 0;
-}
-.cifras-4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.cifras > div {
-  padding: 0.25rem 1.75rem;
-  border-left: 1px solid var(--linea);
-}
-.cifras > div:first-child {
-  border-left: 0;
-}
-.cifras dt {
-  font-weight: 500;
-  color: var(--niebla);
-  font-size: 0.9rem;
-}
-.cifras dd {
-  margin: 2px 0 0;
-  font-stretch: var(--ancho-dato);
-  font-weight: 650;
-  font-size: 2.3rem;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.cifras dd small {
-  display: block;
-  font-stretch: 100%;
-  font-weight: 400;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  color: var(--niebla);
-  letter-spacing: 0;
 }
 
 .dos {
@@ -228,21 +139,6 @@
   color: var(--niebla);
 }
 
-.reportes {
-  display: flex;
-  gap: var(--s-2);
-  flex-wrap: wrap;
-}
-.enlace {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  font: inherit;
-}
 .pie-resumen {
   margin: 0;
   color: var(--niebla);
@@ -252,15 +148,5 @@
 @media (max-width: 900px) {
   .dos {
     grid-template-columns: 1fr;
-  }
-  .cifras,
-  .cifras-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .cifras > div:nth-child(odd) {
-    border-left: 0;
-  }
-  .cifras > div {
-    padding: 0.75rem 1.25rem;
   }
 }

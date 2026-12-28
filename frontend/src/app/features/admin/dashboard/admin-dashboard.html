@@ -1,67 +1,22 @@
 <div class="resumen">
   <!-- Estado de los datos -->
-  @if (errorCargaDatos) {
+  @if (loadError()) {
     <div class="aviso aviso-error" role="alert">
-      <p><b>No se pudieron cargar los datos.</b> {{ mensajeEstado }}</p>
+      <p><b>No se pudieron cargar los datos.</b> {{ errorDetail() }}</p>
       <div>
-        <button class="btn btn-outline-secondary btn-sm" (click)="reintentarCarga()">Reintentar</button>
-        <button class="btn btn-outline-secondary btn-sm" (click)="verificarEstadoConexion()">Probar conexión</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="retry()">Reintentar</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="checkConnection()">Probar conexión</button>
       </div>
     </div>
   }
-  @if (!errorCargaDatos && !datosRealesDisponibles && !cargando) {
+  @if (!loadError() && !hasData() && !loading()) {
     <p class="nota-datos">Todavía no hay datos en el sistema.</p>
   }
-  @if (cargando) {
+  @if (loading()) {
     <p class="nota-datos" aria-busy="true">Cargando estadísticas…</p>
   }
 
-  <!-- Alertas del sistema (solo si existen) -->
-  @if (systemAlerts.length > 0) {
-    <section class="alertas" aria-label="Alertas del sistema">
-      <div class="alertas-cab">
-        <h2 class="h5">
-          Alertas pendientes <span class="cuenta">{{ systemMetrics.alertasPendientes }}</span>
-        </h2>
-        <div>
-          <button class="btn btn-outline-secondary btn-sm" (click)="verTodasLasAlertas()">Ver todas</button>
-          <button class="btn btn-outline-secondary btn-sm" (click)="markAllAlertsAsReviewed()">
-            Marcar como revisadas
-          </button>
-        </div>
-      </div>
-      <ul>
-        @for (alerta of systemAlerts.slice(0, 5); track alerta) {
-          <li>
-            <span
-              >{{ alerta.mensaje }} <small>({{ alerta.severidad }})</small></span
-            >
-            <small>{{ formatAlertDate(alerta.fechaCreacion) }}</small>
-            <button type="button" class="enlace" (click)="markSingleAlert(alerta.id)">Revisada</button>
-          </li>
-        }
-      </ul>
-    </section>
-  }
-
-  <!-- Hoy -->
-  <section aria-labelledby="t-hoy">
-    <h2 class="h5" id="t-hoy">Hoy</h2>
-    <dl class="cifras">
-      <div>
-        <dt>Órdenes</dt>
-        <dd>{{ systemMetrics.ordenesHoy }}</dd>
-      </div>
-      <div>
-        <dt>Ingresos</dt>
-        <dd>{{ systemMetrics.ingresosHoy | currency: 'USD' }}</dd>
-      </div>
-      <div>
-        <dt>Alertas pendientes</dt>
-        <dd>{{ systemMetrics.alertasPendientes }}</dd>
-      </div>
-    </dl>
-  </section>
+  <app-system-alerts />
 
   <!-- Totales -->
   <section aria-labelledby="t-totales">
@@ -69,21 +24,21 @@
     <dl class="cifras cifras-4">
       <div>
         <dt>Películas</dt>
-        <dd>{{ stats.totalPeliculas }}</dd>
+        <dd>{{ stats().totalPeliculas }}</dd>
       </div>
       <div>
         <dt>Usuarios</dt>
         <dd>
-          {{ stats.totalUsuarios }}<small>{{ stats.usuariosActivos }} activos</small>
+          {{ stats().totalUsuarios }}<small>{{ stats().usuariosActivos }} activos</small>
         </dd>
       </div>
       <div>
         <dt>Ventas</dt>
-        <dd>{{ stats.totalVentas }}</dd>
+        <dd>{{ stats().totalVentas }}</dd>
       </div>
       <div>
         <dt>Ingresos del mes</dt>
-        <dd>{{ stats.ingresosMes | currency: 'USD' }}</dd>
+        <dd>{{ stats().ingresosMes | currency: 'USD' }}</dd>
       </div>
     </dl>
   </section>
@@ -92,32 +47,34 @@
   <section aria-labelledby="t-bar">
     <div class="sec-cab">
       <h2 class="h5" id="t-bar">Bar</h2>
-      <button class="btn btn-outline-secondary btn-sm" (click)="irAGestionBar()">Gestionar bar</button>
+      <button class="btn btn-outline-secondary btn-sm" routerLink="/admin/bar">Gestionar bar</button>
     </div>
-    @if (adminService.barStatsError) {
+    @if (barError()) {
       <p class="aviso aviso-error" role="alert">No se pudieron cargar los datos del bar.</p>
     }
-    @if (!adminService.barStatsError) {
+    @if (!barError()) {
       <dl class="cifras cifras-4">
         <div>
           <dt>Productos</dt>
           <dd>
-            {{ getBarStats().totalProductos }}<small>{{ getBarStats().productosDisponibles }} disponibles</small>
+            {{ barStats().totalProductos }}<small>{{ barStats().productosDisponibles }} disponibles</small>
           </dd>
         </div>
         <div>
           <dt>Combos</dt>
-          <dd>{{ getBarStats().combosEspeciales }}</dd>
+          <dd>{{ barStats().totalCombos }}</dd>
         </div>
         <div>
           <dt>Precio promedio</dt>
-          <dd>{{ getBarStats().precioPromedio | currency: 'USD' }}</dd>
+          <dd>{{ barStats().precioPromedio | currency: 'USD' }}</dd>
         </div>
         <div>
           <dt>Ventas en 30 días</dt>
           <dd>
-            {{ getBarStats().ventasSimuladas
-            }}<small>{{ getBarStats().ingresoSimulado | currency: 'USD' : 'symbol' : '1.0-0' }}</small>
+            {{ barStats().tendenciasBar?.ventasUltimos30Dias ?? 0
+            }}<small>{{
+              barStats().tendenciasBar?.ingresoUltimos30Dias ?? 0 | currency: 'USD' : 'symbol' : '1.0-0'
+            }}</small>
           </dd>
         </div>
       </dl>
@@ -128,10 +85,10 @@
     <!-- Más vendidos del bar -->
     <section class="panel" aria-labelledby="t-top-bar">
       <h2 class="h5" id="t-top-bar">Lo más vendido del bar</h2>
-      @if (!getBarStats().datosReales || getTopBarProducts()[0]?.datosReales === false) {
+      @if (topProducts().length === 0) {
         <p class="vacio">Aún no hay ventas del bar registradas.</p>
       }
-      @if (getBarStats().datosReales && getTopBarProducts()[0]?.datosReales !== false) {
+      @if (topProducts().length > 0) {
         <table class="tabla">
           <thead>
             <tr>
@@ -141,13 +98,13 @@
             </tr>
           </thead>
           <tbody>
-            @for (producto of getTopBarProducts(); track producto.ranking) {
+            @for (producto of topProducts(); track $index) {
               <tr>
                 <td>
                   {{ producto.nombre }}<small>{{ producto.categoria }}</small>
                 </td>
-                <td class="num">{{ producto.ventas }}</td>
-                <td class="num">{{ producto.ingresos | currency: 'USD' }}</td>
+                <td class="num">{{ producto.ventasSimuladas }}</td>
+                <td class="num">{{ producto.ingresoSimulado | currency: 'USD' }}</td>
               </tr>
             }
           </tbody>
@@ -158,12 +115,12 @@
     <!-- Géneros -->
     <section class="panel" aria-labelledby="t-gen">
       <h2 class="h5" id="t-gen">Películas por género</h2>
-      @if (stats.generosMasPopulares.length === 0) {
+      @if (stats().generosMasPopulares.length === 0) {
         <p class="vacio">No hay películas registradas.</p>
       }
-      @if (stats.generosMasPopulares.length > 0) {
+      @if (stats().generosMasPopulares.length > 0) {
         <ul class="barras">
-          @for (genero of stats.generosMasPopulares; track genero) {
+          @for (genero of stats().generosMasPopulares; track genero) {
             <li>
               <span>{{ genero.genero }}</span>
               <span class="barra"><i [style.width.%]="genero.porcentaje"></i></span>
@@ -179,10 +136,10 @@
     <!-- Populares -->
     <section class="panel" aria-labelledby="t-pop">
       <h2 class="h5" id="t-pop">Películas más vistas</h2>
-      @if (stats.peliculasPopulares.length === 0) {
+      @if (stats().peliculasPopulares.length === 0) {
         <p class="vacio">Sin datos de visualizaciones todavía.</p>
       }
-      @if (stats.peliculasPopulares.length > 0) {
+      @if (stats().peliculasPopulares.length > 0) {
         <table class="tabla">
           <thead>
             <tr>
@@ -192,7 +149,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (pelicula of stats.peliculasPopulares; track pelicula) {
+            @for (pelicula of stats().peliculasPopulares; track pelicula) {
               <tr>
                 <td>
                   {{ pelicula.titulo }}<small>{{ pelicula.genero }}</small>
@@ -210,22 +167,20 @@
     <section class="panel" aria-labelledby="t-act">
       <div class="sec-cab">
         <h2 class="h5" id="t-act">Actividad reciente</h2>
-        <button class="btn btn-outline-secondary btn-sm" (click)="refreshActivity()" [disabled]="refreshingActivity">
-          {{ refreshingActivity ? 'Actualizando…' : 'Actualizar' }}
+        <button class="btn btn-outline-secondary btn-sm" (click)="refreshActivity()" [disabled]="refreshingActivity()">
+          {{ refreshingActivity() ? 'Actualizando…' : 'Actualizar' }}
         </button>
       </div>
-      @if (
-        getActividadRecienteCombinada().length === 0 || getActividadRecienteCombinada()[0]?.tipo === 'sin_actividad'
-      ) {
+      @if (activity().length === 0) {
         <p class="vacio">No hay actividad reciente.</p>
       }
-      @if (getActividadRecienteCombinada().length > 0 && getActividadRecienteCombinada()[0]?.tipo !== 'sin_actividad') {
+      @if (activity().length > 0) {
         <ul class="actividad">
-          @for (actividad of getActividadRecienteCombinada(); track $index) {
+          @for (actividad of activity(); track $index) {
             <li>
               <span>{{ actividad.descripcion }}</span>
               <small
-                >{{ formatActivityDate(actividad.fecha)
+                >{{ timeAgo(actividad.fecha)
                 }}{{ actividad.monto ? ', ' + (actividad.monto | currency: 'USD') : '' }}</small
               >
             </li>
@@ -238,10 +193,10 @@
   <!-- Ventas recientes -->
   <section class="panel" aria-labelledby="t-ventas">
     <h2 class="h5" id="t-ventas">Ventas recientes</h2>
-    @if (stats.ventasRecientes.length === 0) {
+    @if (stats().ventasRecientes.length === 0) {
       <p class="vacio">Todavía no hay ventas.</p>
     }
-    @if (stats.ventasRecientes.length > 0) {
+    @if (stats().ventasRecientes.length > 0) {
       <div class="tabla-scroll">
         <table class="tabla">
           <thead>
@@ -255,14 +210,14 @@
             </tr>
           </thead>
           <tbody>
-            @for (venta of stats.ventasRecientes; track venta) {
+            @for (venta of stats().ventasRecientes; track venta) {
               <tr>
                 <td>{{ venta.usuario }}</td>
                 <td>{{ venta.pelicula | slice: 0 : 35 }}{{ venta.pelicula.length > 35 ? '…' : '' }}</td>
                 <td class="num">{{ venta.entradas }}</td>
                 <td class="num">{{ venta.total | currency: 'USD' }}</td>
                 <td>{{ venta.estado }}</td>
-                <td>{{ formatActivityDate(venta.fecha) }}</td>
+                <td>{{ timeAgo(venta.fecha) }}</td>
               </tr>
             }
           </tbody>
@@ -271,32 +226,11 @@
     }
   </section>
 
-  <!-- Reportes -->
-  <section aria-labelledby="t-rep">
-    <h2 class="h5" id="t-rep">Reportes</h2>
-    <div class="reportes">
-      <button class="btn btn-outline-secondary" (click)="generateSalesReport()" [disabled]="generatingReport">
-        Ventas
-      </button>
-      <button class="btn btn-outline-secondary" (click)="generateBarReport()" [disabled]="generatingReport">Bar</button>
-      <button class="btn btn-outline-secondary" (click)="generateUsersReport()" [disabled]="generatingReport">
-        Usuarios
-      </button>
-      <button class="btn btn-outline-secondary" (click)="generateMoviesReport()" [disabled]="generatingReport">
-        Películas
-      </button>
-      <button class="btn btn-outline-secondary" (click)="generateCombinedReport()" [disabled]="generatingReport">
-        Ventas y bar
-      </button>
-      <button class="btn btn-primary" (click)="generateCompleteReport()" [disabled]="generatingReport">
-        {{ generatingReport ? 'Generando…' : 'Reporte ejecutivo' }}
-      </button>
-    </div>
-  </section>
+  <app-report-downloads />
 
   <p class="pie-resumen">
-    Última actualización: {{ getLastUpdateTime() }} ·
-    <button type="button" class="enlace" (click)="refreshAllStats()">Actualizar todo</button> ·
-    <button type="button" class="enlace" (click)="verificarEstadoDatos()">Verificar estado de los datos</button>
+    Última actualización: {{ updatedAt() }} ·
+    <button type="button" class="enlace" (click)="refreshAll()">Actualizar todo</button> ·
+    <button type="button" class="enlace" (click)="showDataStatus()">Verificar estado de los datos</button>
   </p>
 </div>

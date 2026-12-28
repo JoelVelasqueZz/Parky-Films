@@ -19,3 +19,17 @@ export const formatDateTime = (value: string): string =>
     hour: '2-digit',
     minute: '2-digit'
   });
+
+/** «Hace 5 minutos», «Hace 2 días»; a partir de una semana, la fecha */
+export function timeAgo(value: string): string {
+  const date = new Date(value);
+  const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  if (minutes < 1) return 'Hace un momento';
+  if (minutes < 60) return `Hace ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
+  if (hours < 24) return `Hace ${hours} ${hours === 1 ? 'hora' : 'horas'}`;
+  if (days < 7) return `Hace ${days} ${days === 1 ? 'día' : 'días'}`;
+  return date.toLocaleDateString('es-ES');
+}

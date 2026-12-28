@@ -1,0 +1,44 @@
+<!-- Alertas del sistema (solo si existen) -->
+@if (alerts().length > 0) {
+  <section class="alertas" aria-label="Alertas del sistema">
+    <div class="alertas-cab">
+      <h2 class="h5">
+        Alertas pendientes <span class="cuenta">{{ metrics().alertasPendientes }}</span>
+      </h2>
+      <div>
+        <button class="btn btn-outline-secondary btn-sm" (click)="showAll()">Ver todas</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="markAll()">Marcar como revisadas</button>
+      </div>
+    </div>
+    <ul>
+      @for (alerta of alerts().slice(0, 5); track alerta.id) {
+        <li>
+          <span
+            >{{ alerta.mensaje }} <small>({{ alerta.severidad }})</small></span
+          >
+          <small>{{ timeAgo(alerta.fechaCreacion) }}</small>
+          <button type="button" class="enlace" (click)="markOne(alerta.id)">Revisada</button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<!-- Hoy -->
+<section aria-labelledby="t-hoy">
+  <h2 class="h5" id="t-hoy">Hoy</h2>
+  <dl class="cifras">
+    <div>
+      <dt>Órdenes</dt>
+      <dd>{{ metrics().ordenesHoy }}</dd>
+    </div>
+    <div>
+      <dt>Ingresos</dt>
+      <dd>{{ metrics().ingresosHoy | currency: 'USD' }}</dd>
+    </div>
+    <div>
+      <dt>Alertas pendientes</dt>
+      <dd>{{ metrics().alertasPendientes }}</dd>
+    </div>
+  </dl>
+</section>

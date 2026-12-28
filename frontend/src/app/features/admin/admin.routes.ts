@@ -6,18 +6,51 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', loadComponent: () => import('./dashboard/admin-dashboard').then((m) => m.AdminDashboard) },
-      { path: 'movies', loadComponent: () => import('./movies/admin-movies').then((m) => m.AdminMovies) },
+      {
+        path: 'dashboard',
+        data: { section: 'Resumen' },
+        loadComponent: () => import('./dashboard/admin-dashboard').then((m) => m.AdminDashboard)
+      },
+      {
+        path: 'movies',
+        data: { section: 'Gestión de Películas' },
+        loadComponent: () => import('./movies/admin-movies').then((m) => m.AdminMovies)
+      },
       {
         path: 'coming-soon',
+        data: { section: 'Gestión de Próximos Estrenos' },
         loadComponent: () => import('./coming-soon/admin-coming-soon').then((m) => m.AdminComingSoon)
       },
-      { path: 'functions', loadComponent: () => import('./showtimes/admin-showtimes').then((m) => m.AdminShowtimes) },
-      { path: 'users', loadComponent: () => import('./users/admin-users').then((m) => m.AdminUsers) },
-      { path: 'bar', loadComponent: () => import('./bar/admin-bar').then((m) => m.AdminBar) },
-      { path: 'rewards', loadComponent: () => import('./rewards/admin-rewards').then((m) => m.AdminRewards) },
-      { path: 'config', loadComponent: () => import('./config/admin-config').then((m) => m.AdminConfig) },
-      { path: 'logs', loadComponent: () => import('./logs/admin-logs').then((m) => m.AdminLogs) }
+      {
+        path: 'functions',
+        data: { section: 'Gestión de Funciones' },
+        loadComponent: () => import('./showtimes/admin-showtimes').then((m) => m.AdminShowtimes)
+      },
+      {
+        path: 'users',
+        data: { section: 'Gestión de Usuarios' },
+        loadComponent: () => import('./users/admin-users').then((m) => m.AdminUsers)
+      },
+      {
+        path: 'bar',
+        data: { section: 'Gestión del Bar' },
+        loadComponent: () => import('./bar/admin-bar').then((m) => m.AdminBar)
+      },
+      {
+        path: 'rewards',
+        data: { section: 'Gestión de Recompensas' },
+        loadComponent: () => import('./rewards/admin-rewards').then((m) => m.AdminRewards)
+      },
+      {
+        path: 'config',
+        data: { section: 'Configuración' },
+        loadComponent: () => import('./config/admin-config').then((m) => m.AdminConfig)
+      },
+      {
+        path: 'logs',
+        data: { section: 'Logs del Sistema' },
+        loadComponent: () => import('./logs/admin-logs').then((m) => m.AdminLogs)
+      }
     ]
   }
 ];
