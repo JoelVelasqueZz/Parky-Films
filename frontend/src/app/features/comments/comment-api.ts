@@ -69,15 +69,6 @@ export interface ReactionResult {
   stats: { totalLikes: number; totalDislikes: number };
 }
 
-export const formatCommentDate = (date: string): string =>
-  new Date(date).toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-
 @Injectable({ providedIn: 'root' })
 export class CommentApi {
   private http = inject(HttpClient);

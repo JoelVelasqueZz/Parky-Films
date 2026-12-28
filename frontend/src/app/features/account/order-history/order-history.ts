@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { dateOnly } from '../../../shared/dates';
+import { dateOnly, formatDateTime } from '../../../shared/dates';
 import { closeModal, openModal } from '../../../shared/modal';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Order, OrderApi, OrderDetails, OrderStats } from '../../booking/order-api';
@@ -39,15 +39,6 @@ function rangeStart(range: Exclude<DateRange, 'all'>): Date {
 }
 
 const itemCount = (order: Order) => (order.totalEntradas || 0) + (order.totalProductosBar || 0);
-
-const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
 
 const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD' });
 
@@ -94,7 +85,7 @@ export class OrderHistory implements OnInit {
   protected readonly statusText = STATUS_TEXT;
   protected readonly statusClass = STATUS_CLASS;
   protected readonly itemCount = itemCount;
-  protected readonly formatDate = formatDate;
+  protected readonly formatDate = formatDateTime;
 
   ngOnInit(): void {
     this.load();
@@ -172,7 +163,7 @@ export class OrderHistory implements OnInit {
 
     const headers = ['Fecha', 'ID Orden', 'Estado', 'Método de Pago', 'Items', 'Subtotal', 'Total'];
     const rows = orders.map((order) => [
-      formatDate(order.fechaCreacion),
+      formatDateTime(order.fechaCreacion),
       order.id.substring(0, 8),
       STATUS_TEXT[order.estado],
       order.metodoPago,

@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../../core/auth/auth-session';
+import { formatDateTime } from '../../../../shared/dates';
 import { Toaster } from '../../../../shared/toast/toaster';
-import { Comment, CommentApi, Reaction, formatCommentDate } from '../../../comments/comment-api';
+import { Comment, CommentApi, Reaction } from '../../../comments/comment-api';
 
 const PAGE_SIZE = 5;
 
@@ -47,7 +48,7 @@ export class MyComments {
   protected readonly pages = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
 
   protected readonly statusText = STATUS_TEXT;
-  protected readonly formatDate = formatCommentDate;
+  protected readonly formatDate = formatDateTime;
 
   protected refresh(): void {
     this.page.set(1);

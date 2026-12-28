@@ -102,15 +102,8 @@ export class PointsApi {
     );
   }
 
-  /**
-   * Cargar puntos del usuario al inicializar
-   */
   private loadUserPoints(): void {
-    this.getUserPoints().subscribe({
-      error: (error) => {
-        console.error('Error cargando puntos:', error);
-      }
-    });
+    this.getUserPoints().subscribe();
   }
 }
 
@@ -122,14 +115,6 @@ export interface UserPointsResponse {
   totalUsados: number;
 }
 
-export interface PointsStats {
-  puntosActuales: number;
-  totalGanados: number;
-  totalUsados: number;
-  valorEnDolares: number;
-  ultimaActividad: string | null;
-}
-
 export interface PointsTransaction {
   id: number;
   tipo: 'ganancia' | 'uso';
@@ -137,6 +122,6 @@ export interface PointsTransaction {
   concepto: string;
   puntosAnteriores: number;
   puntosNuevos: number;
-  metadata?: any;
+  metadata?: unknown;
   fecha: string;
 }

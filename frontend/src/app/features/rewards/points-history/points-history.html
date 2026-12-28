@@ -5,55 +5,45 @@
       <p class="subtitulo-c">Los puntos que ganaste y los que usaste.</p>
     </div>
     <div class="saldo">
-      <b>{{ currentUserPoints }}</b><span>puntos disponibles</span>
+      <b>{{ points() }}</b><span>puntos disponibles</span>
     </div>
   </div>
 
   <div class="cifras-c">
     <div class="cifra-c">
-      <b>{{ currentUserPoints }}</b><span>Disponibles</span>
+      <b>{{ points() }}</b><span>Disponibles</span>
     </div>
     <div class="cifra-c">
-      <b>{{ getTotalEarned() }}</b><span>Ganados</span>
+      <b>{{ earned() }}</b><span>Ganados</span>
     </div>
     <div class="cifra-c">
-      <b>{{ getTotalUsed() }}</b><span>Usados</span>
+      <b>{{ used() }}</b><span>Usados</span>
     </div>
   </div>
 
   <!-- MOVIMIENTOS -->
-  <div>
-    @if (!loading) {
-      <div class="barra-c">
-        <div class="chips" role="group" aria-label="Filtrar por tipo">
-          <span class="chips-etiqueta">Tipo</span>
-          <button type="button" class="chip" [class.on]="filterType === 'all'" (click)="setFilterType('all')">
-            Todos
+  @if (loading()) {
+    <div class="vacio-c">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+    </div>
+  } @else {
+    <div class="barra-c">
+      <div class="chips" role="group" aria-label="Filtrar por tipo">
+        <span class="chips-etiqueta">Tipo</span>
+        @for (option of filters; track option.value) {
+          <button type="button" class="chip" [class.on]="filter() === option.value" (click)="filter.set(option.value)">
+            {{ option.label }}
           </button>
-          <button type="button" class="chip" [class.on]="filterType === 'ganancia'" (click)="setFilterType('ganancia')">
-            Ganados
-          </button>
-          <button type="button" class="chip" [class.on]="filterType === 'uso'" (click)="setFilterType('uso')">
-            Usados
-          </button>
-          <span class="chips-etiqueta ms-auto"
-            >{{ getFilteredTransactions().length }} movimiento{{
-              getFilteredTransactions().length === 1 ? '' : 's'
-            }}</span
-          >
-        </div>
+        }
+        <span class="chips-etiqueta ms-auto"
+          >{{ filtered().length }} movimiento{{ filtered().length === 1 ? '' : 's' }}</span
+        >
       </div>
-    }
+    </div>
 
-    @if (loading) {
-      <div class="vacio-c">
-        <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
-      </div>
-    }
-
-    @if (!loading && getFilteredTransactions().length > 0) {
+    @if (filtered().length > 0) {
       <div class="lista-c">
-        @for (transaction of getFilteredTransactions(); track trackByTransactionId($index, transaction)) {
+        @for (transaction of filtered(); track transaction.id) {
           <div class="fila-c">
             <div class="fila-c-cuerpo">
               <h2 class="fila-c-titulo">{{ transaction.concepto }}</h2>
@@ -75,26 +65,24 @@
       </div>
     }
 
-    @if (!loading && hasMoreTransactions) {
+    @if (hasMore()) {
       <div class="text-center mt-4">
-        <button class="btn btn-outline-secondary" (click)="loadMoreTransactions()" [disabled]="loading">
-          Cargar más
-        </button>
+        <button class="btn btn-outline-secondary" (click)="loadMore()">Cargar más</button>
       </div>
     }
 
-    @if (!loading && getFilteredTransactions().length === 0) {
+    @if (filtered().length === 0) {
       <div class="vacio-c">
         <h2>Todavía no hay movimientos</h2>
         <p>Cuando compres o canjees una recompensa, lo verás aquí.</p>
-        <button class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
+        <a class="btn btn-primary" routerLink="/rewards">Ver recompensas</a>
       </div>
     }
-  </div>
+  }
 
   <div class="acciones-c">
-    <button class="btn btn-outline-secondary btn-sm" (click)="goToRewards()">Ver recompensas</button>
-    <button class="btn btn-outline-secondary btn-sm" (click)="goToProfile()">Mi perfil</button>
-    <button class="btn btn-outline-secondary btn-sm" (click)="refreshData()">Actualizar</button>
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/rewards">Ver recompensas</a>
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/profile">Mi perfil</a>
+    <button class="btn btn-outline-secondary btn-sm" (click)="refresh()">Actualizar</button>
   </div>
 </section>

@@ -2,7 +2,6 @@ import {
   AfterViewInit,
   Directive,
   ElementRef,
-  HostListener,
   OnChanges,
   OnDestroy,
   SimpleChanges,
@@ -16,7 +15,7 @@ const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').match
  * Añade la clase `visto` la primera vez que el elemento entra en pantalla; el CSS decide qué se mueve.
  * Con `appAlVer="repetir"` la animación vuelve a empezar al pasar el ratón por encima.
  */
-@Directive({ selector: '[appAlVer]' })
+@Directive({ selector: '[appAlVer]', host: { '(mouseenter)': 'otraVez()' } })
 export class RevealOnView implements AfterViewInit, OnDestroy {
   private el = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -35,7 +34,6 @@ export class RevealOnView implements AfterViewInit, OnDestroy {
     this.observador.observe(this.el.nativeElement);
   }
 
-  @HostListener('mouseenter')
   otraVez(): void {
     const el = this.el.nativeElement;
     if (this.modo() !== 'repetir' || !el.classList.contains('visto')) return;
@@ -78,11 +76,10 @@ export class Hop implements OnChanges {
 }
 
 /** Al agregar un producto, su foto salta hasta el carrito. */
-@Directive({ selector: '[appAlCarrito]' })
+@Directive({ selector: '[appAlCarrito]', host: { '(click)': 'volar()' } })
 export class FlyToCart {
   private el = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  @HostListener('click')
   volar(): void {
     const foto = this.el.nativeElement
       .closest('.producto, .detalle')

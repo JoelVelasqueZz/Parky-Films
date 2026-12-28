@@ -1,147 +1,79 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { PointsApi, PointsTransaction } from '../points-api';
-import { AuthSession } from '../../../core/auth/auth-session';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { formatDateTime } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
+import { PointsApi, PointsTransaction } from '../points-api';
+
+const PAGE_SIZE = 20;
+
+type Filter = 'all' | PointsTransaction['tipo'];
 
 @Component({
   selector: 'app-points-history',
   templateUrl: './points-history.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./points-history.css']
+  styleUrl: './points-history.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink]
 })
 export class PointsHistory implements OnInit {
-  private pointsService = inject(PointsApi);
-  private authService = inject(AuthSession);
-  private toastService = inject(Toaster);
-  private router = inject(Router);
+  private pointsApi = inject(PointsApi);
+  private toaster = inject(Toaster);
 
-  transactions: PointsTransaction[] = [];
-  currentUserPoints = 0;
+  protected readonly points = signal(0);
+  protected readonly loading = signal(true);
+  protected readonly hasMore = signal(false);
+  private readonly page = signal(1);
+  private readonly transactions = signal<PointsTransaction[]>([]);
 
-  // Estados
-  loading = true;
+  protected readonly filters: { value: Filter; label: string }[] = [
+    { value: 'all', label: 'Todos' },
+    { value: 'ganancia', label: 'Ganados' },
+    { value: 'uso', label: 'Usados' }
+  ];
+  protected readonly filter = signal<Filter>('all');
+  protected readonly filtered = computed(() => {
+    const filter = this.filter();
+    return filter === 'all' ? this.transactions() : this.transactions().filter((t) => t.tipo === filter);
+  });
+  protected readonly earned = computed(() => this.total('ganancia'));
+  protected readonly used = computed(() => this.total('uso'));
 
-  // Paginación
-  currentPage = 1;
-  itemsPerPage = 20;
-  hasMoreTransactions = false;
-
-  // Filtros
-  filterType = 'all';
+  protected readonly formatDate = formatDateTime;
 
   ngOnInit(): void {
-    if (!this.authService.isLoggedIn()) {
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    this.loadData();
+    this.loadPoints();
+    this.load();
   }
 
-  // ==================== CARGAR DATOS ====================
-
-  loadData(): void {
-    this.loadUserPoints();
-    this.loadTransactions();
+  protected loadMore(): void {
+    this.load(this.page() + 1);
   }
 
-  loadUserPoints(): void {
-    this.pointsService.getUserPoints().subscribe({
-      next: (response) => {
-        this.currentUserPoints = response.puntosActuales;
-      },
-      error: (error) => {
-        console.error('Error cargando puntos:', error);
-        this.currentUserPoints = 0;
-      }
+  protected refresh(): void {
+    this.loadPoints();
+    this.load();
+    this.toaster.showInfo('Datos actualizados');
+  }
+
+  /** Lo que suman los movimientos cargados de un tipo */
+  private total(kind: PointsTransaction['tipo']): number {
+    return this.transactions()
+      .filter((t) => t.tipo === kind)
+      .reduce((sum, t) => sum + t.puntos, 0);
+  }
+
+  private loadPoints(): void {
+    this.pointsApi.getUserPoints().subscribe(({ puntosActuales }) => this.points.set(puntosActuales));
+  }
+
+  private load(page = 1): void {
+    this.loading.set(true);
+    this.pointsApi.getPointsHistory(page, PAGE_SIZE).subscribe((transactions) => {
+      this.transactions.update((shown) => (page === 1 ? transactions : [...shown, ...transactions]));
+      this.hasMore.set(transactions.length === PAGE_SIZE);
+      this.page.set(page);
+      this.loading.set(false);
     });
-  }
-
-  loadTransactions(page = 1): void {
-    this.loading = true;
-
-    this.pointsService.getPointsHistory(page, this.itemsPerPage).subscribe({
-      next: (transactions) => {
-        if (page === 1) {
-          this.transactions = transactions;
-        } else {
-          this.transactions = [...this.transactions, ...transactions];
-        }
-
-        this.hasMoreTransactions = transactions.length === this.itemsPerPage;
-        this.currentPage = page;
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error cargando historial:', error);
-        this.loading = false;
-        this.toastService.showError('Error al cargar el historial de puntos');
-      }
-    });
-  }
-
-  loadMoreTransactions(): void {
-    if (this.hasMoreTransactions && !this.loading) {
-      this.loadTransactions(this.currentPage + 1);
-    }
-  }
-
-  // ==================== MÉTODOS DE FILTRADO ====================
-
-  getFilteredTransactions(): PointsTransaction[] {
-    if (this.filterType === 'all') {
-      return this.transactions;
-    }
-    return this.transactions.filter((t) => t.tipo === this.filterType);
-  }
-
-  setFilterType(type: string): void {
-    this.filterType = type;
-  }
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  // ==================== ESTADÍSTICAS ====================
-
-  getTotalEarned(): number {
-    return this.transactions.filter((t) => t.tipo === 'ganancia').reduce((sum, t) => sum + t.puntos, 0);
-  }
-
-  getTotalUsed(): number {
-    return this.transactions.filter((t) => t.tipo === 'uso').reduce((sum, t) => sum + t.puntos, 0);
-  }
-
-  // ==================== TRACKBY FUNCTIONS ====================
-
-  trackByTransactionId(index: number, transaction: PointsTransaction): number {
-    return transaction.id;
-  }
-
-  // ==================== NAVEGACIÓN ====================
-
-  goToRewards(): void {
-    this.router.navigate(['/rewards']);
-  }
-
-  goToProfile(): void {
-    this.router.navigate(['/profile']);
-  }
-
-  refreshData(): void {
-    this.currentPage = 1;
-    this.loadData();
-    this.toastService.showInfo('Datos actualizados');
   }
 }

@@ -12,8 +12,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../core/auth/auth-session';
+import { formatDateTime } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
-import { Comment, CommentApi, CommentReply, Reaction, formatCommentDate } from '../comment-api';
+import { Comment, CommentApi, CommentReply, Reaction } from '../comment-api';
 
 const MIN_REPLY_LENGTH = 3;
 
@@ -58,7 +59,7 @@ export class CommentItem {
   protected readonly editRating = signal<number | undefined>(undefined);
   protected readonly saving = signal(false);
 
-  protected readonly formatDate = formatCommentDate;
+  protected readonly formatDate = formatDateTime;
 
   protected isActive(reaction: Reaction): boolean {
     return this.data().userReaction === reaction && !this.reacting();

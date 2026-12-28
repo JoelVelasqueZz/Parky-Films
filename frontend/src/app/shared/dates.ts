@@ -9,3 +9,13 @@ export function daysUntil(fecha: string): number {
   hoy.setHours(0, 0, 0, 0);
   return Math.round((dateOnly(fecha).getTime() - hoy.getTime()) / 86400000);
 }
+
+/** Fecha corta con hora, para listas de compras, comentarios y movimientos */
+export const formatDateTime = (value: string): string =>
+  new Date(value).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
