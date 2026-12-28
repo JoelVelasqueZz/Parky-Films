@@ -95,6 +95,7 @@ npx --prefix frontend playwright install chromium   # solo la primera vez: naveg
 npm run test:ci             # pruebas de Angular
 npm --prefix backend test   # pruebas del backend
 npm run test:api            # pruebas de la API (necesita Docker; usa una base temporal)
+npm run lint                # ESLint y formato del frontend (`npm run format` lo corrige)
 npm run build               # compilación optimizada
 ```
 
@@ -115,7 +116,7 @@ El proyecto envía correos en dos lugares y **ninguno viene configurado en el re
 - Sin configurar: la compra funciona y simplemente no se envía el correo.
 - Para activarlo necesitas tu propia cuenta gratuita de EmailJS:
   1. Crea una cuenta en [emailjs.com](https://www.emailjs.com) y conecta un servicio de correo (por ejemplo Gmail).
-  2. Crea una plantilla. Los parámetros que usa están en `frontend/src/app/services/email.service.ts` (`to_email`, `to_name`, `order_id`, `total_amount`, `movies_details`, etc.).
+  2. Crea una plantilla. Los parámetros que usa están en `frontend/src/app/features/booking/ticket-email.ts` (`to_email`, `to_name`, `order_id`, `total_amount`, `movies_details`, etc.).
   3. Copia tu *Public Key*, el *Service ID* y el *Template ID*.
   4. Pégalos en `emailjs` dentro de `frontend/src/environments/environment.ts`. No subas ese archivo con tus claves a un repositorio público.
 
@@ -131,18 +132,34 @@ El proyecto envía correos en dos lugares y **ninguno viene configurado en el re
 ## Estructura
 
 ```
-frontend/                  Aplicación Angular
-  src/app/components/      Pantallas (cliente y admin)
-  src/app/services/        Acceso a la API y lógica compartida
-  src/styles.css           Sistema de diseño (colores, tipografía, piezas compartidas)
+frontend/                    Aplicación Angular (componentes independientes, signals, sin zone.js)
+  src/app/core/              Sesión, interceptor, guards, errores de la API y barra y pie
+  src/app/shared/            Avisos, directivas, fechas y exportación a PDF
+  src/app/features/          Una carpeta por función: home, movies, booking, bar, rewards,
+                             account, auth, comments y admin
+  src/styles.css             Sistema de diseño (colores, tipografía, piezas compartidas)
 backend/
-  server.js                Arranque de Express
-  src/                     Rutas, controladores, modelos y configuración
-  db/                      Esquema, migraciones, datos de prueba y scripts (ver su README)
-  public/assets/           Imágenes del catálogo, servidas por la API en /assets
-compose.yaml               Base de datos de desarrollo (Docker)
-package.json               Comandos para las dos partes, desde la raíz
+  server.js                  Arranque de Express
+  src/modules/<nombre>/      Rutas, controlador, reglas, consultas y validación de cada módulo
+  src/shared/                Configuración, base de datos, errores y middleware
+  db/                        Esquema, migraciones, datos de prueba y scripts (ver su README)
+  public/assets/             Imágenes del catálogo, servidas por la API en /assets
+compose.yaml                 Base de datos de desarrollo (Docker)
+package.json                 Comandos para las dos partes, desde la raíz
 ```
+
+Cada carpeta de `features/` guarda junto a sus pantallas los servicios y los tipos que usan. La pantalla principal de cada ruta se carga aparte, y el panel de administración solo se descarga al entrar en él.
+
+## La API
+
+Todas las rutas cuelgan de `/api` y responden con la misma forma:
+
+| Caso | Respuesta |
+|---|---|
+| Correcto | `{ "data": ... }`, y `"pagination"` en las listas paginadas |
+| Fallo | `{ "code": "...", "error": "..." }`, y `"fields"` si falla la validación |
+
+Los campos van en camelCase, los precios y conteos como números, y las fechas como `2027-01-07` (la hora, `18:30`; los instantes, en ISO con zona).
 
 ## Seguridad
 
