@@ -47,9 +47,10 @@
           <div class="card-body">
             <div class="row g-3">
               <div class="col-lg-4 col-md-6">
-                <label class="form-label small fw-semibold">Buscar productos</label>
+                <label for="bar-filter-search" class="form-label small fw-semibold">Buscar productos</label>
                 <div class="input-group">
                   <input
+                    id="bar-filter-search"
                     type="text"
                     class="form-control"
                     placeholder="Nombre, descripción..."
@@ -61,8 +62,8 @@
                 </div>
               </div>
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Categoría</label>
-                <select class="form-select" [(ngModel)]="categoryFilter">
+                <label for="bar-filter-category" class="form-label small fw-semibold">Categoría</label>
+                <select id="bar-filter-category" class="form-select" [(ngModel)]="categoryFilter">
                   <option value="">Todas las categorías</option>
                   @for (categoria of categories; track categoria) {
                     <option [value]="categoria">
@@ -72,16 +73,21 @@
                 </select>
               </div>
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Estado</label>
-                <select class="form-select" [(ngModel)]="availabilityFilter">
+                <label for="bar-filter-availability" class="form-label small fw-semibold">Estado</label>
+                <select id="bar-filter-availability" class="form-select" [(ngModel)]="availabilityFilter">
                   <option value="">Todos los estados</option>
                   <option value="true">Disponibles</option>
                   <option value="false">No disponibles</option>
                 </select>
               </div>
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Mostrar</label>
-                <select class="form-select" [ngModel]="pager.perPage()" (ngModelChange)="pager.perPage.set(+$event)">
+                <label for="bar-filter-perPage" class="form-label small fw-semibold">Mostrar</label>
+                <select
+                  id="bar-filter-perPage"
+                  class="form-select"
+                  [ngModel]="pager.perPage()"
+                  (ngModelChange)="pager.perPage.set(+$event)"
+                >
                   <option value="5">5 por página</option>
                   <option value="10">10 por página</option>
                   <option value="20">20 por página</option>
@@ -89,7 +95,7 @@
                 </select>
               </div>
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">&nbsp;</label>
+                <span class="d-block form-label small fw-semibold">&nbsp;</span>
                 <div class="d-grid">
                   <button class="btn btn-outline-danger btn-sm" (click)="clearFilters()">
                     <i class="fas fa-times me-1"></i>Limpiar
@@ -183,11 +189,11 @@
                               (change)="toggleAvailability(producto)"
                               [attr.aria-label]="'Disponibilidad de ' + producto.nombre"
                             />
-                            <label class="form-check-label">
+                            <span class="d-block form-check-label">
                               <span class="badge" [class]="producto.disponible ? 'bg-success' : 'bg-danger'">
                                 {{ producto.disponible ? 'Activo' : 'Inactivo' }}
                               </span>
-                            </label>
+                            </span>
                           </div>
                         </td>
                         <td>

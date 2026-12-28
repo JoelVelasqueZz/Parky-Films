@@ -33,11 +33,12 @@
           <div class="row g-3">
             <!-- Campos básicos -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-titulo" class="form-label fw-semibold">
                 <i class="fas fa-heading me-1 text-primary"></i>
                 Título *
               </label>
               <input
+                id="movie-titulo"
                 type="text"
                 class="form-control"
                 [(ngModel)]="movie().titulo"
@@ -47,11 +48,12 @@
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-director" class="form-label fw-semibold">
                 <i class="fas fa-user-tie me-1 text-primary"></i>
                 Director *
               </label>
               <input
+                id="movie-director"
                 type="text"
                 class="form-control"
                 [(ngModel)]="movie().director"
@@ -61,11 +63,12 @@
               />
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold">
+              <label for="movie-sinopsis" class="form-label fw-semibold">
                 <i class="fas fa-align-left me-1 text-primary"></i>
                 Sinopsis *
               </label>
               <textarea
+                id="movie-sinopsis"
                 class="form-control"
                 rows="4"
                 [(ngModel)]="movie().sinopsis"
@@ -75,11 +78,11 @@
               ></textarea>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-genero" class="form-label fw-semibold">
                 <i class="fas fa-tags me-1 text-primary"></i>
                 Género *
               </label>
-              <select class="form-select" [(ngModel)]="movie().genero" name="genero" required>
+              <select id="movie-genero" class="form-select" [(ngModel)]="movie().genero" name="genero" required>
                 <option value="">Seleccionar género</option>
                 @for (genero of genres; track genero) {
                   <option [value]="genero">
@@ -89,11 +92,12 @@
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-anio" class="form-label fw-semibold">
                 <i class="fas fa-calendar me-1 text-primary"></i>
                 Año *
               </label>
               <input
+                id="movie-anio"
                 type="number"
                 class="form-control"
                 [(ngModel)]="movie().anio"
@@ -105,11 +109,12 @@
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-rating" class="form-label fw-semibold">
                 <i class="fas fa-star me-1 text-primary"></i>
                 Rating *
               </label>
               <input
+                id="movie-rating"
                 type="number"
                 class="form-control"
                 [(ngModel)]="movie().rating"
@@ -122,11 +127,12 @@
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-duracion" class="form-label fw-semibold">
                 <i class="fas fa-clock me-1 text-primary"></i>
                 Duración *
               </label>
               <input
+                id="movie-duracion"
                 type="text"
                 class="form-control"
                 [(ngModel)]="movie().duracion"
@@ -136,11 +142,11 @@
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-estudio" class="form-label fw-semibold">
                 <i class="fas fa-building me-1 text-primary"></i>
                 Estudio
               </label>
-              <select class="form-select" [(ngModel)]="movie().estudio" name="estudio">
+              <select id="movie-estudio" class="form-select" [(ngModel)]="movie().estudio" name="estudio">
                 <option value="">Seleccionar estudio</option>
                 @for (studio of studios; track studio.logo) {
                   <option [value]="studio.logo">
@@ -150,18 +156,26 @@
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-fechaEstreno" class="form-label fw-semibold">
                 <i class="fas fa-calendar-day me-1 text-primary"></i>
                 Fecha de Estreno *
               </label>
-              <input type="date" class="form-control" [(ngModel)]="movie().fechaEstreno" name="fechaEstreno" required />
+              <input
+                id="movie-fechaEstreno"
+                type="date"
+                class="form-control"
+                [(ngModel)]="movie().fechaEstreno"
+                name="fechaEstreno"
+                required
+              />
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="movie-trailer" class="form-label fw-semibold">
                 <i class="fab fa-youtube me-1 text-danger"></i>
                 ID del Trailer (YouTube)
               </label>
               <input
+                id="movie-trailer"
                 type="text"
                 class="form-control"
                 [(ngModel)]="movie().trailer"

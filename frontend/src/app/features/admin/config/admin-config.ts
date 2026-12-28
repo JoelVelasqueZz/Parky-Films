@@ -93,7 +93,7 @@ export class AdminConfig {
   }
 
   protected discard(clave: string): void {
-    this.drafts.update(({ [clave]: _discarded, ...drafts }) => drafts);
+    this.drafts.update((drafts) => Object.fromEntries(Object.entries(drafts).filter(([key]) => key !== clave)));
   }
 
   protected discardAll(): void {

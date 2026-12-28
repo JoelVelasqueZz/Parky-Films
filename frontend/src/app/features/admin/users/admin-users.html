@@ -91,14 +91,24 @@
           <div class="row g-3">
             <!-- Búsqueda -->
             <div class="col-lg-4 col-md-6">
-              <label class="form-label fw-semibold"> <i class="fas fa-search me-1"></i>Buscar Usuario </label>
-              <input type="text" class="form-control" placeholder="Nombre o email..." [(ngModel)]="searchTerm" />
+              <label for="users-filter-search" class="form-label fw-semibold">
+                <i class="fas fa-search me-1"></i>Buscar Usuario
+              </label>
+              <input
+                id="users-filter-search"
+                type="text"
+                class="form-control"
+                placeholder="Nombre o email..."
+                [(ngModel)]="searchTerm"
+              />
             </div>
 
             <!-- Filtro por rol -->
             <div class="col-lg-2 col-md-3">
-              <label class="form-label fw-semibold"> <i class="fas fa-filter me-1"></i>Rol </label>
-              <select class="form-select" [(ngModel)]="roleFilter">
+              <label for="users-filter-role" class="form-label fw-semibold">
+                <i class="fas fa-filter me-1"></i>Rol
+              </label>
+              <select id="users-filter-role" class="form-select" [(ngModel)]="roleFilter">
                 <option value="">Todos</option>
                 <option value="admin">Admin</option>
                 <option value="cliente">Cliente</option>
@@ -107,8 +117,10 @@
 
             <!-- Filtro por estado -->
             <div class="col-lg-2 col-md-3">
-              <label class="form-label fw-semibold"> <i class="fas fa-toggle-on me-1"></i>Estado </label>
-              <select class="form-select" [(ngModel)]="statusFilter">
+              <label for="users-filter-status" class="form-label fw-semibold">
+                <i class="fas fa-toggle-on me-1"></i>Estado
+              </label>
+              <select id="users-filter-status" class="form-select" [(ngModel)]="statusFilter">
                 <option value="">Todos</option>
                 <option value="true">Activos</option>
                 <option value="false">Inactivos</option>
@@ -117,8 +129,10 @@
 
             <!-- Ordenamiento -->
             <div class="col-lg-2 col-md-6">
-              <label class="form-label fw-semibold"> <i class="fas fa-sort me-1"></i>Ordenar por </label>
-              <select class="form-select" [(ngModel)]="sortBy">
+              <label for="users-filter-sortBy" class="form-label fw-semibold">
+                <i class="fas fa-sort me-1"></i>Ordenar por
+              </label>
+              <select id="users-filter-sortBy" class="form-select" [(ngModel)]="sortBy">
                 <option value="nombre">Nombre</option>
                 <option value="email">Email</option>
                 <option value="fechaRegistro">Fecha Registro</option>

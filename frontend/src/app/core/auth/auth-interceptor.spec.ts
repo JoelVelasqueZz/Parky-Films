@@ -47,7 +47,7 @@ describe('Sesión en el navegador', () => {
   });
 
   it('si el servidor cerró la sesión, sale y lleva al login', () => {
-    http.get(`${API}/orders`).subscribe({ error: () => {} });
+    http.get(`${API}/orders`).subscribe({ error: () => undefined });
     servidor.expectOne(`${API}/orders`).flush({ code: 'SESSION_CLOSED' }, terminada);
     expect(auth.isLoggedIn()).toBe(false);
     expect(localStorage.getItem('auth_token')).toBeNull();
@@ -58,7 +58,7 @@ describe('Sesión en el navegador', () => {
 
   it('al vencer la sesión recuerda la página, aunque fallen varias peticiones', () => {
     TestBed.inject(PointsApi).getUserPoints().subscribe();
-    http.get(`${API}/rewards`).subscribe({ error: () => {} });
+    http.get(`${API}/rewards`).subscribe({ error: () => undefined });
     servidor.match(`${API}/points`).forEach((p) => p.flush({ code: 'SESSION_CLOSED' }, terminada));
     servidor.expectOne(`${API}/rewards`).flush({ code: 'SESSION_CLOSED' }, terminada);
     expect(localStorage.getItem('redirectUrl')).toBe('/');
@@ -77,7 +77,7 @@ describe('Sesión en el navegador', () => {
   });
 
   it('una respuesta tardía de la sesión anterior no cierra la nueva', () => {
-    http.get(`${API}/orders`).subscribe({ error: () => {} });
+    http.get(`${API}/orders`).subscribe({ error: () => undefined });
     const tardia = servidor.expectOne(`${API}/orders`);
     auth.logout();
     expect(servidor.expectOne(`${API}/auth/logout`).request.headers.get('Authorization')).toBe('Bearer uno');
@@ -95,8 +95,8 @@ describe('Sesión en el navegador', () => {
   it('si a un administrador le quitan el rol, el panel se cierra', () => {
     auth.updateUser({ role: 'admin' });
     vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/admin/users');
-    http.get(`${API}/users`).subscribe({ error: () => {} });
-    http.get(`${API}/logs`).subscribe({ error: () => {} });
+    http.get(`${API}/users`).subscribe({ error: () => undefined });
+    http.get(`${API}/logs`).subscribe({ error: () => undefined });
     const negada = { status: 403, statusText: 'Forbidden' };
     servidor.expectOne(`${API}/users`).flush({}, negada);
     servidor.expectOne(`${API}/logs`).flush({}, negada);

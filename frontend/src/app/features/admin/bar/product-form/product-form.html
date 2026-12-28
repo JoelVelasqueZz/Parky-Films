@@ -32,11 +32,12 @@
               <h6 class="text-success border-bottom pb-2"><i class="fas fa-info-circle me-2"></i>Información Básica</h6>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="product-nombre" class="form-label fw-semibold">
                 <i class="fas fa-tag me-1 text-success"></i>
                 Nombre del Producto *
               </label>
               <input
+                id="product-nombre"
                 type="text"
                 class="form-control"
                 [(ngModel)]="product().nombre"
@@ -46,11 +47,17 @@
               />
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="product-categoria" class="form-label fw-semibold">
                 <i class="fas fa-list me-1 text-success"></i>
                 Categoría *
               </label>
-              <select class="form-select" [(ngModel)]="product().categoria" name="categoria" required>
+              <select
+                id="product-categoria"
+                class="form-select"
+                [(ngModel)]="product().categoria"
+                name="categoria"
+                required
+              >
                 <option value="">Seleccionar categoría</option>
                 @for (categoria of categories; track categoria) {
                   <option [value]="categoria">
@@ -60,11 +67,12 @@
               </select>
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold">
+              <label for="product-descripcion" class="form-label fw-semibold">
                 <i class="fas fa-align-left me-1 text-success"></i>
                 Descripción *
               </label>
               <textarea
+                id="product-descripcion"
                 class="form-control"
                 rows="3"
                 [(ngModel)]="product().descripcion"
@@ -74,13 +82,14 @@
               ></textarea>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="product-precio" class="form-label fw-semibold">
                 <i class="fas fa-dollar-sign me-1 text-success"></i>
                 Precio Base *
               </label>
               <div class="input-group">
                 <span class="input-group-text">$</span>
                 <input
+                  id="product-precio"
                   type="number"
                   class="form-control"
                   [(ngModel)]="product().precio"
@@ -151,13 +160,14 @@
                 <h6 class="text-danger border-bottom pb-2"><i class="fas fa-gift me-2"></i>Configuración del Combo</h6>
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-semibold">
+                <label for="product-descuento" class="form-label fw-semibold">
                   <i class="fas fa-percentage me-1 text-danger"></i>
                   Descuento del Combo
                 </label>
                 <div class="input-group">
                   <span class="input-group-text">$</span>
                   <input
+                    id="product-descuento"
                     type="number"
                     class="form-control"
                     [(ngModel)]="product().descuento"
@@ -170,10 +180,10 @@
                 <small class="form-text text-muted"> Cantidad de dinero que se descuenta del precio total </small>
               </div>
               <div class="col-12">
-                <label class="form-label fw-semibold">
+                <span class="d-block form-label fw-semibold">
                   <i class="fas fa-list me-1 text-danger"></i>
                   Items Incluidos en el Combo
-                </label>
+                </span>
                 <div class="combo-items">
                   @for (item of product().comboItems; track item; let i = $index) {
                     <div class="row g-2 mb-2">

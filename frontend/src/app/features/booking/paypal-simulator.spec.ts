@@ -19,13 +19,13 @@ describe('PaypalSimulator', () => {
     const contenido = document.implementation.createHTMLDocument();
     const ventana = {
       closed: true,
-      close: () => {},
-      focus: () => {},
-      document: { write: (html: string) => (contenido.documentElement.innerHTML = html), close: () => {} }
+      close: () => undefined,
+      focus: () => undefined,
+      document: { write: (html: string) => (contenido.documentElement.innerHTML = html), close: () => undefined }
     };
     vi.spyOn(window, 'open').mockReturnValue(ventana as unknown as Window);
 
-    await service.pay({ total: 10 }).catch(() => {});
+    await service.pay({ total: 10 }).catch(() => undefined);
 
     const nombre = contenido.querySelector('.merchant-name')!;
     expect(nombre.textContent!.trim()).toBe('Parky Films');

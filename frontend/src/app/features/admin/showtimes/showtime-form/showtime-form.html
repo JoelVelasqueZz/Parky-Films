@@ -19,8 +19,13 @@
             <!-- Película -->
             @if (!movieId()) {
               <div class="col-md-6 mb-3">
-                <label class="form-label fw-bold">Película *</label>
-                <select class="form-select" formControlName="peliculaId" [class.is-invalid]="invalid('peliculaId')">
+                <label for="showtime-movie" class="form-label fw-bold">Película *</label>
+                <select
+                  id="showtime-movie"
+                  class="form-select"
+                  formControlName="peliculaId"
+                  [class.is-invalid]="invalid('peliculaId')"
+                >
                   <option [ngValue]="null">Seleccionar película...</option>
                   @for (pelicula of movies(); track pelicula.id) {
                     <option [ngValue]="pelicula.id">
@@ -37,8 +42,9 @@
             }
             <!-- Fecha -->
             <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Fecha *</label>
+              <label for="showtime-fecha" class="form-label fw-bold">Fecha *</label>
               <input
+                id="showtime-fecha"
                 type="date"
                 class="form-control"
                 formControlName="fecha"
@@ -53,8 +59,14 @@
             </div>
             <!-- Hora -->
             <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Hora *</label>
-              <input type="time" class="form-control" formControlName="hora" [class.is-invalid]="invalid('hora')" />
+              <label for="showtime-hora" class="form-label fw-bold">Hora *</label>
+              <input
+                id="showtime-hora"
+                type="time"
+                class="form-control"
+                formControlName="hora"
+                [class.is-invalid]="invalid('hora')"
+              />
               @if (invalid('hora')) {
                 <div class="invalid-feedback">
                   {{ errorFor('hora') }}
@@ -63,8 +75,13 @@
             </div>
             <!-- Sala -->
             <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Sala *</label>
-              <select class="form-select" formControlName="sala" [class.is-invalid]="invalid('sala')">
+              <label for="showtime-sala" class="form-label fw-bold">Sala *</label>
+              <select
+                id="showtime-sala"
+                class="form-select"
+                formControlName="sala"
+                [class.is-invalid]="invalid('sala')"
+              >
                 <option value="">Seleccionar sala...</option>
                 @for (sala of rooms; track sala) {
                   <option [value]="sala">
@@ -80,8 +97,8 @@
             </div>
             <!-- Formato -->
             <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Formato *</label>
-              <select class="form-select" formControlName="formato">
+              <label for="showtime-formato" class="form-label fw-bold">Formato *</label>
+              <select id="showtime-formato" class="form-select" formControlName="formato">
                 @for (formato of formats; track formato) {
                   <option [value]="formato">
                     {{ formato }}
@@ -91,8 +108,9 @@
             </div>
             <!-- Precio -->
             <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Precio ($) *</label>
+              <label for="showtime-precio" class="form-label fw-bold">Precio ($) *</label>
               <input
+                id="showtime-precio"
                 type="number"
                 class="form-control"
                 formControlName="precio"
@@ -108,8 +126,9 @@
             </div>
             <!-- Asientos -->
             <div class="col-md-6 mb-3">
-              <label class="form-label fw-bold">Asientos Disponibles *</label>
+              <label for="showtime-seats" class="form-label fw-bold">Asientos Disponibles *</label>
               <input
+                id="showtime-seats"
                 type="number"
                 class="form-control"
                 formControlName="asientosDisponibles"

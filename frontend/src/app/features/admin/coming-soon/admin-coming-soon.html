@@ -56,9 +56,10 @@
             <div class="row g-3">
               <!-- Búsqueda por texto -->
               <div class="col-lg-4 col-md-6">
-                <label class="form-label small fw-semibold">Buscar estrenos</label>
+                <label for="releases-filter-search" class="form-label small fw-semibold">Buscar estrenos</label>
                 <div class="input-group">
                   <input
+                    id="releases-filter-search"
                     type="text"
                     class="form-control"
                     placeholder="Título, director, sinopsis..."
@@ -71,8 +72,8 @@
               </div>
               <!-- Filtro por género -->
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Género</label>
-                <select class="form-select" [(ngModel)]="genreFilter">
+                <label for="releases-filter-genre" class="form-label small fw-semibold">Género</label>
+                <select id="releases-filter-genre" class="form-select" [(ngModel)]="genreFilter">
                   <option value="">Todos los géneros</option>
                   @for (genero of genres; track genero) {
                     <option [value]="genero">
@@ -83,8 +84,8 @@
               </div>
               <!-- Filtro por año -->
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Año</label>
-                <select class="form-select" [(ngModel)]="yearFilter">
+                <label for="releases-filter-year" class="form-label small fw-semibold">Año</label>
+                <select id="releases-filter-year" class="form-select" [(ngModel)]="yearFilter">
                   <option value="">Todos los años</option>
                   @for (anio of years(); track anio) {
                     <option [value]="anio">
@@ -95,7 +96,7 @@
               </div>
               <!-- Botón limpiar filtros -->
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">&nbsp;</label>
+                <span class="d-block form-label small fw-semibold">&nbsp;</span>
                 <div class="d-grid">
                   <button class="btn btn-outline-danger btn-sm" (click)="clearFilters()">
                     <i class="fas fa-times me-1"></i>Limpiar

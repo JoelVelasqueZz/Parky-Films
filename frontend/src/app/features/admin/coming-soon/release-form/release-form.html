@@ -33,11 +33,12 @@
           <div class="row g-3">
             <!-- Título -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-titulo" class="form-label fw-semibold">
                 <i class="fas fa-heading me-1 text-primary"></i>
                 Título *
               </label>
               <input
+                id="release-titulo"
                 type="text"
                 class="form-control"
                 [(ngModel)]="release().titulo"
@@ -48,11 +49,12 @@
             </div>
             <!-- Director -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-director" class="form-label fw-semibold">
                 <i class="fas fa-user-tie me-1 text-primary"></i>
                 Director *
               </label>
               <input
+                id="release-director"
                 type="text"
                 class="form-control"
                 [(ngModel)]="release().director"
@@ -63,11 +65,12 @@
             </div>
             <!-- Sinopsis -->
             <div class="col-12">
-              <label class="form-label fw-semibold">
+              <label for="release-sinopsis" class="form-label fw-semibold">
                 <i class="fas fa-align-left me-1 text-primary"></i>
                 Sinopsis *
               </label>
               <textarea
+                id="release-sinopsis"
                 class="form-control"
                 rows="4"
                 [(ngModel)]="release().sinopsis"
@@ -78,11 +81,11 @@
             </div>
             <!-- Género -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-genero" class="form-label fw-semibold">
                 <i class="fas fa-tags me-1 text-primary"></i>
                 Género *
               </label>
-              <select class="form-select" [(ngModel)]="release().genero" name="genero" required>
+              <select id="release-genero" class="form-select" [(ngModel)]="release().genero" name="genero" required>
                 <option value="">Seleccionar género</option>
                 @for (genero of genres; track genero) {
                   <option [value]="genero">
@@ -93,11 +96,12 @@
             </div>
             <!-- Fecha de estreno -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-fechaEstreno" class="form-label fw-semibold">
                 <i class="fas fa-calendar-day me-1 text-primary"></i>
                 Fecha de Estreno *
               </label>
               <input
+                id="release-fechaEstreno"
                 type="date"
                 class="form-control"
                 [(ngModel)]="release().fechaEstreno"
@@ -107,11 +111,12 @@
             </div>
             <!-- Duración -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-duracion" class="form-label fw-semibold">
                 <i class="fas fa-clock me-1 text-primary"></i>
                 Duración
               </label>
               <input
+                id="release-duracion"
                 type="text"
                 class="form-control"
                 [(ngModel)]="release().duracion"
@@ -121,11 +126,11 @@
             </div>
             <!-- Estudio -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-estudio" class="form-label fw-semibold">
                 <i class="fas fa-building me-1 text-primary"></i>
                 Estudio
               </label>
-              <select class="form-select" [(ngModel)]="release().estudio" name="estudio">
+              <select id="release-estudio" class="form-select" [(ngModel)]="release().estudio" name="estudio">
                 <option value="">Seleccionar estudio</option>
                 @for (estudio of studios; track estudio) {
                   <option [value]="estudio">
@@ -136,11 +141,12 @@
             </div>
             <!-- Trailer ID -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-trailer" class="form-label fw-semibold">
                 <i class="fab fa-youtube me-1 text-danger"></i>
                 ID del Trailer (YouTube)
               </label>
               <input
+                id="release-trailer"
                 type="text"
                 class="form-control"
                 [(ngModel)]="release().trailer"
@@ -152,11 +158,12 @@
             </div>
             <!-- Actores -->
             <div class="col-md-6">
-              <label class="form-label fw-semibold">
+              <label for="release-actores" class="form-label fw-semibold">
                 <i class="fas fa-users me-1 text-primary"></i>
                 Actores Principales
               </label>
               <input
+                id="release-actores"
                 type="text"
                 class="form-control"
                 [(ngModel)]="cast"

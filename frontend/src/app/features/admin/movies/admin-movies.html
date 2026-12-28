@@ -53,9 +53,10 @@
             <div class="row g-3">
               <!-- Búsqueda por texto -->
               <div class="col-lg-4 col-md-6">
-                <label class="form-label small fw-semibold">Buscar películas</label>
+                <label for="movies-filter-search" class="form-label small fw-semibold">Buscar películas</label>
                 <div class="input-group">
                   <input
+                    id="movies-filter-search"
                     type="text"
                     class="form-control"
                     placeholder="Título, director, sinopsis..."
@@ -68,8 +69,8 @@
               </div>
               <!-- Filtro por género -->
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Género</label>
-                <select class="form-select" [(ngModel)]="genreFilter">
+                <label for="movies-filter-genre" class="form-label small fw-semibold">Género</label>
+                <select id="movies-filter-genre" class="form-select" [(ngModel)]="genreFilter">
                   <option value="">Todos los géneros</option>
                   @for (genero of genres; track genero) {
                     <option [value]="genero">
@@ -80,8 +81,8 @@
               </div>
               <!-- Filtro por año -->
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Año</label>
-                <select class="form-select" [(ngModel)]="yearFilter">
+                <label for="movies-filter-year" class="form-label small fw-semibold">Año</label>
+                <select id="movies-filter-year" class="form-select" [(ngModel)]="yearFilter">
                   <option value="">Todos los años</option>
                   @for (anio of years(); track anio) {
                     <option [value]="anio">
@@ -92,8 +93,8 @@
               </div>
               <!-- Filtro por rating -->
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">Rating mínimo</label>
-                <select class="form-select" [(ngModel)]="ratingFilter">
+                <label for="movies-filter-rating" class="form-label small fw-semibold">Rating mínimo</label>
+                <select id="movies-filter-rating" class="form-select" [(ngModel)]="ratingFilter">
                   <option value="">Cualquier rating</option>
                   <option value="8">8.0+</option>
                   <option value="7">7.0+</option>
@@ -103,7 +104,7 @@
               </div>
               <!-- Botón limpiar filtros -->
               <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-semibold">&nbsp;</label>
+                <span class="d-block form-label small fw-semibold">&nbsp;</span>
                 <div class="d-grid">
                   <button class="btn btn-outline-danger btn-sm" (click)="clearFilters()">
                     <i class="fas fa-times me-1"></i>Limpiar

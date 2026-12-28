@@ -49,18 +49,24 @@
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-4">
-          <label class="form-label">Buscar recompensa</label>
+          <label for="rewards-filter-search" class="form-label">Buscar recompensa</label>
           <div class="input-group">
             <span class="input-group-text">
               <i class="fas fa-search"></i>
             </span>
-            <input type="text" class="form-control" placeholder="Nombre o descripción..." [(ngModel)]="searchTerm" />
+            <input
+              id="rewards-filter-search"
+              type="text"
+              class="form-control"
+              placeholder="Nombre o descripción..."
+              [(ngModel)]="searchTerm"
+            />
           </div>
         </div>
 
         <div class="col-md-3">
-          <label class="form-label">Categoría</label>
-          <select class="form-select" [(ngModel)]="categoryFilter">
+          <label for="rewards-filter-category" class="form-label">Categoría</label>
+          <select id="rewards-filter-category" class="form-select" [(ngModel)]="categoryFilter">
             <option value="">Todas las categorías</option>
             @for (categoria of categoryOptions; track categoria.value) {
               <option [value]="categoria.value">
@@ -71,8 +77,8 @@
         </div>
 
         <div class="col-md-3">
-          <label class="form-label">Estado</label>
-          <select class="form-select" [(ngModel)]="statusFilter">
+          <label for="rewards-filter-status" class="form-label">Estado</label>
+          <select id="rewards-filter-status" class="form-select" [(ngModel)]="statusFilter">
             <option value="">Todos los estados</option>
             <option value="disponible">Disponibles</option>
             <option value="no_disponible">No disponibles</option>
@@ -81,7 +87,7 @@
         </div>
 
         <div class="col-md-2">
-          <label class="form-label">&nbsp;</label>
+          <span class="d-block form-label">&nbsp;</span>
           <button class="btn btn-outline-secondary w-100" (click)="clearFilters()">
             <i class="fas fa-times me-2"></i>
             Limpiar
