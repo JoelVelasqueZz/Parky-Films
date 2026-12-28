@@ -1,3 +1,4 @@
+const { randomInt } = require('crypto');
 const rewards = require('./rewards.repository');
 const redemptions = require('./redemptions.repository');
 const points = require('../points/points.service');
@@ -5,7 +6,7 @@ const { transaction } = require('../../shared/db');
 const { badRequest, notFound } = require('../../shared/errors');
 
 const TYPES_WITH_STOCK = ['producto', 'paquete', 'experiencia'];
-const TYPES_WITH_VALUE = ['descuento', 'producto', 'paquete'];
+const TYPES_WITH_VALUE = ['producto', 'paquete'];
 const CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 const getRewards = async (categoria, limit) => {
@@ -13,13 +14,14 @@ const getRewards = async (categoria, limit) => {
   return limit && !isNaN(limit) ? list.slice(0, parseInt(limit)) : list;
 };
 
-/** La recompensa que el usuario puede canjear; si no puede, el motivo */
-const findRedeemable = async (userId, rewardId) => {
+/** La recompensa que el usuario puede canjear, bloqueada para que nadie tome la misma unidad; si no puede, el motivo */
+const findRedeemable = async (userId, rewardId, db) => {
   const reject = (reason) => badRequest(reason, 'CANNOT_REDEEM');
 
-  const reward = await rewards.findById(rewardId);
+  const reward = await rewards.findById(rewardId, db);
   if (!reward) throw reject('Recompensa no encontrada');
-  if (!reward.disponible) throw reject('Esta recompensa no está disponible');
+  // Los puntos descuentan directamente al pagar: ya no se canjean por descuentos
+  if (!reward.disponible || reward.tipo === 'descuento') throw reject('Esta recompensa no está disponible');
   if (TYPES_WITH_STOCK.includes(reward.tipo) && reward.stock !== null && reward.stock <= 0) {
     throw reject('Esta recompensa está agotada');
   }
@@ -28,28 +30,22 @@ const findRedeemable = async (userId, rewardId) => {
   if (balance < reward.puntosRequeridos) {
     throw reject(`Puntos insuficientes. Tienes ${balance}, necesitas ${reward.puntosRequeridos}`);
   }
-  if (await redemptions.countByUser(userId, rewardId) >= reward.limitePorUsuario) {
+  if (await redemptions.countByUser(userId, rewardId, db) >= reward.limitePorUsuario) {
     throw reject(`Has alcanzado el límite de ${reward.limitePorUsuario} canjes para esta recompensa`);
   }
   return reward;
 };
 
-const generateCode = async () => {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const code = Array.from({ length: 8 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-    if (!await redemptions.codeExists(code)) return code;
-  }
-  throw new Error('No se pudo generar un código único después de varios intentos');
-};
+const generateCode = () => Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('');
 
 const redeem = async (userId, rewardId) => {
-  const reward = await findRedeemable(userId, rewardId);
-  const code = await generateCode();
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + reward.validezDias);
+  const code = generateCode();
+  const { reward, redemption } = await transaction(async (db) => {
+    const reward = await findRedeemable(userId, rewardId, db);
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + reward.validezDias);
 
-  const redemption = await transaction(async (db) => {
-    const created = await redemptions.insert({
+    const redemption = await redemptions.insert({
       userId,
       rewardId,
       code,
@@ -63,12 +59,12 @@ const redeem = async (userId, rewardId) => {
       }
     }, db);
     await points.usePoints(userId, reward.puntosRequeridos, `Canje de recompensa: ${reward.nombre}`, {
-      redemption_id: created.id,
+      redemption_id: redemption.id,
       reward_id: rewardId,
       codigo_canje: code
-    });
+    }, db);
     if (reward.stock > 0) await rewards.decrementStock(rewardId, db);
-    return created;
+    return { reward, redemption };
   });
 
   const { nombre, descripcion, tipo, valor } = reward;
@@ -153,7 +149,11 @@ const update = async (id, data) => {
     changes.stock = stockFor(changes.tipo, changes.stock);
   }
 
-  if (!await rewards.findById(id)) throw notFound('Recompensa no encontrada', 'REWARD_NOT_FOUND');
+  const current = await rewards.findById(id);
+  if (!current) throw notFound('Recompensa no encontrada', 'REWARD_NOT_FOUND');
+  if ((changes.tipo ?? current.tipo) === 'descuento' && changes.disponible) {
+    throw badRequest('Las recompensas de descuento ya no se ofrecen: los puntos descuentan directamente al pagar');
+  }
   return rewards.update(id, changes);
 };
 

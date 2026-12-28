@@ -58,7 +58,7 @@ async function crearEntorno(variables = {}) {
     `INSERT INTO productos_bar (nombre, descripcion, precio, categoria) VALUES ('Nachos', 'Con queso', 4, 'Snacks') RETURNING id`)).id;
   ids.recompensa = (await fila(
     `INSERT INTO recompensas (nombre, descripcion, categoria, puntos_requeridos, tipo, stock)
-     VALUES ('Descuento', 'Descuento de prueba', 'descuentos', 10, 'descuento', 5) RETURNING id`)).id;
+     VALUES ('Combo', 'Combo de prueba', 'bar', 10, 'producto', 5) RETURNING id`)).id;
 
   const crearOrden = async (dueno, estado = 'pendiente') => (await fila(
     `INSERT INTO ordenes (usuario_id, total, subtotal, metodo_pago, estado) VALUES ($1, 10, 9, 'PayPal', $2) RETURNING id`,

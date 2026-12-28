@@ -50,19 +50,19 @@ const clearSettingsCache = () => {
   cacheUntil = 0;
 };
 
-const toCents = (amount) => Math.round(amount * 100) / 100;
-
-/** Total de una compra: el cargo por servicio va sobre el subtotal y el impuesto sobre ambos */
-const calculateTotals = async (subtotal) => {
-  const settings = await getSettings();
-  const serviceFee = subtotal * (settings.cargoServicioPorcentaje / 100);
-  const taxes = (subtotal + serviceFee) * (settings.impuestoPorcentaje / 100);
-  return {
-    subtotal: toCents(subtotal),
-    serviceFee: toCents(serviceFee),
-    taxes: toCents(taxes),
-    total: toCents(subtotal + serviceFee + taxes)
-  };
+/**
+ * Total de una compra en centavos: el cargo por servicio va sobre el subtotal y el impuesto sobre ambos.
+ * En centavos la suma siempre coincide con lo que se muestra
+ */
+const totalsInCents = (subtotal, settings) => {
+  const serviceFee = Math.round((subtotal * settings.cargoServicioPorcentaje) / 100);
+  const taxes = Math.round(((subtotal + serviceFee) * settings.impuestoPorcentaje) / 100);
+  return { subtotal, serviceFee, taxes, total: subtotal + serviceFee + taxes };
 };
 
-module.exports = { getSettings, clearSettingsCache, calculateTotals };
+const calculateTotals = async (subtotal) => {
+  const cents = totalsInCents(Math.round(subtotal * 100), await getSettings());
+  return Object.fromEntries(Object.entries(cents).map(([name, amount]) => [name, amount / 100]));
+};
+
+module.exports = { getSettings, clearSettingsCache, calculateTotals, totalsInCents };

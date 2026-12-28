@@ -26,7 +26,8 @@ const findAvailable = (categoria) =>
       ])
     : many(`SELECT ${COLUMNS} FROM recompensas WHERE disponible = true ORDER BY categoria, puntos_requeridos`);
 
-const findById = (id) => one(`SELECT ${COLUMNS} FROM recompensas WHERE id = $1`, [id]);
+const findById = (id, db) =>
+  one(`SELECT ${COLUMNS} FROM recompensas WHERE id = $1 ${db ? 'FOR UPDATE' : ''}`, [id], db);
 
 const findCategories = async () =>
   (await many('SELECT DISTINCT categoria FROM recompensas WHERE disponible = true ORDER BY categoria')).map(
@@ -59,8 +60,7 @@ const update = (id, changes) => {
 /** La recompensa no se borra: deja de ofrecerse */
 const deactivate = (id) => one(`UPDATE recompensas SET disponible = false WHERE id = $1 RETURNING ${COLUMNS}`, [id]);
 
-const decrementStock = (id, db) =>
-  db.query('UPDATE recompensas SET stock = stock - 1 WHERE id = $1 AND stock > 0', [id]);
+const decrementStock = (id, db) => db.query('UPDATE recompensas SET stock = stock - 1 WHERE id = $1', [id]);
 
 const count = () =>
   one(

@@ -1,4 +1,5 @@
 jest.mock('../../modules/points/points.repository');
+jest.mock('../../shared/db', () => ({ transaction: (accion) => accion({}) }));
 jest.mock('../../shared/settings/settings.service', () => ({ getSettings: jest.fn() }));
 
 const repository = require('../../modules/points/points.repository');
@@ -12,12 +13,9 @@ let movimientos;
 function simularBase() {
   const actual = async () => ({ puntosActuales: saldo });
   repository.findBalance.mockImplementation(actual);
-  repository.addToBalance.mockImplementation(async (_, puntos) => {
-    saldo += puntos;
-    return actual();
-  });
-  repository.subtractFromBalance.mockImplementation(async (_, puntos) => {
-    saldo -= puntos;
+  repository.lockBalance.mockImplementation(actual);
+  repository.changeBalance.mockImplementation(async (_, { current }) => {
+    saldo += current;
     return actual();
   });
   repository.insertTransaction.mockImplementation(async ({ type, points: puntos, before, after, metadata }) => {
