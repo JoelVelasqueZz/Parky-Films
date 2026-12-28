@@ -4,5 +4,3 @@ coverage
 dist
 node_modules
 package-lock.json
-# Copia local con las claves de EmailJS: no se toca
-src/environments/environment.ts
