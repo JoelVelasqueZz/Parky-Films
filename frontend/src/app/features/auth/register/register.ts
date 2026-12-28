@@ -50,12 +50,10 @@ export class Register {
       .subscribe(({ success, message }) => {
         this.loading.set(false);
         if (!success) {
-          this.toaster.showError(message);
           this.errorText.set(message);
           return;
         }
 
-        this.toaster.showSuccess(message);
         this.successText.set(message);
 
         // La sesión ya queda abierta: sigue donde estaba

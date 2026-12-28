@@ -235,8 +235,8 @@
                     <th>Email</th>
                     <th>Rol</th>
                     <th>Estado</th>
-                    <th>Registro</th>
-                    <th>Estadísticas</th>
+                    <th class="d-none d-xl-table-cell">Registro</th>
+                    <th class="d-none d-xl-table-cell">Estadísticas</th>
                     <th width="200">Acciones</th>
                   </tr>
                 </thead>
@@ -270,12 +270,7 @@
                         </div>
                       </td>
                       <!-- Email -->
-                      <td>
-                        <div class="d-flex align-items-center">
-                          <i class="fas fa-envelope me-2 text-muted"></i>
-                          {{ user.email }}
-                        </div>
-                      </td>
+                      <td class="correo">{{ user.email }}</td>
                       <!-- Rol -->
                       <td>
                         <div class="btn-group btn-group-sm">
@@ -304,7 +299,7 @@
                         </span>
                       </td>
                       <!-- Fecha Registro -->
-                      <td>
+                      <td class="d-none d-xl-table-cell">
                         <small class="text-muted">
                           <i class="fas fa-calendar me-1"></i>
                           {{ formatDate(user.fechaRegistro ?? '') }}
@@ -313,7 +308,7 @@
                         </small>
                       </td>
                       <!-- Estadísticas -->
-                      <td>
+                      <td class="d-none d-xl-table-cell">
                         <div class="small text-muted">
                           <div>
                             <i class="fas fa-heart text-danger me-1"></i>

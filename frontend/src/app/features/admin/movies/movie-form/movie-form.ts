@@ -64,12 +64,8 @@ export class MovieForm {
   protected readonly studios = STUDIOS;
   protected readonly maxYear = new Date().getFullYear() + 5;
   protected readonly posterExamples: ImageExample[] = [
-    { url: 'assets/movies/moana.jpg', label: 'Assets', icon: 'fas fa-folder' },
-    {
-      url: 'https://via.placeholder.com/300x450/007bff/ffffff?text=Poster',
-      label: 'URL Externa',
-      icon: 'fas fa-globe'
-    }
+    { url: 'assets/movies/moana.jpg', label: 'Moana', icon: 'fas fa-folder' },
+    { url: 'assets/movies/dune.png', label: 'Dune', icon: 'fas fa-folder' }
   ];
 
   protected setPoster(poster: string): void {

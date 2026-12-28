@@ -51,21 +51,9 @@ export class RewardForm {
   protected readonly needsStock = needsStock;
   protected readonly needsValue = needsValue;
   protected readonly imageExamples = [
-    {
-      url: 'https://via.placeholder.com/300x300/ffc107/000000?text=Recompensa',
-      label: 'Placeholder',
-      icon: 'fas fa-globe'
-    },
-    {
-      url: 'https://images.unsplash.com/photo-1489599833388-c2c359e01be3?w=300&h=300&fit=crop',
-      label: 'Regalo',
-      icon: 'fas fa-gift'
-    },
-    {
-      url: 'https://images.unsplash.com/photo-1616077167555-51f6bc516dfa?w=300&h=300&fit=crop',
-      label: 'Ticket',
-      icon: 'fas fa-ticket-alt'
-    }
+    { url: 'assets/recompensas/combopalomitas.png', label: 'Combo', icon: 'fas fa-utensils' },
+    { url: 'assets/recompensas/combodulces.png', label: 'Dulces', icon: 'fas fa-gift' },
+    { url: 'assets/recompensas/vip.png', label: 'VIP', icon: 'fas fa-crown' }
   ];
 
   open(reward: Reward | null): void {

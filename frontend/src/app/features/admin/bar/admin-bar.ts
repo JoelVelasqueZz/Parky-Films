@@ -110,7 +110,6 @@ export class AdminBar {
         if (params['action'] !== 'add') return;
         setTimeout(() => {
           this.openForm(null);
-          this.toaster.showSuccess('Formulario de agregar producto activado');
         }, 800);
       });
   }
@@ -160,7 +159,6 @@ export class AdminBar {
       next: (product) => {
         this.busy.set(false);
         this.toaster.showSuccess(`Producto "${product.nombre}" ${editing ? 'actualizado' : 'creado'} exitosamente`);
-        this.toaster.showSuccess(`Producto ${editing ? 'actualizado' : 'agregado'} exitosamente`);
         this.load();
         this.closeForm();
       },
@@ -174,9 +172,8 @@ export class AdminBar {
   private showSaveError(error: HttpErrorResponse, editing: boolean): void {
     const action = editing ? 'actualizar' : 'crear';
     console.error(`Error al ${action} producto:`, error);
-    this.toaster.showError(errorMessage(error, `Error al ${action} producto`));
 
-    let detail = `Error al ${action} el producto`;
+    let detail = errorMessage(error, `Error al ${action} el producto`);
     if (editing && error.status === 404) detail = 'El producto que intentas actualizar no existe';
     else if (error.status === 401) detail = 'No tienes permisos para realizar esta acción';
     else if (error.status === 500) detail = 'Error interno del servidor';
@@ -199,7 +196,6 @@ export class AdminBar {
       this.barApi.delete(product.id).subscribe({
         next: () => {
           this.busy.set(false);
-          this.toaster.showSuccess('Producto eliminado exitosamente');
           this.toaster.showSuccess(`"${product.nombre}" eliminado exitosamente`);
           this.load();
         },

@@ -70,12 +70,8 @@ export class ReleaseForm {
   protected readonly genres = GENRES;
   protected readonly studios = STUDIOS;
   protected readonly posterExamples: ImageExample[] = [
-    { url: 'assets/movies/werwulf.jpg', label: 'Assets', icon: 'fas fa-folder' },
-    {
-      url: 'https://via.placeholder.com/300x450/28a745/ffffff?text=Próximo+Estreno',
-      label: 'URL Externa',
-      icon: 'fas fa-globe'
-    }
+    { url: 'assets/movies/werwulf.jpg', label: 'Werwulf', icon: 'fas fa-folder' },
+    { url: 'assets/movies/shrek-5.jpg', label: 'Shrek 5', icon: 'fas fa-folder' }
   ];
 
   protected setPoster(poster: string): void {
