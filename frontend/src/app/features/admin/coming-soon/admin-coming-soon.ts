@@ -1,782 +1,255 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { Router, ActivatedRoute } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable } from 'rxjs';
 
-import { ComingSoonApi, ComingSoonMovie } from '../../movies/coming-soon-api';
 import { AuthSession } from '../../../core/auth/auth-session';
-import { Toaster } from '../../../shared/toast/toaster';
 import { dateOnly } from '../../../shared/dates';
+import { ReportTheme, saveListReport, shorten } from '../../../shared/pdf-report';
+import { ImageFallback } from '../../../shared/poster';
+import { Toaster } from '../../../shared/toast/toaster';
+import { ComingSoonApi, ComingSoonMovie } from '../../movies/coming-soon-api';
 import { AdminRefresh } from '../admin-refresh';
+import { ConfirmDelete } from '../catalog/confirm-delete/confirm-delete';
+import { genreColor, GENRES } from '../catalog/genres';
+import { Pagination } from '../catalog/pagination/pagination';
+import { paging } from '../catalog/paging';
+import { Stat, StatCards } from '../catalog/stat-cards/stat-cards';
+import { ReleaseDraft, ReleaseForm } from './release-form/release-form';
 
+const REPORT_THEME: ReportTheme = {
+  color: [40, 167, 69],
+  ink: [255, 255, 255],
+  tableColor: [40, 167, 69],
+  section: 'Próximos Estrenos',
+  footer: 'Próximos Estrenos'
+};
+
+const yearOf = (date: string) => dateOnly(date).getFullYear();
+const formatDay = (date: string) => dateOnly(date).toLocaleDateString('es-ES');
+
+/** Próximos estrenos: búsqueda, alta, edición, borrado y exportación */
 @Component({
   selector: 'app-admin-coming-soon',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule],
   templateUrl: './admin-coming-soon.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-coming-soon.css']
+  styleUrls: ['../catalog/catalog.css', './admin-coming-soon.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ConfirmDelete, FormsModule, ImageFallback, Pagination, ReleaseForm, StatCards]
 })
-export class AdminComingSoon implements OnInit, OnDestroy {
-  private comingSoonApi = inject(ComingSoonApi);
-  private authService = inject(AuthSession);
-  private toastService = inject(Toaster);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
+export class AdminComingSoon {
+  private readonly comingSoonApi = inject(ComingSoonApi);
+  private readonly session = inject(AuthSession);
+  private readonly toaster = inject(Toaster);
+  private readonly router = inject(Router);
 
-  // ==================== DATOS PRINCIPALES ====================
-  estrenos: ComingSoonMovie[] = [];
-  estrenosFiltrados: ComingSoonMovie[] = [];
+  protected readonly releases = signal<ComingSoonMovie[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly busy = signal(false);
+  /** Formulario abierto; sin él se ve la lista */
+  protected readonly draft = signal<ReleaseDraft | null>(null);
+  protected readonly deleting = signal<ComingSoonMovie | null>(null);
 
-  // ==================== ESTADOS DE VISTA ====================
-  vistaActual: 'lista' | 'agregar' | 'editar' = 'lista';
-  cargando = true;
-  procesando = false;
+  protected readonly searchTerm = signal('');
+  protected readonly genreFilter = signal('');
+  protected readonly yearFilter = signal('');
 
-  // ==================== FORMULARIO DE ESTRENO ====================
-  estrenoForm: Partial<ComingSoonMovie> = {};
-  estrenoEditandoIndex = -1;
-  erroresValidacion: string[] = [];
-  actoresTexto = '';
+  protected readonly genres = GENRES;
+  protected readonly genreColor = genreColor;
+  protected readonly yearOf = yearOf;
+  protected readonly formatDay = formatDay;
 
-  // ==================== ESTADOS DE IMAGEN ====================
-  imageLoaded = false;
-  imageError = false;
+  protected readonly years = computed(() =>
+    [...new Set(this.releases().map((release) => yearOf(release.fechaEstreno)))].sort((a, b) => a - b)
+  );
 
-  // ==================== FILTROS Y BÚSQUEDA ====================
-  filtroGenero = '';
-  filtroAnio = '';
-  terminoBusqueda = '';
+  protected readonly nextRelease = computed(() => {
+    const today = new Date();
+    const upcoming = this.releases()
+      .filter((release) => dateOnly(release.fechaEstreno) >= today)
+      .sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno));
+    return upcoming[0]?.titulo ?? 'Ninguno';
+  });
 
-  // ==================== PAGINACIÓN ====================
-  paginaActual = 1;
-  estrenosPorPagina = 10;
-  totalPaginas = 1;
+  protected readonly stats = computed<Stat[]>(() => {
+    const releases = this.releases();
+    const today = new Date();
+    const inAMonth = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+    const thisMonth = releases.filter((release) => {
+      const date = dateOnly(release.fechaEstreno);
+      return date >= today && date <= inAMonth;
+    }).length;
 
-  // ==================== MODAL DE CONFIRMACIÓN ====================
-  mostrarModalConfirmacion = false;
-  estrenoParaEliminar = -1;
-
-  // ==================== ESTADÍSTICAS ====================
-  estadisticas = {
-    total: 0,
-    porGenero: {} as Record<string, number>,
-    proximoEstreno: '',
-    anioMasReciente: 0
-  };
-
-  // ==================== CONSTANTES ====================
-  readonly generosDisponibles = [
-    'Acción',
-    'Aventura',
-    'Comedia',
-    'Drama',
-    'Terror',
-    'Romance',
-    'Ciencia Ficción',
-    'Fantasía',
-    'Animación',
-    'Misterio'
-  ];
-
-  readonly estudiosDisponibles = [
-    'Disney',
-    'Marvel Studios',
-    'Warner Bros',
-    'Universal Pictures',
-    'Paramount Pictures',
-    'Sony Pictures',
-    'Lionsgate',
-    'Netflix',
-    'Amazon Studios',
-    'Apple TV+',
-    'Blumhouse'
-  ];
-
-  // ==================== SUBSCRIPCIONES ====================
-  private subscriptions = new Subscription();
-  private adminRefresh = inject(AdminRefresh);
-
-  // ==================== LIFECYCLE HOOKS ====================
-
-  ngOnInit(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para gestionar próximos estrenos');
-      this.router.navigate(['/home']);
-      return;
-    }
-
-    this.cargarEstrenos();
-    this.subscriptions.add(this.adminRefresh.requested.subscribe(() => this.cargarEstrenos()));
-
-    this.subscriptions.add(
-      this.route.queryParams.subscribe((params) => {
-        if (params['action'] === 'add') {
-          this.mostrarFormularioAgregar();
-        }
-      })
-    );
-  }
-
-  ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
-  }
-
-  // ==================== CARGA DE DATOS ====================
-
-  cargarEstrenos(): void {
-    this.cargando = true;
-
-    this.comingSoonApi.getAll().subscribe(
-      (estrenos) => {
-        this.estrenos = estrenos;
-
-        this.aplicarFiltros();
-        this.calcularEstadisticas();
-        this.cargando = false;
-
-        if (estrenos.length > 0) {
-          this.toastService.showSuccess(`${estrenos.length} próximos estrenos cargados`);
-        } else {
-          this.toastService.showInfo('No hay próximos estrenos programados');
-        }
+    return [
+      { label: 'Total Estrenos', value: releases.length, icon: 'fas fa-calendar-star', style: 'bg-primary text-white' },
+      {
+        label: 'Géneros Diferentes',
+        value: new Set(releases.map((release) => release.genero)).size,
+        icon: 'fas fa-tags',
+        style: 'bg-success text-white'
       },
-      (error) => {
-        this.cargando = false;
-        this.toastService.showError('Error al cargar próximos estrenos');
-        console.error('Error cargando estrenos:', error);
+      { label: 'Próximo Mes', value: thisMonth, icon: 'fas fa-clock', style: 'bg-info text-white' },
+      {
+        label: 'Año Más Lejano',
+        value: Math.max(0, ...this.years()),
+        icon: 'fas fa-calendar',
+        style: 'bg-warning text-dark'
       }
+    ];
+  });
+
+  /** Los filtros puestos, escritos como salen en el PDF */
+  protected readonly activeFilters = computed(() => {
+    const filters: string[] = [];
+    if (this.searchTerm()) filters.push(`Búsqueda: "${this.searchTerm()}"`);
+    if (this.genreFilter()) filters.push(`Género: ${this.genreFilter()}`);
+    if (this.yearFilter()) filters.push(`Año: ${this.yearFilter()}`);
+    return filters;
+  });
+
+  private readonly filtered = computed(() => {
+    const term = this.searchTerm().trim() ? this.searchTerm().toLowerCase() : '';
+    const genre = this.genreFilter();
+    const year = this.yearFilter();
+
+    return this.releases().filter(
+      (release) =>
+        (!term ||
+          [release.titulo, release.director, release.sinopsis].some((text) => text?.toLowerCase().includes(term))) &&
+        (!genre || release.genero === genre) &&
+        (!year || yearOf(release.fechaEstreno) === Number(year))
     );
+  });
+
+  protected readonly pager = paging(this.filtered);
+
+  constructor() {
+    this.load();
+    inject(AdminRefresh)
+      .requested.pipe(takeUntilDestroyed())
+      .subscribe(() => this.load());
+    inject(ActivatedRoute)
+      .queryParams.pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        if (params['action'] === 'add') this.openForm(null);
+      });
   }
 
-  // ==================== CRUD DE ESTRENOS ====================
+  protected load(): void {
+    this.loading.set(true);
+    this.comingSoonApi.getAll().subscribe((releases) => {
+      this.releases.set(releases);
+      this.loading.set(false);
 
-  guardarEstreno(): void {
-    const validacion = this.comingSoonApi.validate(this.estrenoForm);
+      if (releases.length > 0) {
+        this.toaster.showSuccess(`${releases.length} próximos estrenos cargados`);
+      } else {
+        this.toaster.showInfo('No hay próximos estrenos programados');
+      }
+    });
+  }
 
-    if (!validacion.valid) {
-      this.erroresValidacion = validacion.errors;
-      this.toastService.showError('Por favor corrige los errores en el formulario');
-      return;
-    }
+  protected openForm(release: ComingSoonMovie | null): void {
+    this.draft.set({ release });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
-    this.procesando = true;
-    this.erroresValidacion = [];
+  protected view(release: ComingSoonMovie): void {
+    this.router.navigate(['/coming-soon', release.id]);
+  }
 
-    this.actualizarActores();
+  protected clearFilters(): void {
+    this.searchTerm.set('');
+    this.genreFilter.set('');
+    this.yearFilter.set('');
+    this.pager.page.set(1);
+    this.toaster.showInfo('Filtros limpiados');
+  }
 
-    const esAgregar = this.vistaActual === 'agregar';
+  protected save(release: ComingSoonMovie): void {
+    const id = this.draft()?.release?.id;
 
-    if (esAgregar) {
-      this.crearEstreno();
+    if (id) {
+      this.send(
+        this.comingSoonApi.update(id, release),
+        'Próximo estreno actualizado exitosamente',
+        'Error al actualizar el próximo estreno'
+      );
     } else {
-      this.actualizarEstreno();
-    }
-  }
-
-  private crearEstreno(): void {
-    this.comingSoonApi.create(this.estrenoForm as Omit<ComingSoonMovie, 'id'>).subscribe(
-      (success) => {
-        this.procesando = false;
-
-        if (success) {
-          this.toastService.showSuccess('Próximo estreno agregado exitosamente');
-          this.cargarEstrenos();
-          this.vistaActual = 'lista';
-        } else {
-          this.toastService.showError('Error al agregar el próximo estreno');
-        }
-      },
-      (error) => {
-        this.procesando = false;
-        this.toastService.showError('Error de conexión al agregar estreno');
-        console.error('Error creando estreno:', error);
-      }
-    );
-  }
-
-  private actualizarEstreno(): void {
-    const estrenoSeleccionado = this.estrenos[this.estrenoEditandoIndex];
-
-    if (!estrenoSeleccionado) {
-      this.toastService.showError('No se pudo identificar el estreno a actualizar');
-      this.procesando = false;
-      return;
-    }
-
-    const estrenoId = estrenoSeleccionado.id;
-
-    if (!estrenoId || estrenoId === 0) {
-      this.toastService.showError('Error: ID de estreno inválido');
-      this.procesando = false;
-      return;
-    }
-
-    this.comingSoonApi.update(estrenoId, this.estrenoForm).subscribe(
-      (success) => {
-        this.procesando = false;
-
-        if (success) {
-          this.toastService.showSuccess('Próximo estreno actualizado exitosamente');
-          this.cargarEstrenos();
-          this.vistaActual = 'lista';
-        } else {
-          this.toastService.showError('Error al actualizar el próximo estreno');
-        }
-      },
-      (error) => {
-        this.procesando = false;
-        this.toastService.showError('Error de conexión al actualizar estreno');
-        console.error('Error actualizando estreno:', error);
-      }
-    );
-  }
-
-  eliminarEstreno(): void {
-    if (this.estrenoParaEliminar >= 0) {
-      this.procesando = true;
-
-      const estrenoSeleccionado = this.estrenos[this.estrenoParaEliminar];
-
-      if (!estrenoSeleccionado) {
-        this.toastService.showError('No se pudo identificar el estreno a eliminar');
-        this.procesando = false;
-        return;
-      }
-
-      const estrenoId = estrenoSeleccionado.id;
-
-      if (!estrenoId || estrenoId === 0) {
-        this.toastService.showError('Error: ID de estreno inválido');
-        this.procesando = false;
-        return;
-      }
-
-      this.comingSoonApi.delete(estrenoId).subscribe(
-        (success) => {
-          this.procesando = false;
-
-          if (success) {
-            this.toastService.showSuccess('Próximo estreno eliminado exitosamente');
-            this.cargarEstrenos();
-            this.cerrarModalConfirmacion();
-          } else {
-            this.toastService.showError('Error al eliminar el próximo estreno');
-            this.cerrarModalConfirmacion();
-          }
-        },
-        (error) => {
-          this.procesando = false;
-          this.toastService.showError('Error de conexión al eliminar estreno');
-          this.cerrarModalConfirmacion();
-          console.error('Error eliminando estreno:', error);
-        }
+      this.send(
+        this.comingSoonApi.create(release),
+        'Próximo estreno agregado exitosamente',
+        'Error al agregar el próximo estreno'
       );
     }
   }
 
-  // ==================== GESTIÓN DE VISTA ====================
+  protected remove(): void {
+    const id = this.deleting()?.id;
+    if (!id) return;
 
-  cambiarVista(vista: 'lista' | 'agregar' | 'editar'): void {
-    this.vistaActual = vista;
-    if (vista === 'lista') {
-      this.resetearFormulario();
-    }
-  }
-
-  mostrarFormularioAgregar(): void {
-    this.resetearFormulario();
-    this.vistaActual = 'agregar';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  mostrarFormularioEditar(estreno: ComingSoonMovie): void {
-    const indiceReal = this.estrenos.findIndex((e) => e.titulo === estreno.titulo && e.director === estreno.director);
-
-    if (indiceReal !== -1) {
-      this.estrenoForm = {
-        ...estreno,
-        fechaEstreno: estreno.fechaEstreno
-      };
-
-      this.actoresTexto = estreno.actores ? estreno.actores.join(', ') : '';
-
-      this.estrenoEditandoIndex = indiceReal;
-      this.vistaActual = 'editar';
-      this.erroresValidacion = [];
-      this.imageError = false;
-      this.imageLoaded = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      this.toastService.showError('No se pudo encontrar el estreno para editar');
-    }
-  }
-
-  confirmarEliminarEstreno(estreno: ComingSoonMovie): void {
-    const indiceReal = this.estrenos.findIndex((e) => e.titulo === estreno.titulo && e.director === estreno.director);
-
-    if (indiceReal !== -1) {
-      this.estrenoParaEliminar = indiceReal;
-      this.mostrarModalConfirmacion = true;
-    } else {
-      this.toastService.showError('No se pudo encontrar el estreno para eliminar');
-    }
-  }
-
-  cerrarModalConfirmacion(): void {
-    this.mostrarModalConfirmacion = false;
-    this.estrenoParaEliminar = -1;
-  }
-
-  verEstreno(estreno: ComingSoonMovie): void {
-    const estrenoId = estreno.id;
-
-    if (estrenoId) {
-      this.router.navigate(['/coming-soon', estrenoId]);
-    } else {
-      this.toastService.showError('No se pudo encontrar el estreno');
-    }
-  }
-
-  // ==================== FILTROS Y BÚSQUEDA ====================
-
-  aplicarFiltros(): void {
-    this.estrenosFiltrados = this.estrenos.filter((estreno) => {
-      const cumpleBusqueda = this.cumpleFiltroTexto(estreno);
-      const cumpleGenero = !this.filtroGenero || estreno.genero === this.filtroGenero;
-      const cumpleAnio = !this.filtroAnio || this.getAnioFromFecha(estreno.fechaEstreno) === parseInt(this.filtroAnio);
-
-      return cumpleBusqueda && cumpleGenero && cumpleAnio;
-    });
-    this.calcularPaginacion();
-  }
-
-  private cumpleFiltroTexto(estreno: ComingSoonMovie): boolean {
-    if (!this.terminoBusqueda.trim()) return true;
-
-    const termino = this.terminoBusqueda.toLowerCase();
-    return [estreno.titulo, estreno.director, estreno.sinopsis].some((campo) => campo?.toLowerCase().includes(termino));
-  }
-
-  limpiarFiltros(): void {
-    Object.assign(this, {
-      terminoBusqueda: '',
-      filtroGenero: '',
-      filtroAnio: '',
-      paginaActual: 1
-    });
-
-    this.aplicarFiltros();
-    this.toastService.showInfo('Filtros limpiados');
-  }
-
-  hasActiveFilters(): boolean {
-    return !!(this.terminoBusqueda || this.filtroGenero || this.filtroAnio);
-  }
-
-  // ==================== PAGINACIÓN ====================
-
-  calcularPaginacion(): void {
-    this.totalPaginas = Math.ceil(this.estrenosFiltrados.length / this.estrenosPorPagina);
-    this.paginaActual = Math.min(this.paginaActual, Math.max(1, this.totalPaginas));
-  }
-
-  getEstrenosPaginaActual(): ComingSoonMovie[] {
-    const inicio = (this.paginaActual - 1) * this.estrenosPorPagina;
-    return this.estrenosFiltrados.slice(inicio, inicio + this.estrenosPorPagina);
-  }
-
-  cambiarPagina(pagina: number): void {
-    if (pagina >= 1 && pagina <= this.totalPaginas) {
-      this.paginaActual = pagina;
-    }
-  }
-
-  getPaginasArray(): number[] {
-    const inicio = Math.max(1, this.paginaActual - 2);
-    const fin = Math.min(this.totalPaginas, this.paginaActual + 2);
-    return Array.from({ length: fin - inicio + 1 }, (_, i) => inicio + i);
-  }
-
-  // ==================== ESTADÍSTICAS ====================
-
-  calcularEstadisticas(): void {
-    const stats = this.estrenos.reduce(
-      (acc, estreno) => {
-        acc.total++;
-        const anio = this.getAnioFromFecha(estreno.fechaEstreno);
-        acc.anioMasReciente = Math.max(acc.anioMasReciente, anio);
-        acc.porGenero[estreno.genero] = (acc.porGenero[estreno.genero] || 0) + 1;
-        return acc;
-      },
-      {
-        total: 0,
-        anioMasReciente: 0,
-        porGenero: {} as Record<string, number>
-      }
+    this.send(
+      this.comingSoonApi.delete(id),
+      'Próximo estreno eliminado exitosamente',
+      'Error al eliminar el próximo estreno'
     );
-
-    this.estadisticas = {
-      total: stats.total,
-      porGenero: stats.porGenero,
-      proximoEstreno: this.getProximoEstreno(),
-      anioMasReciente: stats.anioMasReciente
-    };
   }
 
-  getStatsArray() {
-    return [
-      {
-        value: this.estadisticas.total,
-        label: 'Total Estrenos',
-        bgClass: 'bg-primary text-white',
-        icon: 'fas fa-calendar-star'
-      },
-      {
-        value: this.getCantidadGeneros(),
-        label: 'Géneros Diferentes',
-        bgClass: 'bg-success text-white',
-        icon: 'fas fa-tags'
-      },
-      {
-        value: this.getEstrenosProximoMes(),
-        label: 'Próximo Mes',
-        bgClass: 'bg-info text-white',
-        icon: 'fas fa-clock'
-      },
-      {
-        value: this.estadisticas.anioMasReciente,
-        label: 'Año Más Lejano',
-        bgClass: 'bg-warning text-dark',
-        icon: 'fas fa-calendar'
+  private send(request: Observable<boolean>, done: string, failed: string): void {
+    this.busy.set(true);
+    request.subscribe((success) => {
+      this.busy.set(false);
+      this.deleting.set(null);
+
+      if (!success) {
+        this.toaster.showError(failed);
+        return;
       }
-    ];
+      this.toaster.showSuccess(done);
+      this.draft.set(null);
+      this.load();
+    });
   }
 
-  // ==================== GESTIÓN DE FORMULARIO ====================
-
-  resetearFormulario(): void {
-    this.estrenoForm = {
-      titulo: '',
-      sinopsis: '',
-      poster: '',
-      fechaEstreno: '',
-      estudio: '',
-      genero: '',
-      director: '',
-      trailer: '',
-      duracion: '',
-      actores: []
-    };
-    this.actoresTexto = '';
-    this.estrenoEditandoIndex = -1;
-    this.erroresValidacion = [];
-    this.imageError = false;
-    this.imageLoaded = false;
-  }
-
-  actualizarActores(): void {
-    if (this.actoresTexto.trim()) {
-      this.estrenoForm.actores = this.actoresTexto
-        .split(',')
-        .map((actor) => actor.trim())
-        .filter((actor) => actor.length > 0);
-    } else {
-      this.estrenoForm.actores = [];
-    }
-  }
-
-  // ==================== MÉTODOS DE INTERFAZ ====================
-
-  getTableColumns() {
-    return [
-      { name: 'Estreno', width: '300' },
-      { name: 'Género', width: '120' },
-      { name: 'Fecha Estreno', width: '120' },
-      { name: 'Director', width: '150' },
-      { name: 'Estado', width: '100' },
-      { name: 'Acciones', width: '150' }
-    ];
-  }
-
-  getActions(estreno: ComingSoonMovie) {
-    return [
-      {
-        icon: 'fas fa-eye',
-        class: 'btn-outline-info',
-        title: 'Ver detalles',
-        action: () => this.verEstreno(estreno)
-      },
-      {
-        icon: 'fas fa-edit',
-        class: 'btn-outline-primary',
-        title: 'Editar estreno',
-        action: () => this.mostrarFormularioEditar(estreno)
-      },
-      {
-        icon: 'fas fa-trash',
-        class: 'btn-outline-danger',
-        title: 'Eliminar estreno',
-        action: () => this.confirmarEliminarEstreno(estreno)
-      }
-    ];
-  }
-
-  trackEstrenoFn(index: number, estreno: ComingSoonMovie): string {
-    return estreno.titulo + estreno.director;
-  }
-
-  // ==================== MANEJO DE IMÁGENES ====================
-
-  onImageErrorTable(event: Event): void {
-    const target = event.target as HTMLImageElement;
-    if (target) {
-      target.src = 'https://via.placeholder.com/300x450/cccccc/666666?text=Sin+Imagen';
-    }
-  }
-
-  onImageError(event: Event): void {
-    this.imageError = true;
-    this.imageLoaded = false;
-    const target = event.target as HTMLImageElement;
-    if (target) {
-      target.src = 'https://via.placeholder.com/300x450/cccccc/666666?text=Sin+Imagen';
-    }
-  }
-
-  onImageLoad(event: Event): void {
-    this.imageError = false;
-    this.imageLoaded = true;
-  }
-
-  setExamplePoster(url: string): void {
-    this.estrenoForm.poster = url;
-    this.imageError = false;
-    this.imageLoaded = false;
-  }
-
-  getPosterExamples() {
-    return [
-      { url: 'assets/movies/werwulf.jpg', label: 'Assets', icon: 'fas fa-folder' },
-      {
-        url: 'https://via.placeholder.com/300x450/28a745/ffffff?text=Próximo+Estreno',
-        label: 'URL Externa',
-        icon: 'fas fa-globe'
-      }
-    ];
-  }
-
-  // ==================== UTILIDADES DE FECHAS Y DATOS ====================
-
-  getAniosDisponibles(): number[] {
-    const anios = [...new Set(this.estrenos.map((e) => this.getAnioFromFecha(e.fechaEstreno)))];
-    return anios.sort((a, b) => a - b);
-  }
-
-  getAnioFromFecha(fecha: string): number {
-    return dateOnly(fecha).getFullYear();
-  }
-
-  formatearFecha(fecha: string): string {
-    return dateOnly(fecha).toLocaleDateString('es-ES');
-  }
-
-  getCantidadGeneros(): number {
-    return Object.keys(this.estadisticas.porGenero).length;
-  }
-
-  getEstrenosProximoMes(): number {
-    const hoy = new Date();
-    const proximoMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
-
-    return this.estrenos.filter((e) => {
-      const fechaEstreno = dateOnly(e.fechaEstreno);
-      return fechaEstreno >= hoy && fechaEstreno <= proximoMes;
-    }).length;
-  }
-
-  getProximoEstreno(): string {
-    const hoy = new Date();
-    const proximosEstrenos = this.estrenos
-      .filter((e) => dateOnly(e.fechaEstreno) >= hoy)
-      .sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno));
-
-    return proximosEstrenos.length > 0 ? proximosEstrenos[0].titulo : 'Ninguno';
-  }
-
-  getGeneroColor(genero: string): string {
-    const colores: Record<string, string> = {
-      Acción: 'danger',
-      Aventura: 'warning',
-      Comedia: 'success',
-      Drama: 'primary',
-      Terror: 'dark',
-      Romance: 'info',
-      'Ciencia Ficción': 'secondary',
-      Fantasía: 'purple',
-      Animación: 'orange',
-      Misterio: 'indigo'
-    };
-    return colores[genero] || 'primary';
-  }
-
-  getRangoElementos(): string {
-    if (!this.estrenosFiltrados.length) return '0-0 de 0';
-
-    const inicio = (this.paginaActual - 1) * this.estrenosPorPagina + 1;
-    const fin = Math.min(this.paginaActual * this.estrenosPorPagina, this.estrenosFiltrados.length);
-
-    return `${inicio}-${fin} de ${this.estrenosFiltrados.length}`;
-  }
-
-  // ==================== EXPORTACIÓN PDF ====================
-
-  exportarEstrenos(): void {
-    this.procesando = true;
-    this.toastService.showInfo('Generando exportación de próximos estrenos en PDF...');
+  protected exportList(): void {
+    this.busy.set(true);
+    this.toaster.showInfo('Generando exportación de próximos estrenos en PDF...');
 
     setTimeout(() => {
       try {
-        const doc = new jsPDF();
-
-        this.setupPDFHeader(
-          doc,
-          'EXPORTACIÓN DE PRÓXIMOS ESTRENOS',
-          `Lista de próximos estrenos - ${this.estrenosFiltrados.length} estrenos`
-        );
-
-        let currentY = 110;
-
-        if (this.hasActiveFilters()) {
-          doc.setFillColor(240, 240, 240);
-          doc.rect(20, currentY - 5, 170, 15, 'F');
-          doc.setFontSize(12);
-          doc.setTextColor(52, 73, 94);
-          doc.text('FILTROS APLICADOS', 25, currentY + 5);
-          currentY += 20;
-
-          const filtros = [];
-          if (this.terminoBusqueda) filtros.push(`Búsqueda: "${this.terminoBusqueda}"`);
-          if (this.filtroGenero) filtros.push(`Género: ${this.filtroGenero}`);
-          if (this.filtroAnio) filtros.push(`Año: ${this.filtroAnio}`);
-
-          doc.setFontSize(10);
-          doc.setTextColor(100, 100, 100);
-          filtros.forEach((filtro) => {
-            doc.text(`• ${filtro}`, 25, currentY);
-            currentY += 8;
-          });
-          currentY += 10;
-        }
-
-        const estrenosData = this.estrenosFiltrados.map((estreno, index) => [
-          (index + 1).toString(),
-          estreno.titulo.length > 25 ? estreno.titulo.substring(0, 25) + '...' : estreno.titulo,
-          estreno.director.length > 20 ? estreno.director.substring(0, 20) + '...' : estreno.director,
-          estreno.genero,
-          this.formatearFecha(estreno.fechaEstreno),
-          estreno.estudio || 'N/A',
-          estreno.duracion || 'N/A'
-        ]);
-
-        autoTable(doc, {
-          head: [['#', 'Título', 'Director', 'Género', 'Fecha Estreno', 'Estudio', 'Duración']],
-          body: estrenosData,
-          startY: currentY,
-          theme: 'striped',
-          headStyles: {
-            fillColor: [40, 167, 69],
-            textColor: [255, 255, 255],
-            fontSize: 10,
-            fontStyle: 'bold'
-          },
-          styles: {
-            fontSize: 8,
-            cellPadding: { top: 3, right: 4, bottom: 3, left: 4 }
-          },
-          columnStyles: {
-            0: { cellWidth: 15, halign: 'center' },
-            1: { cellWidth: 40 },
-            2: { cellWidth: 30 },
-            3: { cellWidth: 25 },
-            4: { cellWidth: 25, halign: 'center' },
-            5: { cellWidth: 30 },
-            6: { cellWidth: 20, halign: 'center' }
-          },
-          alternateRowStyles: { fillColor: [248, 249, 250] }
+        const releases = this.filtered();
+        saveListReport({
+          theme: REPORT_THEME,
+          title: 'EXPORTACIÓN DE PRÓXIMOS ESTRENOS',
+          subtitle: `Lista de próximos estrenos - ${releases.length} estrenos`,
+          author: this.session.user()?.nombre || 'Admin',
+          filters: this.activeFilters(),
+          columns: [
+            { title: '#', width: 15, centered: true },
+            { title: 'Título', width: 40 },
+            { title: 'Director', width: 30 },
+            { title: 'Género', width: 25 },
+            { title: 'Fecha Estreno', width: 25, centered: true },
+            { title: 'Estudio', width: 30 },
+            { title: 'Duración', width: 20, centered: true }
+          ],
+          rows: releases.map((release, index) => [
+            String(index + 1),
+            shorten(release.titulo, 25),
+            shorten(release.director, 20),
+            release.genero,
+            formatDay(release.fechaEstreno),
+            release.estudio || 'N/A',
+            release.duracion || 'N/A'
+          ]),
+          fileName: 'proximos-estrenos-export'
         });
-
-        this.setupPDFFooter(doc, 'Próximos Estrenos');
-        doc.save(`proximos-estrenos-export-${new Date().toISOString().split('T')[0]}.pdf`);
-
-        this.procesando = false;
-        this.toastService.showSuccess('Exportación de próximos estrenos completada en PDF');
+        this.toaster.showSuccess('Exportación de próximos estrenos completada en PDF');
       } catch (error) {
         console.error('Error generando exportación:', error);
-        this.procesando = false;
-        this.toastService.showError('Error al generar la exportación PDF');
+        this.toaster.showError('Error al generar la exportación PDF');
       }
+      this.busy.set(false);
     }, 1000);
-  }
-
-  private setupPDFHeader(doc: jsPDF, titulo: string, subtitulo?: string): void {
-    doc.setFillColor(40, 167, 69);
-    doc.rect(0, 0, 210, 45, 'F');
-
-    doc.setFontSize(24);
-    doc.setTextColor(255, 255, 255);
-    doc.text('ParkyFilms', 20, 25);
-
-    doc.setFontSize(12);
-    doc.text('Próximos Estrenos', 20, 35);
-
-    doc.setFontSize(18);
-    doc.setTextColor(0, 0, 0);
-    doc.text(titulo, 20, 60);
-
-    if (subtitulo) {
-      doc.setFontSize(12);
-      doc.setTextColor(100, 100, 100);
-      doc.text(subtitulo, 20, 72);
-    }
-
-    doc.setFontSize(10);
-    doc.setTextColor(150, 150, 150);
-    const fechaGeneracion = new Date().toLocaleString('es-ES');
-    doc.text(`Generado el: ${fechaGeneracion}`, 20, 85);
-    doc.text(`Por: ${this.authService.user()?.nombre || 'Admin'}`, 20, 95);
-
-    doc.setDrawColor(200, 200, 200);
-    doc.setLineWidth(0.5);
-    doc.line(20, 100, 190, 100);
-  }
-
-  private setupPDFFooter(doc: jsPDF, seccion: string): void {
-    const pageCount = (doc as any).internal.getNumberOfPages();
-
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-
-      doc.setDrawColor(40, 167, 69);
-      doc.setLineWidth(1);
-      doc.line(20, 275, 190, 275);
-
-      doc.setFontSize(8);
-      doc.setTextColor(100, 100, 100);
-      doc.text(`ParkyFilms - ${seccion}`, 20, 282);
-      doc.text('Documento Confidencial - Solo uso interno', 20, 287);
-
-      doc.setTextColor(40, 167, 69);
-      doc.text(`Página ${i} de ${pageCount}`, 150, 282);
-
-      const timestamp = new Date().toLocaleTimeString('es-ES', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      doc.text(`Hora: ${timestamp}`, 150, 287);
-    }
   }
 }

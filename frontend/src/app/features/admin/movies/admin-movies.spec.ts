@@ -1,27 +1,19 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 
 import { appTestingModule } from '../../../../testing/test-providers';
+import { environment } from '../../../../environments/environment';
 import { AdminMovies } from './admin-movies';
 
 describe('AdminMovies', () => {
-  let component: AdminMovies;
-  let fixture: ComponentFixture<AdminMovies>;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule).compileComponents();
-
-    fixture = TestBed.createComponent(AdminMovies);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
   it('no repite las tarjetas de resumen al volver a comprobar la pantalla', () => {
-    component.vistaActual = 'lista';
-    component.cargando = false;
+    const fixture = TestBed.createComponent(AdminMovies);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/movies`).flush({ data: [] });
     fixture.detectChanges();
     fixture.detectChanges();
 

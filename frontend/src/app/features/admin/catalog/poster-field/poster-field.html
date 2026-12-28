@@ -1,0 +1,61 @@
+<label class="form-label fw-semibold" for="poster">
+  <i class="fas fa-image me-1 text-primary"></i>
+  URL del Poster *
+</label>
+<div class="row">
+  <div class="col-md-8">
+    <input
+      type="text"
+      class="form-control"
+      id="poster"
+      name="poster"
+      [ngModel]="url()"
+      (ngModelChange)="url.set($event)"
+      [placeholder]="'https://ejemplo.com/imagen.jpg o ' + folder() + '/pelicula.png'"
+      required
+    />
+    <small class="form-text text-muted">
+      Puedes usar URLs de internet o rutas locales como {{ folder() }}/imagen.png
+    </small>
+  </div>
+  <div class="col-md-4">
+    <div class="poster-preview-container text-center">
+      @if (url().trim()) {
+        <div class="border rounded p-2 bg-light">
+          <img
+            [src]="url()"
+            class="img-fluid rounded"
+            style="max-height: 120px; max-width: 100%"
+            [alt]="title() || 'Vista previa'"
+            (error)="status.set('error')"
+            (load)="status.set('ok')"
+          />
+          <div class="mt-1">
+            @if (status() === 'ok') {
+              <small class="text-success"> <i class="fas fa-check-circle"></i> Imagen válida </small>
+            }
+            @if (status() === 'error') {
+              <small class="text-danger"> <i class="fas fa-exclamation-triangle"></i> Error al cargar </small>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="border rounded p-3 bg-light text-muted">
+          <i class="fas fa-image fa-2x"></i>
+          <br />
+          <small>Vista previa</small>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <small class="text-muted"><strong>Ejemplos:</strong></small>
+  <div class="d-flex flex-wrap gap-2 mt-1">
+    @for (example of examples(); track example.url) {
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="url.set(example.url)">
+        <i [class]="example.icon + ' me-1'"></i>{{ example.label }}
+      </button>
+    }
+  </div>
+</div>
