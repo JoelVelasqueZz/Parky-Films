@@ -142,7 +142,9 @@
                 }
               </fieldset>
             } @else if (method() === 'paypal_demo') {
-              <p class="aviso">Pago simulado a nombre de {{ email() }}. No necesitas cuenta de PayPal ni contraseña.</p>
+              <p class="aviso">
+                Se abre una ventana que simula PayPal con tu correo. No necesitas cuenta ni contraseña.
+              </p>
             } @else {
               <p class="aviso">
                 Se abre PayPal en su entorno de pruebas. Entra con una cuenta de prueba (sandbox), no con la tuya. Si no
@@ -191,6 +193,17 @@
     </div>
   }
 </section>
+
+@if (demo(); as step) {
+  <app-paypal-demo
+    [step]="step"
+    [total]="quote()?.total ?? 0"
+    [name]="name()"
+    [email]="email()"
+    (approve)="payDemo()"
+    (cancelled)="demo.set(null)"
+  />
+}
 
 <!-- Cómo usar los puntos -->
 <div class="modal fade" id="pointsUsageModal" tabindex="-1" aria-labelledby="puntosTitulo" aria-hidden="true">

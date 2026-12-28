@@ -119,7 +119,7 @@ describe('Checkout', () => {
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/order', 'orden-1'], expect.anything());
   });
 
-  it('el PayPal simulado se paga en un clic, sin pedir cuenta, y el oficial solo sale si está activado', async () => {
+  it('el PayPal simulado cobra al confirmar en su ventana, sin pedir cuenta, y el oficial solo sale si está activado', async () => {
     await open(quoteData());
     expect(page.querySelector('input[name="metodoPago"][value="paypal"]')).toBeNull();
 
@@ -128,11 +128,58 @@ describe('Checkout', () => {
     expect(page.querySelector('input[type="password"], app-paypal-button')).toBeNull();
     expect(payButton().textContent).toContain('Pagar con PayPal $4.54');
     payButton().click();
+    await fixture.whenStable();
 
-    const { body } = expectUrl('/checkout/payments').request;
-    expect(body).toMatchObject({ metodo: 'paypal_demo', totalEsperado: 4.54 });
-    expect(body.tarjeta).toBeUndefined();
-  });
+    const demo = page.querySelector<HTMLDialogElement>('app-paypal-demo dialog')!;
+    expect(demo.open).toBe(true);
+    expect(demo.textContent).toContain('Conectando con PayPal');
+    await vi.waitFor(() => expect(demo.textContent).toContain('Completar compra'), 4000);
+    expect(demo.textContent).toContain('$4.54');
+    expect(demo.textContent).toContain('Simulación');
+    expect(demo.querySelector('input')).toBeNull();
+    http.expectNone((req) => req.url.endsWith('/checkout/payments')); // abrirla no cobra
+
+    demo.querySelector<HTMLButtonElement>('.pagar')!.click();
+    await fixture.whenStable();
+    expect(demo.textContent).toContain('Procesando tu pago');
+    const payment = expectUrl('/checkout/payments');
+    expect(payment.request.body).toMatchObject({ metodo: 'paypal_demo', totalEsperado: 4.54 });
+    expect(payment.request.body.tarjeta).toBeUndefined();
+    payment.flush({ data: { estado: 'aprobado', ordenId: 'orden-2', puntosGanados: 4 } });
+
+    await vi.waitFor(() => expect(demo.textContent).toContain('Pago aprobado'), 4000);
+    await vi.waitFor(
+      () => expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/order', 'orden-2'], expect.anything()),
+      4000
+    );
+  }, 15000);
+
+  it('cancelar la ventana de PayPal no cobra, y si el cobro falla se cierra y dice por qué', async () => {
+    await open(quoteData());
+    page.querySelector<HTMLInputElement>('input[name="metodoPago"][value="paypal_demo"]')!.click();
+    await accept();
+    const start = async () => {
+      payButton().click();
+      await vi.waitFor(() => expect(page.querySelector('app-paypal-demo .pagar')).not.toBeNull(), 4000);
+    };
+
+    await start();
+    page.querySelector<HTMLButtonElement>('app-paypal-demo .volver')!.click();
+    await fixture.whenStable();
+    expect(page.querySelector('app-paypal-demo')).toBeNull();
+    http.expectNone((req) => req.url.endsWith('/checkout/payments'));
+
+    await start();
+    page.querySelector<HTMLButtonElement>('app-paypal-demo .pagar')!.click();
+    await fixture.whenStable();
+    expectUrl('/checkout/payments').flush(
+      { code: 'PRICE_CHANGED', error: 'El precio cambió' },
+      { status: 409, statusText: 'No' }
+    );
+    await vi.waitFor(() => expectUrl('/holds/current').flush({ data: null }));
+    await vi.waitFor(() => expect(page.querySelector('app-paypal-demo')).toBeNull(), 4000);
+    expect(page.textContent).toContain('El precio cambió');
+  }, 15000);
 
   it('la opción de PayPal no ocupa window.paypal, el nombre que usa su SDK', async () => {
     await open(quoteData(), null, { ...OPTIONS, paypal: { clientId: 'cliente' } });

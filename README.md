@@ -9,7 +9,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 **Para el cliente**
 - Cartelera, estrenos, búsqueda y detalle de película con tráiler y reseñas.
 - Compra de entradas: función, asientos (con zona VIP) y tipo de entrada (adulto, niño, tercera edad o persona con discapacidad). Los asientos quedan apartados 10 minutos, con un contador a la vista.
-- Pago en modo demo: tarjetas de prueba (aprobada, rechazada y sin respuesta) o PayPal simulado, en un clic. Nadie escribe un número de tarjeta ni una contraseña.
+- Pago en modo demo: tarjetas de prueba (aprobada, rechazada y sin respuesta) o una ventana que simula PayPal. Nadie escribe un número de tarjeta ni una contraseña.
 - Bar con combos, tamaños y extras; carrito único para entradas y productos.
 - Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
 - Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar.
@@ -124,7 +124,7 @@ Los envía el backend con Nodemailer: el **comprobante de compra** y la **recupe
 
 ## PayPal
 
-La opción *PayPal (simulado)* siempre está: no pide cuenta ni sale a internet.
+La opción *PayPal (simulado)* siempre está: abre una ventana que imita el recorrido, sin pedir cuenta ni salir a internet.
 
 La integración oficial es opcional y viene apagada, porque quien paga necesita una cuenta de prueba de PayPal. El código solo conoce el entorno de pruebas (*sandbox*): no puede cobrar dinero real.
 

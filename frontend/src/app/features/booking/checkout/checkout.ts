@@ -15,14 +15,20 @@ import { PurchaseQuote } from '../purchase-quote';
 import { OrderSummary } from './order-summary/order-summary';
 import { PaymentFlow } from './payment-flow';
 import { PaypalButton } from './paypal-button/paypal-button';
+import { PaypalDemo, PaypalDemoStep } from './paypal-demo/paypal-demo';
 import { PointsRedeem } from './points-redeem/points-redeem';
+
+/** Tiempo mínimo de cada paso de la ventana simulada, para que se alcance a ver */
+const DEMO_PAYING = 1800;
+const DEMO_APPROVED = 1300;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 @Component({
   selector: 'app-checkout',
   templateUrl: './checkout.html',
   styleUrl: './checkout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, CurrencyPipe, PointsRedeem, OrderSummary, PaypalButton],
+  imports: [RouterLink, FormsModule, CurrencyPipe, PointsRedeem, OrderSummary, PaypalButton, PaypalDemo],
   providers: [PurchaseQuote]
 })
 export class Checkout implements OnInit {
@@ -56,6 +62,8 @@ export class Checkout implements OnInit {
   /** Hay un cobro del que todavía no se sabe el resultado */
   protected readonly checking = signal(false);
   protected readonly problem = signal('');
+  /** Paso de la ventana de PayPal simulado. `null` si está cerrada */
+  protected readonly demo = signal<PaypalDemoStep | null>(null);
 
   protected readonly canPay = computed(
     () =>
@@ -95,7 +103,27 @@ export class Checkout implements OnInit {
   }
 
   protected pay(): void {
-    if (this.canPay() && this.method() !== 'paypal') this.run(() => this.flow.pay(this.request()));
+    if (!this.canPay() || this.method() === 'paypal') return;
+    if (this.method() === 'paypal_demo') {
+      this.problem.set('');
+      this.demo.set('review');
+    } else this.run(() => this.flow.pay(this.request()));
+  }
+
+  /** Se cobra al confirmar en la ventana, no al abrirla */
+  protected async payDemo(): Promise<void> {
+    if (!this.canPay()) return;
+    this.demo.set('paying');
+    const approved = await this.run(async () => {
+      const [payment] = await Promise.all([this.flow.pay(this.request()), wait(DEMO_PAYING)]);
+      if (payment.estado === 'aprobado') {
+        this.demo.set('approved');
+        await wait(DEMO_APPROVED);
+      }
+      return payment;
+    });
+    // Si se aprobó, la ventana se va con la página
+    if (!approved) this.demo.set(null);
   }
 
   /** La crea el servidor, con el total que él calcula */
@@ -154,18 +182,21 @@ export class Checkout implements OnInit {
     };
   }
 
-  private async run(action: () => Promise<Payment>): Promise<void> {
+  /** Devuelve si el pago se aprobó */
+  private async run(action: () => Promise<Payment>): Promise<boolean> {
     this.start();
     try {
       const payment = await action();
-      if (payment.estado === 'aprobado') this.complete(payment);
-      else {
-        this.paying.set(false);
-        this.problem.set('Todavía estamos confirmando tu pago. No vuelvas a pagar: comprueba otra vez en un momento.');
+      if (payment.estado === 'aprobado') {
+        this.complete(payment);
+        return true;
       }
+      this.paying.set(false);
+      this.problem.set('Todavía estamos confirmando tu pago. No vuelvas a pagar: comprueba otra vez en un momento.');
     } catch (error) {
       this.stop(error);
     }
+    return false;
   }
 
   private start(): void {

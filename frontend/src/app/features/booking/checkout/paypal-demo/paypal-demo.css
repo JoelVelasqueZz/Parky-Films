@@ -1,0 +1,185 @@
+/* Los azules son los de PayPal, no los del tema */
+dialog {
+  --azul: #0070ba;
+  --azul-oscuro: #003087;
+  width: min(420px, calc(100vw - 2rem));
+  min-height: 27rem;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--r-panel);
+  color: var(--tinta);
+  box-shadow: var(--sombra-flotante);
+}
+/* Mientras conecta no hay botones y el foco queda en la propia ventana */
+dialog:focus-visible {
+  outline: 0;
+}
+dialog::backdrop {
+  background: rgba(0, 24, 68, 0.65);
+}
+dialog[open] {
+  animation: entrar 0.25s ease-out;
+}
+p {
+  margin: 0;
+}
+small {
+  display: block;
+  color: var(--niebla);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e3e8ee;
+}
+.logo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-style: italic;
+  color: var(--azul-oscuro);
+}
+.logo b {
+  color: var(--azul);
+}
+.sello {
+  padding: 0.2rem 0.7rem;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--marquesina-suave);
+  color: var(--marquesina-texto);
+}
+.espera {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 4.5rem 0 3rem;
+  text-align: center;
+  color: var(--niebla);
+}
+.espera .titulo {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--azul-oscuro);
+}
+.giro,
+.listo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  color: var(--azul-oscuro);
+}
+.giro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid #dbe9f4;
+  border-top-color: var(--azul);
+  border-radius: 50%;
+  animation: girar 0.9s linear infinite;
+}
+.listo {
+  color: #fff;
+  background: #1a7f4b;
+  animation: aparecer 0.35s ease-out;
+}
+.cuenta,
+.origen {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.cuenta {
+  padding: 1rem 0;
+}
+.inicial {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--azul-oscuro);
+}
+.monto {
+  padding: 1.1rem;
+  border-radius: 14px;
+  text-align: center;
+  background: #eef6fc;
+}
+.monto strong {
+  font-size: 2.2rem;
+  line-height: 1.2;
+  color: var(--azul-oscuro);
+}
+.origen {
+  padding: 1rem 0.25rem;
+  color: var(--azul-oscuro);
+}
+.origen span {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.pagar,
+.volver {
+  width: 100%;
+  border: 0;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.pagar {
+  padding: 0.8rem;
+  color: #fff;
+  background: var(--azul);
+}
+.pagar:hover {
+  background: #005ea6;
+}
+.volver {
+  margin-top: 0.35rem;
+  padding: 0.6rem;
+  color: var(--azul-oscuro);
+  background: none;
+}
+.volver:hover {
+  text-decoration: underline;
+}
+.pagar:focus-visible,
+.volver:focus-visible {
+  outline: 3px solid var(--azul-oscuro);
+  outline-offset: 2px;
+}
+.nota {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--niebla);
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes aparecer {
+  from {
+    transform: scale(0.4);
+  }
+}
