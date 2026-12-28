@@ -1,0 +1,88 @@
+<section class="pagina">
+  <div class="pagina-titulo">
+    <div>
+      <h1>Historial de puntos</h1>
+      <p class="subtitulo-c">Los puntos que ganaste y los que usaste.</p>
+    </div>
+    <div class="saldo">
+      <b>{{ points() }}</b><span>puntos disponibles</span>
+    </div>
+  </div>
+
+  <div class="cifras-c">
+    <div class="cifra-c">
+      <b>{{ points() }}</b><span>Disponibles</span>
+    </div>
+    <div class="cifra-c">
+      <b>{{ earned() }}</b><span>Ganados</span>
+    </div>
+    <div class="cifra-c">
+      <b>{{ used() }}</b><span>Usados</span>
+    </div>
+  </div>
+
+  <!-- MOVIMIENTOS -->
+  @if (loading()) {
+    <div class="vacio-c">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+    </div>
+  } @else {
+    <div class="barra-c">
+      <div class="chips" role="group" aria-label="Filtrar por tipo">
+        <span class="chips-etiqueta">Tipo</span>
+        @for (option of filters; track option.value) {
+          <button type="button" class="chip" [class.on]="filter() === option.value" (click)="filter.set(option.value)">
+            {{ option.label }}
+          </button>
+        }
+        <span class="chips-etiqueta ms-auto"
+          >{{ filtered().length }} movimiento{{ filtered().length === 1 ? '' : 's' }}</span
+        >
+      </div>
+    </div>
+
+    @if (filtered().length > 0) {
+      <div class="lista-c">
+        @for (transaction of filtered(); track transaction.id) {
+          <div class="fila-c">
+            <div class="fila-c-cuerpo">
+              <h2 class="fila-c-titulo">{{ transaction.concepto }}</h2>
+              <p class="fila-c-meta">{{ formatDate(transaction.fecha) }}</p>
+            </div>
+            <div class="fila-c-fin">
+              <span
+                class="monto-c"
+                [class.mas]="transaction.tipo === 'ganancia'"
+                [class.menos]="transaction.tipo !== 'ganancia'"
+                >{{ transaction.tipo === 'ganancia' ? '+' : '−' }}{{ transaction.puntos }}</span
+              >
+              @if (transaction.puntosNuevos !== undefined && transaction.puntosNuevos !== null) {
+                <span class="saldo-final">saldo {{ transaction.puntosNuevos }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (hasMore()) {
+      <div class="text-center mt-4">
+        <button class="btn btn-outline-secondary" (click)="loadMore()">Cargar más</button>
+      </div>
+    }
+
+    @if (filtered().length === 0) {
+      <div class="vacio-c">
+        <h2>Todavía no hay movimientos</h2>
+        <p>Cuando compres o canjees una recompensa, lo verás aquí.</p>
+        <a class="btn btn-primary" routerLink="/rewards">Ver recompensas</a>
+      </div>
+    }
+  }
+
+  <div class="acciones-c">
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/rewards">Ver recompensas</a>
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/profile">Mi perfil</a>
+    <button class="btn btn-outline-secondary btn-sm" (click)="refresh()">Actualizar</button>
+  </div>
+</section>

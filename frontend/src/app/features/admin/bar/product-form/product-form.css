@@ -1,0 +1,20 @@
+.combo-items,
+.tamanos-container,
+.extras-container {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--linea);
+  border-radius: 0.375rem;
+  padding: 1rem;
+  background-color: var(--lobby);
+}
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}
+@media (max-width: 576px) {
+  .row.g-3 {
+    --bs-gutter-x: 0.5rem;
+    --bs-gutter-y: 0.5rem;
+  }
+}

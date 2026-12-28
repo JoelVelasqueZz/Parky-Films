@@ -1,0 +1,122 @@
+<div class="sala-pagina sala" [appTono]="movie()?.poster">
+  <div class="sala-in">
+    <nav class="ruta" aria-label="Ruta">
+      <a [routerLink]="['/movie', movieId]">{{ movie()?.titulo }}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Elegir asientos</span>
+    </nav>
+
+    @if (loading()) {
+      <p class="cargando" aria-busy="true">Cargando la sala…</p>
+    }
+
+    @if (!loading() && movie() && showtime()) {
+      @let film = movie()!;
+      @let show = showtime()!;
+      <header class="cab">
+        <h1>{{ film.titulo }}</h1>
+        <p class="cab-datos">
+          <b>{{ show.hora | slice: 0 : 5 }}</b> {{ formatDate(show.fecha) }}, {{ show.sala }},
+          {{ show.formato }}
+        </p>
+        <p class="cab-cupo" aria-live="polite">
+          Elegiste <b>{{ selected().length }}</b> de <b>{{ quantity }}</b> asiento{{ quantity !== 1 ? 's' : '' }}
+        </p>
+      </header>
+      <!-- La película ya está proyectada -->
+      <div class="pantalla" aria-hidden="true">
+        <div class="pantalla-lona"><img [src]="film.poster" alt="" /></div>
+      </div>
+      <div class="mapa-scroll">
+        <div class="mapa" role="group" aria-label="Mapa de asientos">
+          @for (row of rows(); track row.letter; let f = $index) {
+            <div class="fila" [style.--f]="f">
+              <span class="fila-letra" aria-hidden="true">{{ row.letter }}</span>
+              <div class="butacas">
+                @for (seat of row.seats; track seat.id; let j = $index; let n = $count) {
+                  <button
+                    type="button"
+                    class="butaca"
+                    [style.--x]="j - (n - 1) / 2"
+                    [class.libre]="isAvailable(seat)"
+                    [class.elegida]="isSelected(seat)"
+                    [class.ocupada]="seat.estaOcupado"
+                    [class.inactiva]="seat.estaDeshabilitado"
+                    [class.vip]="seat.esVip"
+                    [disabled]="seat.estaOcupado || seat.estaDeshabilitado"
+                    [attr.aria-pressed]="isSelected(seat)"
+                    [attr.aria-label]="
+                      'Asiento ' + row.letter + seat.numero + (seat.esVip ? ' VIP' : '') + ', ' + describe(seat)
+                    "
+                    [title]="describe(seat)"
+                    (click)="toggle(seat)"
+                  >
+                    {{ seat.numero }}
+                  </button>
+                }
+              </div>
+              <span class="fila-letra" aria-hidden="true">{{ row.letter }}</span>
+            </div>
+          }
+        </div>
+      </div>
+      <ul class="leyenda">
+        <li><i class="butaca libre"></i> Libre</li>
+        <li><i class="butaca elegida"></i> Tu elección</li>
+        <li><i class="butaca ocupada"></i> Ocupado</li>
+        <li><i class="butaca libre vip"></i> VIP (+50%)</li>
+      </ul>
+      <!-- Resumen -->
+      <section class="resumen-asientos" aria-label="Resumen">
+        <div class="resumen-izq">
+          @if (selected().length > 0) {
+            <p class="r-titulo">Tus asientos</p>
+            <p class="r-lista">
+              @for (seat of selected(); track seat.id) {
+                <span class="r-asiento"
+                  >{{ seat.seatId }}
+                  @if (seat.esVip) {
+                    <small> VIP</small>
+                  }
+                </span>
+              }
+            </p>
+            @if (remaining() > 0) {
+              <p class="r-falta">Faltan {{ remaining() }} asiento{{ remaining() !== 1 ? 's' : '' }}.</p>
+            }
+            @if (vipCount() > 0) {
+              <p class="r-desglose">
+                @if (selected().length > vipCount()) {
+                  <span>{{ selected().length - vipCount() }} × {{ show.precio || 0 | currency: 'USD' }} normales</span>
+                }
+                <span>{{ vipCount() }} × {{ vipPrice() | currency: 'USD' }} VIP</span>
+              </p>
+            }
+          } @else {
+            <p class="r-titulo">Elige {{ quantity }} asiento{{ quantity !== 1 ? 's' : '' }}</p>
+            <p class="r-falta">Toca los asientos libres del mapa.</p>
+          }
+        </div>
+        <div class="resumen-der">
+          <p class="r-total">
+            <span>Total</span><b>{{ total() | currency: 'USD' }}</b>
+          </p>
+          <div class="r-botones">
+            <a class="btn btn-outline-light cancelar" [routerLink]="['/ticket-purchase', movieId]">Cancelar</a>
+            <button type="button" class="btn btn-outline-light" (click)="clear()" [disabled]="selected().length === 0">
+              Limpiar
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary btn-lg"
+              (click)="confirm(film, show)"
+              [disabled]="selected().length !== quantity"
+            >
+              Agregar al carrito
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+</div>

@@ -1,0 +1,239 @@
+<div class="pagina">
+  <div class="pagina-titulo">
+    <h1>Recompensas</h1>
+    @if (auth.isAdmin()) {
+      <button class="btn btn-outline-secondary" (click)="goToAdmin()">Administrar recompensas</button>
+    }
+  </div>
+
+  <section class="saldo" aria-label="Tus puntos">
+    <p class="saldo-num">{{ points() | number }} <small>puntos</small></p>
+    <p class="saldo-txt">
+      <b>Equivalen a {{ points() / 100 | currency: 'USD' }}.</b> Sumas puntos con tus entradas y con lo que compras en
+      el bar.
+    </p>
+    <button class="btn btn-dark" (click)="goToHistory()">Ver historial</button>
+  </section>
+
+  <div class="nav nav-tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      class="nav-link"
+      [class.active]="view() === 'catalog'"
+      [attr.aria-selected]="view() === 'catalog'"
+      (click)="view.set('catalog')"
+    >
+      Catálogo
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="nav-link"
+      [class.active]="view() === 'my-rewards'"
+      [attr.aria-selected]="view() === 'my-rewards'"
+      (click)="view.set('my-rewards')"
+    >
+      Mis canjes
+      @if (activeRedemptions().length > 0) {
+        <span>({{ activeRedemptions().length }})</span>
+      }
+    </button>
+  </div>
+
+  <!-- Catálogo -->
+  @if (view() === 'catalog') {
+    <div class="filtros">
+      <div class="chips deslizable" role="group" aria-label="Filtrar por categoría">
+        @for (item of categories(); track item) {
+          <button
+            type="button"
+            class="chip"
+            [class.on]="category() === item"
+            [attr.aria-pressed]="category() === item"
+            (click)="category.set(item)"
+          >
+            {{ categoryName(item) }}
+          </button>
+        }
+      </div>
+      <div class="filtros-fin">
+        <input
+          type="search"
+          class="form-control"
+          placeholder="Buscar recompensa"
+          aria-label="Buscar recompensa"
+          [(ngModel)]="search"
+        />
+        <select class="form-select" aria-label="Ordenar por" [(ngModel)]="order">
+          <option value="puntos-asc">Menos puntos primero</option>
+          <option value="puntos-desc">Más puntos primero</option>
+          <option value="nombre">Nombre, A–Z</option>
+          <option value="categoria">Categoría</option>
+        </select>
+        <label class="alcanza"
+          ><input class="form-check-input" type="checkbox" [(ngModel)]="onlyAffordable" /> Solo las que me
+          alcanzan</label
+        >
+        @if (hasFilters()) {
+          <button type="button" class="enlace-sutil" (click)="clearFilters()">Quitar filtros</button>
+        }
+      </div>
+    </div>
+    @if (loading()) {
+      <div class="vacio-c">
+        <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+      </div>
+    }
+    @if (!loading() && visibleRewards().length > 0) {
+      <div class="premios">
+        @for (reward of visibleRewards(); track reward.id) {
+          <article class="premio" [class.no-disponible]="!inStock(reward)">
+            <div class="premio-foto">
+              <img [src]="reward.imagenUrl ?? ''" alt="" (error)="hideImage($event)" loading="lazy" />
+              @if (isLowStock(reward)) {
+                <span class="sello mal">¡Solo {{ reward.stock }} disponibles!</span>
+              }
+            </div>
+            <p class="premio-puntos">{{ isSoldOut(reward) ? 'Agotado' : reward.puntosRequeridos + ' puntos' }}</p>
+            <h2>{{ reward.nombre }}</h2>
+            <p class="premio-desc">{{ reward.descripcion }}</p>
+            <p class="premio-dato">
+              @if (reward.valor) {
+                Valor ${{ reward.valor.toFixed(2) }}.
+              }
+              @if (reward.validezDias) {
+                Válido {{ reward.validezDias }} días.
+              }
+            </p>
+            <div class="premio-pie">
+              @if (canAfford(reward)) {
+                <button class="btn btn-primary w-100" [disabled]="!canRedeem(reward)" (click)="openReward(reward)">
+                  {{ inStock(reward) ? 'Canjear' : 'Agotado' }}
+                </button>
+              } @else {
+                <div
+                  class="pista"
+                  appAlVer
+                  role="progressbar"
+                  [attr.aria-valuenow]="progress(reward)"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="'Progreso hacia ' + reward.nombre"
+                >
+                  <i [style.width.%]="progress(reward)"></i>
+                </div>
+                <p class="falta">Te faltan {{ reward.puntosRequeridos - points() }} puntos</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+    @if (!loading() && visibleRewards().length === 0) {
+      <div class="vacio-c">
+        <h2>No hay recompensas {{ hasFilters() ? 'con esos filtros' : 'por ahora' }}</h2>
+        <p>
+          {{ hasFilters() ? 'Prueba con otra categoría o busca otra cosa.' : 'Sigue sumando puntos y vuelve pronto.' }}
+        </p>
+        @if (hasFilters()) {
+          <button class="btn btn-primary" (click)="clearFilters()">Ver todas las recompensas</button>
+        }
+      </div>
+    }
+  }
+
+  <!-- Mis canjes -->
+  @if (view() === 'my-rewards') {
+    @if (activeRedemptions().length > 0) {
+      <div class="cupones">
+        @for (canje of activeRedemptions(); track canje.id) {
+          <article class="cupon boleto">
+            <h2>{{ canje.recompensa.nombre }}</h2>
+            <p>Vence el {{ formatDate(canje.fechaVencimiento) }}</p>
+            <div class="cupon-talon">
+              <code>{{ canje.codigo }}</code>
+              <button class="btn btn-dark" (click)="copyCode(canje.codigo)">Copiar código</button>
+              <button class="enlace-sutil" (click)="markAsUsed(canje)">Marcar como usado</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+    @if (redemptions().length > 0) {
+      <section>
+        <h2 class="historial-t">
+          Todos tus canjes <span class="cuenta-total">{{ redemptions().length }}</span>
+        </h2>
+        @for (canje of redemptions(); track canje.id) {
+          <div class="fila-c">
+            <div class="fila-c-cuerpo">
+              <h3 class="fila-c-titulo">{{ canje.recompensa.nombre }}</h3>
+              <p class="fila-c-meta">
+                Canjeado el {{ formatDate(canje.fechaCanje) }}.
+                {{ isExpired(canje.fechaVencimiento) ? 'Venció' : 'Vence' }} el
+                {{ formatDate(canje.fechaVencimiento) }}.
+              </p>
+            </div>
+            <div class="fila-c-fin">
+              <code>{{ canje.codigo }}</code>
+              <span class="sello" [class.ok]="isActive(canje)" [class.mal]="!isActive(canje) && !canje.usado">{{
+                status(canje)
+              }}</span>
+            </div>
+          </div>
+        }
+      </section>
+    }
+    @if (redemptions().length === 0) {
+      <div class="vacio-c">
+        <h2>Aún no has canjeado nada</h2>
+        <p>Elige algo del catálogo y aquí verás el código para usarlo en el cine.</p>
+        <button class="btn btn-primary" (click)="view.set('catalog')">Ver catálogo</button>
+      </div>
+    }
+  }
+</div>
+
+<!-- Confirmar canje -->
+<div class="modal fade" id="rewardModal" tabindex="-1" aria-labelledby="rewardModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    @if (selected(); as reward) {
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="rewardModalLabel">{{ reward.nombre }}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <img class="modal-foto" [src]="reward.imagenUrl ?? ''" alt="" (error)="hideImage($event)" />
+          <p>{{ reward.descripcion }}</p>
+          <dl class="cuentas">
+            <div>
+              <dt>Tienes</dt>
+              <dd>{{ points() | number }} puntos</dd>
+            </div>
+            <div>
+              <dt>Cuesta</dt>
+              <dd>{{ reward.puntosRequeridos | number }} puntos</dd>
+            </div>
+            @if (canAfford(reward)) {
+              <div class="queda">
+                <dt>Te quedan</dt>
+                <dd>{{ points() - reward.puntosRequeridos | number }} puntos</dd>
+              </div>
+            }
+          </dl>
+          @if (reward.validezDias) {
+            <p class="premio-dato">Tendrás {{ reward.validezDias }} días para usarlo.</p>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" [disabled]="!canRedeem(reward)" (click)="confirmRedeem()">
+            {{ redeeming() ? 'Canjeando…' : 'Canjear por ' + reward.puntosRequeridos + ' puntos' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

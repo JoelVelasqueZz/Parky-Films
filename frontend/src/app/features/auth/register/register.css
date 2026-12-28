@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+.terminos {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  margin: 1.25rem 0 1.5rem;
+  padding-left: 0;
+  font-size: 0.95rem;
+}
+.terminos .form-check-input {
+  float: none;
+  margin: 0.2rem 0 0;
+  flex: none;
+}

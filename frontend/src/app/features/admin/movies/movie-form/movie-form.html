@@ -1,0 +1,224 @@
+<!-- Header del formulario -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card border-primary">
+      <div class="card-header bg-primary text-white">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-film me-2"></i>
+            {{ draft().movie ? 'Editar Película' : 'Nueva Película' }}
+          </h5>
+          <button class="btn btn-outline-light btn-sm" (click)="closed.emit()">
+            <i class="fas fa-arrow-left me-1"></i>Volver a la Lista
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <!-- Errores de validación -->
+        @if (errors().length) {
+          <div class="alert alert-danger">
+            <h6 class="alert-heading">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              Errores en el formulario:
+            </h6>
+            <ul class="mb-0">
+              @for (error of errors(); track error) {
+                <li>{{ error }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <!-- Formulario -->
+        <form (ngSubmit)="save()" #peliculaFormRef="ngForm">
+          <div class="row g-3">
+            <!-- Campos básicos -->
+            <div class="col-md-6">
+              <label for="movie-titulo" class="form-label fw-semibold">
+                <i class="fas fa-heading me-1 text-primary"></i>
+                Título *
+              </label>
+              <input
+                id="movie-titulo"
+                type="text"
+                class="form-control"
+                [(ngModel)]="movie().titulo"
+                name="titulo"
+                placeholder="Título de la película"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="movie-director" class="form-label fw-semibold">
+                <i class="fas fa-user-tie me-1 text-primary"></i>
+                Director *
+              </label>
+              <input
+                id="movie-director"
+                type="text"
+                class="form-control"
+                [(ngModel)]="movie().director"
+                name="director"
+                placeholder="Nombre del director"
+                required
+              />
+            </div>
+            <div class="col-12">
+              <label for="movie-sinopsis" class="form-label fw-semibold">
+                <i class="fas fa-align-left me-1 text-primary"></i>
+                Sinopsis *
+              </label>
+              <textarea
+                id="movie-sinopsis"
+                class="form-control"
+                rows="4"
+                [(ngModel)]="movie().sinopsis"
+                name="sinopsis"
+                placeholder="Describe la trama de la película..."
+                required
+              ></textarea>
+            </div>
+            <div class="col-md-6">
+              <label for="movie-genero" class="form-label fw-semibold">
+                <i class="fas fa-tags me-1 text-primary"></i>
+                Género *
+              </label>
+              <select id="movie-genero" class="form-select" [(ngModel)]="movie().genero" name="genero" required>
+                <option value="">Seleccionar género</option>
+                @for (genero of genres; track genero) {
+                  <option [value]="genero">
+                    {{ genero }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="movie-anio" class="form-label fw-semibold">
+                <i class="fas fa-calendar me-1 text-primary"></i>
+                Año *
+              </label>
+              <input
+                id="movie-anio"
+                type="number"
+                class="form-control"
+                [(ngModel)]="movie().anio"
+                name="anio"
+                [min]="1900"
+                [max]="maxYear"
+                placeholder="2024"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="movie-rating" class="form-label fw-semibold">
+                <i class="fas fa-star me-1 text-primary"></i>
+                Rating *
+              </label>
+              <input
+                id="movie-rating"
+                type="number"
+                class="form-control"
+                [(ngModel)]="movie().rating"
+                name="rating"
+                min="0"
+                max="10"
+                step="0.1"
+                placeholder="7.5"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="movie-duracion" class="form-label fw-semibold">
+                <i class="fas fa-clock me-1 text-primary"></i>
+                Duración *
+              </label>
+              <input
+                id="movie-duracion"
+                type="text"
+                class="form-control"
+                [(ngModel)]="movie().duracion"
+                name="duracion"
+                placeholder="2h 30min"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="movie-estudio" class="form-label fw-semibold">
+                <i class="fas fa-building me-1 text-primary"></i>
+                Estudio
+              </label>
+              <select id="movie-estudio" class="form-select" [(ngModel)]="movie().estudio" name="estudio">
+                <option value="">Seleccionar estudio</option>
+                @for (studio of studios; track studio.logo) {
+                  <option [value]="studio.logo">
+                    {{ studio.name }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="movie-fechaEstreno" class="form-label fw-semibold">
+                <i class="fas fa-calendar-day me-1 text-primary"></i>
+                Fecha de Estreno *
+              </label>
+              <input
+                id="movie-fechaEstreno"
+                type="date"
+                class="form-control"
+                [(ngModel)]="movie().fechaEstreno"
+                name="fechaEstreno"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="movie-trailer" class="form-label fw-semibold">
+                <i class="fab fa-youtube me-1 text-danger"></i>
+                ID del Trailer (YouTube)
+              </label>
+              <input
+                id="movie-trailer"
+                type="text"
+                class="form-control"
+                [(ngModel)]="movie().trailer"
+                name="trailer"
+                placeholder="dQw4w9WgXcQ"
+                pattern="[a-zA-Z0-9_-]{11}"
+              />
+              <small class="form-text text-muted"> Solo el ID del video de YouTube (11 caracteres) </small>
+            </div>
+            <div class="col-12">
+              <app-image-field
+                name="poster"
+                label="URL del Poster *"
+                [url]="movie().poster"
+                (urlChange)="setPoster($event)"
+                [alt]="movie().titulo"
+                placeholder="https://ejemplo.com/imagen.jpg o assets/movies/pelicula.png"
+                hint="Puedes usar URLs de internet o rutas locales como assets/movies/imagen.png"
+                [examples]="posterExamples"
+              />
+            </div>
+          </div>
+          <!-- Botones de acción -->
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">
+                  <i class="fas fa-times me-1"></i>Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="busy() || !peliculaFormRef.form.valid">
+                  @if (busy()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  @if (!busy()) {
+                    <i class="fas fa-save me-1"></i>
+                  }
+                  {{ draft().movie ? 'Actualizar Película' : 'Crear Película' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

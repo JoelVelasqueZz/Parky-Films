@@ -1,0 +1,136 @@
+<div class="comentarios">
+  @if (kind() === 'pelicula' && stats()?.totalComentarios) {
+    <app-rating-summary [stats]="stats()!" />
+  }
+
+  @if (kind() === 'sugerencia' || auth.user()) {
+    <div class="cab">
+      @if (kind() === 'sugerencia') {
+        <h3>
+          Sugerencias enviadas <span class="cuenta-total">{{ comments().length }}</span>
+        </h3>
+      }
+      @if (auth.user()) {
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="!formOpen()"
+          [class.btn-outline-secondary]="formOpen()"
+          (click)="toggleForm()"
+          [disabled]="loading()"
+        >
+          {{ formOpen() ? 'Cancelar' : kind() === 'pelicula' ? 'Escribir reseña' : 'Escribir sugerencia' }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Nuevo -->
+  @if (formOpen()) {
+    <form class="caja" (ngSubmit)="publish()" #commentForm="ngForm">
+      @if (kind() === 'pelicula') {
+        <div class="mb-3">
+          <span class="form-label d-block">Puntuación</span>
+          <div class="puntuar" role="radiogroup" aria-label="Puntuación">
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="i === rating()"
+                [class.on]="i <= rating()"
+                (click)="rating.set(i)"
+                [attr.aria-label]="i + (i === 1 ? ' estrella' : ' estrellas')"
+              >
+                <i class="fas fa-star" aria-hidden="true"></i>
+              </button>
+            }
+            <span class="tenue">{{ rating() }} de 5</span>
+          </div>
+        </div>
+      }
+      <div class="mb-3">
+        <label for="titulo" class="form-label">Título</label>
+        <input
+          type="text"
+          class="form-control"
+          id="titulo"
+          [(ngModel)]="title"
+          name="titulo"
+          maxlength="200"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="contenido" class="form-label">{{ kind() === 'pelicula' ? 'Tu reseña' : 'Tu comentario' }}</label>
+        <textarea
+          class="form-control"
+          id="contenido"
+          [(ngModel)]="content"
+          name="contenido"
+          rows="4"
+          maxlength="2000"
+          required
+        ></textarea>
+        <div class="form-text">{{ content().length }}/2000</div>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting() || !commentForm.valid">
+        {{ submitting() ? 'Publicando…' : 'Publicar' }}
+      </button>
+    </form>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-4">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+    </div>
+  }
+
+  @if (!loading() && !formOpen() && comments().length === 0) {
+    <p class="ninguno">
+      Aún no hay {{ kind() === 'pelicula' ? 'reseñas' : 'sugerencias' }}.
+      @if (auth.isLoggedIn()) {
+        Escribe la primera.
+      } @else {
+        <a [routerLink]="['/login']">Inicia sesión</a> para escribir la primera.
+      }
+    </p>
+  }
+
+  @for (comment of comments(); track comment.id) {
+    <app-comment-item
+      [comment]="comment"
+      [showMovie]="kind() === 'sugerencia'"
+      [editing]="editingId() === comment.id"
+      (editStart)="editingId.set(comment.id)"
+      (editEnd)="editingId.set(null)"
+      (changed)="load()"
+    />
+  }
+
+  @if (totalPages() > 1) {
+    <nav aria-label="Paginación de comentarios">
+      <ul class="pagination justify-content-center mt-4">
+        <li class="page-item" [class.disabled]="page() === 1">
+          <button class="page-link" (click)="goTo(page() - 1)" [disabled]="page() === 1" aria-label="Anterior">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          </button>
+        </li>
+        @for (number of pages(); track number) {
+          <li class="page-item" [class.active]="number === page()">
+            <button class="page-link" (click)="goTo(number)">{{ number }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="page() === totalPages()">
+          <button
+            class="page-link"
+            (click)="goTo(page() + 1)"
+            [disabled]="page() === totalPages()"
+            aria-label="Siguiente"
+          >
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  }
+</div>

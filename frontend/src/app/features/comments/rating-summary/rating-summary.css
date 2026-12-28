@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+.resumen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 360px);
+  justify-content: start;
+  gap: 3.5rem;
+  align-items: center;
+  margin-bottom: 2.5rem;
+}
+.resumen p {
+  margin: 0;
+}
+.nota-media {
+  font-stretch: var(--ancho-dato);
+  font-weight: 650;
+  font-size: 4rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.reparto > div {
+  display: grid;
+  grid-template-columns: 1ch 1fr 2ch;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--niebla);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.pista {
+  height: 7px;
+  border-radius: 4px;
+  background: var(--lobby-2);
+  overflow: hidden;
+}
+.pista i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--marquesina);
+}
+
+@media (max-width: 560px) {
+  .resumen {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}

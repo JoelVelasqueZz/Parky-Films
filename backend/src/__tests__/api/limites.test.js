@@ -9,7 +9,10 @@ describe('Límites, cabeceras y registros', () => {
     e = await crearEntorno();
     salida = '';
     espias = ['log', 'info', 'warn', 'error'].map((metodo) =>
-      jest.spyOn(console, metodo).mockImplementation((...args) => { salida += `${require('util').format(...args)}\n`; }));
+      jest.spyOn(console, metodo).mockImplementation((...args) => {
+        salida += `${require('util').format(...args)}\n`;
+      })
+    );
   });
   afterAll(async () => {
     espias.forEach((espia) => espia.mockRestore());
@@ -34,14 +37,16 @@ describe('Límites, cabeceras y registros', () => {
   test('la recuperación admite 3 solicitudes por correo, exista o no la cuenta', async () => {
     for (const email of ['otro@cine.test', 'nadie@cine.test']) {
       const estados = [];
-      for (let i = 0; i < 4; i++) estados.push((await e.pedir('post', '/auth/forgot-password', null, { email })).status);
+      for (let i = 0; i < 4; i++)
+        estados.push((await e.pedir('post', '/auth/forgot-password', null, { email })).status);
       expect(estados).toEqual([200, 200, 200, 429]);
     }
   });
 
   test('cambiar la contraseña admite 5 fallos por cuenta', async () => {
     const cuerpo = { currentPassword: 'incorrecta', newPassword: 'clave-nueva-1', confirmNewPassword: 'clave-nueva-1' };
-    for (let i = 0; i < 5; i++) expect((await e.pedir('put', '/auth/change-password', 'otro', cuerpo)).status).toBe(401);
+    for (let i = 0; i < 5; i++)
+      expect((await e.pedir('put', '/auth/change-password', 'otro', cuerpo)).status).toBe(401);
     expect((await e.pedir('put', '/auth/change-password', 'otro', cuerpo)).status).toBe(429);
   });
 
@@ -61,38 +66,57 @@ describe('Límites, cabeceras y registros', () => {
   });
 
   test('un JSON incompleto responde 400', async () => {
-    const res = await e.request(e.app).post('/api/auth/login')
-      .set('Content-Type', 'application/json').send('{"email":"roto@cine.test","password":"secreto-roto"');
+    const res = await e
+      .request(e.app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email":"roto@cine.test","password":"secreto-roto"');
     expect(res.status).toBe(400);
     expect(JSON.stringify(res.body)).not.toContain('secreto-roto');
   });
 
   test('los errores de validación no devuelven lo que se escribió', async () => {
-    const res = await e.pedir('post', '/orders/checkout/process', 'cliente', { nombre_cliente: 'x', email_cliente: 'secreto-escrito', metodo_pago: 'secreto-escrito' });
+    const res = await e.pedir('post', '/orders/checkout/process', 'cliente', {
+      nombreCliente: 'x',
+      emailCliente: 'secreto-escrito',
+      metodoPago: 'secreto-escrito'
+    });
     expect(res.status).toBe(400);
-    expect(res.body.errors.length).toBeGreaterThan(0);
+    expect(res.body.fields.length).toBeGreaterThan(0);
     expect(JSON.stringify(res.body)).not.toContain('secreto-escrito');
   });
 
   test('los registros no contienen contraseñas, tokens ni correos', async () => {
-    await expect(e.query('INSERT INTO usuarios (nombre, email, password_hash) VALUES ($1, $2, $3)',
-      ['Repetido', 'cliente@cine.test', 'x'])).rejects.toMatchObject({ code: '23505' });
+    await expect(
+      e.query('INSERT INTO usuarios (nombre, email, password_hash) VALUES ($1, $2, $3)', [
+        'Repetido',
+        'cliente@cine.test',
+        'x'
+      ])
+    ).rejects.toMatchObject({ code: '23505' });
     await expect(e.query('SELECT $1::int', ['dato-privado'])).rejects.toMatchObject({ code: '22P02' });
     const error = await e.query('SELECT $1::int', ['dato-privado']).catch((err) => err);
     console.error('Error:', error);
 
     expect(salida).toContain('duplicate key value');
     expect(salida).toContain('Error de PostgreSQL 22P02');
-    for (const secreto of ['@cine.test', e.CLAVE, 'incorrecta', 'secreto', 'dato-privado', ...Object.values(e.usuarios).map((u) => u.token)]) {
+    for (const secreto of [
+      '@cine.test',
+      e.CLAVE,
+      'incorrecta',
+      'secreto',
+      'dato-privado',
+      ...Object.values(e.usuarios).map((u) => u.token)
+    ]) {
       expect(salida).not.toContain(secreto);
     }
   });
 
   test('cambiar una letra por su parecida en Unicode no abre otra cuenta de intentos', async () => {
-    const User = require('../../models/User');
-    const PasswordReset = require('../../models/PasswordReset');
-    expect(await User.findByEmail('CLIENTE@cine.test')).toBeTruthy();
-    expect(await User.findByEmail('clİente@cine.test')).toBeUndefined();
-    expect(await PasswordReset.createToken('clİente@cine.test')).toBeNull();
+    const users = require('../../modules/users/users.repository');
+    const resets = require('../../modules/auth/password-reset.service');
+    expect(await users.findByEmail('CLIENTE@cine.test')).toBeTruthy();
+    expect(await users.findByEmail('clİente@cine.test')).toBeFalsy();
+    expect(await resets.createToken('clİente@cine.test')).toBeNull();
   });
 });

@@ -1,0 +1,11 @@
+:host {
+  display: contents;
+}
+h2 {
+  margin: 0 0 var(--s-3);
+}
+.reportes {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}

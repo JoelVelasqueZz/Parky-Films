@@ -1,5 +1,0 @@
-:host { display: block; }
-.fav { position: absolute; top: 10px; right: 10px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--marquesina); color: var(--tinta); display: grid; place-items: center; cursor: pointer; transition: background-color .15s, transform .2s var(--curva); }
-.fav:hover { background: #fff; }
-.fav:active { transform: scale(.88); }
-.mini { width: 60px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; flex: none; }

@@ -1,0 +1,211 @@
+<!-- Header del formulario -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card border-primary">
+      <div class="card-header bg-primary text-white">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-calendar-star me-2"></i>
+            {{ draft().release ? 'Editar Próximo Estreno' : 'Nuevo Próximo Estreno' }}
+          </h5>
+          <button class="btn btn-outline-light btn-sm" (click)="closed.emit()">
+            <i class="fas fa-arrow-left me-1"></i>Volver a la Lista
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <!-- Errores de validación -->
+        @if (errors().length) {
+          <div class="alert alert-danger">
+            <h6 class="alert-heading">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              Errores en el formulario:
+            </h6>
+            <ul class="mb-0">
+              @for (error of errors(); track error) {
+                <li>{{ error }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <!-- Formulario -->
+        <form (ngSubmit)="save()" #estrenoFormRef="ngForm">
+          <div class="row g-3">
+            <!-- Título -->
+            <div class="col-md-6">
+              <label for="release-titulo" class="form-label fw-semibold">
+                <i class="fas fa-heading me-1 text-primary"></i>
+                Título *
+              </label>
+              <input
+                id="release-titulo"
+                type="text"
+                class="form-control"
+                [(ngModel)]="release().titulo"
+                name="titulo"
+                placeholder="Título del próximo estreno"
+                required
+              />
+            </div>
+            <!-- Director -->
+            <div class="col-md-6">
+              <label for="release-director" class="form-label fw-semibold">
+                <i class="fas fa-user-tie me-1 text-primary"></i>
+                Director *
+              </label>
+              <input
+                id="release-director"
+                type="text"
+                class="form-control"
+                [(ngModel)]="release().director"
+                name="director"
+                placeholder="Nombre del director"
+                required
+              />
+            </div>
+            <!-- Sinopsis -->
+            <div class="col-12">
+              <label for="release-sinopsis" class="form-label fw-semibold">
+                <i class="fas fa-align-left me-1 text-primary"></i>
+                Sinopsis *
+              </label>
+              <textarea
+                id="release-sinopsis"
+                class="form-control"
+                rows="4"
+                [(ngModel)]="release().sinopsis"
+                name="sinopsis"
+                placeholder="Describe la trama del próximo estreno..."
+                required
+              ></textarea>
+            </div>
+            <!-- Género -->
+            <div class="col-md-6">
+              <label for="release-genero" class="form-label fw-semibold">
+                <i class="fas fa-tags me-1 text-primary"></i>
+                Género *
+              </label>
+              <select id="release-genero" class="form-select" [(ngModel)]="release().genero" name="genero" required>
+                <option value="">Seleccionar género</option>
+                @for (genero of genres; track genero) {
+                  <option [value]="genero">
+                    {{ genero }}
+                  </option>
+                }
+              </select>
+            </div>
+            <!-- Fecha de estreno -->
+            <div class="col-md-6">
+              <label for="release-fechaEstreno" class="form-label fw-semibold">
+                <i class="fas fa-calendar-day me-1 text-primary"></i>
+                Fecha de Estreno *
+              </label>
+              <input
+                id="release-fechaEstreno"
+                type="date"
+                class="form-control"
+                [(ngModel)]="release().fechaEstreno"
+                name="fechaEstreno"
+                required
+              />
+            </div>
+            <!-- Duración -->
+            <div class="col-md-6">
+              <label for="release-duracion" class="form-label fw-semibold">
+                <i class="fas fa-clock me-1 text-primary"></i>
+                Duración
+              </label>
+              <input
+                id="release-duracion"
+                type="text"
+                class="form-control"
+                [(ngModel)]="release().duracion"
+                name="duracion"
+                placeholder="2h 30min"
+              />
+            </div>
+            <!-- Estudio -->
+            <div class="col-md-6">
+              <label for="release-estudio" class="form-label fw-semibold">
+                <i class="fas fa-building me-1 text-primary"></i>
+                Estudio
+              </label>
+              <select id="release-estudio" class="form-select" [(ngModel)]="release().estudio" name="estudio">
+                <option value="">Seleccionar estudio</option>
+                @for (estudio of studios; track estudio) {
+                  <option [value]="estudio">
+                    {{ estudio }}
+                  </option>
+                }
+              </select>
+            </div>
+            <!-- Trailer ID -->
+            <div class="col-md-6">
+              <label for="release-trailer" class="form-label fw-semibold">
+                <i class="fab fa-youtube me-1 text-danger"></i>
+                ID del Trailer (YouTube)
+              </label>
+              <input
+                id="release-trailer"
+                type="text"
+                class="form-control"
+                [(ngModel)]="release().trailer"
+                name="trailer"
+                placeholder="dQw4w9WgXcQ"
+                pattern="[a-zA-Z0-9_-]{11}"
+              />
+              <small class="form-text text-muted"> Solo el ID del video de YouTube (11 caracteres) </small>
+            </div>
+            <!-- Actores -->
+            <div class="col-md-6">
+              <label for="release-actores" class="form-label fw-semibold">
+                <i class="fas fa-users me-1 text-primary"></i>
+                Actores Principales
+              </label>
+              <input
+                id="release-actores"
+                type="text"
+                class="form-control"
+                [(ngModel)]="cast"
+                name="actores"
+                placeholder="Actor 1, Actor 2, Actor 3"
+              />
+              <small class="form-text text-muted"> Separar actores con comas </small>
+            </div>
+            <div class="col-12">
+              <app-image-field
+                name="poster"
+                label="URL del Poster *"
+                [url]="release().poster"
+                (urlChange)="setPoster($event)"
+                [alt]="release().titulo"
+                placeholder="https://ejemplo.com/imagen.jpg o assets/coming-soon/pelicula.png"
+                hint="Puedes usar URLs de internet o rutas locales como assets/coming-soon/imagen.png"
+                [examples]="posterExamples"
+              />
+            </div>
+          </div>
+          <!-- Botones de acción -->
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">
+                  <i class="fas fa-times me-1"></i>Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="busy() || !estrenoFormRef.form.valid">
+                  @if (busy()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  @if (!busy()) {
+                    <i class="fas fa-save me-1"></i>
+                  }
+                  {{ draft().release ? 'Actualizar Próximo Estreno' : 'Crear Próximo Estreno' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

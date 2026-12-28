@@ -1,0 +1,287 @@
+<div class="admin-bar">
+  @if (loading()) {
+    <div class="loading-overlay">
+      <div class="d-flex align-items-center justify-content-center h-100">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem"></div>
+          <p class="text-muted">Cargando productos del bar...</p>
+        </div>
+      </div>
+    </div>
+  }
+  @if (!draft() && !loading()) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="welcome-card bg-gradient-warning text-dark p-4 rounded-3 shadow">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="mb-0 opacity-75">
+                <i class="fas fa-cubes me-2"></i>
+                {{ summary().total }} productos en total, {{ summary().available }} disponibles
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <app-stat-cards [stats]="stats()" />
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="fas fa-filter me-2 text-primary"></i>
+                Filtros y Herramientas
+              </h6>
+              <div class="btn-group" role="group">
+                <button class="btn btn-success btn-sm" (click)="openForm(null)">
+                  <i class="fas fa-plus me-1"></i>Nuevo Producto
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" (click)="exportList()">
+                  <i class="fas fa-download me-1"></i>Exportar
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-lg-4 col-md-6">
+                <label for="bar-filter-search" class="form-label small fw-semibold">Buscar productos</label>
+                <div class="input-group">
+                  <input
+                    id="bar-filter-search"
+                    type="text"
+                    class="form-control"
+                    placeholder="Nombre, descripción..."
+                    [(ngModel)]="searchTerm"
+                  />
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-lg-2 col-md-6">
+                <label for="bar-filter-category" class="form-label small fw-semibold">Categoría</label>
+                <select id="bar-filter-category" class="form-select" [(ngModel)]="categoryFilter">
+                  <option value="">Todas las categorías</option>
+                  @for (categoria of categories; track categoria) {
+                    <option [value]="categoria">
+                      {{ categoria }}
+                    </option>
+                  }
+                </select>
+              </div>
+              <div class="col-lg-2 col-md-6">
+                <label for="bar-filter-availability" class="form-label small fw-semibold">Estado</label>
+                <select id="bar-filter-availability" class="form-select" [(ngModel)]="availabilityFilter">
+                  <option value="">Todos los estados</option>
+                  <option value="true">Disponibles</option>
+                  <option value="false">No disponibles</option>
+                </select>
+              </div>
+              <div class="col-lg-2 col-md-6">
+                <label for="bar-filter-perPage" class="form-label small fw-semibold">Mostrar</label>
+                <select
+                  id="bar-filter-perPage"
+                  class="form-select"
+                  [ngModel]="pager.perPage()"
+                  (ngModelChange)="pager.perPage.set(+$event)"
+                >
+                  <option value="5">5 por página</option>
+                  <option value="10">10 por página</option>
+                  <option value="20">20 por página</option>
+                  <option value="50">50 por página</option>
+                </select>
+              </div>
+              <div class="col-lg-2 col-md-6">
+                <span class="d-block form-label small fw-semibold">&nbsp;</span>
+                <div class="d-grid">
+                  <button class="btn btn-outline-danger btn-sm" (click)="clearFilters()">
+                    <i class="fas fa-times me-1"></i>Limpiar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">
+              <i class="fas fa-list me-2 text-success"></i>
+              Productos del Bar ({{ pager.range() }})
+            </h6>
+          </div>
+          <div class="card-body p-0">
+            @if (busy()) {
+              <div class="text-center p-4">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2 text-muted">Procesando...</p>
+              </div>
+            }
+            @if (!busy()) {
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="bg-light">
+                    <tr>
+                      <th width="60">ID</th>
+                      <th width="300">Producto</th>
+                      <th width="120">Categoría</th>
+                      <th width="100">Precio</th>
+                      <th width="80">Estado</th>
+                      <th width="80">Tipo</th>
+                      <th width="150">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (producto of pager.items(); track producto.id) {
+                      <tr class="align-middle">
+                        <td>
+                          <span class="badge bg-secondary">{{ producto.id }}</span>
+                        </td>
+                        <td>
+                          <div class="d-flex align-items-center">
+                            <img
+                              [src]="producto.imagen"
+                              class="rounded me-3"
+                              width="50"
+                              height="50"
+                              [alt]="producto.nombre"
+                              style="object-fit: cover"
+                            />
+                            <div>
+                              <h6 class="mb-1 fw-bold">{{ producto.nombre }}</h6>
+                              <small class="text-muted">
+                                {{ producto.descripcion | slice: 0 : 50
+                                }}{{ producto.descripcion.length > 50 ? '...' : '' }}
+                              </small>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="badge fs-6 px-2 py-1" [class]="categoryColor(producto.categoria)">
+                            {{ producto.categoria }}
+                          </span>
+                        </td>
+                        <td>
+                          <div>
+                            <span class="fw-bold text-success">${{ producto.precio.toFixed(2) }}</span>
+                            @if (producto.esCombo && producto.descuento) {
+                              <div class="small">
+                                <span class="text-decoration-line-through text-muted">
+                                  ${{ (producto.precio + producto.descuento).toFixed(2) }}
+                                </span>
+                                <small class="text-danger ms-1">-${{ producto.descuento.toFixed(2) }}</small>
+                              </div>
+                            }
+                          </div>
+                        </td>
+                        <td>
+                          <div class="form-check form-switch">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              [checked]="producto.disponible"
+                              (change)="toggleAvailability(producto)"
+                              [attr.aria-label]="'Disponibilidad de ' + producto.nombre"
+                            />
+                            <span class="d-block form-check-label">
+                              <span class="badge" [class]="producto.disponible ? 'bg-success' : 'bg-danger'">
+                                {{ producto.disponible ? 'Activo' : 'Inactivo' }}
+                              </span>
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="d-flex flex-column gap-1">
+                            @if (producto.esCombo) {
+                              <span class="badge bg-info"> <i class="fas fa-gift me-1"></i>Combo </span>
+                            }
+                            @if (producto.tamanos?.length) {
+                              <span class="badge bg-secondary"> <i class="fas fa-arrows-alt me-1"></i>Tamaños </span>
+                            }
+                            @if (producto.extras?.length) {
+                              <span class="badge bg-warning"> <i class="fas fa-plus me-1"></i>Extras </span>
+                            }
+                          </div>
+                        </td>
+                        <td>
+                          <div class="btn-group btn-group-sm" role="group">
+                            <button
+                              class="btn btn-outline-primary"
+                              (click)="openForm(producto)"
+                              title="Editar producto"
+                            >
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button
+                              class="btn btn-outline-danger"
+                              (click)="deleting.set(producto)"
+                              title="Eliminar producto"
+                            >
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @if (!busy() && !pager.items().length) {
+              <div class="text-center p-4">
+                <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No se encontraron productos</h5>
+                <p class="text-muted">
+                  {{
+                    activeFilters().length
+                      ? 'Intenta cambiar los filtros de búsqueda.'
+                      : 'No hay productos registrados en el bar.'
+                  }}
+                </p>
+                <button
+                  class="btn"
+                  [class]="activeFilters().length ? 'btn-outline-primary' : 'btn-success'"
+                  (click)="activeFilters().length ? clearFilters() : openForm(null)"
+                >
+                  <i [class]="activeFilters().length ? 'fas fa-times me-2' : 'fas fa-plus me-2'"></i>
+                  {{ activeFilters().length ? 'Limpiar Filtros' : 'Agregar Primer Producto' }}
+                </button>
+              </div>
+            }
+          </div>
+          @if (!busy() && pager.totalPages() > 1) {
+            <div class="card-footer bg-light">
+              <app-pagination [(page)]="pager.page" [totalPages]="pager.totalPages()" label="Paginación de productos" />
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (draft(); as current) {
+    <app-product-form
+      [draft]="current"
+      [busy]="busy()"
+      [serverErrors]="serverErrors()"
+      (saved)="save($event)"
+      (closed)="closeForm()"
+    />
+  }
+</div>
+
+@if (deleting()) {
+  <app-confirm-delete
+    question="¿Estás seguro de que deseas eliminar este producto?"
+    detail="Esta acción no se puede deshacer. El producto será eliminado del sistema."
+    [busy]="busy()"
+    (confirmed)="remove()"
+    (cancelled)="deleting.set(null)"
+  />
+}

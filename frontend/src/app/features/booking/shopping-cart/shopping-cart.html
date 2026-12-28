@@ -1,0 +1,164 @@
+<section class="pagina">
+  <div class="pagina-titulo">
+    <h1>
+      Carrito
+      @if (items().length > 0) {
+        <span class="cuenta-total">{{ count() }}</span>
+      }
+    </h1>
+  </div>
+
+  <!-- Vacío -->
+  @if (items().length === 0) {
+    <div class="vacio-c">
+      <h2>Tu carrito está vacío</h2>
+      <p>Agrega entradas o productos del bar para empezar.</p>
+      <div class="vacio-acciones">
+        <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
+        <a class="btn btn-outline-secondary" [routerLink]="['/bar']">Ir al bar</a>
+      </div>
+    </div>
+  } @else {
+    <div class="carro">
+      <!-- Líneas -->
+      <div class="lineas">
+        <ul class="lista">
+          @for (item of items(); track item.id) {
+            <li class="linea">
+              <!-- Entrada -->
+              @if (item.tipo === 'pelicula' && item.pelicula) {
+                <img
+                  class="poster linea-poster"
+                  [src]="item.pelicula.poster"
+                  [alt]="'Póster de ' + item.pelicula.titulo"
+                />
+                <div class="linea-info">
+                  <h2 class="linea-nombre">{{ item.pelicula.titulo }}</h2>
+                  <p class="linea-datos">
+                    {{ formatDate(item.funcion?.fecha || '') }}, {{ item.funcion?.hora || '' | slice: 0 : 5 }}
+                  </p>
+                  <p class="linea-datos">{{ item.funcion?.sala }}, {{ item.funcion?.formato }}</p>
+                  <p class="linea-datos linea-tipo">
+                    {{ item.cantidad }} entrada{{ item.cantidad !== 1 ? 's' : '' }} de
+                    {{ item.precio | currency: 'USD' }}
+                    @if (item.precio > (item.funcion?.precio || 0)) {
+                      <span class="vip-tag">incluye VIP</span>
+                    }
+                  </p>
+                  <p class="linea-nota">Para cambiar la cantidad, vuelve a elegir tus asientos.</p>
+                </div>
+              }
+              <!-- Producto del bar -->
+              @if (item.tipo === 'bar' && item.barProduct) {
+                <img class="linea-foto" appImagen [src]="item.barProduct.imagen" [alt]="item.barProduct.nombre" />
+                <div class="linea-info">
+                  <h2 class="linea-nombre">{{ displayName(item) }}</h2>
+                  <p class="linea-datos">{{ item.barProduct.categoria }}</p>
+                  @if (options(item); as detail) {
+                    <p class="linea-datos">{{ detail }}</p>
+                  }
+                  @if (item.barOptions?.notas) {
+                    <p class="linea-datos">Nota: {{ item.barOptions?.notas }}</p>
+                  }
+                  <p class="linea-datos linea-tipo">{{ item.precio | currency: 'USD' }} c/u</p>
+                  <div class="stepper" role="group" [attr.aria-label]="'Cantidad de ' + displayName(item)">
+                    <button
+                      type="button"
+                      (click)="changeQuantity(item.id, item.cantidad - 1)"
+                      [disabled]="item.cantidad <= 1"
+                      aria-label="Quitar una unidad"
+                    >
+                      <i class="fas fa-minus" aria-hidden="true"></i>
+                    </button>
+                    <output>{{ item.cantidad }}</output>
+                    <button
+                      type="button"
+                      (click)="changeQuantity(item.id, item.cantidad + 1)"
+                      [disabled]="item.cantidad >= 10"
+                      aria-label="Agregar una unidad"
+                    >
+                      <i class="fas fa-plus" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              }
+              <div class="linea-lado">
+                <b class="linea-subtotal">{{ item.subtotal | currency: 'USD' }}</b>
+                <button type="button" class="quitar" (click)="remove(item.id)" aria-label="Quitar del carrito">
+                  Quitar
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+        <div class="seguir">
+          <a [routerLink]="['/movies']">Seguir con la cartelera</a>
+          <a [routerLink]="['/bar']">Ir al bar</a>
+          <button type="button" class="quitar" (click)="askToClear()">Vaciar carrito</button>
+        </div>
+      </div>
+      <!-- Resumen: un boleto -->
+      <aside class="resumen sala boleto" aria-label="Resumen del pedido">
+        <h2 class="h3">Resumen</h2>
+        <dl class="desglose">
+          @if (tickets().count && bar().count) {
+            <div>
+              <dt>Entradas ({{ tickets().count }})</dt>
+              <dd>{{ tickets().subtotal | currency: 'USD' }}</dd>
+            </div>
+            <div>
+              <dt>Bar ({{ bar().count }})</dt>
+              <dd>{{ bar().subtotal | currency: 'USD' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ subtotal() | currency: 'USD' }}</dd>
+          </div>
+          <div>
+            <dt>Cargo por servicio</dt>
+            <dd>{{ serviceFee() | currency: 'USD' }}</dd>
+          </div>
+          <div class="impuestos">
+            <dt>Impuestos incluidos</dt>
+            <dd>{{ taxes() | currency: 'USD' }}</dd>
+          </div>
+        </dl>
+        <p class="total">
+          <span>Total</span><b>{{ total() | currency: 'USD' }}</b>
+        </p>
+        <button class="btn btn-primary btn-lg w-100" (click)="checkout()" [disabled]="processing()">
+          {{ processing() ? 'Procesando…' : 'Ir a pagar' }}
+        </button>
+        <p class="nota">
+          @if (tickets().count && !bar().count) {
+            Las entradas llegan a tu correo después del pago.
+          }
+          @if (!tickets().count && bar().count) {
+            Los productos del bar se recogen en el local.
+          }
+          @if (tickets().count && bar().count) {
+            Las entradas llegan a tu correo y los productos del bar se recogen en el local.
+          }
+        </p>
+      </aside>
+    </div>
+  }
+</section>
+
+<!-- Confirmar vaciado -->
+<div class="modal fade" id="limpiarCarritoModal" tabindex="-1" aria-labelledby="limpiarTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="limpiarTitulo">¿Vaciar el carrito?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">Se quitarán todos los artículos que elegiste.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="clear()">Vaciar carrito</button>
+      </div>
+    </div>
+  </div>
+</div>

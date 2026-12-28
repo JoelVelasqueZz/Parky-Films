@@ -40,7 +40,7 @@ describe('Recuperación de contraseña', () => {
     expect(existe.status).toBe(200);
     expect(noExiste.status).toBe(200);
     expect(existe.body).toEqual(noExiste.body);
-    expect(Object.keys(existe.body).sort()).toEqual(['message', 'success']);
+    expect(existe.body).toEqual({ data: null });
     await esperar(() => avisos.mock.calls.length > 0);
     expect(avisos).toHaveBeenCalledTimes(1);
   });

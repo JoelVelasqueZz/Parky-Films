@@ -1,0 +1,77 @@
+.avisos {
+  position: fixed;
+  right: 1.25rem;
+  top: calc(var(--alto-barra) + 0.75rem);
+  z-index: 9999;
+  display: grid;
+  gap: 0.6rem;
+  width: min(400px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.aviso-flotante {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 0.85rem 0.85rem 1.1rem;
+  border-radius: 16px;
+  background: var(--tinta);
+  color: #fff;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: var(--sombra-flotante);
+}
+.aviso-flotante > i {
+  color: var(--marquesina);
+  font-size: 1.1rem;
+}
+.aviso-flotante span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.aviso-flotante button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  opacity: 0.8;
+  cursor: pointer;
+}
+.aviso-flotante button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  opacity: 1;
+}
+.aviso-flotante[data-tipo='error'] {
+  background: var(--peligro);
+}
+.aviso-flotante[data-tipo='error'] > i {
+  color: #fff;
+}
+@media (max-width: 560px) {
+  .avisos {
+    top: auto;
+    bottom: 1rem;
+    right: 1rem;
+  }
+}
+
+.aviso-flotante.entrando {
+  animation: entrar 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.aviso-flotante.saliendo {
+  animation: salir 160ms ease-in forwards;
+}
+@keyframes entrar {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes salir {
+  to {
+    opacity: 0;
+  }
+}

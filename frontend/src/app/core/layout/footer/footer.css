@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+.pie {
+  background: var(--lobby);
+}
+.pie-in {
+  max-width: calc(var(--ancho-pagina) + 3rem);
+  margin: 0 auto;
+  padding: 4rem 1.5rem 2.5rem;
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1fr 1fr;
+  gap: 2rem;
+}
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--tinta);
+  text-decoration: none;
+  font-stretch: var(--ancho-titulo);
+  font-weight: 700;
+  font-size: 1.7rem;
+  letter-spacing: -0.035em;
+}
+.pie-marca p {
+  margin: 1rem 0 1.25rem;
+  max-width: 32ch;
+}
+address {
+  color: var(--niebla);
+  font-style: normal;
+  line-height: 1.7;
+  margin: 0;
+}
+address a {
+  color: inherit;
+  text-decoration: none;
+}
+.pie-col {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+}
+.pie-col h2 {
+  font-stretch: 100%;
+  font-size: 1rem;
+  letter-spacing: 0;
+  margin: 0 0 0.35rem;
+}
+.pie-col a {
+  color: var(--niebla);
+  text-decoration: none;
+  justify-self: start;
+}
+.pie-col a:hover,
+address a:hover {
+  color: var(--tinta);
+  text-decoration: underline;
+}
+.pie-legal {
+  max-width: calc(var(--ancho-pagina) + 3rem);
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+  color: var(--niebla);
+  font-size: 0.92rem;
+}
+@media (max-width: 760px) {
+  .pie-in {
+    grid-template-columns: 1fr 1fr;
+    padding: 2.5rem 1rem 1.5rem;
+  }
+  .pie-marca {
+    grid-column: 1 / -1;
+  }
+  .pie-legal {
+    padding-inline: 1rem;
+  }
+}

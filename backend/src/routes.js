@@ -1,0 +1,42 @@
+const express = require('express');
+const router = express.Router();
+const { getRates } = require('./shared/settings/settings.controller');
+
+// Para saber si la API responde
+router.get('/health', (req, res) => {
+  res.json({
+    data: {
+      message: 'Parky Films API funcionando correctamente',
+      timestamp: new Date().toISOString(),
+      version: '1.0.0'
+    }
+  });
+});
+
+// Impuestos, cargo por servicio, multiplicador VIP y puntos por dólar
+router.get('/config/tarifas', getRates);
+
+// Cuentas
+router.use('/auth', require('./modules/auth/auth.routes'));
+router.use('/users', require('./modules/users/users.routes'));
+router.use('/favorites', require('./modules/favorites/favorites.routes'));
+router.use('/history', require('./modules/history/history.routes'));
+router.use('/comments', require('./modules/comments/comments.routes'));
+
+// Catálogo
+router.use('/movies', require('./modules/movies/movies.routes'));
+router.use('/coming-soon', require('./modules/coming-soon/coming-soon.routes'));
+router.use('/functions', require('./modules/showtimes/showtimes.routes'));
+router.use('/bar', require('./modules/bar/bar.routes'));
+
+// Compras y puntos
+router.use('/orders', require('./modules/orders/orders.routes'));
+router.use('/points', require('./modules/points/points.routes'));
+router.use('/rewards', require('./modules/rewards/rewards.routes'));
+
+// Administración
+router.use('/admin', require('./modules/admin/admin.routes'));
+router.use('/logs', require('./modules/admin/logs.routes'));
+router.use('/reports', require('./modules/reports/reports.routes'));
+
+module.exports = router;

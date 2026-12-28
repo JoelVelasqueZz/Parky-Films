@@ -29,8 +29,8 @@ async function crearEntorno(variables = {}) {
 
   const request = require('supertest');
   const { createApp } = require('../../app');
-  const { query, closeDB } = require('../../config/database');
-  const Sesion = require('../../models/Sesion');
+  const { query, closeDB } = require('../../shared/db');
+  const sessions = require('../../modules/auth/sessions.service');
   const app = createApp();
 
   const fila = async (sql, params) => (await query(sql, params)).rows[0];
@@ -41,7 +41,7 @@ async function crearEntorno(variables = {}) {
       'INSERT INTO usuarios (nombre, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING *',
       [`Usuario ${clave}`, `${clave}@cine.test`, hash, role]
     );
-    usuarios[clave].token = await Sesion.abrir(usuarios[clave].id);
+    usuarios[clave].token = await sessions.open(usuarios[clave].id);
   }
 
   const ids = {};

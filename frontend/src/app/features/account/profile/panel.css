@@ -1,0 +1,11 @@
+/* Comunes al perfil y a sus paneles */
+.panel-pf {
+  background: var(--lobby);
+  border-radius: var(--r-panel);
+  padding: 1.75rem;
+  margin-bottom: var(--s-4);
+}
+.panel-titulo {
+  font-size: 1.2rem;
+  margin: 0 0 var(--s-3);
+}

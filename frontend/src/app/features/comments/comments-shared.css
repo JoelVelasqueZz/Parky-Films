@@ -1,0 +1,53 @@
+/* Comunes a la lista y a cada comentario */
+.tenue {
+  color: var(--niebla);
+  font-size: 0.93rem;
+}
+.estrellas {
+  margin: 0;
+  color: var(--linea);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.estrellas .on {
+  color: #e5a900;
+}
+
+.caja {
+  background: var(--lobby);
+  border-radius: var(--r-panel);
+  padding: 1.5rem;
+  margin: 1rem 0;
+}
+.caja .form-control {
+  background: var(--papel);
+}
+.caja .btn-outline-secondary {
+  --bs-btn-bg: var(--papel);
+}
+.puntuar {
+  display: flex;
+  align-items: center;
+}
+.puntuar button {
+  border: 0;
+  background: none;
+  padding: 0.25rem 0.3rem;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: rgba(16, 38, 29, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s var(--curva);
+}
+.puntuar button:first-child {
+  padding-left: 0;
+}
+.puntuar button.on {
+  color: #e5a900;
+}
+.puntuar button:hover {
+  transform: scale(1.14);
+}
+.puntuar .tenue {
+  margin-left: 0.6rem;
+}

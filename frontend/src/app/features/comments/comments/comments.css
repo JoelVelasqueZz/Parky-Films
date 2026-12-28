@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+.cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.cab h3 {
+  font-size: 1.3rem;
+  margin: 0;
+}
+.ninguno {
+  background: var(--lobby);
+  border-radius: var(--r-panel);
+  padding: 1.75rem;
+  margin: 0;
+  max-width: none;
+}

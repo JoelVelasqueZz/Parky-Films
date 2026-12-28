@@ -1,0 +1,309 @@
+<div class="admin-logs">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <p class="text-muted mb-0">Monitoreo y seguimiento de actividades del sistema</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-outline-secondary" (click)="load()" [disabled]="loading()">
+            <i class="fas fa-sync-alt me-1" [class.fa-spin]="loading()"></i>
+            Actualizar
+          </button>
+          <button class="btn btn-outline-primary" (click)="exportPdf()">
+            <i class="fas fa-download me-1"></i>
+            Exportar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (cards().length) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">
+              <i class="fas fa-chart-line me-2"></i>
+              Estado del Sistema en Tiempo Real
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              @for (card of cards(); track card.label) {
+                <div class="col-md-2">
+                  <div class="text-center">
+                    <div class="h4 mb-1" [class]="card.color">{{ card.value }}</div>
+                    <div class="small text-muted">
+                      <i class="fas me-1" [class]="card.icon"></i>
+                      {{ card.label }}
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+          <nav class="nav nav-tabs nav-fill">
+            @for (tab of tabs; track tab.id) {
+              <button class="nav-link" [class.active]="section() === tab.id" (click)="showSection(tab.id)">
+                <i class="fas me-2" [class]="tab.icon"></i>
+                {{ tab.label }}
+              </button>
+            }
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary mb-3"></div>
+      <p class="text-muted">Cargando logs del sistema...</p>
+    </div>
+  }
+
+  @if (!loading()) {
+    <div class="row">
+      <div class="col-12">
+        @if (section() === 'activity') {
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+              <h6 class="mb-0">
+                <i class="fas fa-stream me-2"></i>
+                Actividad Reciente del Sistema ({{ activity().length }})
+              </h6>
+            </div>
+            <div class="card-body p-0">
+              @if (activity().length > 0) {
+                <div class="list-group list-group-flush">
+                  @for (actividad of activity(); track actividad.fecha + actividad.descripcion) {
+                    <div class="list-group-item">
+                      <div class="d-flex align-items-center">
+                        <div class="flex-grow-1 ms-3">
+                          <div class="fw-semibold">{{ actividad.descripcion }}</div>
+                          <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            {{ timeSince(actividad.fecha) }} - {{ formatDate(actividad.fecha) }}
+                          </small>
+                        </div>
+                        <div>
+                          <span class="badge" [class]="'bg-' + actividad.color">
+                            {{ actividad.tipo }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-4">
+                  <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">No hay actividad reciente</h5>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @if (section() === 'orders') {
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+              <h6 class="mb-0">
+                <i class="fas fa-shopping-cart me-2"></i>
+                Logs de Órdenes ({{ orders().length }})
+              </h6>
+            </div>
+            <div class="card-body p-0">
+              @if (orders().length > 0) {
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID Orden</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Método Pago</th>
+                        <th>Fecha</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (orden of orders(); track orden.id) {
+                        <tr>
+                          <td>
+                            <code>{{ orden.id.substring(0, 8) }}...</code>
+                          </td>
+                          <td>
+                            <div class="fw-semibold">{{ orden.nombreCliente }}</div>
+                            <small class="text-muted">{{ orden.emailCliente }}</small>
+                          </td>
+                          <td>
+                            <span class="fw-bold">{{ formatMoney(orden.total) }}</span>
+                          </td>
+                          <td>
+                            <span class="badge" [class]="'bg-' + orden.colorEstado">
+                              {{ orden.estado }}
+                            </span>
+                          </td>
+                          <td>{{ orden.metodoPago }}</td>
+                          <td>
+                            <small>{{ formatDate(orden.fechaCreacion) }}</small>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="text-center py-4">
+                  <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">No hay logs de órdenes</h5>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @if (section() === 'users') {
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+              <h6 class="mb-0">
+                <i class="fas fa-users me-2"></i>
+                Logs de Usuarios ({{ users().length }})
+              </h6>
+            </div>
+            <div class="card-body p-0">
+              @if (users().length > 0) {
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Fecha Registro</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (usuario of users(); track usuario.id) {
+                        <tr>
+                          <td>{{ usuario.id }}</td>
+                          <td>
+                            <div class="fw-semibold">{{ usuario.nombre }}</div>
+                          </td>
+                          <td>{{ usuario.email }}</td>
+                          <td>
+                            <span class="badge" [class]="usuario.role === 'admin' ? 'bg-danger' : 'bg-primary'">
+                              {{ usuario.role }}
+                            </span>
+                          </td>
+                          <td>
+                            <span class="badge" [class]="'bg-' + usuario.colorEstado">
+                              {{ usuario.isActive ? 'Activo' : 'Inactivo' }}
+                            </span>
+                          </td>
+                          <td>
+                            <small>{{ formatDate(usuario.fechaRegistro) }}</small>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="text-center py-4">
+                  <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">No hay logs de usuarios</h5>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @if (section() === 'errors') {
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+              <h6 class="mb-0">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Logs de Errores y Alertas ({{ errors().length }})
+              </h6>
+            </div>
+            <div class="card-body p-0">
+              @if (errors().length > 0) {
+                <div class="list-group list-group-flush">
+                  @for (error of errors(); track error.id) {
+                    <div class="list-group-item">
+                      <div class="d-flex align-items-start">
+                        <div class="me-3 mt-1">
+                          <i class="fas fa-exclamation-circle" [class]="'text-' + levelColor(error.nivel)"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                          <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                              <div class="fw-semibold">{{ error.mensaje }}</div>
+                              <small class="text-muted">
+                                <i class="fas fa-cube me-1"></i>Módulo: {{ error.modulo }}
+                                <i class="fas fa-clock ms-3 me-1"></i>{{ formatDate(error.timestamp) }}
+                              </small>
+                            </div>
+                            <div class="text-end">
+                              <span
+                                class="badge"
+                                [class]="
+                                  'bg-' + levelColor(error.nivel) + (error.nivel === 'warning' ? ' text-dark' : '')
+                                "
+                              >
+                                {{ error.nivel.toUpperCase() }}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-4">
+                  <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                  <h5 class="text-success">No hay errores registrados</h5>
+                  <p class="text-muted">El sistema está funcionando correctamente</p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="alert alert-info">
+        <h6 class="alert-heading">
+          <i class="fas fa-info-circle me-2"></i>
+          Información sobre los Logs
+        </h6>
+        <p class="mb-2">
+          <strong>Actividad Reciente:</strong> Muestra las últimas acciones del sistema basadas en la vista de base de
+          datos.
+        </p>
+        <p class="mb-2">
+          <strong>Logs de Órdenes:</strong> Registra todas las transacciones y cambios de estado de las órdenes.
+        </p>
+        <p class="mb-0">
+          <strong>Logs de Usuarios:</strong> Muestra los registros de usuarios recientes y su actividad.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

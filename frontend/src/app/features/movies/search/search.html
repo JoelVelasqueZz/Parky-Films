@@ -1,0 +1,52 @@
+<section class="pagina">
+  <div class="pagina-titulo">
+    <div>
+      <h1>Resultados para «{{ term() }}»</h1>
+      <p class="subtitulo-c">
+        {{ movies().length }} película{{ movies().length !== 1 ? 's' : '' }} encontrada{{
+          movies().length !== 1 ? 's' : ''
+        }}
+      </p>
+    </div>
+  </div>
+
+  @if (movies().length === 0) {
+    <div class="vacio-c">
+      <h2>No encontramos películas con «{{ term() }}»</h2>
+      <p>Revisa la ortografía o prueba con otro título, director o género.</p>
+      <div class="chips justify-content-center">
+        <button class="btn btn-primary" (click)="focusSearch()">Buscar otra vez</button>
+        <a [routerLink]="['/movies']" class="btn btn-outline-secondary">Ver la cartelera</a>
+      </div>
+    </div>
+  } @else {
+    <div class="rejilla-posters">
+      @for (movie of movies(); track movie.id) {
+        <article class="peli">
+          <a
+            class="peli-marco"
+            appViajaPoster
+            [routerLink]="['/movie', movie.id]"
+            [attr.aria-label]="'Ver ' + movie.titulo"
+          >
+            <img class="poster" [src]="movie.poster" alt="" loading="lazy" />
+          </a>
+          <h2 class="peli-titulo">{{ movie.titulo }}</h2>
+          <p class="peli-datos">
+            <span>{{ movie.genero }}, {{ movie.anio }}</span>
+            <span class="valoracion"
+              ><i class="fas fa-star" aria-hidden="true"></i>{{ movie.rating | number: '1.1-1' }}</span
+            >
+          </p>
+          <p class="peli-nota">Dirige {{ movie.director }}</p>
+        </article>
+      }
+    </div>
+  }
+
+  @if (movies().length > 8) {
+    <div class="text-center mt-5">
+      <button class="btn btn-outline-secondary" (click)="scrollToTop()">Volver arriba</button>
+    </div>
+  }
+</section>

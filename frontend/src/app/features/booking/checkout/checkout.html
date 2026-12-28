@@ -1,0 +1,153 @@
+<section class="pagina">
+  <nav aria-label="Ruta" class="ruta">
+    <a [routerLink]="['/cart']">Carrito</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Pago</span>
+  </nav>
+
+  <div class="pagina-titulo"><h1>Finalizar compra</h1></div>
+
+  @if (loading()) {
+    <p class="text-muted" aria-busy="true">Preparando tu compra…</p>
+  } @else {
+    <div class="pago">
+      <!-- Formulario -->
+      <div class="pago-form">
+        @if (availablePoints() > 0) {
+          <app-points-redeem
+            [available]="availablePoints()"
+            [max]="maxPoints()"
+            [amount]="pointsToUse()"
+            [applied]="discount()"
+            [applying]="applyingPoints()"
+            (amountChange)="setPoints($event)"
+            (apply)="applyPoints()"
+            (remove)="removePoints()"
+          />
+        }
+        <form (ngSubmit)="pay()" class="bloque" aria-labelledby="t-datos">
+          <h2 id="t-datos">Tus datos</h2>
+          <div class="campos">
+            <div>
+              <label class="form-label" for="nombre">Nombre completo</label>
+              <input
+                id="nombre"
+                type="text"
+                class="form-control"
+                [(ngModel)]="name"
+                name="nombre"
+                required
+                autocomplete="name"
+              />
+            </div>
+            <div>
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input
+                id="email"
+                type="email"
+                class="form-control"
+                [(ngModel)]="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="nombre@correo.com"
+              />
+            </div>
+            <div>
+              <label class="form-label" for="telefono">Teléfono <small class="text-muted">(opcional)</small></label>
+              <input
+                id="telefono"
+                type="tel"
+                class="form-control"
+                [(ngModel)]="phone"
+                name="telefono"
+                autocomplete="tel"
+              />
+            </div>
+          </div>
+          <h2 class="t-pago" id="t-pago">Método de pago</h2>
+          <div class="metodos" role="radiogroup" aria-labelledby="t-pago">
+            <label class="metodo" [class.on]="method() === 'tarjeta'" for="tarjeta">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="metodoPago"
+                id="tarjeta"
+                value="tarjeta"
+                [(ngModel)]="method"
+              />
+              <span><i class="fas fa-credit-card" aria-hidden="true"></i> Tarjeta de crédito o débito</span>
+            </label>
+            <label class="metodo" [class.on]="method() === 'paypal'" for="paypal">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="metodoPago"
+                id="paypal"
+                value="paypal"
+                [(ngModel)]="method"
+              />
+              <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal</span>
+            </label>
+          </div>
+          @if (method() === 'tarjeta') {
+            <app-card-form [(card)]="card" [check]="cardCheck()" />
+          }
+          @if (method() === 'paypal') {
+            <p class="aviso">Se abrirá una ventana de PayPal simulada. No se cobra dinero real.</p>
+          }
+          <label class="form-check terminos">
+            <input type="checkbox" class="form-check-input" [(ngModel)]="acceptsTerms" name="aceptaTerminos" required />
+            <span class="form-check-label"
+              >Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a> de Parky
+              Films.</span
+            >
+          </label>
+          <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="!canPay() || paying()">
+            {{ paying() ? 'Procesando pago…' : 'Pagar ' + (total() | currency: 'USD') }}
+          </button>
+        </form>
+      </div>
+      <!-- Resumen -->
+      <aside class="resumen sala" aria-label="Resumen del pedido">
+        <app-order-summary
+          [items]="items"
+          [totals]="totals()"
+          [total]="total()"
+          [discount]="discount()"
+          [pointsUsed]="pointsToUse()"
+          [pointsAvailable]="availablePoints()"
+          [pointsToEarn]="pointsToEarn()"
+          [canAskAboutPoints]="auth.isLoggedIn() && !discount() && availablePoints() > 0"
+          (pointsHelp)="showPointsHelp()"
+        />
+      </aside>
+    </div>
+  }
+</section>
+
+<!-- Cómo usar los puntos -->
+<div class="modal fade" id="pointsUsageModal" tabindex="-1" aria-labelledby="puntosTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="puntosTitulo">Cómo usar tus puntos</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Tienes <b>{{ availablePoints() }}</b> puntos. Equivalente a ${{ (availablePoints() / 100).toFixed(2) }}
+        </p>
+        <ul>
+          <li>100 puntos = $1.00 de descuento.</li>
+          <li>En esta compra puedes usar hasta {{ maxPoints() }} puntos.</li>
+          <li>El descuento se aplica antes de impuestos.</li>
+          <li>500 puntos son $5.00 y 1000 puntos son $10.00.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>

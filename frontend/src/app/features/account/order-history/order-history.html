@@ -1,0 +1,247 @@
+<section class="pagina">
+  <div class="migas-c"><a [routerLink]="['/profile']">Perfil</a> / Mis compras</div>
+  <div class="pagina-titulo">
+    <h1>Mis compras</h1>
+    @if (!loading()) {
+      <div class="chips">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          (click)="showFilters.set(!showFilters())"
+          [attr.aria-expanded]="showFilters()"
+        >
+          {{ showFilters() ? 'Ocultar filtros' : 'Filtros' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="export()">Exportar</button>
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="vacio-c">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+    </div>
+  }
+
+  @if (!loading() && loadFailed()) {
+    <div class="alert alert-danger">
+      No pudimos cargar tus compras.
+      <button class="btn btn-link p-0 ms-2" (click)="refresh()">Reintentar</button>
+    </div>
+  }
+
+  @if (!loading()) {
+    <div class="cifras-c">
+      <div class="cifra-c">
+        <b>{{ stats()?.totalOrdenes || 0 }}</b><span>Compras</span>
+      </div>
+      <div class="cifra-c">
+        <b>{{ stats()?.ordenesCompletadas || 0 }}</b><span>Completadas</span>
+      </div>
+      <div class="cifra-c">
+        <b>{{ stats()?.ordenesPendientes || 0 }}</b><span>Pendientes</span>
+      </div>
+      <div class="cifra-c">
+        <b>{{ formatCurrency(stats()?.totalIngresos || 0) }}</b><span>Total gastado</span>
+      </div>
+    </div>
+    @if (showFilters()) {
+      <div class="panel-c filtros">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label" for="f-estado">Estado</label>
+            <select id="f-estado" class="form-select" [(ngModel)]="status">
+              <option value="all">Todos</option>
+              <option value="completada">Completadas</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="cancelada">Canceladas</option>
+              <option value="reembolsada">Reembolsadas</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="f-pago">Método de pago</label>
+            <select id="f-pago" class="form-select" [(ngModel)]="method">
+              <option value="all">Todos</option>
+              <option value="tarjeta">Tarjeta de crédito</option>
+              <option value="paypal">PayPal</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <button class="btn btn-outline-secondary" (click)="resetFilters()">Quitar filtros</button>
+          </div>
+        </div>
+      </div>
+    }
+    @if (!loadFailed() && filtered().length === 0) {
+      <div class="vacio-c">
+        <h2>Aún no tienes compras</h2>
+        <p>Cuando compres entradas o productos del bar, los verás aquí.</p>
+        <div class="chips" style="justify-content: center">
+          <a class="btn btn-primary" routerLink="/movies">Ver cartelera</a>
+          <a class="btn btn-outline-secondary" routerLink="/bar">Ver el bar</a>
+        </div>
+      </div>
+    }
+    @if (filtered().length > 0) {
+      <div>
+        <div class="lista-c">
+          @for (order of filtered(); track order.id) {
+            <div class="fila-c">
+              <div class="fila-c-cuerpo">
+                <h2 class="fila-c-titulo">
+                  Orden #{{ order.id.substring(0, 8) }}
+                  <span class="sello ms-2" [class]="statusClass[order.estado]">{{ statusText[order.estado] }}</span>
+                </h2>
+                <p class="fila-c-meta">
+                  {{ formatDate(order.fechaCreacion) }}, {{ itemCount(order) }} producto{{
+                    itemCount(order) === 1 ? '' : 's'
+                  }}, pagado con {{ order.metodoPago }}
+                </p>
+              </div>
+              <div class="fila-c-fin">
+                <span class="monto-c">{{ formatCurrency(order.total) }}</span>
+                <button class="btn btn-outline-secondary btn-sm" (click)="view(order.id)" [disabled]="loadingDetails()">
+                  Ver
+                </button>
+                @if (order.estado === 'pendiente') {
+                  <button class="btn btn-outline-secondary btn-sm" (click)="cancel(order)">Cancelar</button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        @if (hasMore()) {
+          <div class="text-center mt-4">
+            <button class="btn btn-outline-secondary" (click)="loadMore()">Cargar más</button>
+          </div>
+        }
+      </div>
+    }
+  }
+</section>
+
+<!-- Detalle de la orden -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5">Detalle de la compra</h2>
+        <button type="button" class="btn-close" (click)="closeDetails()" aria-label="Cerrar"></button>
+      </div>
+
+      @if (selected(); as order) {
+        <div class="modal-body">
+          <dl class="datos-orden">
+            <div>
+              <dt>Orden</dt>
+              <dd>#{{ order.id.substring(0, 8) }}</dd>
+            </div>
+            <div>
+              <dt>Fecha</dt>
+              <dd>{{ formatDate(order.fechaCreacion) }}</dd>
+            </div>
+            <div>
+              <dt>Estado</dt>
+              <dd>
+                <span class="sello" [class]="statusClass[order.estado]">{{ statusText[order.estado] }}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Pago</dt>
+              <dd>{{ order.metodoPago }}</dd>
+            </div>
+            <div>
+              <dt>Cliente</dt>
+              <dd>{{ order.nombreCliente }}</dd>
+            </div>
+            <div>
+              <dt>Correo</dt>
+              <dd>{{ order.emailCliente }}</dd>
+            </div>
+          </dl>
+          @if (order.itemsPeliculas?.length) {
+            <div class="mb-4">
+              <h3 class="panel-c-titulo">Entradas</h3>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Película</th>
+                      <th>Función</th>
+                      <th>Cant.</th>
+                      <th>Precio</th>
+                      <th>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of order.itemsPeliculas; track item.id) {
+                      <tr>
+                        <td>{{ item.peliculaTitulo }}</td>
+                        <td>
+                          {{ item.funcionSala }}<br /><small class="text-muted"
+                            >{{ showtimeDate(item.funcionFecha) }},
+                            {{ item.funcionHora || 'Hora no disponible' }}</small
+                          >
+                        </td>
+                        <td>{{ item.cantidad }}</td>
+                        <td>{{ formatCurrency(item.precioUnitario) }}</td>
+                        <td>{{ formatCurrency(item.subtotal) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+          @if (order.itemsBar?.length) {
+            <div class="mb-4">
+              <h3 class="panel-c-titulo">Bar</h3>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Cant.</th>
+                      <th>Precio</th>
+                      <th>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of order.itemsBar; track item.id) {
+                      <tr>
+                        <td>
+                          {{ item.productoNombre }}<br /><small class="text-muted">{{ item.productoCategoria }}</small>
+                        </td>
+                        <td>{{ item.cantidad }}</td>
+                        <td>{{ formatCurrency(item.precioUnitario) }}</td>
+                        <td>{{ formatCurrency(item.subtotal) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+          <div class="totales-orden">
+            <div>
+              <span>Subtotal</span><span>{{ formatCurrency(order.subtotal) }}</span>
+            </div>
+            <div>
+              <span>Cargo por servicio</span><span>{{ formatCurrency(order.cargoServicio) }}</span>
+            </div>
+            <div>
+              <span>Impuestos</span><span>{{ formatCurrency(order.impuestos) }}</span>
+            </div>
+            <div class="total">
+              <span>Total</span><span>{{ formatCurrency(order.total) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeDetails()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<div class="resumen">
+  <div>
+    <p class="nota-media">{{ stats().puntuacionPromedio || 0 }}</p>
+    <p class="estrellas" aria-hidden="true">
+      @for (star of [1, 2, 3, 4, 5]; track star) {
+        <i class="fas fa-star" [class.on]="star <= stats().puntuacionPromedio"></i>
+      }
+    </p>
+    <p class="tenue">{{ stats().totalComentarios }} {{ stats().totalComentarios === 1 ? 'reseña' : 'reseñas' }}</p>
+  </div>
+  <div class="reparto">
+    @for (row of breakdown(); track row.stars) {
+      <div>
+        <span>{{ row.stars }}</span>
+        <div class="pista" appAlVer><i [style.width.%]="row.percent"></i></div>
+        <span>{{ row.count }}</span>
+      </div>
+    }
+  </div>
+</div>

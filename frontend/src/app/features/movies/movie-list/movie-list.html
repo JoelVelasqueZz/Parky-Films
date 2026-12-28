@@ -1,0 +1,178 @@
+<section class="pagina">
+  <div class="pagina-titulo">
+    <h1>
+      Cartelera <span class="cuenta-total">{{ movies().length }}</span>
+    </h1>
+    @if (auth.isAdmin()) {
+      <a class="btn btn-outline-secondary" routerLink="/admin/movies">Administrar películas</a>
+    }
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <div class="chips deslizable" role="group" aria-label="Filtrar por género">
+      <button
+        type="button"
+        class="chip"
+        [class.on]="genre() === 'todos'"
+        [attr.aria-pressed]="genre() === 'todos'"
+        (click)="genre.set('todos')"
+      >
+        Todos
+      </button>
+      @for (option of genres(); track option.name) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="genre() === option.name"
+          [attr.aria-pressed]="genre() === option.name"
+          [disabled]="option.count === 0 && genre() !== option.name"
+          (click)="genre.set(option.name)"
+        >
+          {{ option.name }} <small>{{ option.count }}</small>
+        </button>
+      }
+    </div>
+
+    <div class="orden" role="group" aria-label="Ordenar por">
+      <button
+        type="button"
+        [class.on]="order() === 'rating'"
+        [attr.aria-pressed]="order() === 'rating'"
+        (click)="order.set('rating')"
+      >
+        Mejor valoradas
+      </button>
+      <button
+        type="button"
+        [class.on]="order() === 'recientes'"
+        [attr.aria-pressed]="order() === 'recientes'"
+        (click)="order.set('recientes')"
+      >
+        Más recientes
+      </button>
+      <button
+        type="button"
+        [class.on]="order() === 'alfabetico'"
+        [attr.aria-pressed]="order() === 'alfabetico'"
+        (click)="order.set('alfabetico')"
+      >
+        A–Z
+      </button>
+      @if (hasFilters()) {
+        <button type="button" class="enlace-sutil quitar-filtros" (click)="clearFilters()">Quitar filtros</button>
+      }
+    </div>
+  </div>
+
+  <!-- Recién llegadas: cada una en su propia sala, con las horas a la vista -->
+  @if (newArrivals().length) {
+    <div class="nuevas">
+      @for (pelicula of newArrivals(); track pelicula.id) {
+        <article class="nueva sala" [appTono]="pelicula.poster">
+          <div class="nueva-poster">
+            <a
+              class="peli-marco"
+              appViajaPoster
+              [routerLink]="['/movie', pelicula.id]"
+              [attr.aria-label]="'Ver ' + pelicula.titulo"
+            >
+              <img class="poster" [src]="pelicula.poster" alt="" />
+            </a>
+            <ng-container *ngTemplateOutlet="favorita; context: { $implicit: pelicula }"></ng-container>
+          </div>
+          <div class="nueva-cuerpo">
+            <p class="nueva-sello">Recién estrenada</p>
+            <h2>{{ pelicula.titulo }}</h2>
+            <p class="nueva-datos">
+              <span class="valoracion"
+                ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
+              >
+              <span>{{ pelicula.genero }}</span><span>{{ pelicula.duracion }}</span>
+            </p>
+            <ng-container
+              *ngTemplateOutlet="horas; context: { $implicit: pelicula, max: 6, formato: true }"
+            ></ng-container>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Rejilla -->
+  @if (rest().length > 0) {
+    <div class="rejilla-posters">
+      @for (pelicula of rest(); track pelicula.id) {
+        <article class="peli">
+          <a
+            class="peli-marco"
+            appViajaPoster
+            [routerLink]="['/movie', pelicula.id]"
+            [attr.aria-label]="'Ver ' + pelicula.titulo"
+          >
+            <img class="poster" [src]="pelicula.poster" alt="" loading="lazy" />
+          </a>
+          <ng-container *ngTemplateOutlet="favorita; context: { $implicit: pelicula }"></ng-container>
+          <h2 class="peli-titulo">{{ pelicula.titulo }}</h2>
+          <p class="peli-datos">
+            <span>{{ pelicula.genero }}, {{ pelicula.duracion }}</span>
+            <span class="valoracion"
+              ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
+            >
+          </p>
+          <ng-container *ngTemplateOutlet="horas; context: { $implicit: pelicula, max: 3 }"></ng-container>
+        </article>
+      }
+    </div>
+  }
+
+  <ng-template #favorita let-pelicula>
+    <button
+      type="button"
+      class="fav"
+      [appSalto]="isFavorite(pelicula)"
+      [class.on]="isFavorite(pelicula)"
+      [disabled]="isSaving(pelicula)"
+      (click)="toggleFavorite(pelicula)"
+      [attr.aria-pressed]="isFavorite(pelicula)"
+      [attr.aria-label]="(isFavorite(pelicula) ? 'Quitar de favoritas: ' : 'Agregar a favoritas: ') + pelicula.titulo"
+    >
+      <i class="fa-heart" [class.fas]="isFavorite(pelicula)" [class.far]="!isFavorite(pelicula)" aria-hidden="true"></i>
+    </button>
+  </ng-template>
+
+  <ng-template #horas let-pelicula let-max="max" let-formato="formato">
+    @if (schedules()[pelicula.id]; as h) {
+      <div class="horas">
+        <span class="horas-dia">{{ dayName(h.dia) }}</span>
+        @for (f of h.horas | slice: 0 : max; track f) {
+          <a
+            class="hora"
+            [routerLink]="['/ticket-purchase', pelicula.id]"
+            [queryParams]="{ funcion: f.id }"
+            [attr.aria-label]="
+              'Comprar ' + pelicula.titulo + ', ' + dayName(h.dia) + ' a las ' + f.hora + ', ' + f.formato
+            "
+            >{{ f.hora }}
+            @if (formato) {
+              <small> {{ f.formato }}</small>
+            }
+          </a>
+        }
+      </div>
+    }
+  </ng-template>
+
+  <!-- Sin resultados -->
+  @if (!loading() && movies().length === 0) {
+    <div class="vacio-c">
+      <h2>No hay películas con estos filtros</h2>
+      @if (genre() !== 'todos') {
+        <p>No encontramos películas del género {{ genre() }}.</p>
+      }
+      @if (hasFilters()) {
+        <button class="btn btn-primary" (click)="clearFilters()">Ver toda la cartelera</button>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,175 @@
+@if (product(); as producto) {
+  <div class="pagina">
+    <a class="volver" routerLink="/bar"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a>
+    <div class="detalle">
+      <div class="detalle-img" [class.combo]="producto.esCombo" [appTono]="producto.imagen">
+        <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible" />
+        @if (!producto.disponible) {
+          <span class="sello mal etiqueta-agotado">No disponible</span>
+        }
+      </div>
+      <div class="detalle-info">
+        @if (producto.esCombo) {
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="sello alerta">Combo</span>
+            @if (producto.descuento) {
+              <span class="ahorro">Ahorras ${{ producto.descuento.toFixed(2) }}</span>
+            }
+          </div>
+        }
+        <h1>{{ producto.nombre }}</h1>
+        <p class="precio">
+          @if (discounted()) {
+            <s>${{ producto.precio.toFixed(2) }}</s>
+          }
+          ${{ basePrice().toFixed(2) }}
+        </p>
+        <p class="descripcion">{{ producto.descripcion }}</p>
+        @if (auth.isAdmin()) {
+          <div class="admin-nota">
+            <span
+              >Vista de administrador: ID {{ producto.id }},
+              {{ producto.disponible ? 'disponible' : 'no disponible' }}</span
+            >
+            <a class="btn btn-outline-secondary btn-sm" routerLink="/admin/bar">Administrar</a>
+          </div>
+        }
+        @if (producto.esCombo && producto.comboItems) {
+          <div class="bloque">
+            <h2 class="bloque-t">Este combo incluye</h2>
+            <ul class="incluye">
+              @for (item of producto.comboItems; track item.id) {
+                <li><i class="fas fa-check" aria-hidden="true"></i> {{ item.itemNombre }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (producto.disponible) {
+          @if (producto.tamanos && producto.tamanos.length > 0) {
+            <div class="bloque">
+              <h2 class="bloque-t">Tamaño</h2>
+              <div class="opciones" role="radiogroup" aria-label="Tamaño">
+                @for (tamano of producto.tamanos; track tamano.id) {
+                  <button
+                    type="button"
+                    class="opcion"
+                    [class.on]="size()?.nombre === tamano.nombre"
+                    (click)="size.set(tamano)"
+                    role="radio"
+                    [attr.aria-checked]="size()?.nombre === tamano.nombre"
+                  >
+                    <b>{{ tamano.nombre }}</b><span>${{ tamano.precio.toFixed(2) }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          @if (producto.extras && producto.extras.length > 0) {
+            <div class="bloque">
+              <h2 class="bloque-t">Extras</h2>
+              <div class="opciones">
+                @for (extra of producto.extras; track extra.id) {
+                  <button
+                    type="button"
+                    class="opcion"
+                    [class.on]="hasExtra(extra)"
+                    (click)="toggleExtra(extra)"
+                    [attr.aria-pressed]="hasExtra(extra)"
+                  >
+                    <b>{{ extra.nombre }}</b><span>+${{ extra.precio.toFixed(2) }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <div class="bloque">
+            <h2 class="bloque-t">Cantidad</h2>
+            <div class="stepper" role="group" aria-label="Cantidad">
+              <button
+                type="button"
+                (click)="quantity.set(quantity() - 1)"
+                [disabled]="quantity() <= 1"
+                aria-label="Menos"
+              >
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
+              <output aria-live="polite">{{ quantity() }}</output>
+              <button
+                type="button"
+                (click)="quantity.set(quantity() + 1)"
+                [disabled]="quantity() >= maxQuantity"
+                aria-label="Más"
+              >
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="bloque">
+            <label class="bloque-t d-block" for="notas">Notas para el bar (opcional)</label>
+            <textarea
+              id="notas"
+              class="form-control"
+              rows="2"
+              [(ngModel)]="notes"
+              placeholder="Ej.: sin hielo, extra caliente"
+              maxlength="200"
+            ></textarea>
+            <small class="text-muted">{{ notes().length }}/200</small>
+          </div>
+          <div class="resumen-precio">
+            <div>
+              <span>Precio base</span><span>${{ basePrice().toFixed(2) }}</span>
+            </div>
+            @if (extrasPrice() > 0) {
+              <div>
+                <span>Extras</span><span>${{ extrasPrice().toFixed(2) }}</span>
+              </div>
+            }
+            <div>
+              <span>Por unidad</span><span>${{ unitPrice().toFixed(2) }}</span>
+            </div>
+            <div>
+              <span>Cantidad</span><span>{{ quantity() }}</span>
+            </div>
+            <div class="total">
+              <span>Total</span><span>${{ total().toFixed(2) }}</span>
+            </div>
+            @if (discounted()) {
+              <small class="text-muted">Descuento aplicado: ${{ producto.descuento!.toFixed(2) }}</small>
+            }
+          </div>
+          <div class="acciones-compra">
+            <button class="btn btn-primary btn-lg" (click)="buyNow(producto)">Comprar ahora</button>
+            <button class="btn btn-outline-secondary btn-lg" appAlCarrito (click)="add(producto)">
+              Agregar al carrito
+            </button>
+          </div>
+          @if (summary().length) {
+            <p class="seleccion">
+              <b>Tu selección:</b>
+              <span>
+                @for (line of summary(); track $index) {
+                  @if (!$first) {
+                    <br />
+                  }
+                  {{ line }}
+                }
+              </span>
+            </p>
+          }
+        }
+        @if (!producto.disponible) {
+          <div class="alert alert-danger mt-3" role="alert">
+            <b>Este producto no está disponible ahora.</b> Elige otro del bar o vuelve más tarde.
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="vacio-c">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+  </div>
+}

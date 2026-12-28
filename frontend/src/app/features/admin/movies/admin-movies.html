@@ -1,0 +1,289 @@
+<div class="admin-movies">
+  <!-- Loading overlay -->
+  @if (loading()) {
+    <div class="loading-overlay">
+      <div class="d-flex align-items-center justify-content-center h-100">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem"></div>
+          <p class="text-muted">Cargando películas...</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========== VISTA LISTA ========== -->
+  @if (!draft() && !loading()) {
+    <!-- Header con estadísticas -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="welcome-card bg-gradient-success text-white p-4 rounded-3 shadow">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="mb-0 opacity-75">
+                <i class="fas fa-database me-2"></i>
+                {{ summary().total }} películas en el catálogo. Rating promedio: {{ summary().rating }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <app-stat-cards [stats]="stats()" />
+    <!-- Herramientas y filtros -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="fas fa-filter me-2 text-primary"></i>
+                Filtros y Herramientas
+              </h6>
+              <div class="btn-group" role="group">
+                <button class="btn btn-primary btn-sm" (click)="openForm(null)">
+                  <i class="fas fa-plus me-1"></i>Nueva Película
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" (click)="exportList()">
+                  <i class="fas fa-download me-1"></i>Exportar
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <!-- Búsqueda por texto -->
+              <div class="col-lg-4 col-md-6">
+                <label for="movies-filter-search" class="form-label small fw-semibold">Buscar películas</label>
+                <div class="input-group">
+                  <input
+                    id="movies-filter-search"
+                    type="text"
+                    class="form-control"
+                    placeholder="Título, director, sinopsis..."
+                    [(ngModel)]="searchTerm"
+                  />
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <!-- Filtro por género -->
+              <div class="col-lg-2 col-md-6">
+                <label for="movies-filter-genre" class="form-label small fw-semibold">Género</label>
+                <select id="movies-filter-genre" class="form-select" [(ngModel)]="genreFilter">
+                  <option value="">Todos los géneros</option>
+                  @for (genero of genres; track genero) {
+                    <option [value]="genero">
+                      {{ genero }}
+                    </option>
+                  }
+                </select>
+              </div>
+              <!-- Filtro por año -->
+              <div class="col-lg-2 col-md-6">
+                <label for="movies-filter-year" class="form-label small fw-semibold">Año</label>
+                <select id="movies-filter-year" class="form-select" [(ngModel)]="yearFilter">
+                  <option value="">Todos los años</option>
+                  @for (anio of years(); track anio) {
+                    <option [value]="anio">
+                      {{ anio }}
+                    </option>
+                  }
+                </select>
+              </div>
+              <!-- Filtro por rating -->
+              <div class="col-lg-2 col-md-6">
+                <label for="movies-filter-rating" class="form-label small fw-semibold">Rating mínimo</label>
+                <select id="movies-filter-rating" class="form-select" [(ngModel)]="ratingFilter">
+                  <option value="">Cualquier rating</option>
+                  <option value="8">8.0+</option>
+                  <option value="7">7.0+</option>
+                  <option value="6">6.0+</option>
+                  <option value="5">5.0+</option>
+                </select>
+              </div>
+              <!-- Botón limpiar filtros -->
+              <div class="col-lg-2 col-md-6">
+                <span class="d-block form-label small fw-semibold">&nbsp;</span>
+                <div class="d-grid">
+                  <button class="btn btn-outline-danger btn-sm" (click)="clearFilters()">
+                    <i class="fas fa-times me-1"></i>Limpiar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Lista de películas -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">
+              <i class="fas fa-list me-2 text-success"></i>
+              Películas ({{ pager.range() }})
+            </h6>
+            <div class="d-flex align-items-center gap-2">
+              <small class="text-muted">Mostrar:</small>
+              <select
+                class="form-select form-select-sm"
+                style="width: auto"
+                [ngModel]="pager.perPage()"
+                (ngModelChange)="pager.perPage.set(+$event)"
+              >
+                @for (cantidad of [5, 10, 20, 50]; track cantidad) {
+                  <option [value]="cantidad">{{ cantidad }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <!-- Loading durante filtrado -->
+            @if (busy()) {
+              <div class="text-center p-4">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2 text-muted">Procesando...</p>
+              </div>
+            }
+            <!-- Tabla de películas -->
+            @if (!busy()) {
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="bg-light">
+                    <tr>
+                      <th width="300">Película</th>
+                      <th width="120">Género</th>
+                      <th width="80">Año</th>
+                      <th width="100">Rating</th>
+                      <th width="120">Duración</th>
+                      <th width="150">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (pelicula of pager.items(); track pelicula.id) {
+                      <tr class="align-middle">
+                        <!-- Poster y título -->
+                        <td>
+                          <div class="d-flex align-items-center">
+                            <img
+                              [src]="pelicula.poster"
+                              class="rounded me-3"
+                              width="50"
+                              height="75"
+                              [alt]="pelicula.titulo"
+                              style="object-fit: cover"
+                            />
+                            <div>
+                              <h6 class="mb-1 fw-bold">{{ pelicula.titulo }}</h6>
+                              <small class="text-muted">
+                                <i class="fas fa-user-tie me-1"></i>{{ pelicula.director }}
+                              </small>
+                            </div>
+                          </div>
+                        </td>
+                        <!-- Género -->
+                        <td>
+                          <span class="badge fs-6 px-2 py-1" [class]="'bg-' + genreColor(pelicula.genero)">
+                            {{ pelicula.genero }}
+                          </span>
+                        </td>
+                        <!-- Año -->
+                        <td>
+                          <span class="fw-semibold">{{ pelicula.anio }}</span>
+                        </td>
+                        <!-- Rating -->
+                        <td>
+                          <span class="badge fs-6 px-2 py-1" [class]="ratingColor(pelicula.rating)">
+                            <i class="fas fa-star me-1"></i>{{ pelicula.rating }}
+                          </span>
+                        </td>
+                        <!-- Duración -->
+                        <td>
+                          <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>{{ pelicula.duracion || 'No especificada' }}
+                          </small>
+                        </td>
+                        <!-- Acciones -->
+                        <td>
+                          <div class="btn-group btn-group-sm" role="group">
+                            <button
+                              class="btn btn-outline-info"
+                              (click)="view(pelicula)"
+                              title="Ver detalles"
+                              aria-label="Ver detalles"
+                            >
+                              <i class="fas fa-eye"></i>
+                            </button>
+                            <button
+                              class="btn btn-outline-primary"
+                              (click)="openForm(pelicula)"
+                              title="Editar película"
+                              aria-label="Editar película"
+                            >
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button
+                              class="btn btn-outline-danger"
+                              (click)="deleting.set(pelicula)"
+                              title="Eliminar película"
+                              aria-label="Eliminar película"
+                            >
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            <!-- Sin resultados -->
+            @if (!busy() && !pager.items().length) {
+              <div class="text-center p-4">
+                <i class="fas fa-film fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No se encontraron películas</h5>
+                <p class="text-muted">
+                  {{
+                    activeFilters().length
+                      ? 'Intenta cambiar los filtros de búsqueda.'
+                      : 'No hay películas registradas en el sistema.'
+                  }}
+                </p>
+                <button
+                  class="btn"
+                  [class]="activeFilters().length ? 'btn-outline-primary' : 'btn-primary'"
+                  (click)="activeFilters().length ? clearFilters() : openForm(null)"
+                >
+                  <i [class]="activeFilters().length ? 'fas fa-times me-2' : 'fas fa-plus me-2'"></i>
+                  {{ activeFilters().length ? 'Limpiar Filtros' : 'Agregar Primera Película' }}
+                </button>
+              </div>
+            }
+          </div>
+          @if (!busy() && pager.totalPages() > 1) {
+            <div class="card-footer bg-light">
+              <app-pagination [(page)]="pager.page" [totalPages]="pager.totalPages()" label="Paginación de películas" />
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (draft(); as current) {
+    <app-movie-form [draft]="current" [busy]="busy()" (saved)="save($event)" (closed)="draft.set(null)" />
+  }
+</div>
+
+@if (deleting()) {
+  <app-confirm-delete
+    question="¿Estás seguro de que deseas eliminar esta película?"
+    detail="Esta acción no se puede deshacer. La película será eliminada permanentemente del sistema."
+    [busy]="busy()"
+    (confirmed)="remove()"
+    (cancelled)="deleting.set(null)"
+  />
+}

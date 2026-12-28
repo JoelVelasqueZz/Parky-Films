@@ -1,0 +1,181 @@
+@let item = data();
+<article class="comentario">
+  @if (!editing()) {
+    <header>
+      @if (item.usuarioAvatar) {
+        <img class="avatar" [src]="item.usuarioAvatar" alt="" />
+      }
+      @if (!item.usuarioAvatar) {
+        <span class="avatar" aria-hidden="true">{{ (item.usuarioNombre || '?').charAt(0) }}</span>
+      }
+      <div>
+        <b>{{ item.usuarioNombre }}</b>
+        <small class="tenue"
+          >{{ formatDate(item.fechaCreacion)
+          }}{{ item.fechaCreacion !== item.fechaActualizacion ? ', editado' : '' }}</small
+        >
+      </div>
+      @if (item.puntuacion) {
+        <span class="estrellas" role="img" [attr.aria-label]="item.puntuacion + ' de 5 estrellas'">
+          @for (star of [1, 2, 3, 4, 5]; track star) {
+            <i class="fas fa-star" [class.on]="star <= item.puntuacion"></i>
+          }
+        </span>
+      }
+    </header>
+    <h4>{{ item.titulo }}</h4>
+    <p class="texto">{{ item.contenido }}</p>
+    @if (item.peliculaTitulo && showMovie()) {
+      <p class="tenue">Sobre {{ item.peliculaTitulo }}</p>
+    }
+    <div class="acciones">
+      <button
+        type="button"
+        class="accion"
+        [class.on]="isActive('like')"
+        (click)="react('like')"
+        [disabled]="!auth.isLoggedIn() || reacting()"
+        [attr.aria-pressed]="isActive('like')"
+        aria-label="Me gusta"
+      >
+        <i class="fas fa-thumbs-up" aria-hidden="true"></i> {{ item.totalLikes || 0 }}
+      </button>
+      <button
+        type="button"
+        class="accion"
+        [class.on]="isActive('dislike')"
+        (click)="react('dislike')"
+        [disabled]="!auth.isLoggedIn() || reacting()"
+        [attr.aria-pressed]="isActive('dislike')"
+        aria-label="No me gusta"
+      >
+        <i class="fas fa-thumbs-down" aria-hidden="true"></i> {{ item.totalDislikes || 0 }}
+      </button>
+      @if (auth.isLoggedIn()) {
+        <button type="button" class="accion" (click)="toggleReplyForm()">Responder</button>
+      }
+      @if ((item.totalReplies || 0) > 0) {
+        <button
+          type="button"
+          class="accion"
+          (click)="toggleReplies()"
+          [disabled]="loadingReplies()"
+          [attr.aria-expanded]="repliesOpen()"
+        >
+          {{ repliesOpen() ? 'Ocultar' : 'Ver' }} respuestas ({{ item.totalReplies }})
+        </button>
+      }
+      @if (mine()) {
+        <button type="button" class="accion fin" (click)="startEdit()">Editar</button>
+        <button type="button" class="accion borrar" (click)="remove()">Eliminar</button>
+      }
+      @if (!auth.isLoggedIn()) {
+        <small class="tenue"><a [routerLink]="['/login']">Inicia sesión</a> para reaccionar y responder</small>
+      }
+    </div>
+    @if (replyOpen()) {
+      <form class="caja" (ngSubmit)="sendReply()" #replyForm="ngForm">
+        <label class="form-label" [for]="'respuesta-' + item.id">Responder a {{ item.usuarioNombre }}</label>
+        <textarea
+          class="form-control mb-3"
+          [id]="'respuesta-' + item.id"
+          [(ngModel)]="replyText"
+          name="replyContent"
+          rows="3"
+          maxlength="1000"
+          required
+        ></textarea>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="sendingReply() || !replyForm.valid || !replyText().trim()"
+        >
+          {{ sendingReply() ? 'Enviando…' : 'Enviar respuesta' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary ms-2"
+          (click)="toggleReplyForm()"
+          [disabled]="sendingReply()"
+        >
+          Cancelar
+        </button>
+      </form>
+    }
+    @if (repliesOpen() && !loadingReplies() && replies()) {
+      <div class="respuestas">
+        @if (replies()!.length === 0) {
+          <p class="tenue m-0">Aún no hay respuestas.</p>
+        }
+        @for (respuesta of replies(); track respuesta.id) {
+          <div class="respuesta">
+            <header>
+              @if (respuesta.usuarioAvatar) {
+                <img class="avatar" [src]="respuesta.usuarioAvatar" alt="" />
+              }
+              @if (!respuesta.usuarioAvatar) {
+                <span class="avatar" aria-hidden="true">{{ (respuesta.usuarioNombre || '?').charAt(0) }}</span>
+              }
+              <div>
+                <b>{{ respuesta.usuarioNombre }}</b><small class="tenue">{{
+                  formatDate(respuesta.fechaCreacion)
+                }}</small>
+              </div>
+              @if (auth.user()?.id === respuesta.usuarioId) {
+                <button type="button" class="accion borrar fin" (click)="deleteReply(respuesta)">Eliminar</button>
+              }
+            </header>
+            <p class="texto">{{ respuesta.contenido }}</p>
+          </div>
+        }
+      </div>
+    }
+  }
+  <!-- Edición -->
+  @if (editing()) {
+    <form class="caja" (ngSubmit)="saveEdit()" #editForm="ngForm">
+      @if (item.puntuacion) {
+        <div class="puntuar mb-3" role="radiogroup" aria-label="Puntuación">
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="i === editRating()"
+              [class.on]="i <= (editRating() || 0)"
+              (click)="editRating.set(i)"
+              [attr.aria-label]="i + (i === 1 ? ' estrella' : ' estrellas')"
+            >
+              <i class="fas fa-star" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      }
+      <label class="form-label" for="editTitulo">Título</label>
+      <input
+        type="text"
+        id="editTitulo"
+        class="form-control mb-3"
+        [(ngModel)]="editTitle"
+        name="editTitulo"
+        maxlength="200"
+        required
+      />
+      <label class="form-label" for="editContenido">Contenido</label>
+      <textarea
+        id="editContenido"
+        class="form-control mb-3"
+        [(ngModel)]="editContent"
+        name="editContenido"
+        rows="4"
+        maxlength="2000"
+        required
+      ></textarea>
+      <button type="submit" class="btn btn-primary" [disabled]="saving() || !editForm.valid">
+        {{ saving() ? 'Guardando…' : 'Guardar' }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary ms-2" (click)="editEnd.emit()" [disabled]="saving()">
+        Cancelar
+      </button>
+    </form>
+  }
+</article>

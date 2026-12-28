@@ -1,0 +1,152 @@
+:host {
+  display: block;
+}
+.resumen {
+  display: grid;
+  gap: var(--s-5);
+  max-width: 1100px;
+}
+.sec-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.sec-cab h2 {
+  margin: 0;
+}
+
+.aviso {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  align-items: center;
+  background: var(--peligro-suave);
+  border-radius: var(--r-control);
+  padding: 0.8rem 1rem;
+  flex-wrap: wrap;
+}
+.aviso p {
+  margin: 0;
+}
+.aviso div {
+  display: flex;
+  gap: var(--s-2);
+}
+.nota-datos {
+  margin: 0;
+  color: var(--niebla);
+  font-size: 0.9rem;
+}
+
+.dos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.panel {
+  border: 1px solid var(--linea);
+  border-radius: var(--r-panel);
+  padding: 1.5rem;
+  min-width: 0;
+}
+.vacio {
+  color: var(--niebla);
+  margin: 0;
+}
+
+.tabla-scroll {
+  overflow-x: auto;
+}
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+.tabla th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--niebla);
+  font-size: 0.88rem;
+  padding: 0 var(--s-2) var(--s-2);
+  border-bottom: 1px solid var(--linea);
+  white-space: nowrap;
+}
+.tabla td {
+  padding: var(--s-2);
+  border-bottom: 1px solid var(--linea);
+  vertical-align: top;
+}
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
+.tabla .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tabla td small {
+  display: block;
+  color: var(--niebla);
+  font-size: 0.88rem;
+}
+
+.barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.barras li {
+  display: grid;
+  grid-template-columns: 110px 1fr 28px;
+  gap: var(--s-2);
+  align-items: center;
+}
+.barras .barra {
+  height: 8px;
+  background: var(--lobby-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.barras .barra i {
+  display: block;
+  height: 100%;
+  background: var(--butaca);
+  border-radius: 4px;
+}
+.barras small {
+  text-align: right;
+  color: var(--niebla);
+  font-variant-numeric: tabular-nums;
+}
+
+.actividad {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.actividad li {
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--linea);
+  display: grid;
+}
+.actividad li:last-child {
+  border-bottom: 0;
+}
+.actividad small {
+  color: var(--niebla);
+}
+
+.pie-resumen {
+  margin: 0;
+  color: var(--niebla);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 900px) {
+  .dos {
+    grid-template-columns: 1fr;
+  }
+}

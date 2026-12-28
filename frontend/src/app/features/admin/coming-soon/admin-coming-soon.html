@@ -1,0 +1,295 @@
+<div class="admin-coming-soon">
+  <!-- Loading overlay -->
+  @if (loading()) {
+    <div class="loading-overlay">
+      <div class="d-flex align-items-center justify-content-center h-100">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem"></div>
+          <p class="text-muted">Cargando próximos estrenos...</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========== VISTA LISTA ========== -->
+  @if (!draft() && !loading()) {
+    <!-- Header con estadísticas -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="welcome-card bg-gradient-primary text-white p-4 rounded-3 shadow">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="mb-0 opacity-75">
+                <i class="fas fa-database me-2"></i>
+                {{ releases().length }} próximos estrenos programados. Próximo: {{ nextRelease() }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <app-stat-cards [stats]="stats()" />
+    <!-- Herramientas y filtros -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="fas fa-filter me-2 text-primary"></i>
+                Filtros y Herramientas
+              </h6>
+              <div class="btn-group" role="group">
+                <button class="btn btn-primary btn-sm" (click)="openForm(null)">
+                  <i class="fas fa-plus me-1"></i>Nuevo Estreno
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" (click)="exportList()">
+                  <i class="fas fa-download me-1"></i>Exportar
+                </button>
+                <button class="btn btn-outline-info btn-sm" (click)="load()">
+                  <i class="fas fa-sync-alt me-1"></i>Recargar
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <!-- Búsqueda por texto -->
+              <div class="col-lg-4 col-md-6">
+                <label for="releases-filter-search" class="form-label small fw-semibold">Buscar estrenos</label>
+                <div class="input-group">
+                  <input
+                    id="releases-filter-search"
+                    type="text"
+                    class="form-control"
+                    placeholder="Título, director, sinopsis..."
+                    [(ngModel)]="searchTerm"
+                  />
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <!-- Filtro por género -->
+              <div class="col-lg-2 col-md-6">
+                <label for="releases-filter-genre" class="form-label small fw-semibold">Género</label>
+                <select id="releases-filter-genre" class="form-select" [(ngModel)]="genreFilter">
+                  <option value="">Todos los géneros</option>
+                  @for (genero of genres; track genero) {
+                    <option [value]="genero">
+                      {{ genero }}
+                    </option>
+                  }
+                </select>
+              </div>
+              <!-- Filtro por año -->
+              <div class="col-lg-2 col-md-6">
+                <label for="releases-filter-year" class="form-label small fw-semibold">Año</label>
+                <select id="releases-filter-year" class="form-select" [(ngModel)]="yearFilter">
+                  <option value="">Todos los años</option>
+                  @for (anio of years(); track anio) {
+                    <option [value]="anio">
+                      {{ anio }}
+                    </option>
+                  }
+                </select>
+              </div>
+              <!-- Botón limpiar filtros -->
+              <div class="col-lg-2 col-md-6">
+                <span class="d-block form-label small fw-semibold">&nbsp;</span>
+                <div class="d-grid">
+                  <button class="btn btn-outline-danger btn-sm" (click)="clearFilters()">
+                    <i class="fas fa-times me-1"></i>Limpiar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Lista de próximos estrenos -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">
+              <i class="fas fa-list me-2 text-success"></i>
+              Próximos Estrenos ({{ pager.range() }})
+            </h6>
+            <div class="d-flex align-items-center gap-2">
+              <small class="text-muted">Mostrar:</small>
+              <select
+                class="form-select form-select-sm"
+                style="width: auto"
+                [ngModel]="pager.perPage()"
+                (ngModelChange)="pager.perPage.set(+$event)"
+              >
+                @for (cantidad of [5, 10, 20, 50]; track cantidad) {
+                  <option [value]="cantidad">{{ cantidad }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <!-- Loading durante filtrado -->
+            @if (busy()) {
+              <div class="text-center p-4">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2 text-muted">Procesando...</p>
+              </div>
+            }
+            <!-- Tabla de próximos estrenos -->
+            @if (!busy()) {
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="bg-light">
+                    <tr>
+                      <th width="300">Estreno</th>
+                      <th width="120">Género</th>
+                      <th width="120">Fecha Estreno</th>
+                      <th width="150">Director</th>
+                      <th width="100">Estado</th>
+                      <th width="150">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (estreno of pager.items(); track estreno.id) {
+                      <tr class="align-middle">
+                        <!-- Poster y título -->
+                        <td>
+                          <div class="d-flex align-items-center">
+                            <img
+                              [src]="estreno.poster"
+                              class="rounded me-3"
+                              width="50"
+                              height="75"
+                              [alt]="estreno.titulo"
+                              style="object-fit: cover"
+                              appImagen
+                            />
+                            <div>
+                              <h6 class="mb-1 fw-bold">{{ estreno.titulo }}</h6>
+                              <small class="text-muted">
+                                <i class="fas fa-user-tie me-1"></i>{{ estreno.director }}
+                              </small>
+                              <br />
+                              <small class="text-muted">
+                                <i class="fas fa-building me-1"></i>{{ estreno.estudio || 'Sin estudio' }}
+                              </small>
+                            </div>
+                          </div>
+                        </td>
+                        <!-- Género -->
+                        <td>
+                          <span class="badge fs-6 px-2 py-1" [class]="'bg-' + genreColor(estreno.genero)">
+                            {{ estreno.genero }}
+                          </span>
+                        </td>
+                        <!-- Fecha de estreno -->
+                        <td>
+                          <div class="text-center">
+                            <div class="fw-bold">{{ formatDay(estreno.fechaEstreno) }}</div>
+                            <small class="text-muted">{{ yearOf(estreno.fechaEstreno) }}</small>
+                          </div>
+                        </td>
+                        <!-- Director -->
+                        <td>
+                          <span class="fw-semibold">{{ estreno.director }}</span>
+                          <br />
+                          @if (estreno.duracion) {
+                            <small class="text-muted"> <i class="fas fa-clock me-1"></i>{{ estreno.duracion }} </small>
+                          }
+                        </td>
+                        <!-- Estado -->
+                        <td>
+                          <span class="badge bg-success fs-6 px-2 py-1">
+                            <i class="fas fa-calendar-check me-1"></i>Programado
+                          </span>
+                        </td>
+                        <!-- Acciones -->
+                        <td>
+                          <div class="btn-group btn-group-sm" role="group">
+                            <button
+                              class="btn btn-outline-info"
+                              (click)="view(estreno)"
+                              title="Ver detalles"
+                              aria-label="Ver detalles"
+                            >
+                              <i class="fas fa-eye"></i>
+                            </button>
+                            <button
+                              class="btn btn-outline-primary"
+                              (click)="openForm(estreno)"
+                              title="Editar estreno"
+                              aria-label="Editar estreno"
+                            >
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button
+                              class="btn btn-outline-danger"
+                              (click)="deleting.set(estreno)"
+                              title="Eliminar estreno"
+                              aria-label="Eliminar estreno"
+                            >
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            <!-- Sin resultados -->
+            @if (!busy() && !pager.items().length) {
+              <div class="text-center p-4">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No se encontraron próximos estrenos</h5>
+                <p class="text-muted">
+                  {{
+                    activeFilters().length
+                      ? 'Intenta cambiar los filtros de búsqueda.'
+                      : 'No hay próximos estrenos programados en el sistema.'
+                  }}
+                </p>
+                <button
+                  class="btn"
+                  [class]="activeFilters().length ? 'btn-outline-primary' : 'btn-primary'"
+                  (click)="activeFilters().length ? clearFilters() : openForm(null)"
+                >
+                  <i [class]="activeFilters().length ? 'fas fa-times me-2' : 'fas fa-plus me-2'"></i>
+                  {{ activeFilters().length ? 'Limpiar Filtros' : 'Agregar Primer Estreno' }}
+                </button>
+              </div>
+            }
+          </div>
+          @if (!busy() && pager.totalPages() > 1) {
+            <div class="card-footer bg-light">
+              <app-pagination
+                [(page)]="pager.page"
+                [totalPages]="pager.totalPages()"
+                label="Paginación de próximos estrenos"
+              />
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (draft(); as current) {
+    <app-release-form [draft]="current" [busy]="busy()" (saved)="save($event)" (closed)="draft.set(null)" />
+  }
+</div>
+
+@if (deleting()) {
+  <app-confirm-delete
+    question="¿Estás seguro de que deseas eliminar este próximo estreno?"
+    detail="Esta acción no se puede deshacer. El próximo estreno será eliminado permanentemente del sistema."
+    [busy]="busy()"
+    (confirmed)="remove()"
+    (cancelled)="deleting.set(null)"
+  />
+}

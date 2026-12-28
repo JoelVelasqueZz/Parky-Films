@@ -1,0 +1,151 @@
+<section class="pagina">
+  <div class="pagina-titulo">
+    <h1>
+      Bar <span class="cuenta-total">{{ products().length }}</span>
+    </h1>
+    @if (auth.isAdmin()) {
+      <a class="btn btn-outline-secondary" routerLink="/admin/bar">Administrar bar</a>
+    }
+  </div>
+
+  <div class="barra-filtros">
+    <div class="chips deslizable" role="group" aria-label="Categoría">
+      <button type="button" class="chip" [class.on]="category() === 'Todas'" (click)="category.set('Todas')">
+        Todas <small>{{ countIn('Todas') }}</small>
+      </button>
+      @for (name of categories(); track name) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="category() === name"
+          [disabled]="countIn(name) === 0 && category() !== name"
+          (click)="category.set(name)"
+        >
+          {{ name }} <small>{{ countIn(name) }}</small>
+        </button>
+      }
+    </div>
+
+    <div class="orden-fila">
+      <div class="orden" role="group" aria-label="Ordenar por">
+        <button type="button" [class.on]="order() === 'precio-menor'" (click)="order.set('precio-menor')">
+          Precio menor
+        </button>
+        <button type="button" [class.on]="order() === 'precio-mayor'" (click)="order.set('precio-mayor')">
+          Precio mayor
+        </button>
+        <button type="button" [class.on]="order() === 'alfabetico'" (click)="order.set('alfabetico')">A–Z</button>
+        <button type="button" [class.on]="order() === 'combos'" (click)="order.set('combos')">Combos primero</button>
+      </div>
+      <label class="solo-disp">
+        <input
+          type="checkbox"
+          class="form-check-input"
+          [checked]="onlyAvailable()"
+          (change)="onlyAvailable.set(!onlyAvailable())"
+        />
+        Solo disponibles
+      </label>
+    </div>
+
+    @if (hasFilters()) {
+      <p class="resumen">
+        {{ products().length }} resultados
+        <button type="button" class="enlace-sutil" (click)="clearFilters()">Quitar filtros</button>
+      </p>
+    }
+  </div>
+
+  @for (group of groups(); track group.title) {
+    <section class="grupo" [attr.aria-label]="group.title || null">
+      @if (group.title) {
+        <h2 class="grupo-t">{{ group.title }}</h2>
+      }
+      <div class="rejilla" [class.de-combos]="group.combos">
+        <!-- Cada producto tiñe su tarjeta: el color sale de su propia foto -->
+        @for (product of group.products; track product.id) {
+          <article
+            class="producto"
+            [class.combo]="product.esCombo"
+            [class.agotado]="!product.disponible"
+            [appTono]="product.imagen"
+          >
+            <a class="imagen" [routerLink]="['/bar', product.id]" [attr.aria-label]="'Ver ' + product.nombre">
+              <img appImagen [src]="product.imagen" [alt]="product.nombre" loading="lazy" />
+            </a>
+            @if (product.disponible && hasDiscount(product)) {
+              <span class="etiqueta">Ahorras {{ product.descuento | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+            }
+            @if (!product.disponible) {
+              <span class="etiqueta etiqueta-gris">Agotado</span>
+            }
+            <div class="cuerpo">
+              <h3 class="nombre">
+                <a [routerLink]="['/bar', product.id]">{{ product.nombre }}</a>
+              </h3>
+              @if (product.esCombo && product.comboItems?.length) {
+                <ul class="incluye">
+                  @for (item of product.comboItems; track item.id) {
+                    <li>{{ item.itemNombre }}</li>
+                  }
+                </ul>
+              }
+              @if (!product.esCombo && hasOptions(product)) {
+                <p class="detalle">{{ optionsSummary(product) }}</p>
+              }
+              <div class="pie">
+                <p class="precio">
+                  @if (hasDiscount(product)) {
+                    <span>{{ finalPrice(product) | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                    <s>{{ product.precio | currency: 'USD' : 'symbol' : '1.2-2' }}</s>
+                  } @else {
+                    <span>{{ product.precio | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                  }
+                </p>
+                @if (product.disponible) {
+                  @if (!hasOptions(product) && !product.esCombo) {
+                    <button class="btn btn-primary" appAlCarrito (click)="add(product)">
+                      {{ quantityInCart(product) ? 'En carrito (' + quantityInCart(product) + ')' : 'Agregar' }}
+                    </button>
+                  } @else {
+                    <button class="btn elegir" [class.btn-primary]="product.esCombo" (click)="open(product)">
+                      {{ product.esCombo ? 'Ver combo' : 'Elegir' }}
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  @if (loading()) {
+    <div class="vacio-c">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+    </div>
+  }
+
+  @if (!loading() && products().length === 0) {
+    <div class="vacio-c">
+      <h2>No hay productos con estos filtros</h2>
+      @if (category() !== 'Todas') {
+        <p>No encontramos productos en {{ category() }}.</p>
+      }
+      @if (hasFilters()) {
+        <button class="btn btn-primary" (click)="clearFilters()">Ver todo el bar</button>
+      }
+    </div>
+  }
+</section>
+
+<!-- Barra de carrito flotante -->
+@if (cart.count() > 0) {
+  <div class="carrito-flotante">
+    <a class="btn btn-primary btn-lg" routerLink="/cart" data-carrito [appSalto]="cart.count()">
+      Ver carrito ({{ cart.count() }})
+      <b class="dato">{{ cart.total() | currency: 'USD' : 'symbol' : '1.2-2' }}</b>
+    </a>
+  </div>
+}

@@ -1,0 +1,44 @@
+<section class="bloque" aria-labelledby="t-puntos">
+  <h2 id="t-puntos">Usar tus puntos</h2>
+  <p class="text-muted mb-2">
+    Tienes <b class="puntos">{{ available() }}</b> puntos. 100 puntos equivalen a $1.00 de descuento; puedes usar hasta
+    {{ max() }} en esta compra.
+  </p>
+  @if (!applied()) {
+    <div class="puntos-fila">
+      <label class="visually-hidden" for="puntos">Puntos a usar</label>
+      <input
+        id="puntos"
+        type="number"
+        class="form-control"
+        [ngModel]="amount()"
+        [max]="max()"
+        [min]="0"
+        step="10"
+        (ngModelChange)="amountChange.emit($event)"
+        placeholder="Puntos a usar"
+      />
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="apply.emit()"
+        [disabled]="applying() || (amount() ?? 0) <= 0 || (amount() ?? 0) > max()"
+      >
+        {{ applying() ? 'Aplicando…' : 'Aplicar' }}
+      </button>
+    </div>
+    @if ((amount() ?? 0) > 0) {
+      <p class="text-muted small mt-2 mb-0">
+        {{ amount() }} puntos = {{ (amount() ?? 0) / 100 | currency: 'USD' }} de descuento.
+      </p>
+    }
+  }
+  @if (applied(); as applied) {
+    <div class="puntos-ok">
+      <p class="mb-0">
+        <b>{{ amount() }} puntos aplicados</b>, descuento de {{ applied.descuento | currency: 'USD' }}
+      </p>
+      <button type="button" class="quitar" (click)="remove.emit()">Quitar</button>
+    </div>
+  }
+</section>

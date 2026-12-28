@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 1.1rem;
+}
+
+@media (max-width: 520px) {
+  .campos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .campos > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}

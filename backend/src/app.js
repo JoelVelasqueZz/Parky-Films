@@ -1,11 +1,14 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const session = require('express-session');
 
-const { getSecret } = require('./config/secrets');
+const { getSecret } = require('./shared/config/secrets');
 const routes = require('./routes');
-const { validarConsulta } = require('./middleware/validadores');
+const { forbidden, notFound } = require('./shared/errors');
+const { errorHandler } = require('./shared/middleware/error-handler');
+const { validarConsulta } = require('./shared/middleware/validators');
 
 // Crea la app sin abrir un puerto ni conectarse: server.js la arranca y las pruebas la usan directamente
 function createApp() {
@@ -14,6 +17,9 @@ function createApp() {
   // ==================== MIDDLEWARES ====================
 
   app.use(helmet());
+
+  // Imágenes del catálogo. La base guarda rutas como assets/movies/x.jpg
+  app.use('/assets', express.static(path.join(__dirname, '..', 'public', 'assets')));
 
   const allowedOrigins = [
     'http://localhost:4200',
@@ -25,7 +31,7 @@ function createApp() {
     origin: (origin, callback) => {
       // Sin origen: peticiones que no vienen de una página (Postman, curl, redirecciones)
       if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-      callback(new Error('No permitido por CORS'));
+      callback(forbidden('CORS: Origin no permitido', 'CORS_NOT_ALLOWED'));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
@@ -50,30 +56,8 @@ function createApp() {
 
   app.use('/api', validarConsulta, routes);
 
-  app.use('*', (req, res) => {
-    res.status(404).json({
-      error: 'Endpoint no encontrado',
-      path: req.originalUrl,
-      method: req.method
-    });
-  });
-
-  app.use((error, req, res, next) => {
-    if (error.message === 'No permitido por CORS') {
-      return res.status(403).json({ error: 'CORS: Origin no permitido' });
-    }
-
-    // Petición mal formada (por ejemplo, un JSON incompleto). No se registra: el error incluye el cuerpo recibido
-    if (error.status >= 400 && error.status < 500) {
-      return res.status(error.status).json({ success: false, error: 'La petición no es válida' });
-    }
-
-    console.error('Error global:', error);
-    res.status(500).json({
-      error: 'Error interno del servidor',
-      message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
-    });
-  });
+  app.use('*', (req, res, next) => next(notFound('Endpoint no encontrado')));
+  app.use(errorHandler);
 
   return app;
 }

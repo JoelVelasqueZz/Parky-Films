@@ -1,0 +1,39 @@
+<section class="pagina contenido-estrecho">
+  <div class="pagina-titulo">
+    <div>
+      <h1>Sugerencias</h1>
+      <p class="subtitulo-c">Cuéntanos qué mejorarías, qué falla o qué te gustaría ver.</p>
+    </div>
+  </div>
+
+  @if (!auth.isLoggedIn()) {
+    <div class="aviso">
+      <p>
+        <b>Inicia sesión para enviar una sugerencia.</b> Así podemos responderte y tú ves el estado de lo que envías.
+      </p>
+      <div class="chips">
+        <a routerLink="/login" class="btn btn-primary">Iniciar sesión</a>
+        <a routerLink="/register" class="btn btn-outline-secondary">Crear cuenta</a>
+      </div>
+    </div>
+  }
+
+  <div class="tipos">
+    <button type="button" class="tipo" (click)="explain()">
+      <b>Un problema</b><span>Algo no funciona o se ve mal.</span>
+    </button>
+    <button type="button" class="tipo" (click)="explain()">
+      <b>Una idea</b><span>Una función nueva que te serviría.</span>
+    </button>
+    <button type="button" class="tipo" (click)="explain()">
+      <b>Tu experiencia</b><span>Cómo te fue comprando o en la sala.</span>
+    </button>
+  </div>
+
+  @if (auth.isLoggedIn()) {
+    <div class="panel-c">
+      <h2 class="panel-c-titulo">Hola, {{ auth.user()?.nombre || 'Usuario' }}. ¿Qué quieres contarnos?</h2>
+      <app-comments kind="sugerencia" />
+    </div>
+  }
+</section>

@@ -1,0 +1,236 @@
+<div class="resumen">
+  <!-- Estado de los datos -->
+  @if (loadError()) {
+    <div class="aviso aviso-error" role="alert">
+      <p><b>No se pudieron cargar los datos.</b> {{ errorDetail() }}</p>
+      <div>
+        <button class="btn btn-outline-secondary btn-sm" (click)="retry()">Reintentar</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="checkConnection()">Probar conexión</button>
+      </div>
+    </div>
+  }
+  @if (!loadError() && !hasData() && !loading()) {
+    <p class="nota-datos">Todavía no hay datos en el sistema.</p>
+  }
+  @if (loading()) {
+    <p class="nota-datos" aria-busy="true">Cargando estadísticas…</p>
+  }
+
+  <app-system-alerts />
+
+  <!-- Totales -->
+  <section aria-labelledby="t-totales">
+    <h2 class="h5" id="t-totales">En total</h2>
+    <dl class="cifras cifras-4">
+      <div>
+        <dt>Películas</dt>
+        <dd>{{ stats().totalPeliculas }}</dd>
+      </div>
+      <div>
+        <dt>Usuarios</dt>
+        <dd>
+          {{ stats().totalUsuarios }}<small>{{ stats().usuariosActivos }} activos</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Ventas</dt>
+        <dd>{{ stats().totalVentas }}</dd>
+      </div>
+      <div>
+        <dt>Ingresos del mes</dt>
+        <dd>{{ stats().ingresosMes | currency: 'USD' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- Bar -->
+  <section aria-labelledby="t-bar">
+    <div class="sec-cab">
+      <h2 class="h5" id="t-bar">Bar</h2>
+      <button class="btn btn-outline-secondary btn-sm" routerLink="/admin/bar">Gestionar bar</button>
+    </div>
+    @if (barError()) {
+      <p class="aviso aviso-error" role="alert">No se pudieron cargar los datos del bar.</p>
+    }
+    @if (!barError()) {
+      <dl class="cifras cifras-4">
+        <div>
+          <dt>Productos</dt>
+          <dd>
+            {{ barStats().totalProductos }}<small>{{ barStats().productosDisponibles }} disponibles</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Combos</dt>
+          <dd>{{ barStats().totalCombos }}</dd>
+        </div>
+        <div>
+          <dt>Precio promedio</dt>
+          <dd>{{ barStats().precioPromedio | currency: 'USD' }}</dd>
+        </div>
+        <div>
+          <dt>Ventas en 30 días</dt>
+          <dd>
+            {{ barStats().tendenciasBar?.ventasUltimos30Dias ?? 0
+            }}<small>{{
+              barStats().tendenciasBar?.ingresoUltimos30Dias ?? 0 | currency: 'USD' : 'symbol' : '1.0-0'
+            }}</small>
+          </dd>
+        </div>
+      </dl>
+    }
+  </section>
+
+  <div class="dos">
+    <!-- Más vendidos del bar -->
+    <section class="panel" aria-labelledby="t-top-bar">
+      <h2 class="h5" id="t-top-bar">Lo más vendido del bar</h2>
+      @if (topProducts().length === 0) {
+        <p class="vacio">Aún no hay ventas del bar registradas.</p>
+      }
+      @if (topProducts().length > 0) {
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th class="num">Ventas</th>
+              <th class="num">Ingresos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (producto of topProducts(); track $index) {
+              <tr>
+                <td>
+                  {{ producto.nombre }}<small>{{ producto.categoria }}</small>
+                </td>
+                <td class="num">{{ producto.unidadesVendidas }}</td>
+                <td class="num">{{ producto.ingresos | currency: 'USD' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <!-- Géneros -->
+    <section class="panel" aria-labelledby="t-gen">
+      <h2 class="h5" id="t-gen">Películas por género</h2>
+      @if (stats().generosMasPopulares.length === 0) {
+        <p class="vacio">No hay películas registradas.</p>
+      }
+      @if (stats().generosMasPopulares.length > 0) {
+        <ul class="barras">
+          @for (genero of stats().generosMasPopulares; track genero) {
+            <li>
+              <span>{{ genero.genero }}</span>
+              <span class="barra"><i [style.width.%]="genero.porcentaje"></i></span>
+              <small>{{ genero.cantidad }}</small>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <div class="dos">
+    <!-- Populares -->
+    <section class="panel" aria-labelledby="t-pop">
+      <h2 class="h5" id="t-pop">Películas más vistas</h2>
+      @if (stats().peliculasPopulares.length === 0) {
+        <p class="vacio">Sin datos de visualizaciones todavía.</p>
+      }
+      @if (stats().peliculasPopulares.length > 0) {
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Película</th>
+              <th class="num">Vistas</th>
+              <th class="num">Puntaje</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pelicula of stats().peliculasPopulares; track pelicula) {
+              <tr>
+                <td>
+                  {{ pelicula.titulo }}<small>{{ pelicula.genero }}</small>
+                </td>
+                <td class="num">{{ pelicula.vistas }}</td>
+                <td class="num">{{ pelicula.rating.toFixed(1) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <!-- Actividad -->
+    <section class="panel" aria-labelledby="t-act">
+      <div class="sec-cab">
+        <h2 class="h5" id="t-act">Actividad reciente</h2>
+        <button class="btn btn-outline-secondary btn-sm" (click)="refreshActivity()" [disabled]="refreshingActivity()">
+          {{ refreshingActivity() ? 'Actualizando…' : 'Actualizar' }}
+        </button>
+      </div>
+      @if (activity().length === 0) {
+        <p class="vacio">No hay actividad reciente.</p>
+      }
+      @if (activity().length > 0) {
+        <ul class="actividad">
+          @for (actividad of activity(); track $index) {
+            <li>
+              <span>{{ actividad.descripcion }}</span>
+              <small
+                >{{ timeAgo(actividad.fecha)
+                }}{{ actividad.monto ? ', ' + (actividad.monto | currency: 'USD') : '' }}</small
+              >
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <!-- Ventas recientes -->
+  <section class="panel" aria-labelledby="t-ventas">
+    <h2 class="h5" id="t-ventas">Ventas recientes</h2>
+    @if (stats().ventasRecientes.length === 0) {
+      <p class="vacio">Todavía no hay ventas.</p>
+    }
+    @if (stats().ventasRecientes.length > 0) {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Película</th>
+              <th class="num">Entradas</th>
+              <th class="num">Total</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (venta of stats().ventasRecientes; track venta) {
+              <tr>
+                <td>{{ venta.usuario }}</td>
+                <td>{{ venta.pelicula | slice: 0 : 35 }}{{ venta.pelicula.length > 35 ? '…' : '' }}</td>
+                <td class="num">{{ venta.entradas }}</td>
+                <td class="num">{{ venta.total | currency: 'USD' }}</td>
+                <td>{{ venta.estado }}</td>
+                <td>{{ timeAgo(venta.fecha) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <app-report-downloads />
+
+  <p class="pie-resumen">
+    Última actualización: {{ updatedAt() }} ·
+    <button type="button" class="enlace" (click)="refreshAll()">Actualizar todo</button> ·
+    <button type="button" class="enlace" (click)="showDataStatus()">Verificar estado de los datos</button>
+  </p>
+</div>

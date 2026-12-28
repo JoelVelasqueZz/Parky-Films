@@ -1,5 +1,5 @@
-const { getSecret, checkSecrets } = require('../../config/secrets');
-const JWTUtils = require('../../utils/jwt');
+const { getSecret, checkSecrets } = require('../../shared/config/secrets');
+const JWTUtils = require('../../modules/auth/jwt');
 
 describe('Claves obligatorias', () => {
   const original = process.env;

@@ -1,0 +1,13 @@
+<section aria-labelledby="t-rep">
+  <h2 class="h5" id="t-rep">Reportes</h2>
+  <div class="reportes">
+    @for (report of reports; track report.kind) {
+      <button class="btn btn-outline-secondary" (click)="download(report)" [disabled]="generating()">
+        {{ report.label }}
+      </button>
+    }
+    <button class="btn btn-primary" (click)="download(executive)" [disabled]="generating()">
+      {{ generating() ? 'Generando…' : executive.label }}
+    </button>
+  </div>
+</section>

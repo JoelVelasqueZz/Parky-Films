@@ -22,7 +22,7 @@ describe('Migración 005', () => {
       await expect(db.query(sql)).rejects.toThrow('mismo usuario de Google');
       await db.query("UPDATE usuarios SET oauth_provider_id = id::text WHERE oauth_provider = 'google'");
       await db.query(sql);
-      expect(await contar()).toEqual({ ...antes, s: '0' });
+      expect(await contar()).toEqual({ ...antes, s: 0 });
     } finally {
       await db.end();
       await e.cerrar();
