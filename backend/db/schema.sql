@@ -1671,7 +1671,7 @@ END $$ LANGUAGE plpgsql;
 
 -- ===== migrations/002_auditoria_y_alertas.sql =====
 -- 002: sistema de auditoría y alertas que usa el panel de administración
--- (src/controllers/admin/systemController.js). La base original no lo tenía.
+-- (src/modules/admin). La base original no lo tenía.
 -- Es idempotente: se puede volver a ejecutar.
 
 CREATE TABLE IF NOT EXISTS alertas_sistema (
