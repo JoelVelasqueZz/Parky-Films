@@ -90,6 +90,7 @@
                   @for (actividad of activity(); track actividad.fecha + actividad.descripcion) {
                     <div class="list-group-item">
                       <div class="d-flex align-items-center">
+                        <i [class]="actividad.icono + ' text-' + actividad.color" aria-hidden="true"></i>
                         <div class="flex-grow-1 ms-3">
                           <div class="fw-semibold">{{ actividad.descripcion }}</div>
                           <small class="text-muted">

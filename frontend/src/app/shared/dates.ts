@@ -3,11 +3,11 @@ export function dateOnly(fecha: string): Date {
   return new Date((fecha || '').substring(0, 10) + 'T00:00:00');
 }
 
-/** El día de hoy («2027-01-07») en la zona de quien usa la web; toISOString daría el de Greenwich */
-export function today(): string {
-  const now = new Date();
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
-}
+/** Un día («2027-01-07») en la zona de quien usa la web; toISOString daría el de Greenwich */
+export const dayOf = (date: Date): string =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+
+export const today = (): string => dayOf(new Date());
 
 /** Días que faltan desde hoy; 0 si es hoy, negativo si ya pasó. */
 export function daysUntil(fecha: string): number {

@@ -2,6 +2,8 @@ import { jsPDF } from 'jspdf';
 
 import { formatLogDate, formatMoney } from './log-format';
 import { ActivityLog, OrderLog, SystemStats, UserLog } from './log-api';
+import { today } from '../../../shared/dates';
+import { addLogo } from '../../../shared/pdf-logo';
 
 export interface LogsReport {
   stats: SystemStats | null;
@@ -24,6 +26,7 @@ export function saveLogsReport({ stats, activity, orders, users }: LogsReport): 
   // Título principal
   doc.setFontSize(20);
   doc.setFont('helvetica', 'bold');
+  addLogo(doc, margin, 12, 18);
   doc.text('REPORTE DE LOGS DEL SISTEMA', pageWidth / 2, yPosition, { align: 'center' });
 
   yPosition += 10;
@@ -227,6 +230,6 @@ export function saveLogsReport({ stats, activity, orders, users }: LogsReport): 
   }
 
   // =========================== GUARDAR PDF ===========================
-  const fileName = `reporte-logs-parkyfilms-${new Date().toISOString().split('T')[0]}.pdf`;
+  const fileName = `reporte-logs-parkyfilms-${today()}.pdf`;
   doc.save(fileName);
 }

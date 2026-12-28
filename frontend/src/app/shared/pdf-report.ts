@@ -1,5 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable, { Styles } from 'jspdf-autotable';
+import { today } from './dates';
+import { addLogo } from './pdf-logo';
 
 /** Reportes en PDF del panel: misma cabecera y pie, con los colores de cada sección */
 
@@ -80,9 +82,10 @@ export function createReport(theme: ReportTheme, title: string, subtitle: string
   doc.rect(0, 0, 210, 45, 'F');
   doc.setFontSize(24);
   doc.setTextColor(...theme.ink);
-  doc.text('ParkyFilms', 20, 25);
+  addLogo(doc, 20, 10, 25);
+  doc.text('Parky Films', 52, 23);
   doc.setFontSize(12);
-  doc.text(theme.section, 20, 35);
+  doc.text(theme.section, 52, 32);
 
   doc.setFontSize(18);
   doc.setTextColor(0, 0, 0);
@@ -132,7 +135,7 @@ export function saveReport(doc: jsPDF, theme: ReportTheme, fileName: string): vo
     doc.text(`Hora: ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`, 150, 287);
   }
 
-  doc.save(`${fileName}-${new Date().toISOString().split('T')[0]}.pdf`);
+  doc.save(`${fileName}-${today()}.pdf`);
 }
 
 /** Acorta un texto largo para que quepa en su columna */

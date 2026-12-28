@@ -1,3 +1,4 @@
+const { localDay } = require('../../shared/dates');
 const stats = require('./stats.repository');
 
 /** Cifras del panel principal */
@@ -74,7 +75,7 @@ const bar = async () => {
       cantidad: sale.cantidad,
       precioUnitario: sale.precioUnitario,
       total: sale.total,
-      fecha: sale.fecha.toISOString().split('T')[0],
+      fecha: localDay(sale.fecha),
       esCombo: sale.esCombo,
       cliente: sale.cliente || 'Cliente Anónimo',
       metodoPago: sale.metodoPago || 'No especificado'
