@@ -114,6 +114,10 @@
   margin: 0 0 0.15rem;
   cursor: pointer;
 }
+.nombre a {
+  color: inherit;
+  text-decoration: none;
+}
 .detalle {
   margin: 0;
   font-size: 0.92rem;

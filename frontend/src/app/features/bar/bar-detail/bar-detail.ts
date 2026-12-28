@@ -1,342 +1,140 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { BarProduct, ProductSize, ProductExtra, BarApi, BarProductRequest } from '../bar-api';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { of } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+
 import { AuthSession } from '../../../core/auth/auth-session';
+import { FlyToCart } from '../../../shared/motion';
+import { ImageFallback } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore } from '../../booking/cart-store';
-import { Subscription } from 'rxjs';
-import { PosterTint } from '../../../shared/poster-tint';
-import { ImageFallback } from '../../../shared/poster';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { FlyToCart } from '../../../shared/motion';
+import { BarApi, BarProduct, ProductExtra, ProductSize, finalPrice, hasDiscount } from '../bar-api';
+
+const MAX_QUANTITY = 10;
 
 @Component({
   selector: 'app-bar-detail',
   templateUrl: './bar-detail.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bar-detail.css',
-  imports: [PosterTint, ImageFallback, ReactiveFormsModule, FormsModule, FlyToCart]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PosterTint, ImageFallback, FormsModule, FlyToCart, RouterLink]
 })
-export class BarDetail implements OnInit, OnDestroy {
-  private activatedRoute = inject(ActivatedRoute);
-  private barService = inject(BarApi);
+export class BarDetail {
+  private barApi = inject(BarApi);
   private router = inject(Router);
-  authService = inject(AuthSession);
-  private toastService = inject(Toaster);
-  private cartService = inject(CartStore);
+  private toaster = inject(Toaster);
+  private cart = inject(CartStore);
+  protected readonly auth = inject(AuthSession);
 
-  producto: BarProduct | null = null;
-  productoId = -1;
-  productoEditando: BarProduct | null = null;
+  protected readonly product = signal<BarProduct | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly size = signal<ProductSize | null>(null);
+  protected readonly extras = signal<ProductExtra[]>([]);
+  protected readonly quantity = signal(1);
+  protected readonly notes = signal('');
+  protected readonly maxQuantity = MAX_QUANTITY;
 
-  // Estados booleanos
-  guardandoEdicion = false;
-  cargando = false;
+  /** Un tamaño elegido tiene su propio precio; sin tamaños, el del producto con su descuento */
+  protected readonly basePrice = computed(() => {
+    const product = this.product();
+    return this.size()?.precio ?? (product ? finalPrice(product) : 0);
+  });
+  protected readonly extrasPrice = computed(() => this.extras().reduce((total, extra) => total + extra.precio, 0));
+  protected readonly unitPrice = computed(() => this.basePrice() + this.extrasPrice());
+  protected readonly total = computed(() => this.unitPrice() * this.quantity());
+  protected readonly discounted = computed(() => {
+    const product = this.product();
+    return !!product && hasDiscount(product);
+  });
 
-  // Mensajes
-  errorEdicion = '';
-  exitoEdicion = '';
-
-  // Personalización
-  tamanoSeleccionado: ProductSize | null = null;
-  extrasSeleccionados: ProductExtra[] = [];
-  cantidad = 1;
-  notasEspeciales = '';
-
-  private subscriptions = new Subscription();
+  protected readonly summary = computed(() => {
+    const extras = this.extras()
+      .map((extra) => extra.nombre)
+      .join(', ');
+    const notes = this.notes().trim();
+    return [
+      this.size() && `Tamaño: ${this.size()!.nombre}`,
+      extras && `Extras: ${extras}`,
+      notes && `Notas: ${notes}`
+    ].filter((line): line is string => !!line);
+  });
 
   constructor() {
-    this.activatedRoute.params.subscribe((params) => {
-      this.productoId = +params['id'];
-      this.cargarProducto();
-    });
+    inject(ActivatedRoute)
+      .params.pipe(
+        tap(() => {
+          this.product.set(null);
+          this.loading.set(true);
+        }),
+        map((params) => Number(params['id'])),
+        switchMap((id) =>
+          this.barApi.getById(id).pipe(
+            catchError((error) => {
+              console.error('Error al cargar producto:', error);
+              this.toaster.showError('Producto no encontrado');
+              this.router.navigate(['/bar']);
+              return of(null);
+            })
+          )
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe((product) => {
+        this.product.set(product);
+        this.loading.set(false);
+        this.resetChoices();
+      });
   }
 
-  ngOnInit(): void {}
-
-  ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
+  protected hasExtra(extra: ProductExtra): boolean {
+    return this.extras().some((chosen) => chosen.nombre === extra.nombre);
   }
 
-  private cargarProducto(): void {
-    this.cargando = true;
-
-    // Intentar cargar desde cache primero
-    this.producto = this.barService.getProducto(this.productoId);
-
-    if (this.producto) {
-      this.inicializarSelecciones();
-      this.cargando = false;
-      return;
-    }
-
-    // Si no está en cache, cargar desde API
-    const sub = this.barService.getProductoDesdeAPI(this.productoId).subscribe({
-      next: (producto) => {
-        this.producto = producto;
-        this.inicializarSelecciones();
-        this.cargando = false;
-      },
-      error: (error) => {
-        console.error('Error al cargar producto:', error);
-        this.toastService.showError('Producto no encontrado');
-        this.router.navigate(['/bar']);
-        this.cargando = false;
-      }
-    });
-
-    this.subscriptions.add(sub);
+  protected toggleExtra(extra: ProductExtra): void {
+    this.extras.update((extras) =>
+      this.hasExtra(extra) ? extras.filter((chosen) => chosen.nombre !== extra.nombre) : [...extras, extra]
+    );
   }
 
-  private inicializarSelecciones(): void {
-    if (!this.producto) return;
+  protected add(product: BarProduct): void {
+    const quantity = this.quantity();
+    if (!this.addToCart(product)) return;
 
-    this.tamanoSeleccionado = this.producto.tamanos?.[0] || null;
-    this.extrasSeleccionados = [];
-    this.cantidad = 1;
-    this.notasEspeciales = '';
-  }
-
-  seleccionarTamano(tamano: ProductSize): void {
-    this.tamanoSeleccionado = tamano;
-  }
-
-  toggleExtra(extra: ProductExtra): void {
-    const index = this.extrasSeleccionados.findIndex((e) => e.nombre === extra.nombre);
-    index >= 0 ? this.extrasSeleccionados.splice(index, 1) : this.extrasSeleccionados.push(extra);
-  }
-
-  estaExtraSeleccionado(extra: ProductExtra): boolean {
-    return this.extrasSeleccionados.some((e) => e.nombre === extra.nombre);
-  }
-
-  cambiarCantidad(incremento: number): void {
-    const nuevaCantidad = this.cantidad + incremento;
-    if (nuevaCantidad >= 1 && nuevaCantidad <= 10) {
-      this.cantidad = nuevaCantidad;
-    }
-  }
-
-  getPrecioBase(): number {
-    if (!this.producto) return 0;
-    if (this.tamanoSeleccionado) return this.tamanoSeleccionado.precio;
-
-    // Usar esCombo en lugar de esCombo
-    return this.producto.esCombo && this.producto.descuento
-      ? this.producto.precio - this.producto.descuento
-      : this.producto.precio;
-  }
-
-  getPrecioExtras(): number {
-    return this.extrasSeleccionados.reduce((total, extra) => total + extra.precio, 0);
-  }
-
-  getPrecioPorUnidad(): number {
-    return this.getPrecioBase() + this.getPrecioExtras();
-  }
-
-  getPrecioTotal(): number {
-    return this.getPrecioPorUnidad() * this.cantidad;
-  }
-
-  tieneDescuento(): boolean {
-    // Cambiar esCombo por esCombo
-    return !!(this.producto?.esCombo && this.producto?.descuento);
-  }
-
-  getPrecioOriginal(): number {
-    return this.producto?.precio || 0;
-  }
-
-  private procesarCarrito(callback: () => void): void {
-    const producto = this.producto;
-    if (!producto?.disponible) {
-      this.toastService.showWarning('Este producto no está disponible');
-      return;
-    }
-
-    const added = this.cartService.addToCart({
-      tipo: 'bar',
-      producto,
-      cantidad: this.cantidad,
-      precioTotal: this.getPrecioTotal(),
-      opciones: {
-        tamano: this.tamanoSeleccionado ?? undefined,
-        extras: [...this.extrasSeleccionados],
-        notas: this.notasEspeciales.trim()
-      }
-    });
-    if (added) callback();
-    else this.toastService.showError('Error al agregar al carrito');
-  }
-
-  agregarAlCarrito(): void {
-    this.procesarCarrito(() => {
-      const mensaje =
-        this.cantidad === 1
-          ? `"${this.producto!.nombre}" agregado al carrito`
-          : `${this.cantidad}x "${this.producto!.nombre}" agregados al carrito`;
-
-      this.toastService.showSuccess(mensaje);
-      this.mostrarOpcionesPostAgregar();
-    });
-  }
-
-  private mostrarOpcionesPostAgregar(): void {
-    const continuar = confirm(
+    this.toaster.showSuccess(
+      quantity === 1
+        ? `"${product.nombre}" agregado al carrito`
+        : `${quantity}x "${product.nombre}" agregados al carrito`
+    );
+    const goToCart = confirm(
       'Producto agregado al carrito!\n\nQué te gustaría hacer?\n\nAceptar = Ver carrito\nCancelar = Seguir comprando'
     );
-    continuar ? this.irAlCarrito() : this.inicializarSelecciones();
+    if (goToCart) this.router.navigate(['/cart']);
+    else this.resetChoices();
   }
 
-  irAlCarrito(): void {
-    this.router.navigate(['/cart']);
+  protected buyNow(product: BarProduct): void {
+    if (this.addToCart(product)) this.router.navigate(['/checkout']);
   }
 
-  comprarAhora(): void {
-    this.procesarCarrito(() => this.router.navigate(['/checkout']));
-  }
-
-  private validarAdmin(): boolean {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para realizar esta acción');
-      return false;
-    }
-    return true;
-  }
-
-  private resetearMensajes(): void {
-    this.errorEdicion = '';
-    this.exitoEdicion = '';
-    this.guardandoEdicion = false;
-  }
-
-  guardarEdicionProducto(formulario: any): void {
-    if (!this.validarAdmin() || !formulario.valid || !this.productoEditando) {
-      this.errorEdicion = 'Por favor completa todos los campos requeridos';
-      return;
-    }
-
-    this.guardandoEdicion = true;
-    this.resetearMensajes();
-
-    const validacion = this.barService.validateProductoData(this.productoEditando);
-    if (!validacion.valid) {
-      this.errorEdicion = validacion.errors.join(', ');
-      this.guardandoEdicion = false;
-      return;
-    }
-
-    // Convertir a formato de backend para la actualización
-    const productoParaActualizar: Partial<BarProductRequest> = {
-      nombre: this.productoEditando.nombre,
-      descripcion: this.productoEditando.descripcion,
-      precio: this.productoEditando.precio,
-      categoria: this.productoEditando.categoria,
-      imagen: this.productoEditando.imagen || undefined,
-      disponible: this.productoEditando.disponible,
-      esCombo: this.productoEditando.esCombo,
-      descuento: this.productoEditando.descuento,
-      tamanos:
-        this.productoEditando.tamanos?.map((t) => ({
-          nombre: t.nombre,
-          precio: t.precio
-        })) || [],
-      extras:
-        this.productoEditando.extras?.map((e) => ({
-          nombre: e.nombre,
-          precio: e.precio
-        })) || [],
-      comboItems:
-        this.productoEditando.comboItems?.map((c) => ({
-          itemNombre: c.itemNombre
-        })) || []
-    };
-
-    setTimeout(() => {
-      const exito = this.barService.updateProducto(this.productoId, productoParaActualizar);
-
-      if (exito) {
-        this.exitoEdicion = `Producto "${this.productoEditando!.nombre}" actualizado exitosamente`;
-        this.toastService.showSuccess('Producto actualizado exitosamente');
-        this.recargarProducto();
-
-        setTimeout(() => {
-          this.cerrarModalEdicion();
-          this.resetearEdicion();
-        }, 2000);
-      } else {
-        this.errorEdicion = 'Error al actualizar el producto. Por favor intenta de nuevo.';
-        this.toastService.showError('Error al actualizar el producto');
-      }
-
-      this.guardandoEdicion = false;
-    }, 1500);
-  }
-
-  private recargarProducto(): void {
-    // Recargar desde la API para obtener los datos más recientes
-    const sub = this.barService.getProductoDesdeAPI(this.productoId).subscribe({
-      next: (producto) => {
-        this.producto = producto;
-        this.inicializarSelecciones();
-      },
-      error: (error) => {
-        console.error('Error al recargar producto:', error);
-        // Fallback al cache local
-        this.producto = this.barService.getProducto(this.productoId);
-      }
+  private addToCart(product: BarProduct): boolean {
+    const added = this.cart.addToCart({
+      tipo: 'bar',
+      producto: product,
+      cantidad: this.quantity(),
+      precioTotal: this.total(),
+      opciones: { tamano: this.size() ?? undefined, extras: this.extras(), notas: this.notes().trim() }
     });
-
-    this.subscriptions.add(sub);
+    if (!added) this.toaster.showError('Error al agregar al carrito');
+    return added;
   }
 
-  private resetearEdicion(): void {
-    this.productoEditando = null;
-    this.resetearMensajes();
-  }
-
-  private cerrarModalEdicion(): void {
-    const modalElement = document.getElementById('modalEditarProducto');
-    const modal = modalElement ? (window as any).bootstrap.Modal.getInstance(modalElement) : null;
-    modal?.hide();
-  }
-
-  volverALista(): void {
-    this.router.navigate(['/bar']);
-  }
-
-  irAAdminBar(): void {
-    if (this.validarAdmin()) {
-      this.router.navigate(['/admin/bar']);
-    }
-  }
-
-  esFormularioValido(): boolean {
-    if (!this.producto) return false;
-    if (this.producto.tamanos?.length && !this.tamanoSeleccionado) return false;
-    return this.cantidad >= 1 && this.cantidad <= 10;
-  }
-
-  getResumenSelecciones(): string {
-    const partes: string[] = [];
-
-    if (this.tamanoSeleccionado) {
-      partes.push(`Tamaño: ${this.tamanoSeleccionado.nombre}`);
-    }
-
-    if (this.extrasSeleccionados.length) {
-      partes.push(`Extras: ${this.extrasSeleccionados.map((e) => e.nombre).join(', ')}`);
-    }
-
-    if (this.notasEspeciales.trim()) {
-      partes.push(`Notas: ${this.notasEspeciales.trim()}`);
-    }
-
-    return partes.join('\n');
-  }
-
-  getResumenSeleccionesHTML(): string {
-    return this.getResumenSelecciones().replace(/\n/g, '<br>');
+  private resetChoices(): void {
+    this.size.set(this.product()?.tamanos?.[0] ?? null);
+    this.extras.set([]);
+    this.quantity.set(1);
+    this.notes.set('');
   }
 }

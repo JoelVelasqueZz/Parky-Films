@@ -1,365 +1,166 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
-import { BarProduct, BarApi } from '../bar-api';
+import { CurrencyPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
 import { AuthSession } from '../../../core/auth/auth-session';
+import { FlyToCart, Hop } from '../../../shared/motion';
+import { ImageFallback } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore } from '../../booking/cart-store';
-import { Subscription } from 'rxjs';
-import { PosterTint } from '../../../shared/poster-tint';
-import { ImageFallback } from '../../../shared/poster';
-import { FlyToCart, Hop } from '../../../shared/motion';
-import { CurrencyPipe } from '@angular/common';
+import { BarApi, BarProduct, finalPrice, hasDiscount, hasOptions } from '../bar-api';
 
-interface BarGroup {
-  titulo: string;
+type Order = 'ninguno' | 'precio-menor' | 'precio-mayor' | 'alfabetico' | 'combos';
+
+interface MenuGroup {
+  title: string;
   combos: boolean;
-  productos: BarProduct[];
+  products: BarProduct[];
 }
 
+const ALL = 'Todas';
+
 /** Orden de la carta cuando no hay filtros. Una categoría nueva sale al final con su propio nombre. */
-const SECCIONES: [string, string[]][] = [
+const SECTIONS: [string, string[]][] = [
   ['Combos', ['combos']],
   ['Canguil y snacks', ['snacks', 'palomitas']],
   ['Bebidas', ['bebidas']],
   ['Dulces y helados', ['dulces', 'helados']]
 ];
 
+const SORTERS: Record<Order, ((a: BarProduct, b: BarProduct) => number) | null> = {
+  ninguno: null,
+  'precio-menor': (a, b) => a.precio - b.precio,
+  'precio-mayor': (a, b) => b.precio - a.precio,
+  alfabetico: (a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }),
+  combos: (a, b) => Number(b.esCombo) - Number(a.esCombo)
+};
+
+const sameCategory = (product: BarProduct, category: string) =>
+  product.categoria.toLowerCase() === category.toLowerCase();
+
+const group = (title: string, products: BarProduct[]): MenuGroup => ({
+  title,
+  combos: products.every((product) => product.esCombo),
+  products
+});
+
 @Component({
   selector: 'app-bar-list',
   templateUrl: './bar-list.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bar-list.css',
-  imports: [PosterTint, ImageFallback, FlyToCart, Hop, CurrencyPipe]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PosterTint, ImageFallback, FlyToCart, Hop, CurrencyPipe, RouterLink]
 })
-export class BarList implements OnInit, OnDestroy {
-  private barService = inject(BarApi);
+export class BarList {
+  private barApi = inject(BarApi);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  authService = inject(AuthSession);
-  private toastService = inject(Toaster);
-  cartService = inject(CartStore);
+  private toaster = inject(Toaster);
+  protected readonly auth = inject(AuthSession);
+  protected readonly cart = inject(CartStore);
 
-  productos: BarProduct[] = [];
-  productosOriginales: BarProduct[] = [];
-  productosFiltrados: BarProduct[] = [];
-  grupos: BarGroup[] = [];
-  filtroActivo = 'ninguno';
+  private readonly all = signal<BarProduct[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly categories = signal<string[]>([]);
+  protected readonly category = signal(ALL);
+  protected readonly order = signal<Order>('ninguno');
+  protected readonly onlyAvailable = signal(true);
 
-  categoriaSeleccionada = 'Todas';
-  categoriasDisponibles: string[] = [];
+  protected readonly hasFilters = computed(
+    () => this.order() !== 'ninguno' || this.category() !== ALL || !this.onlyAvailable()
+  );
 
-  // Estados del componente
-  cargando = true;
-  mostrandoSoloDisponibles = true;
+  protected readonly products = computed(() => {
+    const category = this.category();
+    const products = this.all().filter(
+      (product) =>
+        (category === ALL || sameCategory(product, category)) && (!this.onlyAvailable() || product.disponible)
+    );
+    const sorter = SORTERS[this.order()];
+    return sorter ? products.sort(sorter) : products;
+  });
 
-  private subscriptions = new Subscription();
+  /** Sin filtros la carta se lee por secciones; al filtrar u ordenar es una sola lista */
+  protected readonly groups = computed(() => {
+    const products = this.products();
+    if (this.category() !== ALL || this.order() !== 'ninguno') {
+      return products.length ? [group('', products)] : [];
+    }
 
-  ngOnInit(): void {
-    this.cargando = true;
-    this.cargarProductos();
-    this.cargarCategorias();
-    this.verificarParametrosURL();
-  }
+    const sections = new Map<string, BarProduct[]>(SECTIONS.map(([title]) => [title, []]));
+    for (const product of products) {
+      const category = (product.categoria || 'otros').toLowerCase();
+      const title =
+        SECTIONS.find(([, categories]) => categories.includes(category))?.[0] ??
+        category.charAt(0).toUpperCase() + category.slice(1);
+      sections.set(title, [...(sections.get(title) || []), product]);
+    }
+    return [...sections].filter(([, list]) => list.length).map(([title, list]) => group(title, list));
+  });
 
-  ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
-  }
+  protected readonly hasOptions = hasOptions;
+  protected readonly hasDiscount = hasDiscount;
+  protected readonly finalPrice = finalPrice;
 
-  // ==================== INICIALIZACIÓN ====================
-
-  private cargarProductos(): void {
-    const sub = this.barService.getProductosObservable().subscribe({
-      next: (productos) => {
-        this.productosOriginales = productos;
-        this.productos = [...this.productosOriginales];
-        this.productosFiltrados = [...this.productos];
-
-        //   Solo aplicar filtros sin cambiar el estado del toggle
-        this.aplicarFiltrosCombinados();
-        this.cargando = false;
+  constructor() {
+    this.barApi.getAll().subscribe({
+      next: (products) => {
+        this.all.set(products);
+        this.loading.set(false);
       },
       error: (error) => {
         console.error('Error al cargar productos:', error);
-        this.toastService.showError('Error al cargar productos del bar');
-
-        // Fallback a datos locales
-        this.productosOriginales = this.barService.getProductos();
-        this.productos = [...this.productosOriginales];
-        this.productosFiltrados = [...this.productos];
-        this.aplicarFiltrosCombinados();
-        this.cargando = false;
+        this.toaster.showError('Error al cargar productos del bar');
+        this.loading.set(false);
       }
     });
+    this.barApi.getCategories().subscribe((categories) => this.categories.set(categories));
 
-    this.subscriptions.add(sub);
+    inject(ActivatedRoute)
+      .queryParams.pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        if (params['category']) this.category.set(params['category']);
+      });
   }
 
-  private cargarCategorias(): void {
-    const sub = this.barService.getCategoriasObservable().subscribe({
-      next: (categorias) => {
-        this.categoriasDisponibles = ['Todas', ...categorias.map((c) => c.categoria)];
-      },
-      error: (error) => {
-        console.error('Error al cargar categorías:', error);
-        // Fallback a categorías por defecto
-        this.categoriasDisponibles = ['Todas', 'bebidas', 'snacks', 'dulces', 'combos', 'helados'];
-      }
-    });
-
-    this.subscriptions.add(sub);
+  protected countIn(category: string): number {
+    if (category === ALL) return this.all().length;
+    return this.all().filter((product) => sameCategory(product, category)).length;
   }
 
-  // ==================== MÉTODOS DE FILTRADO ====================
-
-  /**
-   * Filtrar por categoría
-   */
-  filtrarPorCategoria(categoria: string): void {
-    this.categoriaSeleccionada = categoria;
-    this.aplicarFiltrosCombinados();
+  protected clearFilters(): void {
+    this.order.set('ninguno');
+    this.category.set(ALL);
+    this.onlyAvailable.set(true);
   }
 
-  /**
-   * Aplicar todos los filtros combinados
-   */
-  private aplicarFiltrosCombinados(): void {
-    let productosBase: BarProduct[];
-
-    // Filtro base por categoría
-    if (this.categoriaSeleccionada === 'Todas') {
-      productosBase = [...this.productosOriginales];
-    } else {
-      productosBase = this.productosOriginales.filter(
-        (p) => p.categoria.toLowerCase() === this.categoriaSeleccionada.toLowerCase()
-      );
-    }
-
-    //   Filtro por disponibilidad (solo si está activado)
-    if (this.mostrandoSoloDisponibles) {
-      productosBase = productosBase.filter((producto) => producto.disponible);
-    }
-
-    // Aplicar filtros de ordenamiento
-    switch (this.filtroActivo) {
-      case 'precio-menor':
-        this.productos = productosBase.sort((a, b) => a.precio - b.precio);
-        break;
-      case 'precio-mayor':
-        this.productos = productosBase.sort((a, b) => b.precio - a.precio);
-        break;
-      case 'alfabetico':
-        this.productos = productosBase.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
-        break;
-      case 'categoria':
-        this.productos = productosBase.sort((a, b) =>
-          a.categoria.localeCompare(b.categoria, 'es', { sensitivity: 'base' })
-        );
-        break;
-      case 'combos':
-        this.productos = productosBase.sort((a, b) => {
-          if (a.esCombo && !b.esCombo) return -1;
-          if (!a.esCombo && b.esCombo) return 1;
-          return 0;
-        });
-        break;
-      default:
-        this.productos = productosBase;
-    }
-
-    this.productosFiltrados = [...this.productos];
-    this.agrupar();
-  }
-
-  /** Sin filtros la carta se lee por secciones; al filtrar u ordenar es una sola lista. */
-  private agrupar(): void {
-    if (this.categoriaSeleccionada !== 'Todas' || this.filtroActivo !== 'ninguno') {
-      const lista = this.productos;
-      this.grupos = lista.length ? [{ titulo: '', combos: lista.every((p) => p.esCombo), productos: lista }] : [];
-      return;
-    }
-    const secciones = new Map<string, BarProduct[]>(SECCIONES.map(([titulo]) => [titulo, []]));
-    for (const p of this.productos) {
-      const categoria = (p.categoria || 'otros').toLowerCase();
-      const titulo =
-        SECCIONES.find(([, categorias]) => categorias.includes(categoria))?.[0] ??
-        categoria.charAt(0).toUpperCase() + categoria.slice(1);
-      secciones.set(titulo, [...(secciones.get(titulo) || []), p]);
-    }
-    this.grupos = [...secciones]
-      .filter(([, productos]) => productos.length)
-      .map(([titulo, productos]) => ({ titulo, combos: productos.every((p) => p.esCombo), productos }));
-  }
-
-  /** «4 tamaños» o «3 extras», para saber qué se puede elegir antes de entrar. */
-  resumenOpciones(p: BarProduct): string {
-    const cuenta = (n: number | undefined, uno: string, varios: string) => (n ? `${n} ${n === 1 ? uno : varios}` : '');
-    return [cuenta(p.tamanos?.length, 'tamaño', 'tamaños'), cuenta(p.extras?.length, 'extra', 'extras')]
+  /** «4 tamaños» o «3 extras», para saber qué se puede elegir antes de entrar */
+  protected optionsSummary({ tamanos, extras }: BarProduct): string {
+    const count = (n: number | undefined, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : '');
+    return [count(tamanos?.length, 'tamaño', 'tamaños'), count(extras?.length, 'extra', 'extras')]
       .filter(Boolean)
       .join(' y ');
   }
 
-  /**
-   * Aplicar filtro de ordenamiento
-   */
-  aplicarFiltro(tipoFiltro: string): void {
-    this.filtroActivo = tipoFiltro;
-    this.aplicarFiltrosCombinados();
+  protected quantityInCart(product: BarProduct): number {
+    return this.cart.getProductQuantity(product.id);
   }
 
-  /**
-   * Aplicar filtro de solo disponibles
-   */
-  aplicarFiltroDisponibles(): void {
-    // Solo cambiar el estado cuando el usuario hace clic manualmente
-    this.mostrandoSoloDisponibles = !this.mostrandoSoloDisponibles;
-    this.aplicarFiltrosCombinados();
-  }
-
-  /**
-   * Limpiar todos los filtros
-   */
-  limpiarFiltros(): void {
-    this.filtroActivo = 'ninguno';
-    this.categoriaSeleccionada = 'Todas';
-    this.mostrandoSoloDisponibles = true; // Reset a valor por defecto
-    this.aplicarFiltrosCombinados();
-  }
-  /**
-   * Verificar si hay filtros activos
-   */
-  hayFiltrosActivos(): boolean {
-    return this.filtroActivo !== 'ninguno' || this.categoriaSeleccionada !== 'Todas' || !this.mostrandoSoloDisponibles;
-  }
-
-  // ==================== MÉTODOS DE NAVEGACIÓN ====================
-
-  /**
-   * Ver detalles de un producto
-   */
-  verProducto(productoId: number): void {
-    this.router.navigate(['/bar', productoId]);
-  }
-
-  /**
-   * Verificar parámetros URL
-   */
-  verificarParametrosURL(): void {
-    const sub = this.route.queryParams.subscribe((params) => {
-      if (params['category']) {
-        this.filtrarPorCategoria(params['category']);
-      }
-    });
-    this.subscriptions.add(sub);
-  }
-
-  // ==================== MÉTODOS DE CARRITO ====================
-
-  /**
-   * Agregar producto básico al carrito (sin opciones)
-   */
-  agregarAlCarrito(producto: BarProduct, event: Event): void {
-    event.stopPropagation(); // Evitar navegación
-
-    if (!producto.disponible) {
-      this.toastService.showWarning('Este producto no está disponible');
-      return;
-    }
-
-    // Si el producto tiene opciones, ir a detalles
-    if (this.barService.tieneOpciones(producto)) {
-      this.toastService.showInfo('Este producto tiene opciones. Ve a detalles para personalizarlo.');
-      this.verProducto(producto.id);
-      return;
-    }
-
-    // Agregar producto simple al carrito
-    const added = this.cartService.addToCart({
+  /** Solo para productos sin opciones; los demás se eligen en su detalle */
+  protected add(product: BarProduct): void {
+    const added = this.cart.addToCart({
       tipo: 'bar',
-      producto,
+      producto: product,
       cantidad: 1,
-      precioTotal: producto.precio,
+      precioTotal: product.precio,
       opciones: {}
     });
-    if (added) this.toastService.showSuccess(`"${producto.nombre}" agregado al carrito`);
-    else this.toastService.showError('Error al agregar al carrito');
+    if (added) this.toaster.showSuccess(`"${product.nombre}" agregado al carrito`);
+    else this.toaster.showError('Error al agregar al carrito');
   }
 
-  // ==================== MÉTODOS DE ADMINISTRACIÓN ====================
-
-  // ==================== MÉTODOS AUXILIARES ====================
-
-  /**
-   * Contar productos por categoría
-   */
-  contarProductosPorCategoria(categoria: string): number {
-    return this.barService.contarProductosPorCategoria(categoria);
-  }
-
-  /**
-   * Verificar si es un combo
-   */
-  esCombo(producto: BarProduct): boolean {
-    return producto.esCombo;
-  }
-
-  /**
-   * Calcular precio con descuento
-   */
-  getPrecioConDescuento(producto: BarProduct): number {
-    return this.barService.calcularPrecioConDescuento(producto);
-  }
-
-  /**
-   * Obtener precio original (sin descuento)
-   */
-  getPrecioOriginal(producto: BarProduct): number {
-    return producto.precio;
-  }
-
-  /**
-   * Verificar si el producto tiene descuento
-   */
-  tieneDescuento(producto: BarProduct): boolean {
-    return producto.esCombo && !!producto.descuento;
-  }
-
-  /**
-   * Verificar si el producto tiene opciones
-   */
-  tieneOpciones(producto: BarProduct): boolean {
-    return this.barService.tieneOpciones(producto);
-  }
-
-  /**
-   * Verificar si está en el carrito
-   */
-  estaEnCarrito(producto: BarProduct): boolean {
-    return this.cartService.isInCart('bar', producto.id);
-  }
-
-  /**
-   * Obtener cantidad en carrito
-   */
-  getCantidadEnCarrito(producto: BarProduct): number {
-    return this.cartService.getItemQuantity('bar', producto.id);
-  }
-
-  /**
-   * Ir al carrito
-   */
-  irAlCarrito(): void {
-    this.router.navigate(['/cart']);
-  }
-
-  /**
-   * Ir a administración del bar
-   */
-  irAAdminBar(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para acceder a esta sección');
-      return;
-    }
-
-    this.router.navigate(['/admin/bar']);
+  protected open(product: BarProduct): void {
+    this.router.navigate(['/bar', product.id]);
   }
 }

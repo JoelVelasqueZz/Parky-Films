@@ -72,7 +72,7 @@ export class AdminLayout implements OnInit, OnDestroy {
   private loadInitialData(): void {
     this.contar('películas', this.movieService.getAll(), (n) => (this.totalMovies = n));
     this.contar('próximos estrenos', this.comingSoonApi.getAll(), (n) => (this.totalComingSoon = n));
-    this.contar('productos del bar', this.barService.getProductosObservable(), (n) => (this.totalBarProducts = n));
+    this.contar('productos del bar', this.barService.getAll(), (n) => (this.totalBarProducts = n));
     this.contar('usuarios', this.userService.getAllUsers(), (n) => (this.totalUsers = n));
     this.contar('recompensas', this.rewardsService.getAllRewards(), (n) => (this.totalRewards = n));
     this.contar(

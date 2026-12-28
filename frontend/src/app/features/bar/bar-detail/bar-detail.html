@@ -1,8 +1,6 @@
-@if (producto) {
+@if (product(); as producto) {
   <div class="pagina">
-    <a class="volver" (click)="volverALista()" tabindex="0" role="link" (keydown.enter)="volverALista()"
-      ><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a
-    >
+    <a class="volver" routerLink="/bar"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a>
     <div class="detalle">
       <div class="detalle-img" [class.combo]="producto.esCombo" [appTono]="producto.imagen">
         <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible" />
@@ -21,26 +19,26 @@
         }
         <h1>{{ producto.nombre }}</h1>
         <p class="precio">
-          @if (tieneDescuento()) {
-            <s>${{ getPrecioOriginal().toFixed(2) }}</s>
+          @if (discounted()) {
+            <s>${{ producto.precio.toFixed(2) }}</s>
           }
-          ${{ getPrecioBase().toFixed(2) }}
+          ${{ basePrice().toFixed(2) }}
         </p>
         <p class="descripcion">{{ producto.descripcion }}</p>
-        @if (authService.isAdmin()) {
+        @if (auth.isAdmin()) {
           <div class="admin-nota">
             <span
               >Vista de administrador: ID {{ producto.id }},
               {{ producto.disponible ? 'disponible' : 'no disponible' }}</span
             >
-            <button class="btn btn-outline-secondary btn-sm" (click)="irAAdminBar()">Administrar</button>
+            <a class="btn btn-outline-secondary btn-sm" routerLink="/admin/bar">Administrar</a>
           </div>
         }
         @if (producto.esCombo && producto.comboItems) {
           <div class="bloque">
             <h2 class="bloque-t">Este combo incluye</h2>
             <ul class="incluye">
-              @for (item of producto.comboItems; track item) {
+              @for (item of producto.comboItems; track item.id) {
                 <li><i class="fas fa-check" aria-hidden="true"></i> {{ item.itemNombre }}</li>
               }
             </ul>
@@ -51,14 +49,14 @@
             <div class="bloque">
               <h2 class="bloque-t">Tamaño</h2>
               <div class="opciones" role="radiogroup" aria-label="Tamaño">
-                @for (tamano of producto.tamanos; track tamano) {
+                @for (tamano of producto.tamanos; track tamano.id) {
                   <button
                     type="button"
                     class="opcion"
-                    [class.on]="tamanoSeleccionado?.nombre === tamano.nombre"
-                    (click)="seleccionarTamano(tamano)"
+                    [class.on]="size()?.nombre === tamano.nombre"
+                    (click)="size.set(tamano)"
                     role="radio"
-                    [attr.aria-checked]="tamanoSeleccionado?.nombre === tamano.nombre"
+                    [attr.aria-checked]="size()?.nombre === tamano.nombre"
                   >
                     <b>{{ tamano.nombre }}</b><span>${{ tamano.precio.toFixed(2) }}</span>
                   </button>
@@ -70,13 +68,13 @@
             <div class="bloque">
               <h2 class="bloque-t">Extras</h2>
               <div class="opciones">
-                @for (extra of producto.extras; track extra) {
+                @for (extra of producto.extras; track extra.id) {
                   <button
                     type="button"
                     class="opcion"
-                    [class.on]="estaExtraSeleccionado(extra)"
+                    [class.on]="hasExtra(extra)"
                     (click)="toggleExtra(extra)"
-                    [attr.aria-pressed]="estaExtraSeleccionado(extra)"
+                    [attr.aria-pressed]="hasExtra(extra)"
                   >
                     <b>{{ extra.nombre }}</b><span>+${{ extra.precio.toFixed(2) }}</span>
                   </button>
@@ -87,11 +85,21 @@
           <div class="bloque">
             <h2 class="bloque-t">Cantidad</h2>
             <div class="stepper" role="group" aria-label="Cantidad">
-              <button type="button" (click)="cambiarCantidad(-1)" [disabled]="cantidad <= 1" aria-label="Menos">
+              <button
+                type="button"
+                (click)="quantity.set(quantity() - 1)"
+                [disabled]="quantity() <= 1"
+                aria-label="Menos"
+              >
                 <i class="fas fa-minus" aria-hidden="true"></i>
               </button>
-              <output aria-live="polite">{{ cantidad }}</output>
-              <button type="button" (click)="cambiarCantidad(1)" [disabled]="cantidad >= 10" aria-label="Más">
+              <output aria-live="polite">{{ quantity() }}</output>
+              <button
+                type="button"
+                (click)="quantity.set(quantity() + 1)"
+                [disabled]="quantity() >= maxQuantity"
+                aria-label="Más"
+              >
                 <i class="fas fa-plus" aria-hidden="true"></i>
               </button>
             </div>
@@ -102,49 +110,52 @@
               id="notas"
               class="form-control"
               rows="2"
-              [(ngModel)]="notasEspeciales"
+              [(ngModel)]="notes"
               placeholder="Ej.: sin hielo, extra caliente"
               maxlength="200"
             ></textarea>
-            <small class="text-muted">{{ notasEspeciales.length || 0 }}/200</small>
+            <small class="text-muted">{{ notes().length }}/200</small>
           </div>
           <div class="resumen-precio">
             <div>
-              <span>Precio base</span><span>${{ getPrecioBase().toFixed(2) }}</span>
+              <span>Precio base</span><span>${{ basePrice().toFixed(2) }}</span>
             </div>
-            @if (getPrecioExtras() > 0) {
+            @if (extrasPrice() > 0) {
               <div>
-                <span>Extras</span><span>${{ getPrecioExtras().toFixed(2) }}</span>
+                <span>Extras</span><span>${{ extrasPrice().toFixed(2) }}</span>
               </div>
             }
             <div>
-              <span>Por unidad</span><span>${{ getPrecioPorUnidad().toFixed(2) }}</span>
+              <span>Por unidad</span><span>${{ unitPrice().toFixed(2) }}</span>
             </div>
             <div>
-              <span>Cantidad</span><span>{{ cantidad }}</span>
+              <span>Cantidad</span><span>{{ quantity() }}</span>
             </div>
             <div class="total">
-              <span>Total</span><span>${{ getPrecioTotal().toFixed(2) }}</span>
+              <span>Total</span><span>${{ total().toFixed(2) }}</span>
             </div>
-            @if (tieneDescuento()) {
+            @if (discounted()) {
               <small class="text-muted">Descuento aplicado: ${{ producto.descuento!.toFixed(2) }}</small>
             }
           </div>
           <div class="acciones-compra">
-            <button class="btn btn-primary btn-lg" (click)="comprarAhora()" [disabled]="!esFormularioValido()">
-              Comprar ahora
-            </button>
-            <button
-              class="btn btn-outline-secondary btn-lg"
-              appAlCarrito
-              (click)="agregarAlCarrito()"
-              [disabled]="!esFormularioValido()"
-            >
+            <button class="btn btn-primary btn-lg" (click)="buyNow(producto)">Comprar ahora</button>
+            <button class="btn btn-outline-secondary btn-lg" appAlCarrito (click)="add(producto)">
               Agregar al carrito
             </button>
           </div>
-          @if (getResumenSelecciones()) {
-            <p class="seleccion"><b>Tu selección:</b> <span [innerHTML]="getResumenSeleccionesHTML()"></span></p>
+          @if (summary().length) {
+            <p class="seleccion">
+              <b>Tu selección:</b>
+              <span>
+                @for (line of summary(); track $index) {
+                  @if (!$first) {
+                    <br />
+                  }
+                  {{ line }}
+                }
+              </span>
+            </p>
           }
         }
         @if (!producto.disponible) {
@@ -157,162 +168,8 @@
   </div>
 }
 
-@if (cargando) {
+@if (loading()) {
   <div class="vacio-c">
     <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
   </div>
 }
-
-<!-- Modal para editar producto -->
-<div class="modal fade" id="modalEditarProducto" tabindex="-1">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Editar: {{ producto?.nombre }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      @if (productoEditando) {
-        <div class="modal-body">
-          <form #formularioEdicion="ngForm" (ngSubmit)="guardarEdicionProducto(formularioEdicion)">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">Nombre *</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    name="nombre"
-                    [(ngModel)]="productoEditando.nombre"
-                    required
-                  />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Precio *</label>
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <input
-                      type="number"
-                      class="form-control"
-                      name="precio"
-                      [(ngModel)]="productoEditando.precio"
-                      required
-                      min="0.01"
-                      step="0.01"
-                    />
-                  </div>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Categoría *</label>
-                  <select class="form-control" name="categoria" [(ngModel)]="productoEditando.categoria" required>
-                    <option value="">Seleccionar categoría</option>
-                    <option value="bebidas">Bebidas</option>
-                    <option value="snacks">Snacks</option>
-                    <option value="dulces">Dulces</option>
-                    <option value="combos">Combos</option>
-                    <option value="helados">Helados</option>
-                    <option value="comida">Comida</option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <div class="form-check">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      name="disponible"
-                      [(ngModel)]="productoEditando.disponible"
-                    />
-                    <label class="form-check-label">Producto disponible</label>
-                  </div>
-                </div>
-                <div class="mb-3">
-                  <div class="form-check">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      name="esCombo"
-                      [(ngModel)]="productoEditando.esCombo"
-                    />
-                    <label class="form-check-label">Es un combo especial</label>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">URL de la imagen</label>
-                  <input
-                    type="url"
-                    class="form-control"
-                    name="imagen"
-                    [(ngModel)]="productoEditando.imagen"
-                    placeholder="https://ejemplo.com/imagen.jpg"
-                  />
-                  @if (productoEditando.imagen) {
-                    <div class="mt-2">
-                      <small class="text-muted d-block mb-1">Vista previa:</small>
-                      <img
-                        [src]="productoEditando.imagen"
-                        class="img-thumbnail"
-                        style="max-width: 100px; max-height: 100px; object-fit: cover"
-                        alt="Vista previa"
-                      />
-                    </div>
-                  }
-                </div>
-                @if (productoEditando.esCombo) {
-                  <div class="mb-3">
-                    <label class="form-label">Descuento del combo</label>
-                    <div class="input-group">
-                      <span class="input-group-text">$</span>
-                      <input
-                        type="number"
-                        class="form-control"
-                        name="descuento"
-                        [(ngModel)]="productoEditando.descuento"
-                        min="0"
-                        step="0.01"
-                        placeholder="0.00"
-                      />
-                    </div>
-                    <small class="text-muted">Cantidad de descuento para el combo</small>
-                  </div>
-                }
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Descripción *</label>
-              <textarea
-                class="form-control"
-                rows="4"
-                name="descripcion"
-                [(ngModel)]="productoEditando.descripcion"
-                required
-                placeholder="Describe el producto..."
-              ></textarea>
-            </div>
-            @if (errorEdicion) {
-              <div class="alert alert-danger"><strong>Error:</strong> {{ errorEdicion }}</div>
-            }
-            @if (exitoEdicion) {
-              <div class="alert alert-success"><strong>Éxito!</strong> {{ exitoEdicion }}</div>
-            }
-            <div class="text-end">
-              <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
-              <button
-                type="submit"
-                class="btn btn-primary"
-                [disabled]="!formularioEdicion.form.valid || guardandoEdicion"
-              >
-                @if (!guardandoEdicion) {
-                  <span> Guardar cambios </span>
-                }
-                @if (guardandoEdicion) {
-                  <span> <span class="spinner-border spinner-border-sm me-2"></span>Guardando... </span>
-                }
-              </button>
-            </div>
-          </form>
-        </div>
-      }
-    </div>
-  </div>
-</div>

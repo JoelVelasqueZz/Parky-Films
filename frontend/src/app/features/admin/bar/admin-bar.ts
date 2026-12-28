@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { BarProduct, BarApi, BarProductRequest } from '../../bar/bar-api';
+import { BarProduct, BarApi, BarProductData } from '../../bar/bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -39,7 +39,7 @@ export class AdminBar implements OnInit, OnDestroy {
   procesando = false;
 
   // ==================== FORMULARIO DE PRODUCTO ====================
-  productoForm: Partial<BarProductRequest> = {};
+  productoForm: Partial<BarProductData> = {};
   productoEditandoId = -1;
   erroresValidacion: string[] = [];
 
@@ -124,7 +124,7 @@ export class AdminBar implements OnInit, OnDestroy {
   private cargarProductos(): void {
     this.cargando = true;
 
-    const sub = this.barService.getProductosObservable().subscribe({
+    const sub = this.barService.getAll().subscribe({
       next: (productos) => {
         this.productos = productos;
         this.aplicarFiltros();
@@ -135,9 +135,6 @@ export class AdminBar implements OnInit, OnDestroy {
         console.error('Error al cargar productos:', error);
         this.toastService.showError('Error al cargar los productos del bar');
         this.cargando = false;
-
-        // Fallback a datos locales si falla la API
-        this.productos = this.barService.getProductos();
         this.aplicarFiltros();
         this.calcularEstadisticas();
       }
@@ -219,7 +216,7 @@ export class AdminBar implements OnInit, OnDestroy {
   }
 
   private validarFormulario(): { esValido: boolean; errores: string[] } {
-    const validacion = this.barService.validateProductoData(this.productoForm as BarProduct);
+    const validacion = this.barService.validate(this.productoForm as BarProduct);
 
     if (!validacion.valid) {
       return { esValido: false, errores: validacion.errors };
@@ -233,37 +230,37 @@ export class AdminBar implements OnInit, OnDestroy {
     this.toastService.showError('Por favor corrige los errores en el formulario');
   }
 
-  private async crearProducto(productoParaEnviar: BarProductRequest): Promise<void> {
-    const sub = this.barService.addProducto(productoParaEnviar).subscribe({
-      next: (resultado) => this.manejarExitoCreacion(resultado),
+  private async crearProducto(productoParaEnviar: BarProductData): Promise<void> {
+    const sub = this.barService.create(productoParaEnviar).subscribe({
+      next: (producto) => {
+        this.toastService.showSuccess(`Producto "${producto.nombre}" creado exitosamente`);
+        this.manejarExitoCreacion();
+      },
       error: (error) => this.manejarErrorCreacion(error)
     });
     this.subscriptions.add(sub);
   }
 
-  private async actualizarProducto(productoParaEnviar: BarProductRequest): Promise<void> {
-    const sub = this.barService.updateProducto(this.productoEditandoId, productoParaEnviar).subscribe({
-      next: (resultado) => this.manejarExitoActualizacion(resultado),
+  private async actualizarProducto(productoParaEnviar: BarProductData): Promise<void> {
+    const sub = this.barService.update(this.productoEditandoId, productoParaEnviar).subscribe({
+      next: (producto) => {
+        this.toastService.showSuccess(`Producto "${producto.nombre}" actualizado exitosamente`);
+        this.manejarExitoActualizacion();
+      },
       error: (error) => this.manejarErrorActualizacion(error)
     });
     this.subscriptions.add(sub);
   }
 
-  private manejarExitoCreacion(resultado: any): void {
-    if (resultado) {
-      this.toastService.showSuccess('Producto agregado exitosamente');
-      this.finalizarOperacionExitosa();
-    }
+  private manejarExitoCreacion(): void {
+    this.toastService.showSuccess('Producto agregado exitosamente');
+    this.finalizarOperacionExitosa();
     this.procesando = false;
   }
 
-  private manejarExitoActualizacion(resultado: any): void {
-    if (resultado) {
-      this.toastService.showSuccess('Producto actualizado exitosamente');
-      this.finalizarOperacionExitosa();
-    } else {
-      this.toastService.showError('Error al actualizar el producto');
-    }
+  private manejarExitoActualizacion(): void {
+    this.toastService.showSuccess('Producto actualizado exitosamente');
+    this.finalizarOperacionExitosa();
     this.procesando = false;
   }
 
@@ -275,12 +272,14 @@ export class AdminBar implements OnInit, OnDestroy {
 
   private manejarErrorCreacion(error: any): void {
     console.error('Error completo al crear producto:', error);
+    this.toastService.showError(errorMessage(error, 'Error al crear producto'));
     const mensajeError = this.obtenerMensajeError(error, 'Error al crear el producto');
     this.procesarErrorOperacion(mensajeError);
   }
 
   private manejarErrorActualizacion(error: any): void {
     console.error('Error completo al actualizar producto:', error);
+    this.toastService.showError(errorMessage(error, 'Error al actualizar producto'));
     let mensajeError = this.obtenerMensajeError(error, 'Error al actualizar el producto');
 
     if (error.status === 404) {
@@ -333,19 +332,18 @@ export class AdminBar implements OnInit, OnDestroy {
       await this.delay(1000);
 
       const nombreProducto = this.obtenerNombreProducto();
-      const resultado = this.barService.deleteProducto(this.productoParaEliminar);
-
-      if (resultado) {
-        this.actualizarDatosDespuesEliminacion(nombreProducto);
-      } else {
-        this.toastService.showError('Error al eliminar el producto');
-      }
-
-      this.procesando = false;
-    } catch (error) {
-      console.error('Error al procesar eliminación:', error);
-      this.toastService.showError('Error inesperado al eliminar el producto');
-      this.procesando = false;
+      const id = this.productoParaEliminar;
+      this.barService.delete(id).subscribe({
+        next: () => {
+          this.toastService.showSuccess('Producto eliminado exitosamente');
+          this.actualizarDatosDespuesEliminacion(id, nombreProducto);
+          this.procesando = false;
+        },
+        error: (error) => {
+          this.toastService.showError(errorMessage(error, 'Error al eliminar producto'));
+          this.procesando = false;
+        }
+      });
     } finally {
       this.cerrarModalConfirmacion();
     }
@@ -355,8 +353,8 @@ export class AdminBar implements OnInit, OnDestroy {
     return this.productos.find((p) => p.id === this.productoParaEliminar)?.nombre || 'Producto';
   }
 
-  private actualizarDatosDespuesEliminacion(nombreProducto: string): void {
-    this.productos = this.productos.filter((p) => p.id !== this.productoParaEliminar);
+  private actualizarDatosDespuesEliminacion(id: number, nombreProducto: string): void {
+    this.productos = this.productos.filter((p) => p.id !== id);
     this.aplicarFiltros();
     this.calcularEstadisticas();
 
@@ -373,11 +371,13 @@ export class AdminBar implements OnInit, OnDestroy {
   }
 
   toggleDisponibilidad(producto: BarProduct): void {
-    const exito = this.barService.toggleDisponibilidad(producto.id);
-
-    if (exito) {
-      setTimeout(() => this.cargarProductos(), 500);
-    }
+    this.barService.toggleAvailability(producto.id).subscribe({
+      next: ({ disponible }) => {
+        this.toastService.showSuccess(`Producto marcado como ${disponible ? 'disponible' : 'no disponible'}`);
+        this.cargarProductos();
+      },
+      error: (error) => this.toastService.showError(errorMessage(error, 'Error al cambiar disponibilidad'))
+    });
   }
 
   // ==================== FILTROS Y BÚSQUEDA ====================
@@ -498,7 +498,7 @@ export class AdminBar implements OnInit, OnDestroy {
     this.imageLoaded = false;
   }
 
-  private limpiarFormularioParaEnvio(): BarProductRequest {
+  private limpiarFormularioParaEnvio(): BarProductData {
     const form = this.productoForm;
 
     const resultado: any = {

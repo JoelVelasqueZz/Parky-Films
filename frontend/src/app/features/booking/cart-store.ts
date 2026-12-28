@@ -100,18 +100,11 @@ export class CartStore {
     this.save([]);
   }
 
-  isInCart(tipo: CartItem['tipo'], productId: number): boolean {
-    return this.matching(tipo, productId).length > 0;
-  }
-
-  getItemQuantity(tipo: CartItem['tipo'], productId: number): number {
-    return this.matching(tipo, productId).reduce((total, item) => total + item.cantidad, 0);
-  }
-
-  private matching(tipo: CartItem['tipo'], productId: number): CartItem[] {
-    return this.items().filter(
-      (item) => item.tipo === tipo && (tipo === 'pelicula' ? item.pelicula?.id : item.barProduct?.id) === productId
-    );
+  /** Unidades de un producto del bar, sumando sus distintas opciones */
+  getProductQuantity(productId: number): number {
+    return this.items()
+      .filter((item) => item.tipo === 'bar' && item.barProduct?.id === productId)
+      .reduce((total, item) => total + item.cantidad, 0);
   }
 
   private addTickets(tickets: TicketsToAdd): boolean {
