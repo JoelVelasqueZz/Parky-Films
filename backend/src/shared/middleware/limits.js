@@ -28,5 +28,7 @@ module.exports = {
   recuperacionPorCorreo: limite(60, 3, { keyGenerator: correo }),
   recuperacionPorEquipo: limite(60, 10),
   enlace: limite(15, 30, soloFallos),
+  // Por cuenta: cada compra manda un correo a la dirección que se escriba
+  compra: limite(15, 30, { keyGenerator: (req) => String(req.user.id) }),
   cambioDeContrasena: limite(15, 5, { ...soloFallos, keyGenerator: (req) => String(req.user.id) })
 };

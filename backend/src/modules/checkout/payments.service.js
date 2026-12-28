@@ -11,6 +11,7 @@ const paypal = require('./paypal.client');
 const testCards = require('./test-cards');
 const { quote, holdExpired } = require('./quote.service');
 const sales = require('./sales.service');
+const receipt = require('./receipt.email');
 const holds = require('../holds/holds.repository');
 const { lockShowtimeOnSale } = require('../holds/holds.service');
 const showtimes = require('../showtimes/showtimes.repository');
@@ -63,15 +64,22 @@ const lockAll = async (userId, key, db) => {
 
 // ==================== PASO 3: RESULTADO ====================
 
-/** Registra la compra de un pago cobrado. Si ya estaba registrada, no hace nada */
-const complete = (userId, key, capture = null) =>
-  transaction(async (db) => {
+/** Registra la compra de un pago cobrado y manda el comprobante. Si ya estaba registrada, no hace nada */
+const complete = async (userId, key, capture = null) => {
+  const sale = await transaction(async (db) => {
     const payment = await lockAll(userId, key, db);
-    if (payment.estado !== 'en_proceso') return;
+    if (payment.estado !== 'en_proceso') return null;
     const orderId = await sales.register(payment, capture, db);
     if (payment.reservaId) await holds.finish(payment.reservaId, 'pagada', db);
     await payments.update(payment.id, { state: 'aprobado', orderId, paypalCaptureId: capture?.id ?? null, reason: null }, db);
+    return { orderId, payment };
   });
+  if (!sale) return;
+  // Nadie espera al correo. El error se registra sin la dirección
+  receipt
+    .send(sale.orderId, sale.payment)
+    .catch((error) => console.error('No se pudo enviar el comprobante:', error.code || error.name));
+};
 
 /** No se cobró: vuelven los puntos, y la reserva sigue hasta su hora */
 const reject = (userId, key, state, reason, extra = {}) =>

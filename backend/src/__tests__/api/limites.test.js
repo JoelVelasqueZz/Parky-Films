@@ -50,6 +50,13 @@ describe('Límites, cabeceras y registros', () => {
     expect((await e.pedir('put', '/auth/change-password', 'otro', cuerpo)).status).toBe(429);
   });
 
+  test('una cuenta admite 30 intentos de pago y no frena a las demás', async () => {
+    const intentar = (usuario) => e.pedir('post', '/checkout/payments', usuario, {});
+    for (let i = 0; i < 30; i++) expect((await intentar('cliente')).status).toBe(400);
+    expect((await intentar('cliente')).status).toBe(429);
+    expect((await intentar('otro')).status).toBe(400);
+  });
+
   test('un login fallido compara un hash aunque la cuenta no exista', async () => {
     const comparar = jest.spyOn(require('bcryptjs'), 'compare');
     expect((await entrar('nadie@cine.test', 'incorrecta')).status).toBe(401);

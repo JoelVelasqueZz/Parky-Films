@@ -27,6 +27,8 @@ describe('Compra', () => {
   });
   // Cada prueba empieza con una función sin vender y sin puntos
   beforeEach(async () => {
+    // Esta suite compra más veces de las que admite el límite, que se prueba en limites.test.js
+    for (const { id } of Object.values(e.usuarios)) require('../../shared/middleware/limits').compra.resetKey(String(id));
     await e.query('TRUNCATE ordenes, pagos, reservas, asientos, puntos_usuario, transacciones_puntos, historial CASCADE');
     await e.query("UPDATE funciones_cine SET fecha = CURRENT_DATE + 3, activo = true WHERE id = $1", [e.ids.funcion]);
     await e.query(
