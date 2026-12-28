@@ -1,0 +1,317 @@
+/**
+ * Contrato de la API: todas las rutas responden con la misma forma.
+ *   Correcto: { data } y, en las listas paginadas, pagination
+ *   Fallo:    { code, error } y, si falla la validación, fields
+ * Los campos van en camelCase, los importes y conteos son números, y los instantes llevan su zona.
+ */
+const { crearEntorno } = require('./entorno');
+const { RUTAS, partes } = require('./rutas');
+
+// Responden con una redirección a Google, no con datos
+const REDIRECCIONES = ['GET /auth/google', 'GET /auth/google/callback'];
+// Para acertar necesita la cookie que deja Google al volver; su forma correcta se cubre en google.test.js
+const SOLO_FALLO = ['POST /auth/oauth/complete'];
+
+const MANANA = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+/** Los incumplimientos del contrato dentro de un valor */
+const problemasEn = (valor, ruta = 'data', clave = '') => {
+  if (Array.isArray(valor)) return valor.flatMap((item, i) => problemasEn(item, `${ruta}[${i}]`, clave));
+  if (valor && typeof valor === 'object') {
+    return Object.entries(valor).flatMap(([nombre, dentro]) => [
+      ...(nombre.includes('_') ? [`${ruta}.${nombre}: no está en camelCase`] : []),
+      ...problemasEn(dentro, `${ruta}.${nombre}`, nombre)
+    ]);
+  }
+  if (typeof valor !== 'string') return [];
+  // `valor` es el texto de un ajuste: puede parecer un número
+  if (clave !== 'valor' && /^-?\d+\.\d+$/.test(valor)) return [`${ruta}: número como texto (${valor})`];
+  if (/^(total|cantidad|precio|puntos|subtotal|stock|ingresos)/i.test(clave) && /^-?\d+$/.test(valor)) {
+    return [`${ruta}: número como texto (${valor})`];
+  }
+  if (/^\d{4}-\d{2}-\d{2}[T ]/.test(valor) && !/T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(valor)) {
+    return [`${ruta}: instante sin zona (${valor})`];
+  }
+  if (/^\d{2}:\d{2}:\d{2}$/.test(valor)) return [`${ruta}: hora con segundos (${valor})`];
+  return [];
+};
+
+const problemas = ({ status, body }) => {
+  const claves = Object.keys(body);
+  if (status < 400) {
+    const sobran = claves.filter((clave) => !['data', 'pagination'].includes(clave));
+    return [
+      ...(claves.includes('data') ? [] : ['falta data']),
+      ...sobran.map((clave) => `sobra ${clave}`),
+      ...problemasEn(body.data),
+      ...problemasEn(body.pagination, 'pagination')
+    ];
+  }
+  const sobran = claves.filter((clave) => !['code', 'error', 'fields'].includes(clave));
+  return [
+    ...(typeof body.code === 'string' ? [] : ['falta code']),
+    ...(typeof body.error === 'string' ? [] : ['falta error']),
+    ...sobran.map((clave) => `sobra ${clave}`),
+    ...(body.fields || [])
+      .filter((f) => typeof f.field !== 'string' || typeof f.message !== 'string')
+      .map(() => 'fields mal formado')
+  ];
+};
+
+describe('Contrato de la API', () => {
+  let e;
+  beforeAll(async () => {
+    e = await crearEntorno();
+  });
+  afterAll(() => e.cerrar());
+
+  const todas = Object.entries(RUTAS).flatMap(([acceso, rutas]) => rutas.map((ruta) => ({ acceso, ruta })));
+
+  test('todos los rechazos tienen la misma forma', async () => {
+    const malos = [];
+    for (const { ruta } of todas.filter(({ ruta }) => !REDIRECCIONES.includes(ruta))) {
+      const [metodo, url] = partes(ruta);
+      // Sin sesión y con datos que no existen: o lo rechaza, o responde con la forma correcta
+      const res = await e.pedir(metodo, url);
+      malos.push(...problemas(res).map((p) => `${ruta} (${res.status}) ${p}`));
+    }
+    expect(malos).toEqual([]);
+  });
+
+  test('todas las rutas responden con la misma forma cuando aciertan', async () => {
+    const { ids } = e;
+    await e.query(
+      "INSERT INTO configuracion_sistema (clave, valor, tipo) VALUES ('precio_vip_multiplicador', '1.5', 'number') ON CONFLICT DO NOTHING"
+    );
+    const probadas = new Set();
+    const malos = [];
+
+    /** Llama a la ruta, comprueba que acierta y que cumple el contrato, y devuelve sus datos */
+    const acierta = async (ruta, url, usuario, cuerpo) => {
+      const res = await e.pedir(ruta.split(' ')[0].toLowerCase(), url, usuario, cuerpo);
+      probadas.add(ruta);
+      if (res.status >= 400) malos.push(`${ruta} -> ${res.status} ${res.body.error}`);
+      else malos.push(...problemas(res).map((p) => `${ruta} ${p}`));
+      return res.body.data ?? {};
+    };
+    const fila = async (sql, params) => (await e.query(sql, params)).rows[0];
+
+    // Cuentas
+    await acierta('GET /health', '/health');
+    await acierta('GET /config/tarifas', '/config/tarifas');
+    await acierta('GET /auth/providers', '/auth/providers');
+    const nueva = { nombre: 'Persona Nueva', email: 'nueva@cine.test', password: 'clave-nueva-1' };
+    await acierta('POST /auth/register', '/auth/register', null, { ...nueva, confirmarPassword: nueva.password });
+    await acierta('POST /auth/login', '/auth/login', null, nueva);
+    await acierta('GET /auth/verify', '/auth/verify', 'cliente');
+    await acierta('POST /auth/forgot-password', '/auth/forgot-password', null, { email: nueva.email });
+    const enlace = await require('../../modules/auth/password-reset.service').createToken(nueva.email);
+    await acierta('GET /auth/validate-reset-token/:token', `/auth/validate-reset-token/${enlace.token}`);
+    await acierta('POST /auth/reset-password', '/auth/reset-password', null, {
+      token: enlace.token,
+      newPassword: 'clave-nueva-2',
+      confirmPassword: 'clave-nueva-2'
+    });
+    await acierta('PUT /auth/change-password', '/auth/change-password', 'otro', {
+      currentPassword: e.CLAVE,
+      newPassword: 'clave-nueva-3',
+      confirmNewPassword: 'clave-nueva-3'
+    });
+    await acierta('GET /users/', '/users', 'admin');
+    await acierta('PUT /users/:id', `/users/${e.usuarios.cliente.id}`, 'cliente', { nombre: 'Cliente Editado' });
+    await acierta('PATCH /users/:id/status', `/users/${e.usuarios.temporal.id}/status`, 'admin', { activo: false });
+    await acierta('POST /auth/logout', '/auth/logout', 'admin2');
+
+    // Catálogo
+    const pelicula = {
+      titulo: 'Otra',
+      sinopsis: 'Sinopsis',
+      fechaEstreno: MANANA,
+      genero: 'Drama',
+      anio: 2026,
+      director: 'D'
+    };
+    const creada = await acierta('POST /movies/', '/movies', 'admin', pelicula);
+    await acierta('PUT /movies/:id', `/movies/${creada.id}`, 'admin', pelicula);
+    await acierta('GET /movies/', '/movies');
+    await acierta('GET /movies/search', '/movies/search?q=prueba');
+    await acierta('GET /movies/genres', '/movies/genres');
+    await acierta('GET /movies/:id', `/movies/${ids.pelicula}`);
+    await acierta('GET /movies/recommendations', '/movies/recommendations', 'cliente');
+
+    const funcion = { peliculaId: ids.pelicula, fecha: MANANA, hora: '18:30', sala: 'Sala 2', precio: 5 };
+    const { funcion: nuevaFuncion } = await acierta('POST /functions/', '/functions', 'admin', funcion);
+    await acierta('PUT /functions/:funcionId', `/functions/${nuevaFuncion.id}`, 'admin', {
+      ...funcion,
+      peliculaId: undefined,
+      activo: true
+    });
+    await acierta('GET /functions/', '/functions');
+    await acierta('GET /functions/movie/:peliculaId', `/functions/movie/${ids.pelicula}`);
+    await acierta('GET /functions/date/:fecha', `/functions/date/${MANANA}`);
+    await acierta('GET /functions/:funcionId', `/functions/${ids.funcion}`);
+    await acierta('GET /functions/:funcionId/seats', `/functions/${ids.funcion}/seats`);
+
+    const estreno = {
+      titulo: 'Estreno',
+      sinopsis: 'Sinopsis',
+      genero: 'Drama',
+      director: 'D',
+      poster: 'https://cine.test/p.jpg',
+      fechaEstreno: '2030-01-01'
+    };
+    const anunciado = await acierta('POST /coming-soon/', '/coming-soon', 'admin', estreno);
+    await acierta('PUT /coming-soon/:id', `/coming-soon/${anunciado.id}`, 'admin', estreno);
+    await acierta('GET /coming-soon/', '/coming-soon');
+    await acierta('GET /coming-soon/search', '/coming-soon/search?q=Estreno');
+    await acierta('GET /coming-soon/:id', `/coming-soon/${anunciado.id}`);
+
+    const producto = { nombre: 'Refresco', descripcion: 'Frío', precio: 2.5, categoria: 'Bebidas' };
+    const bebida = await acierta('POST /bar/', '/bar', 'admin', producto);
+    await acierta('PUT /bar/:id', `/bar/${bebida.id}`, 'admin', producto);
+    await acierta('GET /bar/', '/bar');
+    await acierta('GET /bar/categories', '/bar/categories');
+    await acierta('GET /bar/:id', `/bar/${ids.producto}`);
+    await acierta('PATCH /bar/:id/toggle-disponibilidad', `/bar/${bebida.id}/toggle-disponibilidad`, 'admin');
+
+    // Favoritas e historial
+    await acierta('POST /favorites/', '/favorites', 'cliente', { peliculaId: ids.pelicula });
+    await acierta('GET /favorites/', '/favorites', 'cliente');
+    await acierta('GET /favorites/check/:peliculaId', `/favorites/check/${ids.pelicula}`, 'cliente');
+    await acierta('GET /favorites/:userId', `/favorites/${e.usuarios.cliente.id}`, 'admin');
+    await acierta('POST /history/', '/history', 'cliente', { peliculaId: ids.pelicula, tipoAccion: 'vista' });
+    await acierta('GET /history/', '/history', 'cliente');
+    await acierta('GET /history/stats', '/history/stats', 'cliente');
+    await acierta('GET /history/:userId', `/history/${e.usuarios.cliente.id}`, 'admin');
+
+    // Compras
+    const cartItems = [
+      {
+        tipo: 'pelicula',
+        cantidad: 1,
+        precio: 5,
+        pelicula: { id: ids.pelicula },
+        funcion: { id: ids.funcion },
+        asientosSeleccionados: ['A2']
+      },
+      { tipo: 'bar', cantidad: 2, precio: 4, productoId: ids.producto }
+    ];
+    await acierta('POST /points/welcome', '/points/welcome', 'cliente');
+    await acierta('POST /orders/checkout/initialize', '/orders/checkout/initialize', 'cliente', { cartItems });
+    await acierta('POST /orders/checkout/validate', '/orders/checkout/validate', 'cliente', { cartItems });
+    await acierta('POST /orders/checkout/apply-points', '/orders/checkout/apply-points', 'cliente', {
+      cartItems,
+      total: 13,
+      puntosAUsar: 10
+    });
+    const compra = await acierta('POST /orders/checkout/process', '/orders/checkout/process', 'cliente', {
+      nombreCliente: 'Cliente',
+      emailCliente: 'cliente@cine.test',
+      metodoPago: 'tarjeta',
+      cartItems
+    });
+    await acierta('GET /orders/', '/orders', 'cliente');
+    await acierta('GET /orders/stats', '/orders/stats', 'cliente');
+    await acierta('GET /orders/:orderId', `/orders/${compra.orderId}`, 'cliente');
+    await acierta('POST /orders/:orderId/cancel', `/orders/${await e.crearOrden('cliente')}/cancel`, 'cliente');
+
+    // Puntos y recompensas
+    await acierta('GET /points/', '/points', 'cliente');
+    await acierta('GET /points/history', '/points/history', 'cliente');
+    await acierta('GET /points/value/:puntos', '/points/value/100', 'cliente');
+    const recompensa = {
+      nombre: 'Combo',
+      descripcion: 'Un premio de prueba',
+      categoria: 'bar',
+      puntosRequeridos: 5,
+      tipo: 'producto',
+      valor: 5,
+      stock: 3
+    };
+    const premio = await acierta('POST /rewards/', '/rewards', 'admin', recompensa);
+    await acierta('PUT /rewards/:id', `/rewards/${premio.id}`, 'admin', recompensa);
+    await acierta('GET /rewards/', '/rewards', 'cliente');
+    await acierta('GET /rewards/categories', '/rewards/categories', 'cliente');
+    const canje = await acierta('POST /rewards/redeem/:id', `/rewards/redeem/${premio.id}`, 'cliente');
+    await acierta('GET /rewards/my/redemptions', '/rewards/my/redemptions?incluirUsados=true', 'cliente');
+    const codigo = canje.codigo ?? canje.codigoCanje;
+    await acierta('PATCH /rewards/use/:codigo', `/rewards/use/${codigo}`, 'cliente');
+    await acierta('GET /rewards/admin/stats', '/rewards/admin/stats', 'admin');
+
+    // Reseñas
+    const resena = await acierta('POST /comments/', '/comments', 'cliente', {
+      tipo: 'pelicula',
+      peliculaId: ids.pelicula,
+      titulo: 'Título',
+      contenido: 'Un contenido largo',
+      puntuacion: 4
+    });
+    const respuesta = await acierta(
+      'POST /comments/:comentario_id/replies',
+      `/comments/${resena.id}/replies`,
+      'admin',
+      {
+        contenido: 'Gracias'
+      }
+    );
+    await acierta('POST /comments/:id/reactions', `/comments/${resena.id}/reactions`, 'admin', { tipo: 'like' });
+    await acierta('PUT /comments/:id', `/comments/${resena.id}`, 'cliente', {
+      titulo: 'Otro',
+      contenido: 'Otro contenido',
+      puntuacion: 5
+    });
+    await acierta('GET /comments/:comentario_id/replies', `/comments/${resena.id}/replies`);
+    await acierta('GET /comments/movie/:pelicula_id/with-reactions', `/comments/movie/${ids.pelicula}/with-reactions`);
+    await acierta('GET /comments/suggestions-with-reactions', '/comments/suggestions-with-reactions');
+    await acierta(
+      'GET /comments/user/my-comments-with-reactions',
+      '/comments/user/my-comments-with-reactions',
+      'cliente'
+    );
+    await acierta('DELETE /comments/replies/:reply_id', `/comments/replies/${respuesta.id}`, 'admin');
+    await acierta('DELETE /comments/:id', `/comments/${resena.id}`, 'cliente');
+
+    // Administración (con las compras anteriores ya en la base)
+    for (const ruta of [
+      'stats',
+      'bar-stats',
+      'system/metrics',
+      'system/alerts',
+      'system/alerts/summary',
+      'system/stats',
+      'system/test-triggers',
+      'config'
+    ]) {
+      await acierta(`GET /admin/${ruta}`, `/admin/${ruta}`, 'admin');
+    }
+    const alerta = await fila(
+      "INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES ('prueba', 'Alerta', 'alta') RETURNING id"
+    );
+    await acierta('POST /admin/system/alerts/mark-reviewed', '/admin/system/alerts/mark-reviewed', 'admin', {
+      alertIds: [alerta.id]
+    });
+    await acierta('PUT /admin/config/:clave', '/admin/config/precio_vip_multiplicador', 'admin', { valor: '1.5' });
+    for (const ruta of ['activity', 'orders', 'users', 'errors', 'stats']) {
+      await acierta(`GET /logs/${ruta}`, `/logs/${ruta}`, 'admin');
+    }
+    for (const ruta of ['ventas', 'peliculas', 'bar', 'usuarios', 'combinado', 'ejecutivo']) {
+      await acierta(`GET /reports/${ruta}`, `/reports/${ruta}`, 'admin');
+    }
+
+    // Lo que borra va al final
+    await acierta('DELETE /favorites/:peliculaId', `/favorites/${ids.pelicula}`, 'cliente');
+    await acierta('DELETE /favorites/clear', '/favorites/clear', 'cliente');
+    await acierta('DELETE /history/clear', '/history/clear', 'cliente');
+    await acierta('DELETE /bar/:id', `/bar/${bebida.id}`, 'admin');
+    await acierta('DELETE /coming-soon/:id', `/coming-soon/${anunciado.id}`, 'admin');
+    await acierta('DELETE /functions/:funcionId', `/functions/${nuevaFuncion.id}`, 'admin');
+    await acierta('DELETE /movies/:id', `/movies/${creada.id}`, 'admin');
+    await acierta('DELETE /rewards/:id', `/rewards/${premio.id}`, 'admin');
+
+    expect(malos).toEqual([]);
+    const sinProbar = todas
+      .map(({ ruta }) => ruta)
+      .filter((ruta) => !probadas.has(ruta) && !REDIRECCIONES.includes(ruta) && !SOLO_FALLO.includes(ruta));
+    expect(sinProbar).toEqual([]);
+  }, 60000);
+});
