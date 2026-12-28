@@ -22,6 +22,12 @@ const getOrderStats = asyncHandler(async (req, res) => {
   res.json({ data: await orders.stats(req.user.role === 'admin' ? null : req.user.id) });
 });
 
+/** Con el QR ya dibujado: es lo que se muestra en la entrada */
+const getUpcomingTickets = asyncHandler(async (req, res) => {
+  const tickets = await orders.findUpcomingTickets(req.user.id);
+  res.json({ data: await Promise.all(tickets.map(async (ticket) => ({ ...ticket, codigoQr: await qrDataUrl(ticket.codigoEntrada) }))) });
+});
+
 const getOrderById = asyncHandler(async (req, res) => {
   const order = await orders.findById(req.params.orderId);
   if (!order) throw orderNotFound();
@@ -46,6 +52,7 @@ const cancelOrder = asyncHandler(async (req, res) => {
 module.exports = {
   getUserOrders,
   getOrderStats,
+  getUpcomingTickets,
   getOrderById,
   getCancellation,
   cancelOrder

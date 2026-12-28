@@ -11,6 +11,7 @@ import { PointsApi } from '../../rewards/points-api';
 import { CartStore } from '../cart-store';
 import { CheckoutApi, CheckoutOptions, Payment, PaymentMethod, PaymentRequest } from '../checkout-api';
 import { HoldStore } from '../hold-store';
+import { TicketStore } from '../ticket-store';
 import { PurchaseQuote } from '../purchase-quote';
 import { OrderSummary } from './order-summary/order-summary';
 import { PaymentFlow } from './payment-flow';
@@ -37,6 +38,7 @@ export class Checkout implements OnInit {
   private api = inject(CheckoutApi);
   private flow = inject(PaymentFlow);
   private pointsApi = inject(PointsApi);
+  private tickets = inject(TicketStore);
   private router = inject(Router);
   private toaster = inject(Toaster);
   private user = inject(AuthSession).user();
@@ -237,6 +239,7 @@ export class Checkout implements OnInit {
         this.paying.set(false);
         this.cart.clear();
         this.pointsApi.getUserPoints().subscribe();
+        this.tickets.load().subscribe();
       });
   }
 }

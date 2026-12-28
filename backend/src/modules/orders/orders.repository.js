@@ -69,6 +69,24 @@ const findByUser = (userId, limit, offset, minutes) =>
 
 const countByUser = async (userId) => (await one('SELECT COUNT(*) AS total FROM ordenes WHERE usuario_id = $1', [userId])).total;
 
+/** Entradas de funciones que no han terminado. Sin la duración en minutos, se cuentan 3 horas desde que empieza */
+const findUpcomingTickets = (userId) =>
+  many(
+    `SELECT o.id AS orden_id, o.codigo_entrada, p.titulo AS pelicula_titulo, f.fecha, to_char(f.hora, 'HH24:MI') AS hora, f.sala,
+            array_agg(a.fila || a.numero ORDER BY a.fila, a.numero) AS asientos,
+            EXTRACT(EPOCH FROM f.fecha + f.hora - LOCALTIMESTAMP)::int AS segundos_para_empezar
+       FROM ordenes o
+       JOIN entradas e ON e.orden_id = o.id AND e.activa
+       JOIN asientos a ON a.id = e.asiento_id
+       JOIN funciones_cine f ON f.id = e.funcion_id
+       JOIN peliculas p ON p.id = f.pelicula_id
+      WHERE o.usuario_id = $1 AND o.estado = 'completada' AND o.codigo_entrada IS NOT NULL
+        AND f.fecha + f.hora > LOCALTIMESTAMP - interval '3 hours'
+      GROUP BY o.id, f.id, p.id
+      ORDER BY f.fecha + f.hora, o.fecha_creacion`,
+    [userId]
+  );
+
 // ==================== CANCELACIÓN ====================
 
 const findForCancellation = (orderId, minutes, db) =>
@@ -133,6 +151,7 @@ module.exports = {
   findById,
   findByUser,
   countByUser,
+  findUpcomingTickets,
   findForCancellation,
   lock,
   freeSeats,

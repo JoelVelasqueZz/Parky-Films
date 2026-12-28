@@ -1,0 +1,100 @@
+:host {
+  display: block;
+}
+.pases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pase {
+  --muesca: 14px;
+  position: relative;
+  width: min(330px, 100%);
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: var(--r-panel);
+  text-align: center;
+}
+.pase h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.pase p {
+  margin: 0;
+}
+.pase .cuando {
+  margin-top: 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 650;
+  font-stretch: var(--ancho-dato);
+}
+.pase .falta {
+  margin-bottom: 1.1rem;
+  color: var(--sala-tenue);
+}
+.pase img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.pase .codigo {
+  margin-top: 0.75rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+/* La línea por donde se corta el boleto, con una muesca a cada lado */
+.corte {
+  position: relative;
+  margin: 1.25rem -1.5rem;
+  border-top: 2px dashed rgba(255, 255, 255, 0.28);
+}
+.corte::before,
+.corte::after {
+  content: '';
+  position: absolute;
+  top: calc(-1px - var(--muesca));
+  width: calc(var(--muesca) * 2);
+  height: calc(var(--muesca) * 2);
+  border-radius: 50%;
+  background: var(--papel);
+}
+.corte::before {
+  left: calc(var(--muesca) * -1);
+}
+.corte::after {
+  right: calc(var(--muesca) * -1);
+}
+.butacas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+.butacas li {
+  min-width: 44px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  font-weight: 700;
+  background: var(--marquesina);
+  color: var(--tinta);
+}
+.pase a {
+  font-weight: 600;
+  color: var(--marquesina);
+}
+.ayuda {
+  margin-top: 1.5rem;
+  color: var(--niebla);
+}
+@media (max-width: 520px) {
+  .pases {
+    justify-content: center;
+  }
+}

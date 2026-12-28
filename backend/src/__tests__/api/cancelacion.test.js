@@ -60,6 +60,27 @@ describe('Cancelación', () => {
     expect((await cancelar(ordenId)).status).toBe(200);
   });
 
+  test('«Tus entradas» lista solo las propias, sin las canceladas ni las terminadas', async () => {
+    const proximas = async (usuario = 'cliente') => (await e.pedir('get', '/orders/tickets', usuario)).body.data;
+    const { ordenId } = await comprar();
+    await empiezaEn(90);
+    const [entrada, ...resto] = await proximas();
+    expect(resto).toEqual([]);
+    expect(entrada).toMatchObject({ ordenId, sala: 'Sala 1', asientos: ['A1', 'A2'], codigoEntrada: expect.any(String) });
+    expect(entrada.codigoQr).toMatch(/^data:image\/png/);
+    // empiezaEn redondea al minuto
+    expect(Math.abs(entrada.segundosParaEmpezar - 90 * 60)).toBeLessThanOrEqual(61);
+    expect(await proximas('otro')).toEqual([]);
+
+    await empiezaEn(-179);
+    expect(await proximas()).toHaveLength(1);
+    await empiezaEn(-181);
+    expect(await proximas()).toEqual([]);
+    await empiezaEn(90);
+    await cancelar(ordenId);
+    expect(await proximas()).toEqual([]);
+  });
+
   test('la entrada pierde su código QR', async () => {
     const { ordenId } = await comprar();
     const codigo = async () => {

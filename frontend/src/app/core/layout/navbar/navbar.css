@@ -378,3 +378,70 @@
     display: none;
   }
 }
+
+/* Boleto de la próxima función: cuelga del borde de arriba y sobresale un poco de la barra */
+.pase {
+  --muesca: 5px;
+  order: 1;
+  align-self: flex-start;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 1px;
+  width: 64px;
+  height: calc(var(--alto-barra) + 8px);
+  margin: 0 0 -8px -0.75rem;
+  padding-bottom: 8px;
+  border-radius: 0 0 14px 14px;
+  background: var(--marquesina);
+  color: var(--tinta);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-decoration: none;
+  -webkit-mask:
+    radial-gradient(circle var(--muesca) at 0 22px, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--muesca) at 100% 22px, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--muesca) at 0 22px, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--muesca) at 100% 22px, transparent 98%, #000) right / 51% 100% no-repeat;
+  transition: background-color 0.15s;
+}
+.pase i {
+  margin-bottom: 3px;
+  font-size: 1.15rem;
+}
+.pase b {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.pase:hover {
+  background: var(--marquesina-hover);
+}
+.pase:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: -4px;
+}
+/* Con el boleto no cabe todo en una fila: ceden el buscador y los espacios */
+@media (min-width: 992px) {
+  .barra-in:has(.pase) {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 1199.98px) and (min-width: 992px) {
+  .barra-in:has(.pase) .buscador input {
+    width: 84px;
+  }
+  .barra-in:has(.pase) .barra-links {
+    gap: 0.9rem;
+  }
+}
+@media (max-width: 991.98px) {
+  .pase {
+    order: 0;
+    height: 68px;
+    margin: 0 0 -4px auto;
+  }
+  .pase + .barra-toggle {
+    margin-left: -1rem;
+  }
+}

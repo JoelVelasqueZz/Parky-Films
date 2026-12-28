@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { CartStore } from '../../../features/booking/cart-store';
 import { HoldStore } from '../../../features/booking/hold-store';
+import { TicketStore, shortDay } from '../../../features/booking/ticket-store';
 import { Movie, MovieApi } from '../../../features/movies/movie-api';
 import { PointsApi } from '../../../features/rewards/points-api';
 import { Hop } from '../../../shared/motion';
@@ -25,6 +26,10 @@ export class Navbar {
 
   /** Productos del bar y asientos apartados */
   protected readonly cartCount = computed(() => this.cart.count() + (this.holds.hold()?.asientos.length ?? 0));
+
+  /** La función más cercana para la que hay entradas */
+  protected readonly ticket = inject(TicketStore).next;
+  protected readonly shortDay = shortDay;
 
   protected readonly points = inject(PointsApi).points;
   protected readonly pointsLabel = computed(() => {

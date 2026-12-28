@@ -10,6 +10,7 @@ router.use(authenticateToken);
 
 router.get('/', listRules, validation, controller.getUserOrders);
 router.get('/stats', controller.getOrderStats);
+router.get('/tickets', controller.getUpcomingTickets);
 router.get('/:orderId', controller.getOrderById);
 router.get('/:orderId/cancellation', controller.getCancellation);
 router.post('/:orderId/cancel', cancelRules, validation, controller.cancelOrder);

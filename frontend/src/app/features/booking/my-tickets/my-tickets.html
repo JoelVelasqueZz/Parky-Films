@@ -1,0 +1,44 @@
+<section class="pagina">
+  <div class="migas-c"><a routerLink="/profile">Mi perfil</a> / Tus entradas</div>
+  <div class="pagina-titulo">
+    <h1>Tus entradas</h1>
+    <a class="btn btn-outline-secondary" routerLink="/order-history">Ver todas mis compras</a>
+  </div>
+
+  @if (store.tickets().length) {
+    <ul class="pases">
+      @for (ticket of store.tickets(); track ticket.ordenId) {
+        <li class="pase sala">
+          <h2>{{ ticket.peliculaTitulo }}</h2>
+          <p class="cuando">{{ when(ticket.fecha) }} · {{ ticket.hora }}</p>
+          <p class="falta">{{ store.countdown(ticket) }}</p>
+          <img [src]="ticket.codigoQr" width="230" height="230" [alt]="'Código QR para ' + ticket.peliculaTitulo" />
+          <p class="codigo">{{ ticket.codigoEntrada }}</p>
+          <div class="corte" aria-hidden="true"></div>
+          <p class="lugar">{{ ticket.sala }}</p>
+          <ul class="butacas" aria-label="Asientos">
+            @for (seat of ticket.asientos; track seat) {
+              <li>{{ seat }}</li>
+            }
+          </ul>
+          <a [routerLink]="['/order', ticket.ordenId]">Ver detalles</a>
+        </li>
+      }
+    </ul>
+    <p class="ayuda">Muestra el QR en la entrada del cine. Un solo código vale para todo el grupo.</p>
+  } @else if (store.state() === 'loading') {
+    <p class="text-muted" aria-busy="true">Cargando tus entradas…</p>
+  } @else {
+    <div class="vacio-c">
+      @if (store.state() === 'error') {
+        <h2>No pudimos cargar tus entradas</h2>
+        <p>Revisa tu conexión e inténtalo otra vez.</p>
+        <button type="button" class="btn btn-primary" (click)="store.load().subscribe()">Reintentar</button>
+      } @else {
+        <h2>No tienes entradas próximas</h2>
+        <p>Cuando compres una, su código QR aparecerá aquí y en la barra de arriba.</p>
+        <a class="btn btn-primary" routerLink="/movies">Ver la cartelera</a>
+      }
+    </div>
+  }
+</section>

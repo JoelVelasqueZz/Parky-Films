@@ -25,7 +25,7 @@ const RUTAS = {
     'POST /holds/', 'GET /holds/current', 'DELETE /holds/:id',
     'GET /checkout/options', 'POST /checkout/quote', 'POST /checkout/payments', 'GET /checkout/payments/:clave',
     'POST /checkout/payments/:clave/capture', 'POST /checkout/payments/:clave/cancel',
-    'GET /orders/', 'GET /orders/stats',
+    'GET /orders/', 'GET /orders/stats', 'GET /orders/tickets',
     'GET /points/', 'GET /points/history', 'GET /points/value/:puntos', 'POST /points/welcome',
     'GET /rewards/', 'GET /rewards/categories', 'GET /rewards/my/redemptions', 'POST /rewards/redeem/:id',
     'GET /comments/user/my-comments-with-reactions', 'POST /comments/', 'POST /comments/:comentario_id/replies', 'POST /comments/:id/reactions'

@@ -12,6 +12,7 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { Cancellation, Order, OrderApi, OrderDetails, OrderStats } from '../../booking/order-api';
 import { OrderDetail } from '../../booking/order-detail/order-detail';
 import { STATUS_CLASS, STATUS_TEXT, methodText, refundText } from '../../booking/order-labels';
+import { TicketStore } from '../../booking/ticket-store';
 import { PointsApi } from '../../rewards/points-api';
 
 const PAGE_SIZE = 10;
@@ -43,6 +44,7 @@ const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD
 export class OrderHistory implements OnInit {
   private orderApi = inject(OrderApi);
   private toaster = inject(Toaster);
+  private tickets = inject(TicketStore);
   private confirmer = inject(Confirmer);
   private pointsApi = inject(PointsApi);
 
@@ -194,6 +196,7 @@ export class OrderHistory implements OnInit {
             : 'Compra cancelada correctamente'
         );
         this.pointsApi.getUserPoints().subscribe();
+        this.tickets.load().subscribe();
         this.reload();
       },
       error: (error) => this.cancelFailed(error)
