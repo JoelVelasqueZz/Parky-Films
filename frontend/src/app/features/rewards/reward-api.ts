@@ -7,7 +7,6 @@ import { environment } from '../../../environments/environment';
 import { errorMessage } from '../../core/http/api-error';
 import { ApiResponse } from '../../core/http/api-response';
 
-// ==================== INTERFACES ====================
 export interface Reward {
   id?: number;
   nombre: string;
@@ -50,35 +49,11 @@ export class RewardApi {
   private http = inject(HttpClient);
   private authService = inject(AuthSession);
 
-  //   URL fija y validada
-  private readonly API_URL: string;
+  private readonly url = `${environment.apiUrl}/rewards`;
 
-  constructor() {
-    //  CONSTRUCCIÓN SEGURA DE URL
-    this.API_URL = this.buildApiUrl();
-  }
-
-  //  Construir URL de API
-  private buildApiUrl(): string {
-    if (!environment.apiUrl) {
-      throw new Error('API URL no configurada en environment');
-    }
-
-    let baseUrl = environment.apiUrl.trim();
-    if (baseUrl.endsWith('/')) {
-      baseUrl = baseUrl.slice(0, -1);
-    }
-
-    return `${baseUrl}/rewards`;
-  }
-
-  // ==================== MÉTODOS PRINCIPALES ====================
-
-  /**
-   *   Obtener todas las recompensas
-   */
+  /** Obtener todas las recompensas */
   getAllRewards(): Observable<Reward[]> {
-    return this.http.get<ApiResponse<Reward[]>>(this.API_URL).pipe(
+    return this.http.get<ApiResponse<Reward[]>>(this.url).pipe(
       map(({ data }) =>
         data.map((reward) => ({
           ...reward,
@@ -95,11 +70,9 @@ export class RewardApi {
     );
   }
 
-  /**
-   *   Obtener categorías
-   */
+  /** Obtener categorías */
   getCategories(): Observable<string[]> {
-    const url = `${this.API_URL}/categories`;
+    const url = `${this.url}/categories`;
 
     return this.http.get<ApiResponse<string[]>>(url).pipe(
       map((response) => response.data),
@@ -110,12 +83,10 @@ export class RewardApi {
     );
   }
 
-  /**
-   *   Obtener canjes del usuario
-   */
+  /** Obtener canjes del usuario */
   getUserRedemptions(incluirUsados = true): Observable<RedemptionCode[]> {
     const params = { incluirUsados: incluirUsados.toString() };
-    const url = `${this.API_URL}/my/redemptions`;
+    const url = `${this.url}/my/redemptions`;
 
     return this.http.get<ApiResponse<RedemptionCode[]>>(url, { params }).pipe(
       map((response) => response.data),
@@ -126,11 +97,9 @@ export class RewardApi {
     );
   }
 
-  /**
-   *   Canjear recompensa
-   */
+  /** Canjear recompensa */
   redeemReward(rewardId: number): Observable<{ success: boolean; codigo?: string; message: string }> {
-    const url = `${this.API_URL}/redeem/${rewardId}`;
+    const url = `${this.url}/redeem/${rewardId}`;
 
     return this.http.post<ApiResponse<{ codigoCanje: string }>>(url, {}).pipe(
       map(({ data }) => ({ success: true, codigo: data.codigoCanje, message: '¡Recompensa canjeada exitosamente!' })),
@@ -144,11 +113,9 @@ export class RewardApi {
     );
   }
 
-  /**
-   * Marcar código como usado
-   */
+  /** Marcar código como usado */
   markCodeAsUsed(codigo: string): Observable<{ success: boolean; message: string }> {
-    return this.http.patch<ApiResponse<any>>(`${this.API_URL}/use/${codigo}`, {}).pipe(
+    return this.http.patch<ApiResponse<unknown>>(`${this.url}/use/${codigo}`, {}).pipe(
       map(() => ({ success: true, message: 'Código marcado como utilizado' })),
       catchError((error) => {
         console.error('Error al marcar código como usado:', error);
@@ -160,15 +127,13 @@ export class RewardApi {
     );
   }
 
-  // ==================== MÉTODOS DE ADMINISTRACIÓN ====================
-
   createReward(rewardData: Partial<Reward>): Observable<boolean> {
     if (!this.authService.isAdmin()) {
       console.error('Usuario no tiene permisos de administrador');
       return of(false);
     }
 
-    return this.http.post<ApiResponse<any>>(this.API_URL, rewardData).pipe(
+    return this.http.post<ApiResponse<unknown>>(this.url, rewardData).pipe(
       map(() => true),
       catchError((error) => {
         console.error('Error al crear recompensa:', error);
@@ -183,7 +148,7 @@ export class RewardApi {
       return of(false);
     }
 
-    return this.http.put<ApiResponse<any>>(`${this.API_URL}/${id}`, rewardData).pipe(
+    return this.http.put<ApiResponse<unknown>>(`${this.url}/${id}`, rewardData).pipe(
       map(() => true),
       catchError((error) => {
         console.error('Error al actualizar recompensa:', error);
@@ -198,7 +163,7 @@ export class RewardApi {
       return of(false);
     }
 
-    return this.http.delete<ApiResponse<any>>(`${this.API_URL}/${id}`).pipe(
+    return this.http.delete<ApiResponse<unknown>>(`${this.url}/${id}`).pipe(
       map(() => true),
       catchError((error) => {
         console.error('Error al eliminar recompensa:', error);
@@ -208,7 +173,7 @@ export class RewardApi {
   }
 
   getRewardsStats(): Observable<RewardsStats> {
-    return this.http.get<ApiResponse<RewardsStats>>(`${this.API_URL}/admin/stats`).pipe(
+    return this.http.get<ApiResponse<RewardsStats>>(`${this.url}/admin/stats`).pipe(
       map((response) => response.data),
       catchError((error) => {
         console.error('Error al obtener estadísticas:', error);

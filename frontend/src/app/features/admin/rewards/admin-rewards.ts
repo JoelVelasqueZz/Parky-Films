@@ -1,673 +1,200 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { RewardApi, Reward, RewardsStats } from '../../rewards/reward-api';
-import { Toaster } from '../../../shared/toast/toaster';
-import { AuthSession } from '../../../core/auth/auth-session';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SlicePipe } from '@angular/common';
-import { apiError, errorMessage } from '../../../core/http/api-error';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
-declare let bootstrap: any;
+import { Toaster } from '../../../shared/toast/toaster';
+import { Reward, RewardApi, RewardsStats } from '../../rewards/reward-api';
+import { paging } from '../catalog/paging';
+import { RewardForm, RewardSubmission } from './reward-form/reward-form';
+import { CATEGORIES, isOutOfStock, needsStock, TYPES } from './reward-options';
 
+const PAGE_BUTTONS = 5;
+
+/** Catálogo de recompensas del programa de puntos */
 @Component({
   selector: 'app-admin-rewards',
   templateUrl: './admin-rewards.html',
-  styleUrls: ['./admin-rewards.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, FormsModule, SlicePipe]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RewardForm, SlicePipe]
 })
-export class AdminRewards implements OnInit {
-  private rewardsService = inject(RewardApi);
-  private toastService = inject(Toaster);
-  private authService = inject(AuthSession);
+export class AdminRewards {
+  private readonly rewardApi = inject(RewardApi);
+  private readonly toaster = inject(Toaster);
 
-  // ==================== PROPIEDADES ====================
-  rewards: Reward[] = [];
-  filteredRewards: Reward[] = [];
-  categories: string[] = [];
-  rewardsStats: RewardsStats = {
+  protected readonly form = viewChild.required(RewardForm);
+
+  private readonly rewards = signal<Reward[]>([]);
+  private readonly categories = signal<string[]>([]);
+  protected readonly stats = signal<RewardsStats>({
     totalRecompensas: 0,
     recompensasActivas: 0,
     totalCanjes: 0,
     puntosCanjeados: 0
-  };
-
-  // Estados de UI
-  loading = false;
-  showForm = false;
-  editMode = false;
-
-  //  Propiedades para vista previa de imagen
-  rewardImageLoaded = false;
-  rewardImageError = false;
-
-  // Filtros y búsqueda
-  searchTerm = '';
-  selectedCategory = '';
-  selectedStatus = '';
-
-  // Paginación
-  currentPage = 1;
-  itemsPerPage = 10;
-  totalPages = 0;
-
-  //   Formulario con stock incluido
-  rewardForm: Partial<Reward> = {
-    nombre: '',
-    descripcion: '',
-    categoria: 'peliculas',
-    tipo: 'descuento',
-    puntosRequeridos: 0,
-    valor: 0,
-    stock: 0, //  Campo stock agregado
-    limitePorUsuario: 1,
-    validezDias: 30,
-    imagenUrl: '',
-    disponible: true
-  };
-
-  // Validación
-  formErrors: Record<string, string> = {};
-
-  // Configuraciones
-  readonly CATEGORIAS = [
-    { value: 'peliculas', label: 'Películas', icon: 'fas fa-film' },
-    { value: 'bar', label: 'Bar & Comida', icon: 'fas fa-utensils' },
-    { value: 'especial', label: 'Especiales', icon: 'fas fa-star' },
-    { value: 'descuentos', label: 'Descuentos', icon: 'fas fa-percent' }
-  ];
-
-  readonly TIPOS = [
-    { value: 'descuento', label: 'Descuento %', icon: 'fas fa-percent' },
-    { value: 'producto', label: 'Producto Gratis', icon: 'fas fa-gift' },
-    { value: 'paquete', label: 'Paquete Especial', icon: 'fas fa-box' },
-    { value: 'experiencia', label: 'Experiencia VIP', icon: 'fas fa-crown' },
-    { value: 'codigo', label: 'Código Promocional', icon: 'fas fa-ticket-alt' },
-    { value: 'bonus', label: 'Bonus Extra', icon: 'fas fa-plus-circle' }
-  ];
-
-  ngOnInit(): void {
-    this.checkAdminAccess();
-    this.loadData();
-  }
-
-  // ==================== TRACK BY FUNCTIONS ====================
-
-  trackByRewardId(index: number, reward: Reward): number {
-    return reward.id || index;
-  }
-
-  // ==================== VERIFICACIÓN DE ACCESO ====================
-
-  private checkAdminAccess(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('Acceso denegado: No tienes permisos de administrador');
-      return;
-    }
-  }
-
-  // ==================== CARGA DE DATOS ====================
-
-  private async loadData(): Promise<void> {
-    this.loading = true;
-
-    try {
-      await Promise.all([this.loadRewards(), this.loadCategories(), this.loadStats()]);
-    } catch (error) {
-      console.error('Error cargando datos:', error);
-      this.toastService.showError('No se pudieron cargar los datos');
-    } finally {
-      this.loading = false;
-    }
-  }
-
-  private async loadRewards(): Promise<void> {
-    try {
-      this.rewardsService.getAllRewards().subscribe({
-        next: (rewards: Reward[]) => {
-          this.rewards = rewards;
-          this.applyFilters();
-        },
-        error: (error: any) => {
-          console.error('Error cargando recompensas:', error);
-          this.toastService.showError('No se pudieron cargar las recompensas');
-        }
-      });
-    } catch (error) {
-      console.error('Error en loadRewards:', error);
-    }
-  }
-
-  private async loadCategories(): Promise<void> {
-    try {
-      this.rewardsService.getCategories().subscribe({
-        next: (categories: string[]) => {
-          this.categories = categories;
-        },
-        error: (error: any) => {
-          console.error('Error cargando categorías:', error);
-        }
-      });
-    } catch (error) {
-      console.error('Error en loadCategories:', error);
-    }
-  }
-
-  private async loadStats(): Promise<void> {
-    try {
-      this.rewardsService.getRewardsStats().subscribe({
-        next: (stats: RewardsStats) => {
-          this.rewardsStats = stats;
-        },
-        error: (error: any) => {
-          console.error('Error cargando estadísticas:', error);
-        }
-      });
-    } catch (error) {
-      console.error('Error en loadStats:', error);
-    }
-  }
-
-  // ==================== FILTROS Y BÚSQUEDA ====================
-
-  applyFilters(): void {
-    let filtered = [...this.rewards];
-
-    // Filtro por término de búsqueda
-    if (this.searchTerm.trim()) {
-      const term = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(
-        (reward) => reward.nombre.toLowerCase().includes(term) || reward.descripcion.toLowerCase().includes(term)
-      );
-    }
-
-    // Filtro por categoría
-    if (this.selectedCategory) {
-      filtered = filtered.filter((reward) => reward.categoria === this.selectedCategory);
-    }
-
-    //   Filtro por estado mejorado
-    if (this.selectedStatus === 'disponible') {
-      filtered = filtered.filter((reward) => reward.disponible);
-    } else if (this.selectedStatus === 'no_disponible') {
-      filtered = filtered.filter((reward) => !reward.disponible);
-    } else if (this.selectedStatus === 'sin_stock') {
-      filtered = filtered.filter((reward) => {
-        // Solo aplicar filtro de stock a tipos que lo necesitan
-        const tiposConStock = ['producto', 'paquete', 'experiencia'];
-        return (
-          tiposConStock.includes(reward.tipo) &&
-          reward.stock !== null &&
-          reward.stock !== undefined &&
-          reward.stock <= 0
-        );
-      });
-    }
-
-    this.filteredRewards = filtered;
-    this.updatePagination();
-  }
-
-  clearFilters(): void {
-    this.searchTerm = '';
-    this.selectedCategory = '';
-    this.selectedStatus = '';
-    this.applyFilters();
-  }
-
-  // ==================== PAGINACIÓN ====================
-
-  private updatePagination(): void {
-    this.totalPages = Math.ceil(this.filteredRewards.length / this.itemsPerPage);
-    if (this.currentPage > this.totalPages) {
-      this.currentPage = 1;
-    }
-  }
-
-  getPaginatedRewards(): Reward[] {
-    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    const endIndex = startIndex + this.itemsPerPage;
-    return this.filteredRewards.slice(startIndex, endIndex);
-  }
-
-  goToPage(page: number): void {
-    if (page >= 1 && page <= this.totalPages) {
-      this.currentPage = page;
-    }
-  }
-
-  getVisiblePages(): number[] {
-    const pages: number[] = [];
-    const maxVisible = 5;
-    let start = Math.max(1, this.currentPage - Math.floor(maxVisible / 2));
-    const end = Math.min(this.totalPages, start + maxVisible - 1);
-
-    if (end - start + 1 < maxVisible) {
-      start = Math.max(1, end - maxVisible + 1);
-    }
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-
-    return pages;
-  }
-
-  // ==================== MÉTODOS PARA VISTA PREVIA DE IMAGEN ====================
-
-  /**
-   * Maneja el evento cuando se carga correctamente la imagen de recompensa
-   */
-  onRewardImageLoad(event: any): void {
-    this.rewardImageLoaded = true;
-    this.rewardImageError = false;
-  }
-
-  /**
-   * Maneja el evento cuando hay error al cargar la imagen de recompensa
-   */
-  onRewardImageError(event: any): void {
-    this.rewardImageLoaded = false;
-    this.rewardImageError = true;
-  }
-
-  /**
-   * Resetea el estado de la imagen cuando cambia la URL
-   */
-  onImageUrlChange(): void {
-    this.rewardImageLoaded = false;
-    this.rewardImageError = false;
-  }
-
-  /**
-   * Establece una imagen de ejemplo para la recompensa
-   */
-  setRewardExampleImage(url: string): void {
-    this.rewardForm.imagenUrl = url;
-    this.onImageUrlChange();
-  }
-
-  // ==================== GESTIÓN DEL FORMULARIO ====================
-
-  openCreateForm(): void {
-    this.resetForm();
-    this.editMode = false;
-    this.showForm = true;
-    this.openModal('rewardFormModal');
-  }
-
-  openEditForm(reward: Reward): void {
-    this.rewardForm = { ...reward };
-    this.editMode = true;
-    this.showForm = true;
-
-    //  Resetear estado de imagen al editar
-    this.rewardImageLoaded = false;
-    this.rewardImageError = false;
-
-    this.openModal('rewardFormModal');
-  }
-
-  private resetForm(): void {
-    this.rewardForm = {
-      nombre: '',
-      descripcion: '',
-      categoria: 'peliculas',
-      tipo: 'descuento',
-      puntosRequeridos: 0,
-      valor: 0,
-      stock: 0, //   Incluir stock en reset
-      limitePorUsuario: 1,
-      validezDias: 30,
-      imagenUrl: '',
-      disponible: true
-    };
-    this.formErrors = {};
-
-    //  Resetear estado de imagen
-    this.rewardImageLoaded = false;
-    this.rewardImageError = false;
-  }
-
-  closeForm(): void {
-    this.showForm = false;
-    this.resetForm();
-    this.closeModal('rewardFormModal');
-  }
-
-  // ==================== VALIDACIÓN ====================
-
-  private validateForm(): boolean {
-    this.formErrors = {};
-    let isValid = true;
-
-    // Nombre
-    if (!this.rewardForm.nombre?.trim()) {
-      this.formErrors['nombre'] = 'El nombre es obligatorio';
-      isValid = false;
-    } else if (this.rewardForm.nombre.length < 3) {
-      this.formErrors['nombre'] = 'El nombre debe tener al menos 3 caracteres';
-      isValid = false;
-    }
-
-    // Descripción
-    if (!this.rewardForm.descripcion?.trim()) {
-      this.formErrors['descripcion'] = 'La descripción es obligatoria';
-      isValid = false;
-    } else if (this.rewardForm.descripcion.length < 10) {
-      this.formErrors['descripcion'] = 'La descripción debe tener al menos 10 caracteres';
-      isValid = false;
-    }
-
-    // Puntos requeridos
-    if (!this.rewardForm.puntosRequeridos || this.rewardForm.puntosRequeridos <= 0) {
-      this.formErrors['puntosRequeridos'] = 'Los puntos requeridos deben ser mayor a 0';
-      isValid = false;
-    }
-
-    // Valor (para descuentos y productos)
-    if (this.needsValue() && (!this.rewardForm.valor || this.rewardForm.valor <= 0)) {
-      this.formErrors['valor'] = 'El valor debe ser mayor a 0';
-      isValid = false;
-    }
-
-    //   Validación de stock mejorada
-    if (this.needsStock()) {
-      if (this.rewardForm.stock === null || this.rewardForm.stock === undefined || this.rewardForm.stock < 0) {
-        this.formErrors['stock'] = 'El stock debe ser 0 o mayor';
-        isValid = false;
-      }
-    }
-
-    //  Validación de imagen URL
-    if (!this.rewardForm.imagenUrl?.trim()) {
-      this.formErrors['imagenUrl'] = 'La URL de la imagen es obligatoria';
-      isValid = false;
-    } else {
-      // Validar formato básico de URL
-      const urlPattern = /^(https?:\/\/|assets\/)/;
-      if (!urlPattern.test(this.rewardForm.imagenUrl)) {
-        this.formErrors['imagenUrl'] = 'Debe ser una URL válida (http/https) o ruta local (assets/)';
-        isValid = false;
-      }
-    }
-
-    return isValid;
-  }
-
-  needsValue(): boolean {
-    return ['descuento', 'producto', 'paquete'].includes(this.rewardForm.tipo || '');
-  }
-
-  needsStock(): boolean {
-    return ['producto', 'paquete', 'experiencia'].includes(this.rewardForm.tipo || '');
-  }
-
-  //   Método para manejar cambios de tipo
-  onTipoChange(): void {
-    const tiposConStock = ['producto', 'paquete', 'experiencia'];
-    const tiposConValor = ['descuento', 'producto', 'paquete'];
-
-    if (!tiposConStock.includes(this.rewardForm.tipo || '')) {
-      // Para tipos que no necesitan stock, establecer como null
-      this.rewardForm.stock = null;
-    } else if (this.rewardForm.stock === null || this.rewardForm.stock === undefined) {
-      // Para tipos que sí necesitan stock, establecer 0 por defecto
-      this.rewardForm.stock = 0;
-    }
-
-    if (!tiposConValor.includes(this.rewardForm.tipo || '')) {
-      // Para tipos que no necesitan valor, establecer como 0
-      this.rewardForm.valor = 0;
-    }
-
-    // Limpiar errores
-    if (!this.needsStock() && this.formErrors['stock']) {
-      delete this.formErrors['stock'];
-    }
-    if (!this.needsValue() && this.formErrors['valor']) {
-      delete this.formErrors['valor'];
-    }
-  }
-
-  // ==================== OPERACIONES CRUD ====================
-
-  async saveReward(): Promise<void> {
-    if (!this.validateForm()) {
-      this.toastService.showError('Por favor corrige los errores en el formulario');
-      return;
-    }
-
-    this.loading = true;
-
-    try {
-      //   Preparar datos más cuidadosamente
-      const dataToSend: any = {
-        nombre: this.rewardForm.nombre?.trim(),
-        descripcion: this.rewardForm.descripcion?.trim(),
-        categoria: this.rewardForm.categoria,
-        tipo: this.rewardForm.tipo,
-        puntosRequeridos: Number(this.rewardForm.puntosRequeridos),
-        imagenUrl: this.rewardForm.imagenUrl?.trim(),
-        disponible: this.rewardForm.disponible !== false, // Asegurar boolean
-        limitePorUsuario: Number(this.rewardForm.limitePorUsuario) || 1,
-        validezDias: Number(this.rewardForm.validezDias) || 30
-      };
-
-      //   Manejo inteligente de valor
-      const tiposConValor = ['descuento', 'producto', 'paquete'];
-      if (tiposConValor.includes(this.rewardForm.tipo || '')) {
-        dataToSend.valor = Number(this.rewardForm.valor) || 0;
-      } else {
-        // Para tipos sin valor, no enviar el campo o enviar 0
-        dataToSend.valor = 0;
-      }
-
-      //   Manejo inteligente de stock
-      const tiposConStock = ['producto', 'paquete', 'experiencia'];
-      if (tiposConStock.includes(this.rewardForm.tipo || '')) {
-        dataToSend.stock = Number(this.rewardForm.stock) || 0;
-      } else {
-        // Para tipos sin stock, NO enviar el campo
-        // delete dataToSend.stock; // O puedes enviarlo como null
-        dataToSend.stock = null;
-      }
-
-      if (this.editMode && this.rewardForm.id) {
-        // Actualizar recompensa existente
-        this.rewardsService.updateReward(this.rewardForm.id, dataToSend).subscribe({
-          next: (success: boolean) => {
-            if (success) {
-              this.toastService.showSuccess('Recompensa actualizada correctamente');
-              this.closeForm();
-              this.loadRewards();
-            } else {
-              this.toastService.showError('No se pudo actualizar la recompensa');
-            }
-          },
-          error: (error: any) => {
-            console.error('Error actualizando recompensa:', error);
-            console.error('Error details:', error.error);
-            this.toastService.showError('Error al actualizar la recompensa: ' + errorMessage(error, error.message));
-          },
-          complete: () => {
-            this.loading = false;
-          }
-        });
-      } else {
-        // Crear nueva recompensa
-        this.rewardsService.createReward(dataToSend).subscribe({
-          next: (success: boolean) => {
-            if (success) {
-              this.toastService.showSuccess('Recompensa creada correctamente');
-              this.closeForm();
-              this.loadRewards();
-            } else {
-              this.toastService.showError('No se pudo crear la recompensa');
-            }
-          },
-          error: (error: any) => {
-            console.error('Error creando recompensa:', error);
-            console.error('Error details:', error.error);
-
-            //  Mostrar errores de validación específicos
-            const { fields } = apiError(error);
-            if (fields) {
-              const errorMessages = fields.map((field) => `${field.field}: ${field.message}`).join(', ');
-              this.toastService.showError('Errores de validación: ' + errorMessages);
-            } else {
-              this.toastService.showError('Error al crear la recompensa: ' + errorMessage(error, error.message));
-            }
-          },
-          complete: () => {
-            this.loading = false;
-          }
-        });
-      }
-    } catch (error) {
-      console.error('Error en saveReward:', error);
-      this.toastService.showError('Error inesperado al guardar');
-      this.loading = false;
-    }
-  }
-
-  confirmDelete(reward: Reward): void {
-    if (confirm(`¿Estás seguro de que quieres eliminar la recompensa "${reward.nombre}"?`)) {
-      this.deleteReward(reward.id!);
-    }
-  }
-
-  private deleteReward(rewardId: number): void {
-    this.loading = true;
-
-    this.rewardsService.deleteReward(rewardId).subscribe({
-      next: (success: boolean) => {
-        if (success) {
-          this.toastService.showSuccess('Recompensa eliminada correctamente');
-          this.loadRewards();
-        } else {
-          this.toastService.showError('No se pudo eliminar la recompensa');
-        }
+  });
+  /** Cargando la lista o guardando un cambio */
+  protected readonly loading = signal(true);
+
+  protected readonly searchTerm = signal('');
+  protected readonly categoryFilter = signal('');
+  protected readonly statusFilter = signal('');
+  protected readonly hasFilters = computed(() => !!(this.searchTerm() || this.categoryFilter() || this.statusFilter()));
+
+  protected readonly categoryOptions = CATEGORIES;
+  protected readonly needsStock = needsStock;
+
+  protected readonly cards = computed(() => {
+    const stats = this.stats();
+    return [
+      {
+        label: 'Total Recompensas',
+        value: stats.totalRecompensas,
+        icon: 'fas fa-gift',
+        color: 'bg-primary text-white'
       },
-      error: (error: any) => {
-        console.error('Error eliminando recompensa:', error);
-        this.toastService.showError('Error al eliminar la recompensa');
+      {
+        label: 'Activas',
+        value: stats.recompensasActivas,
+        icon: 'fas fa-check-circle',
+        color: 'bg-success text-white'
       },
-      complete: () => {
-        this.loading = false;
+      { label: 'Total Canjes', value: stats.totalCanjes, icon: 'fas fa-exchange-alt', color: 'bg-warning text-dark' },
+      {
+        label: 'Categorías',
+        value: this.categories().length || CATEGORIES.length,
+        icon: 'fas fa-tags',
+        color: 'bg-info text-white'
       }
+    ];
+  });
+
+  protected readonly filtered = computed(() => {
+    const term = this.searchTerm().trim() ? this.searchTerm().toLowerCase() : '';
+    const category = this.categoryFilter();
+    const status = this.statusFilter();
+
+    return this.rewards().filter(
+      (reward) =>
+        (!term || reward.nombre.toLowerCase().includes(term) || reward.descripcion.toLowerCase().includes(term)) &&
+        (!category || reward.categoria === category) &&
+        (status !== 'disponible' || reward.disponible) &&
+        (status !== 'no_disponible' || !reward.disponible) &&
+        (status !== 'sin_stock' || isOutOfStock(reward))
+    );
+  });
+
+  protected readonly pager = paging(this.filtered, 'first');
+
+  protected readonly shownRange = computed(() => {
+    const size = this.pager.perPage();
+    const page = this.pager.page();
+    const total = this.filtered().length;
+    return `${(page - 1) * size + 1} - ${Math.min(page * size, total)} de ${total}`;
+  });
+
+  /** Hasta cinco botones, con la página actual en el centro cuando se puede */
+  protected readonly visiblePages = computed(() => {
+    const total = this.pager.totalPages();
+    let first = Math.max(1, this.pager.page() - Math.floor(PAGE_BUTTONS / 2));
+    const last = Math.min(total, first + PAGE_BUTTONS - 1);
+    first = Math.max(1, last - PAGE_BUTTONS + 1);
+    return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+  });
+
+  constructor() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.loadRewards();
+    this.rewardApi.getCategories().subscribe((categories) => this.categories.set(categories));
+    this.rewardApi.getRewardsStats().subscribe((stats) => this.stats.set(stats));
+  }
+
+  private loadRewards(): void {
+    this.rewardApi.getAllRewards().subscribe((rewards) => {
+      this.rewards.set(rewards);
+      this.loading.set(false);
     });
   }
 
-  toggleRewardStatus(reward: Reward): void {
-    const newStatus = !reward.disponible;
-    const updatedReward = { ...reward, disponible: newStatus };
+  protected goToPage(page: number): void {
+    if (page >= 1 && page <= this.pager.totalPages()) this.pager.page.set(page);
+  }
 
-    this.rewardsService.updateReward(reward.id!, updatedReward).subscribe({
-      next: (success: boolean) => {
-        if (success) {
-          reward.disponible = newStatus;
-          this.toastService.showSuccess(`Recompensa ${newStatus ? 'activada' : 'desactivada'} correctamente`);
-        } else {
-          this.toastService.showError('No se pudo cambiar el estado');
-        }
-      },
-      error: (error: any) => {
-        console.error('Error cambiando estado:', error);
-        this.toastService.showError('Error al cambiar el estado');
+  protected clearFilters(): void {
+    this.searchTerm.set('');
+    this.categoryFilter.set('');
+    this.statusFilter.set('');
+  }
+
+  protected save({ id, data }: RewardSubmission): void {
+    const request = id ? this.rewardApi.updateReward(id, data) : this.rewardApi.createReward(data);
+
+    this.loading.set(true);
+    request.subscribe((success) => {
+      this.loading.set(false);
+      if (!success) {
+        this.toaster.showError(`No se pudo ${id ? 'actualizar' : 'crear'} la recompensa`);
+        return;
       }
+      this.toaster.showSuccess(`Recompensa ${id ? 'actualizada' : 'creada'} correctamente`);
+      this.form().close();
+      this.loadRewards();
     });
   }
 
-  // ==================== MÉTODOS AUXILIARES ====================
+  protected remove(reward: Reward): void {
+    if (!confirm(`¿Estás seguro de que quieres eliminar la recompensa "${reward.nombre}"?`)) return;
 
-  getCategoryIcon(categoria: string): string {
-    const cat = this.CATEGORIAS.find((c) => c.value === categoria);
-    return cat ? cat.icon : 'fas fa-tag';
-  }
-
-  getTipoIcon(tipo: string): string {
-    const t = this.TIPOS.find((t) => t.value === tipo);
-    return t ? t.icon : 'fas fa-question';
-  }
-
-  getCategoryLabel(categoria: string): string {
-    const cat = this.CATEGORIAS.find((c) => c.value === categoria);
-    return cat ? cat.label : categoria;
-  }
-
-  getTipoLabel(tipo: string): string {
-    const t = this.TIPOS.find((t) => t.value === tipo);
-    return t ? t.label : tipo;
-  }
-
-  //   Mejorar lógica de estado de la recompensa
-  getStatusBadgeClass(reward: Reward): string {
-    if (!reward.disponible) {
-      return 'bg-danger';
-    }
-
-    // Solo verificar stock para tipos que lo necesitan
-    const tiposConStock = ['producto', 'paquete', 'experiencia'];
-    if (
-      tiposConStock.includes(reward.tipo) &&
-      reward.stock !== null &&
-      reward.stock !== undefined &&
-      reward.stock <= 0
-    ) {
-      return 'bg-warning text-dark';
-    }
-
-    return 'bg-success';
-  }
-
-  getStatusText(reward: Reward): string {
-    if (!reward.disponible) {
-      return 'Inactiva';
-    }
-
-    // Solo verificar stock para tipos que lo necesitan
-    const tiposConStock = ['producto', 'paquete', 'experiencia'];
-    if (
-      tiposConStock.includes(reward.tipo) &&
-      reward.stock !== null &&
-      reward.stock !== undefined &&
-      reward.stock <= 0
-    ) {
-      return 'Sin Stock';
-    }
-
-    return 'Activa';
-  }
-
-  private openModal(modalId: string): void {
-    const modalElement = document.getElementById(modalId);
-    if (modalElement) {
-      const modal = new bootstrap.Modal(modalElement);
-      modal.show();
-    }
-  }
-
-  private closeModal(modalId: string): void {
-    const modalElement = document.getElementById(modalId);
-    if (modalElement) {
-      const modal = bootstrap.Modal.getInstance(modalElement);
-      if (modal) {
-        modal.hide();
+    this.loading.set(true);
+    this.rewardApi.deleteReward(reward.id!).subscribe((success) => {
+      this.loading.set(false);
+      if (!success) {
+        this.toaster.showError('No se pudo eliminar la recompensa');
+        return;
       }
-    }
+      this.toaster.showSuccess('Recompensa eliminada correctamente');
+      this.loadRewards();
+    });
   }
 
-  refreshData(): void {
-    this.loadData();
+  protected toggle(reward: Reward): void {
+    const disponible = !reward.disponible;
+
+    this.rewardApi.updateReward(reward.id!, { ...reward, disponible }).subscribe((success) => {
+      if (!success) {
+        this.toaster.showError('No se pudo cambiar el estado');
+        return;
+      }
+      this.rewards.update((rewards) => rewards.map((item) => (item.id === reward.id ? { ...item, disponible } : item)));
+      this.toaster.showSuccess(`Recompensa ${disponible ? 'activada' : 'desactivada'} correctamente`);
+    });
   }
 
-  // Método auxiliar para Math.min que usa el HTML
-  getMin(a: number, b: number): number {
-    return Math.min(a, b);
+  protected categoryOf({ categoria }: Reward) {
+    return (
+      CATEGORIES.find((category) => category.value === categoria) ?? {
+        label: categoria,
+        icon: 'fas fa-tag',
+        color: 'bg-info'
+      }
+    );
   }
 
-  //   Verificar si un tipo necesita stock (para usar en el template)
-  needsStockForType(tipo: string): boolean {
-    return ['producto', 'paquete', 'experiencia'].includes(tipo);
+  protected typeOf({ tipo }: Reward) {
+    return TYPES.find((type) => type.value === tipo) ?? { label: tipo, icon: 'fas fa-question' };
+  }
+
+  protected statusOf(reward: Reward): { label: string; color: string } {
+    if (!reward.disponible) return { label: 'Inactiva', color: 'bg-danger' };
+    if (isOutOfStock(reward)) return { label: 'Sin Stock', color: 'bg-warning text-dark' };
+    return { label: 'Activa', color: 'bg-success' };
+  }
+
+  protected stockColor({ stock }: Reward): string {
+    if (stock === null || stock === undefined) return '';
+    if (stock <= 0) return 'text-danger';
+    return stock <= 5 ? 'text-warning' : 'text-success';
   }
 }

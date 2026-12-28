@@ -1,0 +1,299 @@
+<div class="modal fade" id="rewardFormModal" tabindex="-1" aria-labelledby="rewardFormModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="rewardFormModalLabel">
+          <i class="fas fa-gift me-2"></i>
+          {{ rewardId() ? 'Editar Recompensa' : 'Nueva Recompensa' }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="close()"></button>
+      </div>
+
+      <div class="modal-body">
+        <form (ngSubmit)="save()">
+          <div class="row">
+            <div class="col-md-8 mb-3">
+              <label for="nombre" class="form-label">
+                Nombre de la recompensa <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="nombre"
+                name="nombre"
+                [(ngModel)]="reward().nombre"
+                [class.is-invalid]="errors()['nombre']"
+                placeholder="Ej: Entrada gratis para cualquier película"
+                required
+              />
+              @if (errors()['nombre']) {
+                <div class="invalid-feedback">
+                  {{ errors()['nombre'] }}
+                </div>
+              }
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label for="puntosRequeridos" class="form-label">
+                Puntos requeridos <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fas fa-coins text-warning"></i>
+                </span>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="puntosRequeridos"
+                  name="puntosRequeridos"
+                  [(ngModel)]="reward().puntosRequeridos"
+                  [class.is-invalid]="errors()['puntosRequeridos']"
+                  min="1"
+                  required
+                />
+              </div>
+              @if (errors()['puntosRequeridos']) {
+                <div class="invalid-feedback">
+                  {{ errors()['puntosRequeridos'] }}
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="descripcion" class="form-label"> Descripción <span class="text-danger">*</span> </label>
+            <textarea
+              class="form-control"
+              id="descripcion"
+              name="descripcion"
+              [(ngModel)]="reward().descripcion"
+              [class.is-invalid]="errors()['descripcion']"
+              rows="3"
+              placeholder="Describe los detalles de la recompensa..."
+              required
+            ></textarea>
+            @if (errors()['descripcion']) {
+              <div class="invalid-feedback">
+                {{ errors()['descripcion'] }}
+              </div>
+            }
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="categoria" class="form-label"> Categoría <span class="text-danger">*</span> </label>
+              <select class="form-select" id="categoria" name="categoria" [(ngModel)]="reward().categoria" required>
+                @for (categoria of categories; track categoria.value) {
+                  <option [value]="categoria.value">
+                    {{ categoria.label }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="tipo" class="form-label"> Tipo <span class="text-danger">*</span> </label>
+              <select
+                class="form-select"
+                id="tipo"
+                name="tipo"
+                [ngModel]="reward().tipo"
+                (ngModelChange)="setType($event)"
+                required
+              >
+                @for (tipo of types; track tipo.value) {
+                  <option [value]="tipo.value">
+                    {{ tipo.label }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            @if (needsValue(reward().tipo)) {
+              <div class="col-md-4 mb-3">
+                <label for="valor" class="form-label"> Valor <span class="text-danger">*</span> </label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="valor"
+                    name="valor"
+                    [(ngModel)]="reward().valor"
+                    [class.is-invalid]="errors()['valor']"
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+                @if (errors()['valor']) {
+                  <div class="invalid-feedback">
+                    {{ errors()['valor'] }}
+                  </div>
+                }
+              </div>
+            }
+
+            @if (needsStock(reward().tipo)) {
+              <div class="col-md-4 mb-3">
+                <label for="stock" class="form-label"> Stock disponible <span class="text-danger">*</span> </label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="stock"
+                  name="stock"
+                  [(ngModel)]="reward().stock"
+                  [class.is-invalid]="errors()['stock']"
+                  min="0"
+                  placeholder="Cantidad disponible"
+                />
+                <small class="form-text text-muted"> Cantidad de unidades disponibles para canje </small>
+                @if (errors()['stock']) {
+                  <div class="invalid-feedback">
+                    {{ errors()['stock'] }}
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="col-md-4 mb-3">
+              <label for="limitePorUsuario" class="form-label">Límite por usuario</label>
+              <input
+                type="number"
+                class="form-control"
+                id="limitePorUsuario"
+                name="limitePorUsuario"
+                [(ngModel)]="reward().limitePorUsuario"
+                min="1"
+              />
+              <small class="form-text text-muted">Máximo de canjes por usuario</small>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="validezDias" class="form-label">Validez (días)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="validezDias"
+                name="validezDias"
+                [(ngModel)]="reward().validezDias"
+                min="1"
+              />
+              <small class="form-text text-muted">Días de validez del código después del canje</small>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="imagenUrl" class="form-label fw-semibold">
+                <i class="fas fa-image me-1 text-warning"></i>
+                URL de la Imagen *
+              </label>
+              <input
+                type="url"
+                class="form-control"
+                id="imagenUrl"
+                name="imagenUrl"
+                [(ngModel)]="reward().imagenUrl"
+                [class.is-invalid]="errors()['imagenUrl']"
+                placeholder="https://ejemplo.com/recompensa.jpg"
+                (input)="imageStatus.set('loading')"
+              />
+              <small class="form-text text-muted"> URL de la imagen de la recompensa </small>
+              @if (errors()['imagenUrl']) {
+                <div class="invalid-feedback">
+                  {{ errors()['imagenUrl'] }}
+                </div>
+              }
+            </div>
+          </div>
+
+          @if (reward().imagenUrl?.trim()) {
+            <div class="mb-3">
+              <span class="form-label d-block">Vista previa de la imagen</span>
+              <div class="border rounded p-2 bg-light text-center">
+                <img
+                  [src]="reward().imagenUrl"
+                  class="img-fluid rounded"
+                  style="max-height: 150px; max-width: 100%; object-fit: cover"
+                  [alt]="reward().nombre || 'Vista previa de recompensa'"
+                  (error)="imageStatus.set('error')"
+                  (load)="imageStatus.set('ok')"
+                />
+                <div class="mt-2">
+                  @if (imageStatus() === 'ok') {
+                    <small class="text-success">
+                      <i class="fas fa-check-circle"></i> Imagen cargada correctamente
+                    </small>
+                  }
+                  @if (imageStatus() === 'error') {
+                    <small class="text-danger">
+                      <i class="fas fa-exclamation-triangle"></i> Error al cargar la imagen
+                    </small>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="mb-3">
+            <small class="text-muted"><strong>Ejemplos de URLs:</strong></small>
+            <div class="d-flex flex-wrap gap-2 mt-1">
+              @for (example of imageExamples; track example.url) {
+                <button type="button" class="btn btn-outline-warning btn-sm" (click)="useExample(example.url)">
+                  <i class="me-1" [class]="example.icon"></i>{{ example.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="alert alert-info" role="alert">
+              <h6 class="alert-heading">
+                <i class="fas fa-info-circle me-2"></i>
+                Información sobre tipos de recompensa
+              </h6>
+              <ul class="mb-0 small">
+                <li><strong>Descuento %:</strong> Requiere valor (porcentaje). No necesita stock.</li>
+                <li><strong>Producto Gratis:</strong> Requiere valor y stock. Stock se reduce con cada canje.</li>
+                <li><strong>Paquete Especial:</strong> Requiere valor y stock. Incluye múltiples items.</li>
+                <li><strong>Experiencia VIP:</strong> Requiere stock limitado. Experiencias únicas.</li>
+                <li><strong>Código Promocional:</strong> No requiere stock. Genera códigos únicos.</li>
+                <li><strong>Bonus Extra:</strong> No requiere stock. Bonificaciones adicionales.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="disponible"
+                name="disponible"
+                [(ngModel)]="reward().disponible"
+              />
+              <label class="form-check-label" for="disponible"> Recompensa disponible para canje </label>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          <i class="fas fa-times me-2"></i>
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-warning" (click)="save()" [disabled]="saving()">
+          @if (saving()) {
+            <i class="fas fa-spinner fa-spin me-2"></i>
+          } @else {
+            <i class="fas fa-save me-2"></i>
+          }
+          {{ rewardId() ? 'Actualizar' : 'Crear' }} Recompensa
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
