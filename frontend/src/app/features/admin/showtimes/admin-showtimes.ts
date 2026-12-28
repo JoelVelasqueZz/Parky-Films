@@ -137,7 +137,7 @@ export class AdminShowtimes implements OnInit {
     this.functionForm.reset({
       peliculaId: peliculaId || '',
       formato: '2D',
-      precio: this.tarifasService.tarifas.precioEntradaBase,
+      precio: this.tarifasService.rates().precioEntradaBase,
       asientosDisponibles: 50
     });
 

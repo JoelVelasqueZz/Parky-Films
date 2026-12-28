@@ -17,7 +17,7 @@ export class Suggestions implements OnInit {
   currentUser: any = null;
 
   ngOnInit(): void {
-    this.currentUser = this.authService.getCurrentUser();
+    this.currentUser = this.authService.user();
 
     if (!this.currentUser) {
       // Si no está logueado, redirigir

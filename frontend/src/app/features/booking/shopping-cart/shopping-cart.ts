@@ -1,219 +1,107 @@
-import { Pricing } from '../pricing';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { CurrencyPipe, SlicePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { CartStore, CartItem } from '../cart-store';
-import { Toaster } from '../../../shared/toast/toaster';
+
+import { closeModal, openModal } from '../../../shared/modal';
 import { ImageFallback } from '../../../shared/poster';
-import { SlicePipe, CurrencyPipe } from '@angular/common';
+import { Toaster } from '../../../shared/toast/toaster';
+import { CartItem, CartStore } from '../cart-store';
+import { Pricing } from '../pricing';
+
+const MODAL_ID = 'limpiarCarritoModal';
 
 @Component({
   selector: 'app-shopping-cart',
   templateUrl: './shopping-cart.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./shopping-cart.css'],
+  styleUrl: './shopping-cart.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, ImageFallback, SlicePipe, CurrencyPipe]
 })
-export class ShoppingCart implements OnInit, OnDestroy {
-  private cartService = inject(CartStore);
+export class ShoppingCart implements OnInit {
+  private cart = inject(CartStore);
   private router = inject(Router);
-  private toastService = inject(Toaster);
-  private tarifasService = inject(Pricing);
+  private toaster = inject(Toaster);
+  private pricing = inject(Pricing);
 
-  cartItems: CartItem[] = [];
-  cargando = true;
-  procesandoPago = false;
-  private cartSubscription: Subscription = new Subscription();
+  protected readonly items = this.cart.items;
+  protected readonly count = this.cart.count;
+  protected readonly subtotal = this.cart.total;
+  protected readonly serviceFee = computed(() => this.pricing.serviceFee(this.subtotal()));
+  protected readonly taxes = computed(() => this.pricing.taxes(this.subtotal()));
+  protected readonly total = computed(() => this.subtotal() + this.serviceFee() + this.taxes());
+  protected readonly tickets = computed(() => this.summary('pelicula'));
+  protected readonly bar = computed(() => this.summary('bar'));
+  protected readonly processing = signal(false);
 
   ngOnInit(): void {
-    this.tarifasService.refrescar();
-    this.cargarCarrito();
+    this.pricing.refresh();
   }
 
-  ngOnDestroy(): void {
-    this.cartSubscription.unsubscribe();
+  private summary(tipo: CartItem['tipo']): { count: number; subtotal: number } {
+    return this.items()
+      .filter((item) => item.tipo === tipo)
+      .reduce((sum, item) => ({ count: sum.count + item.cantidad, subtotal: sum.subtotal + item.subtotal }), {
+        count: 0,
+        subtotal: 0
+      });
   }
 
-  cargarCarrito(): void {
-    this.cargando = true;
-
-    // Suscribirse a los cambios del carrito
-    this.cartSubscription = this.cartService.cart$.subscribe((items) => {
-      this.cartItems = items;
-      this.cargando = false;
-    });
+  protected remove(id: string): void {
+    this.cart.removeFromCart(id);
+    this.toaster.showInfo('Item eliminado del carrito');
   }
 
-  // ==================== MÉTODOS DE GESTIÓN DE ITEMS ====================
-
-  eliminarItem(itemId: string): void {
-    this.cartService.removeFromCart(itemId);
-    this.toastService.showInfo('Item eliminado del carrito');
-  }
-
-  /**
-   *   Cambiar cantidad de productos del bar
-   */
-  cambiarCantidad(itemId: string, nuevaCantidad: number): void {
-    if (nuevaCantidad < 1 || nuevaCantidad > 10) {
-      this.toastService.showWarning('La cantidad debe estar entre 1 y 10');
+  protected changeQuantity(id: string, quantity: number): void {
+    if (quantity < 1 || quantity > 10) {
+      this.toaster.showWarning('La cantidad debe estar entre 1 y 10');
       return;
     }
-
-    this.cartService.updateQuantity(itemId, nuevaCantidad);
-    this.toastService.showSuccess('Cantidad actualizada');
+    this.cart.updateQuantity(id, quantity);
+    this.toaster.showSuccess('Cantidad actualizada');
   }
 
-  limpiarCarrito(): void {
-    // Mostrar modal de Bootstrap
-    const modalElement = document.getElementById('limpiarCarritoModal');
-    if (modalElement) {
-      const modal = new (window as any).bootstrap.Modal(modalElement);
-      modal.show();
-    }
+  protected askToClear(): void {
+    openModal(MODAL_ID);
   }
 
-  confirmarLimpiarCarrito(): void {
-    this.cartService.clearCart();
-    this.toastService.showSuccess('Carrito vaciado completamente');
-
-    // Cerrar modal
-    const modalElement = document.getElementById('limpiarCarritoModal');
-    if (modalElement) {
-      const modal = (window as any).bootstrap.Modal.getInstance(modalElement);
-      if (modal) {
-        modal.hide();
-      }
-    }
+  protected clear(): void {
+    this.cart.clearCart();
+    this.toaster.showSuccess('Carrito vaciado completamente');
+    closeModal(MODAL_ID);
   }
 
-  procederAlPago(): void {
-    if (this.cartItems.length === 0) {
-      this.toastService.showWarning('Tu carrito está vacío');
+  protected checkout(): void {
+    if (this.items().length === 0) {
+      this.toaster.showWarning('Tu carrito está vacío');
       return;
     }
-
-    this.procesandoPago = true;
-
+    this.processing.set(true);
     // Simular validación
     setTimeout(() => {
-      this.procesandoPago = false;
+      this.processing.set(false);
       this.router.navigate(['/checkout']);
     }, 1500);
   }
 
-  // ==================== MÉTODOS DE CÁLCULO GENERALES ====================
-
-  getTotalItems(): number {
-    return this.cartService.getTotalItems();
+  protected displayName(item: CartItem): string {
+    if (item.tipo === 'pelicula') return item.pelicula?.titulo ?? 'Item desconocido';
+    return item.nombre || item.barProduct?.nombre || 'Producto del bar';
   }
 
-  getTotal(): number {
-    return this.cartService.getTotal();
+  /** Tamaño y extras de un producto del bar */
+  protected options(item: CartItem): string {
+    const { tamano, extras } = item.barOptions ?? {};
+    return [
+      tamano && `Tamaño: ${tamano.nombre}`,
+      extras?.length && `Extras: ${extras.map((extra) => extra.nombre).join(', ')}`
+    ]
+      .filter(Boolean)
+      .join(' | ');
   }
 
-  getServiceFee(): number {
-    // Cargo por servicio según la configuración del sistema
-    return this.tarifasService.cargoServicio(this.getTotal());
-  }
-
-  getTaxes(): number {
-    // Impuestos según la configuración del sistema
-    return this.tarifasService.impuestos(this.getTotal());
-  }
-
-  getFinalTotal(): number {
-    return this.getTotal() + this.getServiceFee() + this.getTaxes();
-  }
-
-  // ==================== MÉTODOS ESPECÍFICOS POR TIPO ====================
-
-  /**
-   *   Verificar si hay películas en el carrito
-   */
-  tienePeliculas(): boolean {
-    return this.cartItems.some((item) => item.tipo === 'pelicula');
-  }
-
-  /**
-   *   Verificar si hay productos del bar en el carrito
-   */
-  tieneProductosBar(): boolean {
-    return this.cartItems.some((item) => item.tipo === 'bar');
-  }
-
-  /**
-   *   Obtener total de películas
-   */
-  getTotalPeliculas(): number {
-    return this.cartItems.filter((item) => item.tipo === 'pelicula').reduce((total, item) => total + item.cantidad, 0);
-  }
-
-  /**
-   *   Obtener total de productos del bar
-   */
-  getTotalProductosBar(): number {
-    return this.cartItems.filter((item) => item.tipo === 'bar').reduce((total, item) => total + item.cantidad, 0);
-  }
-
-  /**
-   *   Obtener subtotal de películas
-   */
-  getSubtotalPeliculas(): number {
-    return this.cartItems.filter((item) => item.tipo === 'pelicula').reduce((total, item) => total + item.subtotal, 0);
-  }
-
-  /**
-   *   Obtener subtotal de productos del bar
-   */
-  getSubtotalBar(): number {
-    return this.cartItems.filter((item) => item.tipo === 'bar').reduce((total, item) => total + item.subtotal, 0);
-  }
-
-  // ==================== MÉTODOS AUXILIARES PARA EL TEMPLATE ====================
-
-  /**
-   *   Obtener nombre del item para mostrar
-   */
-  getItemDisplayName(item: CartItem): string {
-    if (item.tipo === 'pelicula' && item.pelicula) {
-      return item.pelicula.titulo;
-    } else if (item.tipo === 'bar') {
-      return item.nombre || item.barProduct?.nombre || 'Producto del bar';
-    }
-    return 'Item desconocido';
-  }
-
-  /**
-   *   Obtener descripción del item
-   */
-  getItemDescription(item: CartItem): string {
-    if (item.tipo === 'pelicula' && item.funcion) {
-      return `${item.funcion.fecha} - ${item.funcion.hora} - ${item.funcion.sala}`;
-    } else if (item.tipo === 'bar' && item.barOptions) {
-      let description = '';
-
-      if (item.barOptions.tamano) {
-        description += `Tamaño: ${item.barOptions.tamano.nombre}`;
-      }
-
-      if (item.barOptions.extras && item.barOptions.extras.length > 0) {
-        if (description) description += ' | ';
-        description += `Extras: ${item.barOptions.extras.map((e) => e.nombre).join(', ')}`;
-      }
-
-      return description;
-    }
-    return '';
-  }
-
-  // ==================== MÉTODOS EXISTENTES ====================
-
-  formatearFecha(fecha: string): string {
-    if (!fecha) return '';
-
-    const fechaObj = new Date(fecha + 'T00:00:00');
-    return fechaObj.toLocaleDateString('es-ES', {
+  protected formatDate(date: string): string {
+    if (!date) return '';
+    return new Date(`${date}T00:00:00`).toLocaleDateString('es-ES', {
       weekday: 'short',
       month: 'short',
       day: 'numeric'

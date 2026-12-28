@@ -1,6 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../core/http/api-response';
 
 export interface Rates {
   impuestoPorcentaje: number;
@@ -26,27 +27,25 @@ export interface Totals {
 export class Pricing {
   private http = inject(HttpClient);
 
-  private _tarifas: Rates = {
+  private readonly current = signal<Rates>({
     impuestoPorcentaje: 8,
     cargoServicioPorcentaje: 5,
     precioVipMultiplicador: 1.5,
     puntosPorDolar: 1,
     puntosBienvenida: 50,
     precioEntradaBase: 8.5
-  };
+  });
+
+  readonly rates = this.current.asReadonly();
 
   constructor() {
-    this.refrescar();
+    this.refresh();
   }
 
-  get tarifas(): Rates {
-    return this._tarifas;
-  }
-
-  refrescar(): void {
-    this.http.get<{ data: Rates }>(`${environment.apiUrl}/config/tarifas`).subscribe({
+  refresh(): void {
+    this.http.get<ApiResponse<Rates>>(`${environment.apiUrl}/config/tarifas`).subscribe({
       next: (r) => {
-        if (r?.data) this._tarifas = { ...this._tarifas, ...r.data };
+        if (r?.data) this.current.update((rates) => ({ ...rates, ...r.data }));
       },
       error: () => {
         /* se conservan los valores por defecto */
@@ -54,22 +53,27 @@ export class Pricing {
     });
   }
 
-  cargoServicio(subtotal: number): number {
-    return subtotal * (this._tarifas.cargoServicioPorcentaje / 100);
+  serviceFee(subtotal: number): number {
+    return subtotal * (this.rates().cargoServicioPorcentaje / 100);
   }
 
-  impuestos(subtotal: number): number {
-    return (subtotal + this.cargoServicio(subtotal)) * (this._tarifas.impuestoPorcentaje / 100);
+  taxes(subtotal: number): number {
+    return (subtotal + this.serviceFee(subtotal)) * (this.rates().impuestoPorcentaje / 100);
   }
 
-  calcular(subtotal: number): Totals {
-    const cargo = this.cargoServicio(subtotal);
-    const imp = this.impuestos(subtotal);
-    const r = (n: number) => Math.round(n * 100) / 100;
-    return { subtotal: r(subtotal), serviceFee: r(cargo), taxes: r(imp), total: r(subtotal + cargo + imp) };
+  totals(subtotal: number): Totals {
+    const fee = this.serviceFee(subtotal);
+    const taxes = this.taxes(subtotal);
+    const round = (n: number) => Math.round(n * 100) / 100;
+    return {
+      subtotal: round(subtotal),
+      serviceFee: round(fee),
+      taxes: round(taxes),
+      total: round(subtotal + fee + taxes)
+    };
   }
 
-  precioVip(precioBase: number): number {
-    return Math.round(precioBase * this._tarifas.precioVipMultiplicador * 100) / 100;
+  vipPrice(basePrice: number): number {
+    return Math.round(basePrice * this.rates().precioVipMultiplicador * 100) / 100;
   }
 }

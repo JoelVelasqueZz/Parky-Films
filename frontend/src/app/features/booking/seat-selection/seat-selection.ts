@@ -214,7 +214,7 @@ export class SeatSelection implements OnInit {
 
   // Precio VIP base (función x multiplicador de la configuración) - solo para mostrar
   getVipPrice(): number {
-    return this.funcion ? this.tarifasService.precioVip(this.funcion.precio) : 0;
+    return this.funcion ? this.tarifasService.vipPrice(this.funcion.precio) : 0;
   }
 
   // ==================== ACCIONES ====================
@@ -293,7 +293,7 @@ export class SeatSelection implements OnInit {
   }
 
   private agregarAlHistorial(): void {
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.user();
     if (currentUser && this.pelicula) {
       this.userService.addToHistory(currentUser.id, {
         peliculaId: this.peliculaId,

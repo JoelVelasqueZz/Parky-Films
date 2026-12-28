@@ -144,8 +144,7 @@
   padding: 7px;
   color: inherit;
 }
-.sugerencias button:hover,
-.sugerencias button.activa {
+.sugerencias button:hover {
   background: var(--lobby);
 }
 .sugerencias img {
@@ -274,6 +273,10 @@
   position: fixed;
   inset: 0;
   z-index: 1040;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: default;
 }
 .barra:has(.sugerencias) .buscador {
   z-index: 1050;

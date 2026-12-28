@@ -61,7 +61,7 @@ export class Comments implements OnInit {
   // Usuario actual
   // Se lee al vuelo: al recargar la página la sesión se restaura después de crear este componente
   get currentUser(): any {
-    return this.authService.getCurrentUser();
+    return this.authService.user();
   }
 
   ngOnInit() {

@@ -78,7 +78,7 @@ export class Checkout implements OnInit {
   // ==================== INICIALIZACIÓN ====================
 
   inicializarCheckout(): void {
-    this.cartItems = this.cartService.getCartItems();
+    this.cartItems = this.cartService.items();
 
     if (this.cartItems.length === 0) {
       this.router.navigate(['/cart']);
@@ -118,17 +118,17 @@ export class Checkout implements OnInit {
   }
 
   private fallbackToLocalCalculation(): void {
-    this.subtotal = this.cartService.getTotal();
-    const t = this.tarifasService.calcular(this.subtotal);
+    this.subtotal = this.cartService.total();
+    const t = this.tarifasService.totals(this.subtotal);
     this.serviceFee = t.serviceFee;
     this.taxes = t.taxes;
     this.total = t.total;
     // Puntos por dólar según la configuración del sistema
-    this.pointsToEarn = Math.floor(this.total * this.tarifasService.tarifas.puntosPorDolar);
+    this.pointsToEarn = Math.floor(this.total * this.tarifasService.rates().puntosPorDolar);
   }
 
   private loadUserData(): void {
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.user();
     if (currentUser) {
       this.userId = currentUser.id;
 
@@ -138,7 +138,7 @@ export class Checkout implements OnInit {
         },
         error: (error) => {
           console.error('Error cargando puntos:', error);
-          this.userPoints = this.pointsService.getCurrentPoints();
+          this.userPoints = this.pointsService.points();
         }
       });
     }
@@ -438,7 +438,7 @@ export class Checkout implements OnInit {
     this.procesandoPago = false;
     this.cartService.clearCart();
 
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.user();
     if (currentUser) {
       //   Usar environment.apiUrl
       this.cartItems

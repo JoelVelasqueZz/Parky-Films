@@ -1,10 +1,10 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { ApplicationConfig, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth-interceptor';
+import { Pricing } from './features/booking/pricing';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,6 +15,7 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions() // Fundido entre páginas; el póster viaja a su ficha
     ),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideAnimations()
+    // Las tarifas se piden al abrir la app, sin esperar a que respondan
+    provideAppInitializer(() => void inject(Pricing))
   ]
 };

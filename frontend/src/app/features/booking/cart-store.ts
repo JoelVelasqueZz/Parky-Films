@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { Injectable, computed, signal } from '@angular/core';
+import { Observable, of } from 'rxjs';
 import { Movie } from '../movies/movie-api';
 import { Showtime } from './showtime-api';
 import { BarProduct, ProductSize, ProductExtra } from '../bar/bar-api';
@@ -9,19 +9,17 @@ import { BarProduct, ProductSize, ProductExtra } from '../bar/bar-api';
 })
 export class CartStore {
   private cartItems: CartItem[] = [];
-  private cartSubject = new BehaviorSubject<CartItem[]>([]);
-  public cart$ = this.cartSubject.asObservable();
-  private totalSubject = new BehaviorSubject<number>(0);
+  private readonly list = signal<CartItem[]>([]);
+
+  readonly items = this.list.asReadonly();
+  readonly total = computed(() => this.items().reduce((total, item) => total + item.subtotal, 0));
+  readonly count = computed(() => this.items().reduce((total, item) => total + item.cantidad, 0));
 
   constructor() {
     this.loadCartFromStorage();
   }
 
   // ==================== MÉTODOS PRINCIPALES ====================
-
-  getCartItems(): CartItem[] {
-    return this.cartItems;
-  }
 
   //  Manejar precios VIP correctamente
   addToCart(item: any): Observable<boolean> {
@@ -207,35 +205,18 @@ export class CartStore {
 
   // ==================== MÉTODOS DE CONSULTA ====================
 
-  getTotal(): number {
-    const total = this.cartItems.reduce((total, item) => total + item.subtotal, 0);
-    return total;
+  isInCart(tipo: CartItem['tipo'], itemId: number | string): boolean {
+    return this.matching(tipo, itemId).length > 0;
   }
 
-  getTotalItems(): number {
-    return this.cartItems.reduce((total, item) => total + item.cantidad, 0);
+  getItemQuantity(tipo: CartItem['tipo'], itemId: number | string): number {
+    return this.matching(tipo, itemId).reduce((total, item) => total + item.cantidad, 0);
   }
 
-  isInCart(tipo: string, itemId: number | string): boolean {
-    if (tipo === 'pelicula') {
-      return this.cartItems.some((item) => item.tipo === 'pelicula' && item.pelicula?.id === itemId);
-    } else if (tipo === 'bar') {
-      return this.cartItems.some((item) => item.tipo === 'bar' && item.barProduct?.id === itemId);
-    }
-    return false;
-  }
-
-  getItemQuantity(tipo: string, itemId: number | string): number {
-    const items = this.cartItems.filter((item) => {
-      if (tipo === 'pelicula') {
-        return item.tipo === 'pelicula' && item.pelicula?.id === itemId;
-      } else if (tipo === 'bar') {
-        return item.tipo === 'bar' && item.barProduct?.id === itemId;
-      }
-      return false;
-    });
-
-    return items.reduce((total, item) => total + item.cantidad, 0);
+  private matching(tipo: CartItem['tipo'], itemId: number | string): CartItem[] {
+    return this.items().filter(
+      (item) => item.tipo === tipo && (tipo === 'pelicula' ? item.pelicula?.id : item.barProduct?.id) === itemId
+    );
   }
 
   // ==================== MÉTODOS AUXILIARES ====================
@@ -274,8 +255,8 @@ export class CartStore {
   }
 
   private updateCart(): void {
-    this.cartSubject.next([...this.cartItems]);
-    this.totalSubject.next(this.getTotal());
+    // Cada cambio entrega copias: así se enteran las vistas que dependen del carrito
+    this.list.set(this.cartItems.map((item) => ({ ...item })));
     this.saveCartToStorage();
   }
 

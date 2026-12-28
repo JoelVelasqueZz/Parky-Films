@@ -57,3 +57,21 @@
     right: 1rem;
   }
 }
+
+.aviso-flotante.entrando {
+  animation: entrar 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.aviso-flotante.saliendo {
+  animation: salir 160ms ease-in forwards;
+}
+@keyframes entrar {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes salir {
+  to {
+    opacity: 0;
+  }
+}

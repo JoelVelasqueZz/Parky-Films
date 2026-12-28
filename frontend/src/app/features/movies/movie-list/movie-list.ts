@@ -133,7 +133,7 @@ export class MovieList implements OnInit {
 
   //  Cargar estado de favoritas para todas las películas
   cargarEstadoFavoritas(): void {
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.user();
     if (!currentUser) return;
 
     this.peliculas.forEach((pelicula) => {
@@ -163,7 +163,7 @@ export class MovieList implements OnInit {
   toggleFavorite(peliculaIndex: number, event: Event): void {
     event.stopPropagation();
 
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.user();
     if (!currentUser) {
       this.toastService.showWarning('Debes iniciar sesión para agregar favoritas');
       this.router.navigate(['/login']);

@@ -1,6 +1,5 @@
 import { TestModuleMetadata } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { appConfig } from '../app/app.config';
 
@@ -13,5 +12,5 @@ import { appConfig } from '../app/app.config';
  * servidor simulado. Ninguna petición sale a la red.
  */
 export const appTestingModule: TestModuleMetadata = {
-  providers: [...appConfig.providers, provideHttpClientTesting(), provideNoopAnimations()]
+  providers: [...appConfig.providers, provideHttpClientTesting()]
 };

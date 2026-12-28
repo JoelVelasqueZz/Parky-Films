@@ -33,7 +33,7 @@ export class Favorites implements OnInit {
   vistaActual: 'grid' | 'list' = 'grid';
 
   ngOnInit(): void {
-    this.currentUser = this.authService.getCurrentUser();
+    this.currentUser = this.authService.user();
     this.loadFavoritas();
   }
 

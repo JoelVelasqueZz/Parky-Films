@@ -78,7 +78,7 @@ export class Home implements OnInit, OnDestroy {
     });
     this.subs.push(s);
 
-    if (this.authService.isAuthenticated) {
+    if (this.authService.isLoggedIn()) {
       this.subs.push(
         this.movieService
           .getRecommendations()

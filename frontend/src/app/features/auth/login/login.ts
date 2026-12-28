@@ -103,7 +103,7 @@ export class Login implements OnInit {
 
   // ==================== MÉTODOS DE CICLO DE VIDA ====================
   ngOnInit() {
-    this.authService.googleDisponible().subscribe((disponible) => (this.googleDisponible = disponible));
+    this.authService.googleAvailable().subscribe((disponible) => (this.googleDisponible = disponible));
 
     // Verificar si hay parámetros de error en la URL
     const urlParams = new URLSearchParams(window.location.search);

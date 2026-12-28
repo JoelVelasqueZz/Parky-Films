@@ -666,7 +666,7 @@ export class AdminMovies implements OnInit, OnDestroy {
     doc.setTextColor(150, 150, 150);
     const fechaGeneracion = new Date().toLocaleString('es-ES');
     doc.text(`Generado el: ${fechaGeneracion}`, 20, 85);
-    doc.text(`Por: ${this.authService.getCurrentUser()?.nombre || 'Admin'}`, 20, 95);
+    doc.text(`Por: ${this.authService.user()?.nombre || 'Admin'}`, 20, 95);
 
     // Línea separadora
     doc.setDrawColor(200, 200, 200);

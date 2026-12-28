@@ -21,7 +21,7 @@
         <li><a routerLinkActive="activo" [routerLink]="['/movies']">Cartelera</a></li>
         <li><a routerLinkActive="activo" [routerLink]="['/coming-soon']">Estrenos</a></li>
         <li><a routerLinkActive="activo" [routerLink]="['/bar']">Bar</a></li>
-        @if (authService.isLoggedIn()) {
+        @if (auth.isLoggedIn()) {
           <li><a routerLinkActive="activo" [routerLink]="['/rewards']">Recompensas</a></li>
         }
       </ul>
@@ -29,7 +29,7 @@
       <div class="barra-acciones">
         <!-- Búsqueda con sugerencias -->
         <div class="buscador position-relative">
-          <form role="search" (ngSubmit)="buscarPelicula(buscarTexto.value)" #formBuscar="ngForm">
+          <form role="search" (ngSubmit)="search(buscarTexto.value)">
             <label class="visually-hidden" for="buscarPelicula">Buscar película</label>
             <input
               id="buscarPelicula"
@@ -37,25 +37,21 @@
               placeholder="Buscar película"
               #buscarTexto
               name="buscar"
-              (input)="onBuscarInput($event)"
-              (focus)="mostrarSugerencias = true"
+              (input)="suggest($event)"
+              (focus)="openSuggestions()"
               autocomplete="off"
             />
             <button type="submit" aria-label="Buscar"><i class="fas fa-search" aria-hidden="true"></i></button>
           </form>
 
-          @if (mostrarSugerencias && sugerencias.length > 0) {
+          @if (suggestionsOpen() && suggestions().length > 0) {
             <div class="sugerencias">
-              @for (sugerencia of sugerencias; track sugerencia; let i = $index) {
-                <button
-                  type="button"
-                  (click)="seleccionarSugerencia(sugerencia)"
-                  [class.activa]="i === sugerenciaSeleccionada"
-                >
-                  <img [src]="sugerencia.poster" alt="" width="36" height="54" />
+              @for (movie of suggestions(); track movie.id) {
+                <button type="button" (click)="openMovie(movie)">
+                  <img [src]="movie.poster" alt="" width="36" height="54" />
                   <span>
-                    <b>{{ sugerencia.titulo }}</b>
-                    <small>{{ sugerencia.genero }}, {{ sugerencia.anio }}</small>
+                    <b>{{ movie.titulo }}</b>
+                    <small>{{ movie.genero }}, {{ movie.anio }}</small>
                   </span>
                 </button>
               }
@@ -64,16 +60,16 @@
         </div>
 
         <!-- Puntos -->
-        @if (shouldShowPoints()) {
+        @if (auth.isLoggedIn()) {
           <button
             type="button"
             class="chip-puntos"
-            [appSalto]="userPoints"
-            (click)="onPointsClick()"
-            [title]="getPointsTooltip()"
+            [appSalto]="points()"
+            (click)="openPoints()"
+            [title]="pointsTooltip()"
           >
-            <i class="fas fa-coins" aria-hidden="true"></i>{{ getPointsDisplayText() }}
-            @if (userPoints >= 1000) {
+            <i class="fas fa-coins" aria-hidden="true"></i>{{ pointsLabel() }}
+            @if (points() >= 1000) {
               <span class="chip-vip">VIP</span>
             }
           </button>
@@ -84,59 +80,40 @@
           type="button"
           class="icono-btn"
           data-carrito
-          [appSalto]="cartService.getTotalItems()"
+          [appSalto]="cart.count()"
           [routerLink]="['/cart']"
           aria-label="Carrito"
         >
           <i class="fas fa-shopping-cart" aria-hidden="true"></i>
-          @if (cartService.getTotalItems() > 0) {
-            <span class="cuenta">{{ cartService.getTotalItems() }}</span>
+          @if (cart.count() > 0) {
+            <span class="cuenta">{{ cart.count() }}</span>
           }
         </button>
 
-        <!-- Sin sesión -->
-        @if (!authService.isLoggedIn()) {
-          <a class="btn btn-outline-secondary entrar" [routerLink]="['/login']">Iniciar sesión</a>
-          <a class="btn btn-primary entrar" [routerLink]="['/register']">Crear cuenta</a>
-        }
-
-        <!-- Con sesión -->
-        @if (authService.isLoggedIn()) {
+        @if (auth.user(); as user) {
           <div class="dropdown">
             <button class="usuario-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
               <span class="inicial" aria-hidden="true"
-                >{{ (authService.getCurrentUser()?.nombre || '?').charAt(0) }}
-                @if (authService.getCurrentUser()?.avatar) {
-                  <img
-                    [src]="$safeNavigationMigration(authService.getCurrentUser()?.avatar)"
-                    alt=""
-                    (error)="$any($event.target).remove()"
-                  />
+                >{{ (user.nombre || '?').charAt(0) }}
+                @if (user.avatar) {
+                  <img [src]="user.avatar" alt="" (error)="$any($event.target).remove()" />
                 }
               </span>
-              <span>{{ authService.getCurrentUser()?.nombre }}</span>
+              <span>{{ user.nombre }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
               <li class="menu-cabecera">
-                <b>{{ authService.getCurrentUser()?.nombre }}</b>
-                @if (shouldShowPoints()) {
-                  <small>{{ userPoints }} puntos disponibles</small>
-                }
+                <b>{{ user.nombre }}</b>
+                <small>{{ points() }} puntos disponibles</small>
               </li>
               <li><a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a></li>
               <li><a class="dropdown-item" [routerLink]="['/order-history']">Mis compras</a></li>
               <li><a class="dropdown-item" [routerLink]="['/favorites']">Favoritas</a></li>
               <li><a class="dropdown-item" [routerLink]="['/history']">Historial de películas</a></li>
               <li><hr class="dropdown-divider" /></li>
-              <li>
-                <a class="dropdown-item" [routerLink]="['/rewards']" [class.active]="isRewardsActive()">Recompensas</a>
-              </li>
-              <li>
-                <a class="dropdown-item" (click)="goToPointsHistory()" role="button" tabindex="0"
-                  >Historial de puntos</a
-                >
-              </li>
-              @if (authService.isAdmin()) {
+              <li><a class="dropdown-item" routerLink="/rewards" routerLinkActive="active">Recompensas</a></li>
+              <li><a class="dropdown-item" routerLink="/points-history">Historial de puntos</a></li>
+              @if (auth.isAdmin()) {
                 <li><hr class="dropdown-divider" /></li>
                 <li class="menu-seccion">Administración</li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/dashboard']">Panel</a></li>
@@ -148,74 +125,25 @@
                 <li><a class="dropdown-item" [routerLink]="['/admin/rewards']">Recompensas</a></li>
               }
               <li><hr class="dropdown-divider" /></li>
-              <li><button class="dropdown-item" (click)="logout()">Cerrar sesión</button></li>
+              <li><button type="button" class="dropdown-item" (click)="logout()">Cerrar sesión</button></li>
             </ul>
           </div>
+        } @else {
+          <a class="btn btn-outline-secondary entrar" [routerLink]="['/login']">Iniciar sesión</a>
+          <a class="btn btn-primary entrar" [routerLink]="['/register']">Crear cuenta</a>
         }
       </div>
     </div>
   </div>
 </nav>
 
-<!--  Toast de notificaciones de puntos -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1055">
-  <div
-    class="toast align-items-center text-white bg-success border-0"
-    id="pointsToast"
-    role="alert"
-    aria-live="assertive"
-    aria-atomic="true"
-  >
-    <div class="d-flex">
-      <div class="toast-body">
-        <i class="fas fa-coins me-2"></i>
-        <span id="pointsToastMessage">¡Has ganado puntos!</span>
-      </div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-    </div>
-  </div>
-</div>
-
-<!--  Overlay para cerrar sugerencias al hacer clic fuera -->
-@if (mostrarSugerencias) {
-  <div class="search-overlay" (click)="cerrarSugerencias()"></div>
+<!-- Cierra las sugerencias al pulsar fuera -->
+@if (suggestionsOpen()) {
+  <button
+    type="button"
+    class="search-overlay"
+    tabindex="-1"
+    aria-label="Cerrar sugerencias"
+    (click)="closeSuggestions()"
+  ></button>
 }
-
-<!-- Modal: cómo funcionan los puntos -->
-<div class="modal fade" id="pointsInfoModal" tabindex="-1" aria-labelledby="pointsInfoTitulo" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title h5" id="pointsInfoTitulo">Así funcionan los puntos</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-      </div>
-      <div class="modal-body">
-        <dl class="reglas-puntos">
-          <div>
-            <dt>Por cada $1 que gastes</dt>
-            <dd>
-              {{ tarifasService.tarifas.puntosPorDolar }} punto{{
-                tarifasService.tarifas.puntosPorDolar === 1 ? '' : 's'
-              }}
-            </dd>
-          </div>
-          <div>
-            <dt>Al crear tu cuenta</dt>
-            <dd>{{ tarifasService.tarifas.puntosBienvenida }} puntos</dd>
-          </div>
-        </dl>
-        <p class="mb-1">
-          <b>¿Para qué sirven?</b> Canjéalos por entradas, descuentos en el bar y otros premios en Recompensas. 100
-          puntos equivalen a $1 de descuento.
-        </p>
-        <p class="mb-0 text-muted">
-          Tu saldo actual: <b class="saldo-modal">{{ userPoints }} puntos</b>
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
-      </div>
-    </div>
-  </div>
-</div>

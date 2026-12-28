@@ -1,40 +1,12 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import { trigger, transition, style, animate } from '@angular/animations';
-import { Subscription } from 'rxjs';
-import { Toaster, ToastMessage } from './toaster';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Toaster } from './toaster';
 
 @Component({
   selector: 'app-toast',
   templateUrl: './toast.html',
-  styleUrls: ['./toast.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  animations: [
-    trigger('slideIn', [
-      transition(':enter', [
-        style({ transform: 'translateY(-10px)', opacity: 0 }),
-        animate('220ms cubic-bezier(.2,.8,.2,1)', style({ transform: 'none', opacity: 1 }))
-      ]),
-      transition(':leave', [animate('160ms ease-in', style({ opacity: 0 }))])
-    ])
-  ]
+  styleUrl: './toast.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class Toast implements OnInit, OnDestroy {
-  private toastService = inject(Toaster);
-
-  toasts: ToastMessage[] = [];
-  private subscription: Subscription = new Subscription();
-
-  ngOnInit(): void {
-    this.subscription = this.toastService.toasts$.subscribe((toasts) => {
-      this.toasts = toasts;
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.subscription.unsubscribe();
-  }
-
-  closeToast(id: string): void {
-    this.toastService.removeToast(id);
-  }
+export class Toast {
+  protected readonly toaster = inject(Toaster);
 }

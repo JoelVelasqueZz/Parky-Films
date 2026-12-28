@@ -117,7 +117,7 @@ export class TicketPurchase implements OnInit {
   }
 
   private agregarAlHistorial(): void {
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.user();
     if (currentUser && this.pelicula) {
       this.userService.addToHistory(currentUser.id, {
         peliculaId: this.peliculaId,
@@ -382,7 +382,7 @@ export class TicketPurchase implements OnInit {
   yaEstaEnCarrito(): boolean {
     if (!this.pelicula || !this.funcionSeleccionada) return false;
 
-    const itemsCarrito = this.cartService.getCartItems();
+    const itemsCarrito = this.cartService.items();
     return itemsCarrito.some(
       (item) =>
         item.tipo === 'pelicula' &&
@@ -397,7 +397,7 @@ export class TicketPurchase implements OnInit {
   getCantidadEnCarrito(): number {
     if (!this.pelicula || !this.funcionSeleccionada) return 0;
 
-    const itemsCarrito = this.cartService.getCartItems();
+    const itemsCarrito = this.cartService.items();
     const item = itemsCarrito.find(
       (item) =>
         item.tipo === 'pelicula' &&

@@ -1,78 +1,37 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
+/** Avisos que aparecen un momento en la esquina */
 @Injectable({
   providedIn: 'root'
 })
 export class Toaster {
-  private toastsSubject = new BehaviorSubject<ToastMessage[]>([]);
-  public toasts$ = this.toastsSubject.asObservable();
+  private readonly list = signal<ToastMessage[]>([]);
+  readonly toasts = this.list.asReadonly();
 
-  // MOSTRAR TOAST DE ÉXITO
   showSuccess(message: string, duration = 4000): void {
-    this.showToast({
-      id: this.generateId(),
-      message: message,
-      type: 'success',
-      duration: duration,
-      icon: 'fas fa-check-circle'
-    });
+    this.show('success', 'fas fa-check-circle', message, duration);
   }
 
-  // MOSTRAR TOAST DE ERROR
   showError(message: string, duration = 5000): void {
-    this.showToast({
-      id: this.generateId(),
-      message: message,
-      type: 'error',
-      duration: duration,
-      icon: 'fas fa-times-circle'
-    });
+    this.show('error', 'fas fa-times-circle', message, duration);
   }
 
-  // MOSTRAR TOAST DE ADVERTENCIA
   showWarning(message: string, duration = 4000): void {
-    this.showToast({
-      id: this.generateId(),
-      message: message,
-      type: 'warning',
-      duration: duration,
-      icon: 'fas fa-exclamation-triangle'
-    });
+    this.show('warning', 'fas fa-exclamation-triangle', message, duration);
   }
 
-  // MOSTRAR TOAST DE INFORMACIÓN
   showInfo(message: string, duration = 4000): void {
-    this.showToast({
-      id: this.generateId(),
-      message: message,
-      type: 'info',
-      duration: duration,
-      icon: 'fas fa-info-circle'
-    });
+    this.show('info', 'fas fa-info-circle', message, duration);
   }
 
-  // MOSTRAR TOAST PERSONALIZADO
-  private showToast(toast: ToastMessage): void {
-    const currentToasts = this.toastsSubject.value;
-    const newToasts = [...currentToasts, toast];
-    this.toastsSubject.next(newToasts);
-
-    // Auto-remover después del tiempo especificado
-    setTimeout(() => {
-      this.removeToast(toast.id);
-    }, toast.duration);
+  remove(id: string): void {
+    this.list.update((toasts) => toasts.filter((toast) => toast.id !== id));
   }
 
-  // REMOVER TOAST
-  removeToast(id: string): void {
-    const currentToasts = this.toastsSubject.value;
-    const filteredToasts = currentToasts.filter((toast) => toast.id !== id);
-    this.toastsSubject.next(filteredToasts);
-  }
-
-  private generateId(): string {
-    return Date.now().toString() + Math.random().toString(36).substr(2, 9);
+  private show(type: ToastMessage['type'], icon: string, message: string, duration: number): void {
+    const id = crypto.randomUUID();
+    this.list.update((toasts) => [...toasts, { id, type, icon, message, duration }]);
+    setTimeout(() => this.remove(id), duration);
   }
 }
 

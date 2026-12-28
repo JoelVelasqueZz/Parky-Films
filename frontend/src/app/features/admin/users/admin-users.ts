@@ -63,7 +63,7 @@ export class AdminUsers implements OnInit {
   > = {};
 
   constructor() {
-    this.currentUserId = this.authService.getCurrentUser()?.id || 0;
+    this.currentUserId = this.authService.user()?.id || 0;
   }
 
   ngOnInit(): void {
@@ -789,7 +789,7 @@ export class AdminUsers implements OnInit {
     doc.setTextColor(150, 150, 150);
     const fechaGeneracion = new Date().toLocaleString('es-ES');
     doc.text(`Generado el: ${fechaGeneracion}`, 20, 85);
-    doc.text(`Por: ${this.authService.getCurrentUser()?.nombre || 'Admin'}`, 20, 95);
+    doc.text(`Por: ${this.authService.user()?.nombre || 'Admin'}`, 20, 95);
 
     doc.setDrawColor(200, 200, 200);
     doc.setLineWidth(0.5);

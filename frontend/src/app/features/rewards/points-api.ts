@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthSession } from '../../core/auth/auth-session';
 import { environment } from '../../../environments/environment';
@@ -14,32 +14,18 @@ export class PointsApi {
   private authService = inject(AuthSession);
 
   private readonly API_URL = `${environment.apiUrl}/points`;
-  private userPointsSubject = new BehaviorSubject<number>(0);
-  public userPoints$ = this.userPointsSubject.asObservable();
+  private readonly balance = signal(0);
+
+  /** Puntos del usuario según la última carga */
+  readonly points = this.balance.asReadonly();
 
   constructor() {
-    this.initializeService();
-  }
-
-  // ==================== INICIALIZACIÓN ====================
-
-  private initializeService(): void {
-    // Solo cargar puntos si el usuario está logueado
-    if (this.authService.isLoggedIn()) {
-      this.loadUserPoints();
-    }
-
-    // Suscribirse a cambios de autenticación
-    this.authService.authStatus$.subscribe((isLoggedIn) => {
-      if (isLoggedIn) {
-        this.loadUserPoints();
-      } else {
-        this.userPointsSubject.next(0);
-      }
+    // Cada vez que cambia la sesión, o sus datos, se vuelve a consultar el saldo
+    effect(() => {
+      const user = this.authService.user();
+      untracked(() => (user ? this.loadUserPoints() : this.balance.set(0)));
     });
   }
-
-  // ==================== MÉTODOS PRINCIPALES DE PUNTOS ====================
 
   /**
    * Obtener puntos actuales del usuario desde la API
@@ -51,16 +37,15 @@ export class PointsApi {
 
     return this.http.get<ApiResponse<UserPointsResponse>>(`${this.API_URL}`).pipe(
       map(({ data }) => {
-        this.userPointsSubject.next(data.puntosActuales);
+        this.balance.set(data.puntosActuales);
         return data;
       }),
       catchError((error) => {
         console.error('Error al obtener puntos del usuario:', error);
 
         // Sin conexión, usar fallback legacy. Si la sesión terminó, ya no hay usuario
-        const currentUser = this.authService.getCurrentUser();
-        if (currentUser) {
-          const puntosLegacy = this.getCurrentPoints();
+        if (this.authService.isLoggedIn()) {
+          const puntosLegacy = this.points();
           return of({
             puntosActuales: puntosLegacy,
             totalGanados: puntosLegacy,
@@ -126,11 +111,6 @@ export class PointsApi {
         console.error('Error cargando puntos:', error);
       }
     });
-  }
-
-  /** Puntos del usuario según la última carga */
-  getCurrentPoints(): number {
-    return this.userPointsSubject.value;
   }
 }
 

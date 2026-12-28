@@ -49,13 +49,13 @@ export class OAuthCallback implements OnInit {
   mensajeError = '';
 
   ngOnInit(): void {
-    this.authService.completarGoogle().subscribe({
+    this.authService.completeGoogle().subscribe({
       next: ({ contrasenaAnulada }) => {
         this.procesando = false;
         this.contrasenaAnulada = contrasenaAnulada;
         // El aviso se queda hasta que la persona lo cierre
         if (!contrasenaAnulada) {
-          this.toastService.showSuccess(`¡Hola, ${this.authService.getCurrentUserName()}!`);
+          this.toastService.showSuccess(`¡Hola, ${this.authService.userName()}!`);
           this.continuar();
         }
       },

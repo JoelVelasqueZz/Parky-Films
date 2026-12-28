@@ -29,7 +29,7 @@ export class ActivityHistory implements OnInit {
   hasMore = false;
 
   ngOnInit(): void {
-    this.currentUser = this.authService.getCurrentUser();
+    this.currentUser = this.authService.user();
     this.loadHistorial();
   }
 

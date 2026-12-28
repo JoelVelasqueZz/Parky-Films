@@ -7,7 +7,7 @@ import { Footer } from './core/layout/footer/footer';
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css',
   imports: [Navbar, RouterOutlet, Toast, Footer]
 })

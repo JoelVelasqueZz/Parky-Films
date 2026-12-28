@@ -59,7 +59,7 @@
     <header class="barra-admin">
       <div>
         <h1>{{ currentSection }}</h1>
-        <p class="barra-sub">{{ authService.getCurrentUserName() }}, {{ getCurrentDateTime() }}</p>
+        <p class="barra-sub">{{ authService.userName() }}, {{ getCurrentDateTime() }}</p>
       </div>
       <div class="barra-acciones">
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="refreshData()" [disabled]="refreshing">

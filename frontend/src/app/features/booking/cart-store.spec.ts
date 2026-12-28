@@ -25,7 +25,7 @@ describe('CartStore', () => {
 
     TestBed.resetTestingModule().configureTestingModule(appTestingModule);
 
-    expect(TestBed.inject(CartStore).getCartItems()).toEqual([]);
+    expect(TestBed.inject(CartStore).items()).toEqual([]);
   });
 
   it('descarta también las entradas guardadas con los nombres anteriores', () => {
@@ -38,7 +38,7 @@ describe('CartStore', () => {
 
     TestBed.resetTestingModule().configureTestingModule(appTestingModule);
 
-    expect(TestBed.inject(CartStore).getCartItems()).toEqual([]);
+    expect(TestBed.inject(CartStore).items()).toEqual([]);
   });
 
   it('conserva un carrito con los nombres actuales', () => {
@@ -50,7 +50,7 @@ describe('CartStore', () => {
 
     TestBed.resetTestingModule().configureTestingModule(appTestingModule);
 
-    expect(TestBed.inject(CartStore).getCartItems().length).toBe(2);
+    expect(TestBed.inject(CartStore).items().length).toBe(2);
     localStorage.removeItem('movieCart');
   });
 });

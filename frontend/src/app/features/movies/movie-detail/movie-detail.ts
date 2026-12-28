@@ -175,7 +175,7 @@ export class MovieDetail implements OnInit {
   }
 
   private trackMovieView(): void {
-    const currentUser = this.authService.getCurrentUser();
+    const currentUser = this.authService.user();
 
     if (currentUser && this.pelicula) {
       const historialItem = {

@@ -72,7 +72,7 @@ export class Profile implements OnInit {
 
   //  MÉTODO CON CORRECCIONES
   private loadUserData(): void {
-    this.currentUser = this.authService.getCurrentUser();
+    this.currentUser = this.authService.user();
 
     if (this.currentUser) {
       //   Usar Observable correctamente
@@ -300,7 +300,7 @@ export class Profile implements OnInit {
       .updateUser(this.currentUser.id, this.cambiaCorreo ? { ...datos, passwordActual } : datos)
       .subscribe({
         next: ({ nombre, email, avatar }) => {
-          this.authService.actualizarUsuario({ nombre, email, avatar });
+          this.authService.updateUser({ nombre, email, avatar });
           this.toastService.showSuccess('Perfil actualizado correctamente');
           this.editMode = false;
           this.loadUserData();
@@ -387,7 +387,7 @@ export class Profile implements OnInit {
    */
   // Puntos definidos por el administrador en Configuración
   getPointsConfig() {
-    const t = this.tarifasService.tarifas;
+    const t = this.tarifasService.rates();
     return {
       puntosPorDolar: t.puntosPorDolar,
       puntosBienvenida: t.puntosBienvenida

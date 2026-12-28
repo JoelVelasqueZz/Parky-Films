@@ -93,7 +93,7 @@ describe('Sesión en el navegador', () => {
   });
 
   it('si a un administrador le quitan el rol, el panel se cierra', () => {
-    auth.actualizarUsuario({ role: 'admin' });
+    auth.updateUser({ role: 'admin' });
     vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/admin/users');
     http.get(`${API}/users`).subscribe({ error: () => {} });
     http.get(`${API}/logs`).subscribe({ error: () => {} });

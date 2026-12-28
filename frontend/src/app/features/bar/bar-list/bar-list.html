@@ -166,16 +166,11 @@
 </section>
 
 <!-- Barra de carrito flotante -->
-@if (cartService.getTotalItems() > 0) {
+@if (cartService.count() > 0) {
   <div class="carrito-flotante">
-    <button
-      class="btn btn-primary btn-lg"
-      data-carrito
-      [appSalto]="cartService.getTotalItems()"
-      (click)="irAlCarrito()"
-    >
-      Ver carrito ({{ cartService.getTotalItems() }})
-      <b class="dato">{{ cartService.getTotal() | currency: 'USD' : 'symbol' : '1.2-2' }}</b>
+    <button class="btn btn-primary btn-lg" data-carrito [appSalto]="cartService.count()" (click)="irAlCarrito()">
+      Ver carrito ({{ cartService.count() }})
+      <b class="dato">{{ cartService.total() | currency: 'USD' : 'symbol' : '1.2-2' }}</b>
     </button>
   </div>
 }

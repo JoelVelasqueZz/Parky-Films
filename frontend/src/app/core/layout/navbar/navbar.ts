@@ -1,245 +1,89 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { Movie, MovieApi } from '../../../features/movies/movie-api';
-import { AuthSession } from '../../auth/auth-session';
+
 import { CartStore } from '../../../features/booking/cart-store';
+import { Movie, MovieApi } from '../../../features/movies/movie-api';
 import { PointsApi } from '../../../features/rewards/points-api';
-import { Pricing } from '../../../features/booking/pricing';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Hop } from '../../../shared/motion';
+import { AuthSession } from '../../auth/auth-session';
 
 @Component({
   selector: 'app-navbar',
   templateUrl: './navbar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.css',
-  imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, FormsModule, Hop]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterLinkActive, FormsModule, Hop]
 })
-export class Navbar implements OnInit, OnDestroy {
+export class Navbar {
   private router = inject(Router);
-  private movieService = inject(MovieApi);
-  authService = inject(AuthSession);
-  cartService = inject(CartStore);
-  private pointsService = inject(PointsApi);
-  tarifasService = inject(Pricing);
+  private movieApi = inject(MovieApi);
+  protected readonly auth = inject(AuthSession);
+  protected readonly cart = inject(CartStore);
 
-  sugerencias: Movie[] = [];
-  mostrarSugerencias = false;
-  sugerenciaSeleccionada = -1;
-  terminoBusqueda = '';
+  protected readonly points = inject(PointsApi).points;
+  protected readonly pointsLabel = computed(() => {
+    const points = this.points();
+    return points >= 1000 ? `${(points / 1000).toFixed(1)}k` : `${points}`;
+  });
+  protected readonly pointsTooltip = computed(() => {
+    const points = this.points();
+    if (points === 0) return 'No tienes puntos. ¡Compra entradas para ganar puntos!';
+    // 100 puntos = $1
+    return `Tienes ${points} puntos (equivalente a $${(points / 100).toFixed(2)})`;
+  });
 
-  //   PROPIEDADES PARA PUNTOS
-  userPoints = 0;
-  loadingPoints = false;
-  private pointsSubscription: Subscription = new Subscription();
+  protected readonly suggestions = signal<Movie[]>([]);
+  protected readonly suggestionsOpen = signal(false);
 
-  ngOnInit(): void {
-    this.loadUserPoints();
-    this.subscribeToAuthChanges();
-  }
-
-  ngOnDestroy(): void {
-    this.pointsSubscription.unsubscribe();
-  }
-
-  //  CARGAR PUNTOS DEL USUARIO
-  private loadUserPoints(): void {
-    if (this.authService.isLoggedIn()) {
-      this.loadingPoints = true;
-
-      // Suscribirse a cambios en puntos
-      this.pointsSubscription = this.pointsService.userPoints$.subscribe({
-        next: (points) => {
-          this.userPoints = points;
-          this.loadingPoints = false;
-        },
-        error: (error) => {
-          console.error('Error cargando puntos:', error);
-          this.loadingPoints = false;
-          // Usar método legacy como fallback
-          const currentUser = this.authService.getCurrentUser();
-          if (currentUser) {
-            this.userPoints = this.pointsService.getCurrentPoints();
-          }
-        }
-      });
-
-      // Cargar puntos iniciales
-      this.pointsService.getUserPoints().subscribe();
+  protected suggest(event: Event): void {
+    const term = (event.target as HTMLInputElement).value.trim();
+    if (!term) {
+      this.suggestions.set([]);
+      this.closeSuggestions();
+      return;
     }
-  }
+    if (term.length < 2) return;
 
-  //  SUSCRIBIRSE A CAMBIOS DE AUTENTICACIÓN
-  private subscribeToAuthChanges(): void {
-    // Recargar puntos cuando el usuario se loguee/desloguee
-    this.authService.authStatus$.subscribe((isLoggedIn) => {
-      if (isLoggedIn) {
-        this.loadUserPoints();
-      } else {
-        this.userPoints = 0;
-        this.pointsSubscription.unsubscribe();
-        this.pointsSubscription = new Subscription();
+    this.movieApi.buscarPeliculas(term).subscribe({
+      next: (movies) => {
+        this.suggestions.set(movies.slice(0, 5));
+        this.suggestionsOpen.set(movies.length > 0);
+      },
+      error: (error) => {
+        console.error('Error en sugerencias:', error);
+        this.suggestions.set([]);
+        this.closeSuggestions();
       }
     });
   }
 
-  // ==================== MÉTODOS DE BÚSQUEDA (SIN CAMBIOS) ====================
-
-  onBuscarInput(event: any) {
-    this.terminoBusqueda = event.target.value;
-
-    if (this.terminoBusqueda.trim().length === 0) {
-      this.sugerencias = [];
-      this.mostrarSugerencias = false;
-      return;
-    }
-
-    if (this.terminoBusqueda.trim().length >= 2) {
-      this.movieService.buscarPeliculas(this.terminoBusqueda).subscribe({
-        next: (peliculas: Movie[]) => {
-          this.sugerencias = peliculas.slice(0, 5);
-          this.mostrarSugerencias = this.sugerencias.length > 0;
-          this.sugerenciaSeleccionada = -1;
-        },
-        error: (error) => {
-          console.error('Error en sugerencias:', error);
-          this.sugerencias = [];
-          this.mostrarSugerencias = false;
-        }
-      });
-    }
+  protected openSuggestions(): void {
+    this.suggestionsOpen.set(true);
   }
 
-  seleccionarSugerencia(pelicula: Movie) {
-    this.cerrarSugerencias();
-    const movieId = pelicula.id || pelicula.idx;
-    this.router.navigate(['/movie', movieId]);
+  protected closeSuggestions(): void {
+    this.suggestionsOpen.set(false);
   }
 
-  cerrarSugerencias() {
-    this.mostrarSugerencias = false;
-    this.sugerenciaSeleccionada = -1;
+  protected openMovie(movie: Movie): void {
+    this.closeSuggestions();
+    this.router.navigate(['/movie', movie.id]);
   }
 
-  buscarPelicula(termino: string) {
-    if (!termino || termino.trim().length === 0) {
-      return;
-    }
-
-    this.cerrarSugerencias();
-    const terminoLimpio = termino.trim();
-
-    this.router
-      .navigate(['/buscar', terminoLimpio])
-      .then((success) => {
-        if (success) {
-          this.terminoBusqueda = '';
-        }
-      })
-      .catch((error) => {
-        console.error('Error en navegación:', error);
-      });
+  protected search(term: string): void {
+    if (!term.trim()) return;
+    this.closeSuggestions();
+    this.router.navigate(['/buscar', term.trim()]);
   }
 
-  // ==================== MÉTODO DE LOGOUT ====================
+  /** En la página de recompensas, el chip de puntos lleva al perfil */
+  protected openPoints(): void {
+    this.router.navigate([this.router.url === '/rewards' ? '/profile' : '/rewards']);
+  }
 
-  logout() {
-    // Limpiar puntos al cerrar sesión
-    this.userPoints = 0;
-    this.pointsSubscription.unsubscribe();
-    this.pointsSubscription = new Subscription();
-
-    this.authService.logout();
+  protected logout(): void {
+    this.auth.logout();
     this.router.navigate(['/home']);
-  }
-
-  //   MÉTODOS PARA PUNTOS
-
-  /**
-   * Obtener texto de puntos para mostrar en el navbar
-   */
-  getPointsDisplayText(): string {
-    if (this.loadingPoints) {
-      return '...';
-    }
-
-    if (this.userPoints === 0) {
-      return '0';
-    }
-
-    // Formatear números grandes
-    if (this.userPoints >= 1000) {
-      return (this.userPoints / 1000).toFixed(1) + 'k';
-    }
-
-    return this.userPoints.toString();
-  }
-
-  /**
-   * Obtener valor en dólares de los puntos (para tooltip)
-   */
-  getPointsValueText(): string {
-    const value = this.userPoints / 100; // 100 puntos = $1
-    return `$${value.toFixed(2)}`;
-  }
-
-  /**
-   * Verificar si debe mostrar los puntos en el navbar
-   */
-  shouldShowPoints(): boolean {
-    return this.authService.isLoggedIn() && !this.loadingPoints;
-  }
-
-  /**
-   * Navegar a la página de puntos/recompensas
-   */
-  goToRewards(): void {
-    this.router.navigate(['/rewards']);
-  }
-
-  /**
-   * Navegar al perfil (desde donde se pueden ver los puntos)
-   */
-  goToProfile(): void {
-    this.router.navigate(['/profile']);
-  }
-
-  /**
-   * Obtener mensaje de tooltip para los puntos
-   */
-  getPointsTooltip(): string {
-    if (this.loadingPoints) {
-      return 'Cargando puntos...';
-    }
-
-    if (this.userPoints === 0) {
-      return 'No tienes puntos. ¡Compra entradas para ganar puntos!';
-    }
-
-    return `Tienes ${this.userPoints} puntos (equivalente a ${this.getPointsValueText()})`;
-  }
-
-  //  MÉTODOS AUXILIARES PARA NAVEGACIÓN
-
-  /**
-   * Verificar si la ruta actual es la página de recompensas
-   */
-  isRewardsActive(): boolean {
-    return this.router.url === '/rewards';
-  }
-  goToPointsHistory(): void {
-    this.router.navigate(['/points-history']);
-  }
-  /**
-   * Manejar clic en el badge de puntos
-   */
-  onPointsClick(): void {
-    // Si ya está en la página de recompensas, ir al perfil, sino ir a recompensas
-    if (this.isRewardsActive()) {
-      this.goToProfile();
-    } else {
-      this.goToRewards();
-    }
   }
 }
