@@ -50,7 +50,7 @@ export class TicketPurchase implements OnInit {
     this.peliculaId = Number(this.route.snapshot.paramMap.get('id'));
 
     if (this.peliculaId > 0) {
-      this.movieService.getPeliculaById(this.peliculaId).subscribe({
+      this.movieService.getById(this.peliculaId).subscribe({
         next: (pelicula) => {
           if (pelicula) {
             this.pelicula = pelicula;

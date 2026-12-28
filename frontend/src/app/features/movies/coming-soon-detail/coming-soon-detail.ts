@@ -1,103 +1,45 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi, ComingSoonMovie } from '../movie-api';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+
 import { AuthSession } from '../../../core/auth/auth-session';
-import { daysUntil, dateOnly } from '../../../shared/dates';
-import { Toaster } from '../../../shared/toast/toaster';
-import { PosterTint } from '../../../shared/poster-tint';
+import { dateOnly } from '../../../shared/dates';
 import { ImageFallback } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
+import { ComingSoonApi, ComingSoonMovie } from '../coming-soon-api';
 
 @Component({
   selector: 'app-coming-soon-detail',
   templateUrl: './coming-soon-detail.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./coming-soon-detail.css'],
+  styleUrl: './coming-soon-detail.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PosterTint, ImageFallback, RouterLink]
 })
 export class ComingSoonDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private movieService = inject(MovieApi);
+  private comingSoonApi = inject(ComingSoonApi);
   private sanitizer = inject(DomSanitizer);
-  authService = inject(AuthSession);
-  private toastService = inject(Toaster);
+  protected readonly auth = inject(AuthSession);
 
-  estreno: ComingSoonMovie | null = null;
-  trailerUrl: SafeResourceUrl = '';
-  showTrailer = true;
-  diasRestantes = 0;
+  protected readonly movie = signal<ComingSoonMovie | null>(null);
+  protected readonly trailerUrl = computed(() => {
+    const trailer = this.movie()?.trailer;
+    return trailer
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${trailer}?autoplay=0&rel=0`)
+      : null;
+  });
 
   ngOnInit(): void {
-    this.cargarEstreno();
-  }
-
-  cargarEstreno(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-
-    //  USAR MÉTODO HÍBRIDO API + FALLBACK LOCAL
-    this.movieService.getProximoEstrenoByIdFromAPI(id).subscribe(
-      (estreno) => {
-        if (estreno) {
-          this.estreno = estreno;
-
-          // Sanitizar URL del trailer
-          if (this.estreno.trailer) {
-            this.trailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-              `https://www.youtube.com/embed/${this.estreno.trailer}?autoplay=0&rel=0`
-            );
-          }
-
-          // Calcular días restantes
-          this.calcularDiasRestantes();
-        } else {
-          console.warn('No se encontró el estreno con ID:', id);
-          this.router.navigate(['/coming-soon']);
-        }
-      },
-      (error) => {
-        console.error('Error cargando estreno:', error);
-
-        //  FALLBACK: Intentar con método local si falla API
-        const estrenoLocal = this.movieService.getProximoEstreno(id);
-        if (estrenoLocal) {
-          this.estreno = estrenoLocal;
-
-          if (this.estreno.trailer) {
-            this.trailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-              `https://www.youtube.com/embed/${this.estreno.trailer}?autoplay=0&rel=0`
-            );
-          }
-
-          this.calcularDiasRestantes();
-        } else {
-          this.router.navigate(['/coming-soon']);
-        }
-      }
-    );
+    this.comingSoonApi.getById(id).subscribe((movie) => {
+      if (movie) this.movie.set(movie);
+      else this.router.navigate(['/coming-soon']);
+    });
   }
 
-  irAAdminEstreno(): void {
-    if (this.validarAdmin()) {
-      this.router.navigate(['/admin/coming-soon']);
-    }
-  }
-  private validarAdmin(): boolean {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para realizar esta acción');
-      return false;
-    }
-    return true;
-  }
-
-  calcularDiasRestantes(): void {
-    if (this.estreno) {
-      this.diasRestantes = daysUntil(this.estreno.fechaEstreno);
-    }
-  }
-
-  formatearFecha(fecha: string): string {
-    return dateOnly(fecha).toLocaleDateString('es-ES', {
+  protected releaseDate(date: string): string {
+    return dateOnly(date).toLocaleDateString('es-ES', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -105,25 +47,19 @@ export class ComingSoonDetail implements OnInit {
     });
   }
 
-  agregarRecordatorio(): void {
-    // Aquí podrías implementar funcionalidad para agregar a favoritos o enviar recordatorio
-    alert(`¡Te recordaremos cuando "${this.estreno?.titulo}" esté disponible!`);
+  protected remind(movie: ComingSoonMovie): void {
+    alert(`¡Te recordaremos cuando "${movie.titulo}" esté disponible!`);
   }
 
-  compartir(): void {
-    if (navigator.share && this.estreno) {
-      navigator.share({
-        title: this.estreno.titulo,
-        text: `¡No te pierdas ${this.estreno.titulo} - Estreno ${this.formatearFecha(this.estreno.fechaEstreno)}!`,
-        url: window.location.href
-      });
-    } else {
-      // Fallback para navegadores que no soportan Web Share API
+  protected share(movie: ComingSoonMovie): void {
+    if (!navigator.share) {
       alert('Función de compartir no disponible en este navegador');
+      return;
     }
-  }
-
-  volver(): void {
-    this.router.navigate(['/coming-soon']);
+    navigator.share({
+      title: movie.titulo,
+      text: `¡No te pierdas ${movie.titulo} - Estreno ${this.releaseDate(movie.fechaEstreno)}!`,
+      url: window.location.href
+    });
   }
 }

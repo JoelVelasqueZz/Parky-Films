@@ -307,7 +307,7 @@ export class AdminMovies implements OnInit, OnDestroy {
       return;
     }
 
-    const peliculaId = peliculaSeleccionada.id || peliculaSeleccionada.idx;
+    const peliculaId = peliculaSeleccionada.id;
 
     if (!peliculaId || peliculaId === 0) {
       this.toastService.showError('Error: ID de película inválido');
@@ -361,7 +361,7 @@ export class AdminMovies implements OnInit, OnDestroy {
         return;
       }
 
-      const peliculaId = peliculaSeleccionada.id || peliculaSeleccionada.idx;
+      const peliculaId = peliculaSeleccionada.id;
 
       if (!peliculaId || peliculaId === 0) {
         this.toastService.showError('Error: ID de película inválido');
@@ -399,7 +399,7 @@ export class AdminMovies implements OnInit, OnDestroy {
   }
 
   verPelicula(pelicula: Movie): void {
-    const peliculaId = pelicula.id || pelicula.idx;
+    const peliculaId = pelicula.id;
 
     if (peliculaId) {
       this.router.navigate(['/movie', peliculaId]);

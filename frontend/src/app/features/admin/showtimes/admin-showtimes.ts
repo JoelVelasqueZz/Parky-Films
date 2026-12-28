@@ -82,7 +82,7 @@ export class AdminShowtimes implements OnInit {
     this.loading = true;
 
     // Cargar películas
-    this.movieService.getPeliculas().subscribe({
+    this.movieService.getAll().subscribe({
       next: (peliculas) => {
         this.peliculas = peliculas;
         this.loading = false;

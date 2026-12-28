@@ -1,198 +1,107 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MovieApi } from '../movie-api';
-import { AuthSession } from '../../../core/auth/auth-session';
-import { Toaster } from '../../../shared/toast/toaster';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ShowtimeApi } from '../../booking/showtime-api';
-import { UserApi } from '../../account/user-api';
-import { PosterTint } from '../../../shared/poster-tint';
-import { ImageFallback } from '../../../shared/poster';
-import { AdminShowtimes } from '../../admin/showtimes/admin-showtimes';
-import { Comments } from '../../comments/comments/comments';
 import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+import { AuthSession } from '../../../core/auth/auth-session';
+import { ImageFallback } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
+import { Toaster } from '../../../shared/toast/toaster';
+import { UserApi } from '../../account/user-api';
+import { AdminShowtimes } from '../../admin/showtimes/admin-showtimes';
+import { ShowtimeApi } from '../../booking/showtime-api';
+import { Comments } from '../../comments/comments/comments';
+import { Movie, MovieApi } from '../movie-api';
 
 @Component({
   selector: 'app-movie-detail',
   templateUrl: './movie-detail.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './movie-detail.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PosterTint, ImageFallback, RouterLink, AdminShowtimes, Comments, DecimalPipe]
 })
-export class MovieDetail implements OnInit {
-  private functionService = inject(ShowtimeApi);
-  private activatedRoute = inject(ActivatedRoute);
-  private movieService = inject(MovieApi);
+export class MovieDetail {
+  private movieApi = inject(MovieApi);
+  private showtimeApi = inject(ShowtimeApi);
+  private userApi = inject(UserApi);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
-  authService = inject(AuthSession);
-  private toastService = inject(Toaster);
-  private userService = inject(UserApi);
+  private toaster = inject(Toaster);
+  protected readonly auth = inject(AuthSession);
 
-  pelicula: any = {};
-  peliculaId = -1;
-  trailerUrl: SafeResourceUrl = '';
+  protected readonly movieId = signal(-1);
+  protected readonly movie = signal<Movie | null>(null);
+  protected readonly showtimeCount = signal<number | null>(null);
+  protected readonly showShowtimes = signal(false);
 
-  // Estados de carga
-  cargando = true;
-  errorConexion = false;
-  peliculaNoEncontrada = false;
+  protected readonly trailerUrl = computed(() => {
+    const trailer = this.movie()?.trailer;
+    return trailer ? this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${trailer}`) : null;
+  });
 
-  //  PROPIEDADES PARA ADMINISTRACIÓN DE FUNCIONES
-  showFunctionAdmin = false;
+  protected readonly releaseDate = computed(() => {
+    const value = this.movie()?.fechaEstreno;
+    if (!value) return 'Por confirmar';
+    const date = new Date(`${value.substring(0, 10)}T12:00:00`);
+    return isNaN(date.getTime())
+      ? value
+      : date.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' });
+  });
 
-  ngOnInit(): void {
-    this.activatedRoute.params.subscribe((params) => {
-      this.peliculaId = +params['id'];
-      this.cargarPelicula();
-      this.cargarConteoFunciones(); //  Cargar conteo al inicializar
-    });
+  constructor() {
+    inject(ActivatedRoute)
+      .params.pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        this.movieId.set(Number(params['id']));
+        this.loadMovie();
+        this.countShowtimes();
+      });
   }
-  private cargarConteoFunciones(): void {
-    if (!this.peliculaId || this.funcionesLoaded) return;
 
-    this.functionService.getFunctionsByMovie(this.peliculaId).subscribe({
-      next: (funciones) => {
-        this.funcionesCount = funciones.length;
-        this.funcionesLoaded = true;
-      },
+  protected countShowtimes(): void {
+    this.showtimeCount.set(null);
+    this.showtimeApi.getFunctionsByMovie(this.movieId()).subscribe({
+      next: (showtimes) => this.showtimeCount.set(showtimes.length),
       error: (error) => {
         console.error('Error al obtener conteo de funciones:', error);
-        this.funcionesCount = 0;
-        this.funcionesLoaded = true;
+        this.showtimeCount.set(0);
       }
     });
   }
 
-  //  Usar solo MovieApi
-  cargarPelicula(): void {
-    this.cargando = true;
-    this.errorConexion = false;
-    this.peliculaNoEncontrada = false;
-
-    this.movieService.getPeliculaById(this.peliculaId).subscribe(
-      (pelicula) => {
-        if (pelicula) {
-          this.pelicula = pelicula;
-          this.configurarTrailer();
-          this.cargando = false;
-          this.errorConexion = false;
-          this.peliculaNoEncontrada = false;
-
-          //  AGREGAR TRACKING AUTOMÁTICO
-          this.trackMovieView();
-        } else {
-          this.peliculaNoEncontrada = true;
-          this.cargando = false;
-
-          setTimeout(() => {
-            this.router.navigate(['/movies']);
-            this.toastService.showError('Película no encontrada');
-          }, 3000);
-        }
-      },
-      (error) => {
-        console.error('Error al cargar película:', error);
-        this.errorConexion = true;
-        this.cargando = false;
-        this.toastService.showError('Error al cargar la película');
-
-        setTimeout(() => {
-          this.router.navigate(['/movies']);
-        }, 3000);
+  private loadMovie(): void {
+    this.movieApi.getById(this.movieId()).subscribe((movie) => {
+      if (movie) {
+        this.movie.set(movie);
+        this.recordView(movie);
+        return;
       }
-    );
-  }
-  irAAdminMovie(): void {
-    if (this.validarAdmin()) {
-      this.router.navigate(['/admin/movies']);
-    }
-  }
-  private validarAdmin(): boolean {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para realizar esta acción');
-      return false;
-    }
-    return true;
-  }
-  // MÉTODO: Configurar URL del trailer
-  private configurarTrailer(): void {
-    if (this.pelicula && this.pelicula.trailer) {
-      const url = `https://www.youtube.com/embed/${this.pelicula.trailer}`;
-      this.trailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-    } else {
-      this.trailerUrl = '';
-    }
+      setTimeout(() => {
+        this.router.navigate(['/movies']);
+        this.toaster.showError('Película no encontrada');
+      }, 3000);
+    });
   }
 
-  // ==================== MÉTODOS EXISTENTES ====================
-
-  formatoEstreno(): string {
-    const f = this.pelicula?.fechaEstreno;
-    if (!f) return 'Por confirmar';
-    const d = new Date(String(f).substring(0, 10) + 'T12:00:00');
-    return isNaN(d.getTime())
-      ? String(f)
-      : d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' });
+  protected buyTickets(): void {
+    this.router.navigate(['/ticket-purchase', this.movieId()]);
   }
 
-  tieneTrailer(): boolean {
-    return this.pelicula && this.pelicula.trailer;
-  }
+  private recordView(movie: Movie): void {
+    const user = this.auth.user();
+    if (!user) return;
 
-  comprarEntradas() {
-    if (this.pelicula) {
-      //   Ir a ticket-purchase donde se eligen funciones
-      // No ir directo al carrito, sino a la selección de funciones
-      this.router.navigate(['/ticket-purchase', this.peliculaId]);
-    }
-  }
-
-  agregarFuncion(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para realizar esta acción');
-      return;
-    }
-    this.showFunctionAdmin = true;
-  }
-
-  verTodasLasFunciones(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para realizar esta acción');
-      return;
-    }
-    this.showFunctionAdmin = true;
-  }
-  funcionesCount = 0;
-  funcionesLoaded = false;
-
-  getFuncionesCount(): number {
-    return this.funcionesCount;
-  }
-  refreshFuncionesCount(): void {
-    this.funcionesLoaded = false;
-    this.cargarConteoFunciones();
-  }
-
-  private trackMovieView(): void {
-    const currentUser = this.authService.user();
-
-    if (currentUser && this.pelicula) {
-      const historialItem = {
-        peliculaId: this.peliculaId,
-        titulo: this.pelicula.titulo,
-        poster: this.pelicula.poster,
-        genero: this.pelicula.genero,
-        anio: this.pelicula.anio,
+    this.userApi
+      .addToHistory(user.id, {
+        peliculaId: this.movieId(),
+        titulo: movie.titulo,
+        poster: movie.poster,
+        genero: movie.genero,
+        anio: movie.anio,
         fechaVista: new Date().toISOString(),
-        tipoAccion: 'vista' as const
-      };
-
-      this.userService.addToHistory(currentUser.id, historialItem).subscribe({
-        error: (error) => {
-          console.error('Error al registrar vista:', error);
-        }
-      });
-    }
+        tipoAccion: 'vista'
+      })
+      .subscribe({ error: (error) => console.error('Error al registrar vista:', error) });
   }
 }

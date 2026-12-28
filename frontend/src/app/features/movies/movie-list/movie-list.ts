@@ -1,341 +1,217 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
-import { Movie, MovieApi } from '../movie-api';
+import { DecimalPipe, NgTemplateOutlet, SlicePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
 import { AuthSession } from '../../../core/auth/auth-session';
-import { UserApi } from '../../account/user-api';
-import { Toaster } from '../../../shared/toast/toaster';
-import { ShowtimeApi, Showtime } from '../../booking/showtime-api';
 import { daysUntil } from '../../../shared/dates';
-import { PosterTint } from '../../../shared/poster-tint';
-import { PosterTransition, ImageFallback } from '../../../shared/poster';
-import { NgTemplateOutlet, SlicePipe, DecimalPipe } from '@angular/common';
 import { Hop } from '../../../shared/motion';
+import { ImageFallback, PosterTransition } from '../../../shared/poster';
+import { PosterTint } from '../../../shared/poster-tint';
+import { Toaster } from '../../../shared/toast/toaster';
+import { UserApi } from '../../account/user-api';
+import { Showtime, ShowtimeApi } from '../../booking/showtime-api';
+import { Movie, MovieApi } from '../movie-api';
+
+type Order = 'ninguno' | 'rating' | 'recientes' | 'alfabetico';
+
+/** Géneros que aparecen aunque hoy no haya ninguna película suya */
+const BASE_GENRES = [
+  'Acción',
+  'Aventura',
+  'Romance',
+  'Comedia',
+  'Terror',
+  'Fantasía',
+  'Misterio',
+  'Drama',
+  'Ciencia Ficción'
+];
+
+const SORTERS: Record<Order, ((a: Movie, b: Movie) => number) | null> = {
+  ninguno: null,
+  rating: (a, b) => b.rating - a.rating,
+  recientes: (a, b) => new Date(b.fechaEstreno).getTime() - new Date(a.fechaEstreno).getTime(),
+  alfabetico: (a, b) => a.titulo.localeCompare(b.titulo, 'es', { sensitivity: 'base' })
+};
+
+const sameGenre = (movie: Movie, genre: string) => movie.genero?.toLowerCase() === genre.toLowerCase();
+
+/** Ids de un conjunto, con o sin uno de ellos */
+const toggled = (ids: ReadonlySet<number>, id: number, present: boolean) => {
+  const next = new Set(ids);
+  if (present) next.add(id);
+  else next.delete(id);
+  return next;
+};
 
 @Component({
   selector: 'app-movie-list',
   templateUrl: './movie-list.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './movie-list.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PosterTint, PosterTransition, ImageFallback, NgTemplateOutlet, Hop, RouterLink, SlicePipe, DecimalPipe]
 })
-export class MovieList implements OnInit {
-  private movieService = inject(MovieApi);
+export class MovieList {
+  private movieApi = inject(MovieApi);
+  private showtimeApi = inject(ShowtimeApi);
+  private userApi = inject(UserApi);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  authService = inject(AuthSession);
-  private userService = inject(UserApi);
-  private toastService = inject(Toaster);
-  private functionService = inject(ShowtimeApi);
+  private toaster = inject(Toaster);
+  protected readonly auth = inject(AuthSession);
 
-  peliculas: Movie[] = [];
-  peliculasOriginales: Movie[] = [];
-  peliculasFiltradas: Movie[] = [];
-  filtroActivo = 'ninguno';
+  private readonly all = signal<Movie[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly genre = signal('todos');
+  protected readonly order = signal<Order>('ninguno');
+  private readonly favorites = signal<ReadonlySet<number>>(new Set());
+  private readonly savingFavorites = signal<ReadonlySet<number>>(new Set());
 
-  /** Próximas horas de cada película en su primer día con funciones. */
-  horarios: Record<number, { dia: string; horas: Showtime[] }> = {};
+  /** Próximas horas de cada película en su primer día con funciones */
+  protected readonly schedules = signal<Record<number, { dia: string; horas: Showtime[] }>>({});
 
-  generoSeleccionado = 'todos';
-  generosDisponibles: string[] = [];
+  protected readonly hasFilters = computed(() => this.order() !== 'ninguno' || this.genre() !== 'todos');
 
-  // Estados de carga
-  cargando = true;
-  errorConexion = false;
+  protected readonly genres = computed(() => {
+    if (this.loading()) return [];
+    const present = this.all()
+      .map((movie) => movie.genero)
+      .filter(Boolean);
+    return [...new Set([...present, ...BASE_GENRES])]
+      .sort()
+      .map((name) => ({ name, count: this.all().filter((movie) => sameGenre(movie, name)).length }));
+  });
 
-  //  Para manejar estado de favoritas
-  favoritasStatus: Record<number, boolean> = {};
-  favoritasLoading: Record<number, boolean> = {};
+  protected readonly movies = computed(() => {
+    const genre = this.genre();
+    const movies = this.all().filter((movie) => genre === 'todos' || sameGenre(movie, genre));
+    const sorter = SORTERS[this.order()];
+    return sorter ? movies.sort(sorter) : movies;
+  });
 
-  ngOnInit(): void {
-    this.cargarPeliculas();
-    this.cargarHorarios();
-    this.verificarParametrosURL();
-  }
-
-  /** Llegadas a la cartelera en los últimos 10 días. Se destacan arriba mientras no haya filtros. */
-  get estrenosSemana(): Movie[] {
-    if (this.hayFiltrosActivos()) return [];
-    return this.peliculas
-      .filter((p) => {
-        const d = daysUntil(p.fechaEstreno);
-        return d <= 0 && d > -10;
+  /** Llegadas en los últimos 10 días: se destacan arriba mientras no haya filtros */
+  protected readonly newArrivals = computed(() => {
+    if (this.hasFilters()) return [];
+    return this.movies()
+      .filter((movie) => {
+        const days = daysUntil(movie.fechaEstreno);
+        return days <= 0 && days > -10;
       })
       .slice(0, 2);
-  }
+  });
 
-  get resto(): Movie[] {
-    const arriba = this.estrenosSemana;
-    return this.peliculas.filter((p) => !arriba.includes(p));
-  }
+  protected readonly rest = computed(() => this.movies().filter((movie) => !this.newArrivals().includes(movie)));
 
-  porId(_: number, p: Movie): number {
-    return p.id ?? p.idx ?? 0;
-  }
-
-  private cargarHorarios(): void {
-    this.functionService.getAllFunctions().subscribe({
-      next: (funciones) => {
-        const ahora = Date.now();
-        const proximas = funciones
-          .filter((f) => f.activo !== false && new Date(`${f.fecha}T${f.hora}`).getTime() > ahora)
-          .sort((a, b) => `${a.fecha}T${a.hora}`.localeCompare(`${b.fecha}T${b.hora}`));
-        this.horarios = {};
-        for (const f of proximas) {
-          const h = (this.horarios[f.peliculaId] ??= { dia: f.fecha, horas: [] });
-          if (h.dia === f.fecha) h.horas.push(f);
-        }
-      },
-      error: () => (this.horarios = {}) // la cartelera funciona igual sin horarios
-    });
-  }
-
-  nombreDia(iso: string): string {
-    const d = daysUntil(iso);
-    if (d === 0) return 'Hoy';
-    if (d === 1) return 'Mañana';
-    const nombre = new Date(iso + 'T12:00:00').toLocaleDateString('es-EC', { weekday: 'long' });
-    return nombre.charAt(0).toUpperCase() + nombre.slice(1);
-  }
-
-  cargarPeliculas(): void {
-    this.cargando = true;
-    this.errorConexion = false;
-
-    this.movieService.getPeliculas().subscribe({
-      next: (peliculas) => {
-        this.peliculasOriginales = peliculas;
-        this.peliculas = [...this.peliculasOriginales];
-        this.peliculasFiltradas = [...this.peliculas];
-        this.extraerGeneros();
-        this.cargando = false;
-        this.errorConexion = false;
-
-        //  Cargar estado de favoritas después de cargar películas
-        this.cargarEstadoFavoritas();
-
-        if (peliculas.length === 0) {
-          this.toastService.showInfo('No hay películas disponibles');
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar películas:', error);
-        this.errorConexion = true;
-        this.cargando = false;
-        this.toastService.showError('Error al cargar las películas');
-
-        this.peliculasOriginales = [];
-        this.peliculas = [];
-        this.peliculasFiltradas = [];
-        this.extraerGeneros();
-      }
-    });
-  }
-
-  //  Cargar estado de favoritas para todas las películas
-  cargarEstadoFavoritas(): void {
-    const currentUser = this.authService.user();
-    if (!currentUser) return;
-
-    this.peliculas.forEach((pelicula) => {
-      const peliculaId = pelicula.id ?? pelicula.idx;
-      if (peliculaId === undefined) {
-        return;
-      }
-
-      this.userService.isInFavorites(currentUser.id, peliculaId).subscribe({
-        next: (isFavorite) => {
-          this.favoritasStatus[peliculaId] = isFavorite;
-        },
-        error: (error) => {
-          console.error('Error al verificar favorita:', error);
-          this.favoritasStatus[peliculaId] = false;
-        }
+  constructor() {
+    this.loadMovies();
+    this.loadSchedules();
+    inject(ActivatedRoute)
+      .queryParams.pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        if (params['genre']) this.genre.set(params['genre']);
       });
+  }
+
+  private loadMovies(): void {
+    this.movieApi.getAll().subscribe((movies) => {
+      this.all.set(movies);
+      this.loading.set(false);
+      this.loadFavorites(movies);
+      if (movies.length === 0) this.toaster.showInfo('No hay películas disponibles');
     });
   }
 
-  //  Ahora maneja Observable
-  isInFavorites(peliculaId: number): boolean {
-    return this.favoritasStatus[peliculaId] || false;
+  private loadSchedules(): void {
+    this.showtimeApi.getAllFunctions().subscribe({
+      next: (showtimes) => {
+        const now = Date.now();
+        const schedules: Record<number, { dia: string; horas: Showtime[] }> = {};
+        showtimes
+          .filter((s) => s.activo !== false && new Date(`${s.fecha}T${s.hora}`).getTime() > now)
+          .sort((a, b) => `${a.fecha}T${a.hora}`.localeCompare(`${b.fecha}T${b.hora}`))
+          .forEach((s) => {
+            const schedule = (schedules[s.peliculaId] ??= { dia: s.fecha, horas: [] });
+            if (schedule.dia === s.fecha) schedule.horas.push(s);
+          });
+        this.schedules.set(schedules);
+      },
+      error: () => this.schedules.set({}) // la cartelera funciona igual sin horarios
+    });
   }
 
-  //  Ahora maneja Observable correctamente
-  toggleFavorite(peliculaIndex: number, event: Event): void {
-    event.stopPropagation();
+  private loadFavorites(movies: Movie[]): void {
+    const user = this.auth.user();
+    if (!user) return;
 
-    const currentUser = this.authService.user();
-    if (!currentUser) {
-      this.toastService.showWarning('Debes iniciar sesión para agregar favoritas');
+    for (const movie of movies) {
+      this.userApi.isInFavorites(user.id, movie.id!).subscribe({
+        next: (favorite) => this.favorites.update((ids) => toggled(ids, movie.id!, favorite)),
+        error: (error) => console.error('Error al verificar favorita:', error)
+      });
+    }
+  }
+
+  protected dayName(date: string): string {
+    const days = daysUntil(date);
+    if (days === 0) return 'Hoy';
+    if (days === 1) return 'Mañana';
+    const name = new Date(`${date}T12:00:00`).toLocaleDateString('es-EC', { weekday: 'long' });
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  protected clearFilters(): void {
+    this.order.set('ninguno');
+    this.genre.set('todos');
+  }
+
+  protected isFavorite(movie: Movie): boolean {
+    return this.favorites().has(movie.id!);
+  }
+
+  protected isSaving(movie: Movie): boolean {
+    return this.savingFavorites().has(movie.id!);
+  }
+
+  protected toggleFavorite(movie: Movie): void {
+    const user = this.auth.user();
+    if (!user) {
+      this.toaster.showWarning('Debes iniciar sesión para agregar favoritas');
       this.router.navigate(['/login']);
       return;
     }
 
-    const pelicula = this.peliculas.find((p) => p.idx === peliculaIndex || p.id === peliculaIndex);
-    if (!pelicula) return;
+    const id = movie.id!;
+    const remove = this.isFavorite(movie);
+    const failure = remove ? 'Error al remover de favoritas' : 'Error al agregar a favoritas';
+    const request = remove
+      ? this.userApi.removeFromFavorites(user.id, id)
+      : this.userApi.addToFavorites(user.id, {
+          peliculaId: id,
+          titulo: movie.titulo,
+          poster: movie.poster,
+          genero: movie.genero,
+          anio: movie.anio,
+          rating: movie.rating,
+          fechaAgregada: new Date().toISOString()
+        });
 
-    const peliculaId = pelicula.id ?? pelicula.idx;
-    if (peliculaId === undefined) {
-      this.toastService.showError('ID de película no válido');
-      return;
-    }
-
-    const isCurrentlyFavorite = this.isInFavorites(peliculaId);
-
-    // Mostrar loading
-    this.favoritasLoading[peliculaId] = true;
-
-    if (isCurrentlyFavorite) {
-      // Remover de favoritas NO pasar userId como primer parámetro
-      this.userService.removeFromFavorites(currentUser.id, peliculaId).subscribe({
-        next: (success) => {
-          this.favoritasLoading[peliculaId] = false;
-          if (success) {
-            this.favoritasStatus[peliculaId] = false;
-            this.toastService.showSuccess(`"${pelicula.titulo}" removida de favoritas`);
-          } else {
-            this.toastService.showError('Error al remover de favoritas');
-          }
-        },
-        error: (error) => {
-          this.favoritasLoading[peliculaId] = false;
-          console.error('Error al remover favorita:', error);
-          this.toastService.showError('Error al remover de favoritas');
+    this.savingFavorites.update((ids) => toggled(ids, id, true));
+    request.subscribe({
+      next: (success) => {
+        this.savingFavorites.update((ids) => toggled(ids, id, false));
+        if (!success) {
+          if (remove) this.toaster.showError(failure);
+          else this.toaster.showWarning('La película ya está en favoritas');
+          return;
         }
-      });
-    } else {
-      // Agregar a favoritas
-      const peliculaFavorita = {
-        peliculaId: peliculaId,
-        titulo: pelicula.titulo,
-        poster: pelicula.poster,
-        genero: pelicula.genero,
-        anio: pelicula.anio,
-        rating: pelicula.rating,
-        fechaAgregada: new Date().toISOString()
-      };
-
-      this.userService.addToFavorites(currentUser.id, peliculaFavorita).subscribe({
-        next: (success) => {
-          this.favoritasLoading[peliculaId] = false;
-          if (success) {
-            this.favoritasStatus[peliculaId] = true;
-            this.toastService.showSuccess(`"${pelicula.titulo}" agregada a favoritas`);
-          } else {
-            this.toastService.showWarning('La película ya está en favoritas');
-          }
-        },
-        error: (error) => {
-          this.favoritasLoading[peliculaId] = false;
-          console.error('Error al agregar favorita:', error);
-          this.toastService.showError('Error al agregar a favoritas');
-        }
-      });
-    }
-  }
-  irAAdminMovies(): void {
-    if (!this.authService.isAdmin()) {
-      return;
-    }
-    this.router.navigate(['/admin/movies']);
-  }
-
-  //  Verificar si está cargando favorita
-  isFavoriteLoading(peliculaId: number): boolean {
-    return this.favoritasLoading[peliculaId] || false;
-  }
-
-  // MÉTODOS EXISTENTES (MANTENER TODOS)
-  extraerGeneros(): void {
-    const generosEnPeliculas = [...new Set(this.peliculasOriginales.map((p) => p.genero).filter((g) => g))];
-    const generosPredefinidos = [
-      'Acción',
-      'Aventura',
-      'Romance',
-      'Comedia',
-      'Terror',
-      'Fantasía',
-      'Misterio',
-      'Drama',
-      'Ciencia Ficción'
-    ];
-    const todosLosGeneros = [...new Set([...generosEnPeliculas, ...generosPredefinidos])];
-    this.generosDisponibles = todosLosGeneros.sort();
-  }
-
-  verificarParametrosURL(): void {
-    this.route.queryParams.subscribe((params) => {
-      if (params['genre']) {
-        this.filtrarPorGenero(params['genre']);
+        this.favorites.update((ids) => toggled(ids, id, !remove));
+        this.toaster.showSuccess(`"${movie.titulo}" ${remove ? 'removida de' : 'agregada a'} favoritas`);
+      },
+      error: (error) => {
+        this.savingFavorites.update((ids) => toggled(ids, id, false));
+        console.error(failure, error);
+        this.toaster.showError(failure);
       }
     });
-  }
-
-  filtrarPorGenero(genero: string): void {
-    this.generoSeleccionado = genero;
-    this.aplicarFiltrosCombinados();
-  }
-
-  private aplicarFiltrosCombinados(): void {
-    let peliculasBase: Movie[];
-
-    if (this.generoSeleccionado === 'todos') {
-      peliculasBase = [...this.peliculasOriginales];
-    } else {
-      peliculasBase = this.peliculasOriginales.filter(
-        (pelicula) => pelicula.genero && pelicula.genero.toLowerCase() === this.generoSeleccionado.toLowerCase()
-      );
-    }
-
-    switch (this.filtroActivo) {
-      case 'rating':
-        this.peliculas = peliculasBase.sort((a, b) => b.rating - a.rating);
-        break;
-      case 'recientes':
-        this.peliculas = peliculasBase.sort((a, b) => {
-          const fechaA = new Date(a.fechaEstreno).getTime();
-          const fechaB = new Date(b.fechaEstreno).getTime();
-          return fechaB - fechaA;
-        });
-        break;
-      case 'alfabetico':
-        this.peliculas = peliculasBase.sort((a, b) => {
-          return a.titulo.localeCompare(b.titulo, 'es', { sensitivity: 'base' });
-        });
-        break;
-      default:
-        this.peliculas = peliculasBase;
-    }
-
-    this.peliculasFiltradas = [...this.peliculas];
-  }
-
-  aplicarFiltro(tipoFiltro: string): void {
-    this.filtroActivo = tipoFiltro;
-    this.aplicarFiltrosCombinados();
-  }
-
-  limpiarFiltros(): void {
-    this.filtroActivo = 'ninguno';
-    this.generoSeleccionado = 'todos';
-    this.peliculas = [...this.peliculasOriginales];
-    this.peliculasFiltradas = [...this.peliculas];
-  }
-
-  hayFiltrosActivos(): boolean {
-    return this.filtroActivo !== 'ninguno' || this.generoSeleccionado !== 'todos';
-  }
-
-  contarPeliculasPorGenero(genero: string): number {
-    if (genero === 'todos') {
-      return this.peliculasOriginales.length;
-    }
-    const count = this.peliculasOriginales.filter(
-      (p) => p.genero && p.genero.toLowerCase() === genero.toLowerCase()
-    ).length;
-    return count;
-  }
-
-  verPelicula(idx: number): void {
-    this.router.navigate(['/movie', idx]);
   }
 }

@@ -45,7 +45,7 @@ export class Navbar {
     }
     if (term.length < 2) return;
 
-    this.movieApi.buscarPeliculas(term).subscribe({
+    this.movieApi.search(term).subscribe({
       next: (movies) => {
         this.suggestions.set(movies.slice(0, 5));
         this.suggestionsOpen.set(movies.length > 0);

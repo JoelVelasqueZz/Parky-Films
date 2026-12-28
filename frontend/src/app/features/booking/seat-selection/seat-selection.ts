@@ -78,7 +78,7 @@ export class SeatSelection implements OnInit {
     }
 
     // Cargar película desde API
-    this.movieService.getPeliculaById(this.peliculaId).subscribe({
+    this.movieService.getById(this.peliculaId).subscribe({
       next: (pelicula) => {
         if (pelicula) {
           this.pelicula = pelicula;

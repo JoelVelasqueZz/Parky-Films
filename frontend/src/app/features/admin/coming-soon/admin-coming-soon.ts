@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-import { MovieApi, ComingSoonMovie } from '../../movies/movie-api';
+import { ComingSoonApi, ComingSoonMovie } from '../../movies/coming-soon-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { dateOnly } from '../../../shared/dates';
@@ -20,7 +20,7 @@ import { dateOnly } from '../../../shared/dates';
   styleUrls: ['./admin-coming-soon.css']
 })
 export class AdminComingSoon implements OnInit, OnDestroy {
-  private movieService = inject(MovieApi);
+  private comingSoonApi = inject(ComingSoonApi);
   private authService = inject(AuthSession);
   private toastService = inject(Toaster);
   private router = inject(Router);
@@ -130,7 +130,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   cargarEstrenos(): void {
     this.cargando = true;
 
-    this.movieService.getProximosEstrenosHybrid().subscribe(
+    this.comingSoonApi.getAll().subscribe(
       (estrenos) => {
         this.estrenos = estrenos;
 
@@ -161,7 +161,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   // ==================== CRUD DE ESTRENOS ====================
 
   guardarEstreno(): void {
-    const validacion = this.movieService.validateProximoEstrenoData(this.estrenoForm);
+    const validacion = this.comingSoonApi.validate(this.estrenoForm);
 
     if (!validacion.valid) {
       this.erroresValidacion = validacion.errors;
@@ -184,7 +184,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   }
 
   private crearEstreno(): void {
-    this.movieService.addProximoEstreno(this.estrenoForm as Omit<ComingSoonMovie, 'id'>).subscribe(
+    this.comingSoonApi.create(this.estrenoForm as Omit<ComingSoonMovie, 'id'>).subscribe(
       (success) => {
         this.procesando = false;
 
@@ -213,7 +213,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
       return;
     }
 
-    const estrenoId = estrenoSeleccionado.id || estrenoSeleccionado.idx;
+    const estrenoId = estrenoSeleccionado.id;
 
     if (!estrenoId || estrenoId === 0) {
       this.toastService.showError('Error: ID de estreno inválido');
@@ -221,7 +221,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
       return;
     }
 
-    this.movieService.updateProximoEstreno(estrenoId, this.estrenoForm).subscribe(
+    this.comingSoonApi.update(estrenoId, this.estrenoForm).subscribe(
       (success) => {
         this.procesando = false;
 
@@ -253,7 +253,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
         return;
       }
 
-      const estrenoId = estrenoSeleccionado.id || estrenoSeleccionado.idx;
+      const estrenoId = estrenoSeleccionado.id;
 
       if (!estrenoId || estrenoId === 0) {
         this.toastService.showError('Error: ID de estreno inválido');
@@ -261,7 +261,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
         return;
       }
 
-      this.movieService.deleteProximoEstreno(estrenoId).subscribe(
+      this.comingSoonApi.delete(estrenoId).subscribe(
         (success) => {
           this.procesando = false;
 
@@ -338,7 +338,7 @@ export class AdminComingSoon implements OnInit, OnDestroy {
   }
 
   verEstreno(estreno: ComingSoonMovie): void {
-    const estrenoId = estreno.id || estreno.idx;
+    const estrenoId = estreno.id;
 
     if (estrenoId) {
       this.router.navigate(['/coming-soon', estrenoId]);

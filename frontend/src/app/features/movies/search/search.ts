@@ -1,104 +1,48 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Router } from '@angular/router';
-import { Movie, MovieApi } from '../movie-api';
-import { PosterTransition, ImageFallback } from '../../../shared/poster';
 import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { of } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
+
+import { ImageFallback, PosterTransition } from '../../../shared/poster';
+import { Movie, MovieApi } from '../movie-api';
 
 @Component({
   selector: 'app-search',
   templateUrl: './search.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './search.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
-export class Search implements OnInit {
-  private activatedRoute = inject(ActivatedRoute);
-  private router = inject(Router);
-  private movieService = inject(MovieApi);
+export class Search {
+  private movieApi = inject(MovieApi);
 
-  peliculas: Movie[] = [];
-  termino = '';
+  protected readonly term = signal('');
+  protected readonly movies = signal<Movie[]>([]);
 
-  // Propiedades para estado
-  buscando = false;
-  usingApi = true;
-  errorBusqueda = false;
-
-  ngOnInit(): void {
-    this.activatedRoute.params.subscribe((params) => {
-      this.termino = params['termino'];
-      this.buscarPeliculas();
-      this.scrollToTop();
-    });
+  constructor() {
+    inject(ActivatedRoute)
+      .params.pipe(
+        map((params) => params['termino'] as string),
+        tap((term) => {
+          this.term.set(term);
+          this.scrollToTop();
+        }),
+        switchMap((term) => (term.trim() ? this.movieApi.search(term) : of([]))),
+        takeUntilDestroyed()
+      )
+      .subscribe((movies) => this.movies.set(movies));
   }
 
-  /**
-   * Buscar películas usando MovieApi (que ya maneja la API)
-   */
-  buscarPeliculas(): void {
-    if (!this.termino.trim()) {
-      this.peliculas = [];
-      return;
-    }
-
-    this.buscando = true;
-    this.errorBusqueda = false;
-
-    // Usar el método actualizado de MovieApi que ya maneja la API
-    this.movieService.buscarPeliculas(this.termino).subscribe({
-      next: (peliculas) => {
-        this.peliculas = peliculas;
-        this.buscando = false;
-        this.usingApi = true;
-        this.errorBusqueda = false;
-
-        // Log para debugging
-      },
-      error: (error) => {
-        console.error('Error en búsqueda desde BD:', error);
-
-        // Manejar diferentes tipos de errores
-        if (error.status === 0) {
-          console.error('Error de conexión - servidor no disponible');
-        } else if (error.status >= 500) {
-          console.error('Error del servidor');
-        } else {
-          console.error('Error de búsqueda:', error.message);
-        }
-
-        this.peliculas = [];
-        this.buscando = false;
-        this.usingApi = false;
-        this.errorBusqueda = true;
-      }
-    });
+  /** Lleva el cursor al buscador de la barra */
+  protected focusSearch(): void {
+    const input = document.querySelector<HTMLInputElement>('input[type="search"]');
+    input?.focus();
+    input?.select();
   }
 
-  /**
-   * Ver película usando el ID correcto
-   */
-  verPelicula(pelicula: Movie) {
-    // Usar el ID de la base de datos si existe, sino usar idx
-    const movieId = pelicula.id || pelicula.idx;
-    this.router.navigate(['/movie', movieId]);
-  }
-
-  /**
-   * Volver a buscar - enfocar input de búsqueda
-   */
-  volverABuscar() {
-    const searchInput = document.querySelector('input[type="search"]') as HTMLInputElement;
-    if (searchInput) {
-      searchInput.focus();
-      searchInput.select();
-    }
-  }
-
-  /**
-   * Scroll al inicio de la página
-   */
-  scrollToTop() {
+  protected scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

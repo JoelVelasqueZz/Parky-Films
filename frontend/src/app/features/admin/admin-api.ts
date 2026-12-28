@@ -239,11 +239,11 @@ export class AdminApi {
   // ==================== RESTO DE MÉTODOS ORIGINALES ====================
 
   getAllPeliculas(): Observable<Movie[]> {
-    return this.movieService.getPeliculas();
+    return this.movieService.getAll();
   }
 
   createPelicula(peliculaData: Omit<Movie, 'idx' | 'id'>): Observable<boolean> {
-    return this.movieService.addPelicula(peliculaData).pipe(
+    return this.movieService.create(peliculaData).pipe(
       tap((success) => {
         if (success) {
           this.invalidateCache();
@@ -253,7 +253,7 @@ export class AdminApi {
   }
 
   updatePelicula(peliculaId: number, peliculaData: Partial<Movie>): Observable<boolean> {
-    return this.movieService.updatePelicula(peliculaId, peliculaData).pipe(
+    return this.movieService.update(peliculaId, peliculaData).pipe(
       tap((success) => {
         if (success) {
           this.invalidateCache();
@@ -263,7 +263,7 @@ export class AdminApi {
   }
 
   deletePelicula(peliculaId: number): Observable<boolean> {
-    return this.movieService.deletePelicula(peliculaId).pipe(
+    return this.movieService.delete(peliculaId).pipe(
       tap((success) => {
         if (success) {
           this.invalidateCache();
@@ -273,7 +273,7 @@ export class AdminApi {
   }
 
   validatePeliculaData(pelicula: Partial<Movie>): { valid: boolean; errors: string[] } {
-    return this.movieService.validatePeliculaData(pelicula);
+    return this.movieService.validate(pelicula);
   }
 
   checkDatabaseConnection(): Observable<boolean> {

@@ -2,61 +2,63 @@
   <div class="pagina-titulo">
     <h1>
       Próximos estrenos
-      @if (estrenos.length) {
-        <span class="cuenta-total">{{ estrenos.length }}</span>
+      @if (movies().length) {
+        <span class="cuenta-total">{{ movies().length }}</span>
       }
     </h1>
-    @if (authService.isAdmin()) {
-      <button class="btn btn-outline-secondary" (click)="irAAdminComingSoon()">Administrar estrenos</button>
+    @if (auth.isAdmin()) {
+      <a class="btn btn-outline-secondary" routerLink="/admin/coming-soon">Administrar estrenos</a>
     }
   </div>
 
   <!-- El más cercano -->
-  @if (proximo; as e) {
-    <article class="proximo sala" [appTono]="e.poster">
-      <a class="proximo-poster" appViajaPoster (click)="verDetalles(e)" tabindex="-1" aria-hidden="true"
-        ><img class="poster" [src]="e.poster" alt=""
+  @if (next(); as movie) {
+    <article class="proximo sala" [appTono]="movie.poster">
+      <a
+        class="proximo-poster"
+        appViajaPoster
+        [routerLink]="['/coming-soon', movie.id]"
+        tabindex="-1"
+        aria-hidden="true"
+        ><img class="poster" [src]="movie.poster" alt=""
       /></a>
       <div class="proximo-cuerpo">
-        <p class="cuenta-atras">{{ cuentaAtras(e.fechaEstreno) }}</p>
-        <h2>{{ e.titulo }}</h2>
+        <p class="cuenta-atras">{{ countdown(movie.fechaEstreno) }}</p>
+        <h2>{{ movie.titulo }}</h2>
         <p class="proximo-meta">
-          <span>{{ formatearFecha(e.fechaEstreno) }}</span><span>{{ e.genero }}</span
-          ><span>{{ e.duracion }}</span>
+          <span>{{ longDate(movie.fechaEstreno) }}</span><span>{{ movie.genero }}</span
+          ><span>{{ movie.duracion }}</span>
         </p>
-        <p class="proximo-sinopsis">{{ e.sinopsis }}</p>
-        <button type="button" class="btn btn-primary btn-lg" (click)="verDetalles(e)">Ver tráiler</button>
+        <p class="proximo-sinopsis">{{ movie.sinopsis }}</p>
+        <a class="btn btn-primary btn-lg" [routerLink]="['/coming-soon', movie.id]">Ver tráiler</a>
       </div>
     </article>
   }
 
   <!-- Calendario por mes -->
-  @for (mes of mesesOrdenados; track mes) {
-    <section class="mes" [attr.aria-label]="mes">
+  @for (month of months(); track month.label) {
+    <section class="mes" [attr.aria-label]="month.label">
       <h2 class="mes-titulo">
-        {{ partesMes(mes).nombre }} <span>{{ partesMes(mes).anio }}</span>
+        {{ month.name }} <span>{{ month.year }}</span>
       </h2>
       <div class="estrenos">
-        @for (estreno of estrenosPorMes[mes]; track estreno) {
+        @for (movie of month.movies; track movie.id) {
           <article class="estreno">
             <a
               class="peli-marco"
               appViajaPoster
-              (click)="verDetalles(estreno)"
-              (keydown.enter)="verDetalles(estreno)"
-              tabindex="0"
-              role="link"
-              [attr.aria-label]="estreno.titulo + ', se estrena el ' + formatearFecha(estreno.fechaEstreno)"
+              [routerLink]="['/coming-soon', movie.id]"
+              [attr.aria-label]="movie.titulo + ', se estrena el ' + longDate(movie.fechaEstreno)"
             >
-              <img class="poster" [src]="estreno.poster" alt="" loading="lazy" />
+              <img class="poster" [src]="movie.poster" alt="" loading="lazy" />
               <span class="hoja-dia" aria-hidden="true"
-                ><small>{{ diaSemana(estreno.fechaEstreno) }}</small
-                >{{ diaDelMes(estreno.fechaEstreno) }}</span
+                ><small>{{ weekday(movie.fechaEstreno) }}</small
+                >{{ dayOfMonth(movie.fechaEstreno) }}</span
               >
             </a>
-            <h3 class="peli-titulo">{{ estreno.titulo }}</h3>
+            <h3 class="peli-titulo">{{ movie.titulo }}</h3>
             <p class="peli-datos">
-              <span>{{ estreno.genero }}, {{ estreno.duracion }}</span>
+              <span>{{ movie.genero }}, {{ movie.duracion }}</span>
             </p>
           </article>
         }
@@ -64,7 +66,7 @@
     </section>
   }
 
-  @if (estrenos.length === 0) {
+  @if (movies().length === 0) {
     <div class="vacio-c">
       <h2>Aún no hay estrenos anunciados</h2>
       <p>Cuando se anuncie el próximo, lo verás aquí.</p>

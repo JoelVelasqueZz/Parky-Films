@@ -1,116 +1,70 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { MovieApi, ComingSoonMovie } from '../movie-api';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+
 import { AuthSession } from '../../../core/auth/auth-session';
-import { daysUntil, dateOnly } from '../../../shared/dates';
+import { dateOnly, daysUntil } from '../../../shared/dates';
+import { ImageFallback, PosterTransition } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
-import { PosterTransition, ImageFallback } from '../../../shared/poster';
+import { ComingSoonApi, ComingSoonMovie } from '../coming-soon-api';
+
+interface Month {
+  label: string;
+  name: string;
+  year: string;
+  movies: ComingSoonMovie[];
+}
 
 @Component({
   selector: 'app-coming-soon',
   templateUrl: './coming-soon.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./coming-soon.css'],
+  styleUrl: './coming-soon.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PosterTint, PosterTransition, ImageFallback, RouterLink]
 })
-export class ComingSoon implements OnInit {
-  private movieService = inject(MovieApi);
-  private router = inject(Router);
-  authService = inject(AuthSession);
+export class ComingSoon {
+  protected readonly auth = inject(AuthSession);
+  private readonly loaded = toSignal(inject(ComingSoonApi).getAll(), { initialValue: [] });
 
-  estrenos: ComingSoonMovie[] = [];
-  proximo: ComingSoonMovie | null = null;
-  estrenosPorMes: Record<string, ComingSoonMovie[]> = {};
-  mesesOrdenados: string[] = [];
+  protected readonly movies = computed(() =>
+    [...this.loaded()].sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno))
+  );
 
-  ngOnInit(): void {
-    this.cargarEstrenos();
-  }
+  /** El más cercano se destaca arriba; los demás van por mes */
+  protected readonly next = computed(() => this.movies().find((movie) => daysUntil(movie.fechaEstreno) >= 0) ?? null);
 
-  cargarEstrenos(): void {
-    //  USAR MÉTODO HÍBRIDO API + FALLBACK LOCAL
-    this.movieService.getProximosEstrenosHybrid().subscribe(
-      (estrenos) => {
-        this.estrenos = estrenos;
-        this.organizarPorMes();
-      },
-      (error) => {
-        console.error('Error cargando estrenos:', error);
-        // Fallback a datos locales si falla
-        this.estrenos = this.movieService.getProximosEstrenos();
-        this.organizarPorMes();
+  protected readonly months = computed(() => {
+    const months: Month[] = [];
+    for (const movie of this.movies().filter((movie) => movie !== this.next())) {
+      const text = dateOnly(movie.fechaEstreno).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+      const label = text.charAt(0).toUpperCase() + text.slice(1);
+      let month = months.at(-1);
+      if (month?.label !== label) {
+        // «Enero de 2027» se muestra en dos partes: nombre y año
+        const [name, , year = ''] = label.split(' ');
+        month = { label, name, year, movies: [] };
+        months.push(month);
       }
-    );
-  }
-
-  organizarPorMes(): void {
-    this.estrenosPorMes = {};
-    this.estrenos = [...this.estrenos].sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno));
-
-    // El más cercano se destaca arriba; los demás van por mes
-    this.proximo = this.estrenos.find((e) => this.getDiasRestantes(e.fechaEstreno) >= 0) ?? null;
-
-    this.estrenos
-      .filter((e) => e !== this.proximo)
-      .forEach((estreno) => {
-        const mes = dateOnly(estreno.fechaEstreno).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-        const mesCapitalizado = mes.charAt(0).toUpperCase() + mes.slice(1);
-
-        if (!this.estrenosPorMes[mesCapitalizado]) {
-          this.estrenosPorMes[mesCapitalizado] = [];
-        }
-
-        this.estrenosPorMes[mesCapitalizado].push(estreno);
-      });
-
-    // Ordenar los meses cronológicamente
-    this.mesesOrdenados = Object.keys(this.estrenosPorMes).sort((a, b) => {
-      const fechaA = dateOnly(this.estrenosPorMes[a][0].fechaEstreno);
-      const fechaB = dateOnly(this.estrenosPorMes[b][0].fechaEstreno);
-      return fechaA.getTime() - fechaB.getTime();
-    });
-  }
-
-  irAAdminComingSoon(): void {
-    if (!this.authService.isAdmin()) {
-      return;
+      month.movies.push(movie);
     }
-    this.router.navigate(['/admin/coming-soon']);
-  }
-  verDetalles(estreno: ComingSoonMovie): void {
-    // Navegar usando id o idx para compatibilidad
-    const estrenoId = estreno.id || estreno.idx;
-    this.router.navigate(['/coming-soon', estrenoId]);
+    return months;
+  });
+
+  protected longDate(date: string): string {
+    return dateOnly(date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
-  formatearFecha(fecha: string): string {
-    return dateOnly(fecha).toLocaleDateString('es-ES', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long'
-    });
+  protected dayOfMonth(date: string): number {
+    return dateOnly(date).getDate();
   }
 
-  diaDelMes(fecha: string): number {
-    return dateOnly(fecha).getDate();
+  protected weekday(date: string): string {
+    return dateOnly(date).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
   }
 
-  diaSemana(fecha: string): string {
-    return dateOnly(fecha).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
-  }
-
-  /** «Enero 2027» en dos partes: el año solo se repite cuando cambia. */
-  partesMes(mes: string): { nombre: string; anio: string } {
-    const [nombre, , anio] = mes.split(' ');
-    return { nombre, anio: anio ?? '' };
-  }
-
-  cuentaAtras(fecha: string): string {
-    const dias = this.getDiasRestantes(fecha);
-    return dias <= 0 ? 'Se estrena hoy' : dias === 1 ? 'Se estrena mañana' : `Faltan ${dias} días`;
-  }
-
-  getDiasRestantes(fecha: string): number {
-    return daysUntil(fecha);
+  protected countdown(date: string): string {
+    const days = daysUntil(date);
+    if (days <= 0) return 'Se estrena hoy';
+    return days === 1 ? 'Se estrena mañana' : `Faltan ${days} días`;
   }
 }

@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@
 import { Router, NavigationEnd, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { MovieApi } from '../../movies/movie-api';
+import { ComingSoonApi } from '../../movies/coming-soon-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { BarApi } from '../../bar/bar-api';
 import { UserApi } from '../../account/user-api';
@@ -21,6 +22,7 @@ export class AdminLayout implements OnInit, OnDestroy {
   authService = inject(AuthSession);
   private router = inject(Router);
   private movieService = inject(MovieApi);
+  private comingSoonApi = inject(ComingSoonApi);
   private toastService = inject(Toaster);
   private barService = inject(BarApi);
   private userService = inject(UserApi);
@@ -68,8 +70,8 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   // Totales del menú lateral
   private loadInitialData(): void {
-    this.contar('películas', this.movieService.getPeliculas(), (n) => (this.totalMovies = n));
-    this.contar('próximos estrenos', this.movieService.getProximosEstrenosHybrid(), (n) => (this.totalComingSoon = n));
+    this.contar('películas', this.movieService.getAll(), (n) => (this.totalMovies = n));
+    this.contar('próximos estrenos', this.comingSoonApi.getAll(), (n) => (this.totalComingSoon = n));
     this.contar('productos del bar', this.barService.getProductosObservable(), (n) => (this.totalBarProducts = n));
     this.contar('usuarios', this.userService.getAllUsers(), (n) => (this.totalUsers = n));
     this.contar('recompensas', this.rewardsService.getAllRewards(), (n) => (this.totalRewards = n));

@@ -1,37 +1,37 @@
-@if (estreno) {
-  <section class="ficha sala" [appTono]="estreno.poster">
-    <img class="poster ficha-poster" [src]="estreno.poster" [alt]="'Póster de ' + estreno.titulo" />
+@if (movie(); as movie) {
+  <section class="ficha sala" [appTono]="movie.poster">
+    <img class="poster ficha-poster" [src]="movie.poster" [alt]="'Póster de ' + movie.titulo" />
     <div class="ficha-info">
       <a class="volver" [routerLink]="['/coming-soon']"
         ><i class="fas fa-arrow-left" aria-hidden="true"></i> Estrenos</a
       >
-      <p class="fecha-estreno">Estreno: {{ formatearFecha(estreno.fechaEstreno) }}</p>
-      <h1 [class.largo]="estreno.titulo.length > 26">{{ estreno.titulo }}</h1>
+      <p class="fecha-estreno">Estreno: {{ releaseDate(movie.fechaEstreno) }}</p>
+      <h1 [class.largo]="movie.titulo.length > 26">{{ movie.titulo }}</h1>
       <p class="ficha-meta">
-        <span>{{ estreno.genero }}</span><span>{{ estreno.duracion }}</span
-        ><span>Dirige {{ estreno.director }}</span>
+        <span>{{ movie.genero }}</span><span>{{ movie.duracion }}</span
+        ><span>Dirige {{ movie.director }}</span>
       </p>
-      <p class="ficha-sinopsis">{{ estreno.sinopsis }}</p>
-      @if (estreno.actores && estreno.actores.length > 0) {
-        <p class="reparto"><b>Con</b> {{ estreno.actores.join(', ') }}</p>
+      <p class="ficha-sinopsis">{{ movie.sinopsis }}</p>
+      @if (movie.actores.length > 0) {
+        <p class="reparto"><b>Con</b> {{ movie.actores.join(', ') }}</p>
       }
       <div class="acciones">
-        <button class="btn btn-primary btn-lg" (click)="agregarRecordatorio()">Avisarme del estreno</button>
-        <button class="btn btn-outline-light btn-lg" (click)="compartir()">Compartir</button>
-        @if (authService.isAdmin()) {
-          <button class="btn btn-outline-light btn-lg" (click)="irAAdminEstreno()">Administrar</button>
+        <button class="btn btn-primary btn-lg" (click)="remind(movie)">Avisarme del estreno</button>
+        <button class="btn btn-outline-light btn-lg" (click)="share(movie)">Compartir</button>
+        @if (auth.isAdmin()) {
+          <a class="btn btn-outline-light btn-lg" routerLink="/admin/coming-soon">Administrar</a>
         }
       </div>
       <p class="nota">Las entradas aún no están a la venta. Activa el aviso y te lo recordamos.</p>
     </div>
   </section>
-  @if (showTrailer && trailerUrl) {
+  @if (trailerUrl(); as url) {
     <section class="pagina contenido-trailer">
       <h2>Tráiler</h2>
       <div class="ratio ratio-16x9 trailer">
         <iframe
-          [src]="trailerUrl"
-          [title]="'Tráiler de ' + estreno.titulo"
+          [src]="url"
+          [title]="'Tráiler de ' + movie.titulo"
           frameborder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen

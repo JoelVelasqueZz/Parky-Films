@@ -1,10 +1,10 @@
 <section class="pagina">
   <div class="pagina-titulo">
     <h1>
-      Cartelera <span class="cuenta-total">{{ peliculas.length || 0 }}</span>
+      Cartelera <span class="cuenta-total">{{ movies().length }}</span>
     </h1>
-    @if (authService.isAdmin()) {
-      <button class="btn btn-outline-secondary" (click)="irAAdminMovies()">Administrar películas</button>
+    @if (auth.isAdmin()) {
+      <a class="btn btn-outline-secondary" routerLink="/admin/movies">Administrar películas</a>
     }
   </div>
 
@@ -14,22 +14,22 @@
       <button
         type="button"
         class="chip"
-        [class.on]="generoSeleccionado === 'todos'"
-        [attr.aria-pressed]="generoSeleccionado === 'todos'"
-        (click)="filtrarPorGenero('todos')"
+        [class.on]="genre() === 'todos'"
+        [attr.aria-pressed]="genre() === 'todos'"
+        (click)="genre.set('todos')"
       >
         Todos
       </button>
-      @for (genero of generosDisponibles; track genero) {
+      @for (option of genres(); track option.name) {
         <button
           type="button"
           class="chip"
-          [class.on]="generoSeleccionado === genero"
-          [attr.aria-pressed]="generoSeleccionado === genero"
-          [disabled]="contarPeliculasPorGenero(genero) === 0 && generoSeleccionado !== genero"
-          (click)="filtrarPorGenero(genero)"
+          [class.on]="genre() === option.name"
+          [attr.aria-pressed]="genre() === option.name"
+          [disabled]="option.count === 0 && genre() !== option.name"
+          (click)="genre.set(option.name)"
         >
-          {{ genero }} <small>{{ contarPeliculasPorGenero(genero) }}</small>
+          {{ option.name }} <small>{{ option.count }}</small>
         </button>
       }
     </div>
@@ -37,47 +37,44 @@
     <div class="orden" role="group" aria-label="Ordenar por">
       <button
         type="button"
-        [class.on]="filtroActivo === 'rating'"
-        [attr.aria-pressed]="filtroActivo === 'rating'"
-        (click)="aplicarFiltro('rating')"
+        [class.on]="order() === 'rating'"
+        [attr.aria-pressed]="order() === 'rating'"
+        (click)="order.set('rating')"
       >
         Mejor valoradas
       </button>
       <button
         type="button"
-        [class.on]="filtroActivo === 'recientes'"
-        [attr.aria-pressed]="filtroActivo === 'recientes'"
-        (click)="aplicarFiltro('recientes')"
+        [class.on]="order() === 'recientes'"
+        [attr.aria-pressed]="order() === 'recientes'"
+        (click)="order.set('recientes')"
       >
         Más recientes
       </button>
       <button
         type="button"
-        [class.on]="filtroActivo === 'alfabetico'"
-        [attr.aria-pressed]="filtroActivo === 'alfabetico'"
-        (click)="aplicarFiltro('alfabetico')"
+        [class.on]="order() === 'alfabetico'"
+        [attr.aria-pressed]="order() === 'alfabetico'"
+        (click)="order.set('alfabetico')"
       >
         A–Z
       </button>
-      @if (hayFiltrosActivos()) {
-        <button type="button" class="enlace-sutil quitar-filtros" (click)="limpiarFiltros()">Quitar filtros</button>
+      @if (hasFilters()) {
+        <button type="button" class="enlace-sutil quitar-filtros" (click)="clearFilters()">Quitar filtros</button>
       }
     </div>
   </div>
 
   <!-- Recién llegadas: cada una en su propia sala, con las horas a la vista -->
-  @if (estrenosSemana.length) {
+  @if (newArrivals().length) {
     <div class="nuevas">
-      @for (pelicula of estrenosSemana; track porId($index, pelicula)) {
+      @for (pelicula of newArrivals(); track pelicula.id) {
         <article class="nueva sala" [appTono]="pelicula.poster">
           <div class="nueva-poster">
             <a
               class="peli-marco"
               appViajaPoster
-              (click)="verPelicula(pelicula.idx ?? 0)"
-              (keydown.enter)="verPelicula(pelicula.idx ?? 0)"
-              tabindex="0"
-              role="link"
+              [routerLink]="['/movie', pelicula.id]"
               [attr.aria-label]="'Ver ' + pelicula.titulo"
             >
               <img class="poster" [src]="pelicula.poster" alt="" />
@@ -103,17 +100,14 @@
   }
 
   <!-- Rejilla -->
-  @if (resto.length > 0) {
+  @if (rest().length > 0) {
     <div class="rejilla-posters">
-      @for (pelicula of resto; track porId($index, pelicula)) {
+      @for (pelicula of rest(); track pelicula.id) {
         <article class="peli">
           <a
             class="peli-marco"
             appViajaPoster
-            (click)="verPelicula(pelicula.idx ?? 0)"
-            (keydown.enter)="verPelicula(pelicula.idx ?? 0)"
-            tabindex="0"
-            role="link"
+            [routerLink]="['/movie', pelicula.id]"
             [attr.aria-label]="'Ver ' + pelicula.titulo"
           >
             <img class="poster" [src]="pelicula.poster" alt="" loading="lazy" />
@@ -136,36 +130,28 @@
     <button
       type="button"
       class="fav"
-      [appSalto]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-      [class.on]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-      [disabled]="isFavoriteLoading(pelicula.id ?? pelicula.idx ?? 0)"
-      (click)="toggleFavorite(pelicula.id ?? pelicula.idx ?? 0, $event)"
-      [attr.aria-pressed]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-      [attr.aria-label]="
-        (isInFavorites(pelicula.id ?? pelicula.idx ?? 0) ? 'Quitar de favoritas: ' : 'Agregar a favoritas: ') +
-        pelicula.titulo
-      "
+      [appSalto]="isFavorite(pelicula)"
+      [class.on]="isFavorite(pelicula)"
+      [disabled]="isSaving(pelicula)"
+      (click)="toggleFavorite(pelicula)"
+      [attr.aria-pressed]="isFavorite(pelicula)"
+      [attr.aria-label]="(isFavorite(pelicula) ? 'Quitar de favoritas: ' : 'Agregar a favoritas: ') + pelicula.titulo"
     >
-      <i
-        class="fa-heart"
-        [class.fas]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-        [class.far]="!isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-        aria-hidden="true"
-      ></i>
+      <i class="fa-heart" [class.fas]="isFavorite(pelicula)" [class.far]="!isFavorite(pelicula)" aria-hidden="true"></i>
     </button>
   </ng-template>
 
   <ng-template #horas let-pelicula let-max="max" let-formato="formato">
-    @if (horarios[pelicula.id ?? 0]; as h) {
+    @if (schedules()[pelicula.id]; as h) {
       <div class="horas">
-        <span class="horas-dia">{{ nombreDia(h.dia) }}</span>
+        <span class="horas-dia">{{ dayName(h.dia) }}</span>
         @for (f of h.horas | slice: 0 : max; track f) {
           <a
             class="hora"
             [routerLink]="['/ticket-purchase', pelicula.id]"
             [queryParams]="{ funcion: f.id }"
             [attr.aria-label]="
-              'Comprar ' + pelicula.titulo + ', ' + nombreDia(h.dia) + ' a las ' + f.hora + ', ' + f.formato
+              'Comprar ' + pelicula.titulo + ', ' + dayName(h.dia) + ' a las ' + f.hora + ', ' + f.formato
             "
             >{{ f.hora }}
             @if (formato) {
@@ -178,14 +164,14 @@
   </ng-template>
 
   <!-- Sin resultados -->
-  @if (!cargando && (!peliculas || peliculas.length === 0)) {
+  @if (!loading() && movies().length === 0) {
     <div class="vacio-c">
       <h2>No hay películas con estos filtros</h2>
-      @if (generoSeleccionado !== 'todos') {
-        <p>No encontramos películas del género {{ generoSeleccionado }}.</p>
+      @if (genre() !== 'todos') {
+        <p>No encontramos películas del género {{ genre() }}.</p>
       }
-      @if (hayFiltrosActivos()) {
-        <button class="btn btn-primary" (click)="limpiarFiltros()">Ver toda la cartelera</button>
+      @if (hasFilters()) {
+        <button class="btn btn-primary" (click)="clearFilters()">Ver toda la cartelera</button>
       }
     </div>
   }
