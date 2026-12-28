@@ -1,21 +1,6 @@
 const PDFDocument = require('pdfkit');
-const fs = require('fs').promises;
-const path = require('path');
 
 class PDFService {
-    constructor() {
-        this.tempDir = path.join(__dirname, '../../../temp');
-        this.ensureTempDir();
-    }
-
-    async ensureTempDir() {
-        try {
-            await fs.access(this.tempDir);
-        } catch {
-            await fs.mkdir(this.tempDir, { recursive: true });
-        }
-    }
-
     /**
      *  MÉTODO AUXILIAR: Resetear estilo de texto por defecto
      */
@@ -465,11 +450,11 @@ class PDFService {
                .fillColor('#2d3748')
                .font('Helvetica')
                .text(new Date(`${venta.fecha}T00:00:00`).toLocaleDateString('es-ES'), 50, y)
-               .text((venta.total_ordenes || 0).toString(), 120, y)
-               .text(`$${(parseFloat(venta.ingresos_total) || 0).toFixed(2)}`, 180, y)
-               .text(`$${(parseFloat(venta.subtotal_total) || 0).toFixed(2)}`, 250, y)
-               .text(`$${(parseFloat(venta.impuestos_total) || 0).toFixed(2)}`, 320, y)
-               .text(`$${(parseFloat(venta.ticket_promedio) || 0).toFixed(2)}`, 390, y);
+               .text((venta.totalOrdenes || 0).toString(), 120, y)
+               .text(`$${(parseFloat(venta.ingresosTotal) || 0).toFixed(2)}`, 180, y)
+               .text(`$${(parseFloat(venta.subtotalTotal) || 0).toFixed(2)}`, 250, y)
+               .text(`$${(parseFloat(venta.impuestosTotal) || 0).toFixed(2)}`, 320, y)
+               .text(`$${(parseFloat(venta.ticketPromedio) || 0).toFixed(2)}`, 390, y);
         });
 
         doc.moveDown(ventas.length * 0.3 + 1);
@@ -506,8 +491,8 @@ class PDFService {
                .text(pelicula.titulo.substring(0, 20) + (pelicula.titulo.length > 20 ? '...' : ''), 50, y)
                .text(pelicula.genero || 'N/A', 200, y)
                .text((parseFloat(pelicula.rating) || 0).toFixed(1), 280, y)
-               .text((parseInt(pelicula.total_entradas_vendidas) || 0).toString(), 330, y)
-               .text(`${(parseFloat(pelicula.ingresos_generados) || 0).toFixed(0)}`, 390, y)
+               .text((parseInt(pelicula.totalEntradasVendidas) || 0).toString(), 330, y)
+               .text(`${(parseFloat(pelicula.ingresosGenerados) || 0).toFixed(0)}`, 390, y)
                .text(pelicula.popularidad || 'N/A', 450, y);
         });
 
@@ -545,9 +530,9 @@ class PDFService {
                .text(producto.nombre.substring(0, 18) + (producto.nombre.length > 18 ? '...' : ''), 50, y)
                .text(producto.categoria || 'N/A', 180, y)
                .text(`${(parseFloat(producto.precio) || 0).toFixed(2)}`, 260, y)
-               .text((parseInt(producto.veces_vendido) || 0).toString(), 320, y)
-               .text((parseInt(producto.cantidad_total_vendida) || 0).toString(), 380, y)
-               .text(`${(parseFloat(producto.ingresos_generados) || 0).toFixed(0)}`, 440, y);
+               .text((parseInt(producto.vecesVendido) || 0).toString(), 320, y)
+               .text((parseInt(producto.cantidadTotalVendida) || 0).toString(), 380, y)
+               .text(`${(parseFloat(producto.ingresosGenerados) || 0).toFixed(0)}`, 440, y);
         });
 
         doc.moveDown(productos.length * 0.25 + 1);
@@ -583,10 +568,10 @@ class PDFService {
                .font('Helvetica')
                .text(usuario.nombre.substring(0, 15) + (usuario.nombre.length > 15 ? '...' : ''), 50, y)
                .text(usuario.email.substring(0, 18) + (usuario.email.length > 18 ? '...' : ''), 150, y)
-               .text((parseInt(usuario.total_compras) || 0).toString(), 260, y)
-               .text(`${(parseFloat(usuario.total_gastado) || 0).toFixed(0)}`, 320, y)
-               .text((parseInt(usuario.puntos_actuales) || 0).toString(), 380, y)
-               .text(usuario.categoria_cliente || 'N/A', 430, y);
+               .text((parseInt(usuario.totalCompras) || 0).toString(), 260, y)
+               .text(`${(parseFloat(usuario.totalGastado) || 0).toFixed(0)}`, 320, y)
+               .text((parseInt(usuario.puntosActuales) || 0).toString(), 380, y)
+               .text(usuario.categoriaCliente || 'N/A', 430, y);
         });
 
         doc.moveDown(usuarios.length * 0.25 + 1);
@@ -635,7 +620,7 @@ class PDFService {
                .text((genero.cantidad || 0).toString(), 150, y)
                .text((genero.entradas || 0).toString(), 220, y)
                .text(`${(genero.ingresos || 0).toFixed(0)}`, 290, y)
-               .text(`${genero.porcentaje || 0}%`, 360, y);
+               .text(`${(genero.porcentaje || 0).toFixed(1)}%`, 360, y);
         });
 
         doc.y = currentY + (generos.length * rowHeight) + 10;
@@ -684,7 +669,7 @@ class PDFService {
                .text((categoria.productos || 0).toString(), 150, y)
                .text((categoria.ventas || 0).toString(), 220, y)
                .text(`${(categoria.ingresos || 0).toFixed(0)}`, 290, y)
-               .text(`${categoria.porcentajeVentas || 0}%`, 360, y);
+               .text(`${(categoria.porcentajeVentas || 0).toFixed(1)}%`, 360, y);
         });
 
         doc.y = currentY + (categorias.length * rowHeight) + 10;
@@ -734,8 +719,8 @@ class PDFService {
                .text((categoria.cantidad || 0).toString(), 150, y)
                .text(`${(categoria.gastoTotal || 0).toFixed(0)}`, 220, y)
                .text((categoria.comprasTotal || 0).toString(), 300, y)
-               .text(`${categoria.porcentaje || 0}%`, 370, y)
-               .text(`${categoria.gastoPromedio || 0}`, 440, y);
+               .text(`${(categoria.porcentaje || 0).toFixed(1)}%`, 370, y)
+               .text(`${(categoria.gastoPromedio || 0).toFixed(2)}`, 440, y);
         });
 
         doc.y = currentY + (categorias.length * rowHeight) + 10;

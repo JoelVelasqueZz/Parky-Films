@@ -15,12 +15,12 @@ export interface OrderLog {
   id: string;
   total: number;
   estado: string;
-  nombre_cliente: string;
-  email_cliente: string;
-  metodo_pago: string;
-  fecha_creacion: string;
-  fecha_actualizacion: string;
-  color_estado: string;
+  nombreCliente: string;
+  emailCliente: string;
+  metodoPago: string;
+  fechaCreacion: string;
+  fechaActualizacion: string;
+  colorEstado: string;
 }
 
 export interface UserLog {
@@ -28,9 +28,9 @@ export interface UserLog {
   nombre: string;
   email: string;
   role: string;
-  is_active: boolean;
-  fecha_registro: string;
-  color_estado: string;
+  isActive: boolean;
+  fechaRegistro: string;
+  colorEstado: string;
 }
 
 export interface ErrorLog {
@@ -43,12 +43,12 @@ export interface ErrorLog {
 }
 
 export interface SystemStats {
-  usuarios_activos: number;
-  ordenes_hoy: number;
-  ordenes_pendientes: number;
-  ingresos_hoy: number;
-  peliculas_activas: number;
-  funciones_activas: number;
+  usuariosActivos: number;
+  ordenesHoy: number;
+  ordenesPendientes: number;
+  ingresosHoy: number;
+  peliculasActivas: number;
+  funcionesActivas: number;
 }
 
 @Injectable({

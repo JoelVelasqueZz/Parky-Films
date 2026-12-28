@@ -44,10 +44,10 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   // Sistema de auditoría
   systemMetrics: SystemMetrics = {
-    ordenes_hoy: 0,
-    ingresos_hoy: 0,
-    alertas_pendientes: 0,
-    ultima_actualizacion: ''
+    ordenesHoy: 0,
+    ingresosHoy: 0,
+    alertasPendientes: 0,
+    ultimaActualizacion: ''
   };
 
   systemAlerts: SystemAlert[] = [];

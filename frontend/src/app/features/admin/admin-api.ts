@@ -168,14 +168,11 @@ export class AdminApi {
       return of(this.statsCache);
     }
 
-    return this.http.get<any>(`${this.API_URL}/admin/stats`).pipe(
-      map((response) => {
-        if (response.success && response.source === 'database') {
-          this.statsCache = response.data;
-          this.lastStatsUpdate = Date.now();
-          return response.data;
-        }
-        throw new Error('Respuesta inválida del servidor');
+    return this.http.get<{ data: AdminStats }>(`${this.API_URL}/admin/stats`).pipe(
+      map(({ data }) => {
+        this.statsCache = data;
+        this.lastStatsUpdate = Date.now();
+        return data;
       }),
       catchError((error) => {
         console.error('Error al obtener estadísticas:', error);
@@ -220,14 +217,11 @@ export class AdminApi {
   }
 
   getBarStatsObservable(): Observable<BarStats> {
-    return this.http.get<any>(`${this.API_URL}/admin/bar-stats`).pipe(
-      map((response) => {
-        if (response.success && response.source === 'database') {
-          this.barStatsCache = response.data;
-          this.lastStatsUpdate = Date.now();
-          return response.data;
-        }
-        throw new Error('Respuesta inválida del servidor');
+    return this.http.get<{ data: BarStats }>(`${this.API_URL}/admin/bar-stats`).pipe(
+      map(({ data }) => {
+        this.barStatsCache = data;
+        this.lastStatsUpdate = Date.now();
+        return data;
       }),
       catchError((error) => {
         console.error('Error al obtener estadísticas del bar:', error);

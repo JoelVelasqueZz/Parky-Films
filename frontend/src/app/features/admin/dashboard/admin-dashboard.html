@@ -21,7 +21,7 @@
     <section class="alertas" aria-label="Alertas del sistema">
       <div class="alertas-cab">
         <h2 class="h5">
-          Alertas pendientes <span class="cuenta">{{ systemMetrics.alertas_pendientes }}</span>
+          Alertas pendientes <span class="cuenta">{{ systemMetrics.alertasPendientes }}</span>
         </h2>
         <div>
           <button class="btn btn-outline-secondary btn-sm" (click)="verTodasLasAlertas()">Ver todas</button>
@@ -36,7 +36,7 @@
             <span
               >{{ alerta.mensaje }} <small>({{ alerta.severidad }})</small></span
             >
-            <small>{{ formatAlertDate(alerta.fecha_creacion) }}</small>
+            <small>{{ formatAlertDate(alerta.fechaCreacion) }}</small>
             <button type="button" class="enlace" (click)="markSingleAlert(alerta.id)">Revisada</button>
           </li>
         }
@@ -50,15 +50,15 @@
     <dl class="cifras">
       <div>
         <dt>Órdenes</dt>
-        <dd>{{ systemMetrics.ordenes_hoy }}</dd>
+        <dd>{{ systemMetrics.ordenesHoy }}</dd>
       </div>
       <div>
         <dt>Ingresos</dt>
-        <dd>{{ systemMetrics.ingresos_hoy | currency: 'USD' }}</dd>
+        <dd>{{ systemMetrics.ingresosHoy | currency: 'USD' }}</dd>
       </div>
       <div>
         <dt>Alertas pendientes</dt>
-        <dd>{{ systemMetrics.alertas_pendientes }}</dd>
+        <dd>{{ systemMetrics.alertasPendientes }}</dd>
       </div>
     </dl>
   </section>

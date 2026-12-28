@@ -8,10 +8,10 @@ import { environment } from '../../../environments/environment';
 // ==================== INTERFACES ====================
 
 export interface SystemMetrics {
-  ordenes_hoy: number;
-  ingresos_hoy: number;
-  alertas_pendientes: number;
-  ultima_actualizacion: string;
+  ordenesHoy: number;
+  ingresosHoy: number;
+  alertasPendientes: number;
+  ultimaActualizacion: string;
 }
 
 export interface SystemAlert {
@@ -20,8 +20,8 @@ export interface SystemAlert {
   mensaje: string;
   severidad: 'critica' | 'alta' | 'media' | 'baja';
   revisada: boolean;
-  fecha_creacion: string;
-  fecha_revision?: string;
+  fechaCreacion: string;
+  fechaRevision?: string;
 }
 
 export interface AlertSummary {
@@ -32,11 +32,10 @@ export interface AlertSummary {
 
 export interface TriggerTestResult {
   success: boolean;
-  message: string;
   data: {
-    funciones_activas: number;
-    triggers_activos: number;
-    metricas_funcionando: boolean;
+    funcionesActivas: number;
+    triggersActivos: number;
+    metricasFuncionando: boolean;
     funciones: string[];
     triggers: string[];
   };
@@ -59,20 +58,15 @@ export class SystemApi {
    * Obtener métricas del dashboard del sistema
    */
   getDashboardMetrics(): Observable<SystemMetrics> {
-    return this.http.get<any>(`${this.API_URL}/admin/system/metrics`).pipe(
-      map((response) => {
-        if (response.success) {
-          return response.data;
-        }
-        throw new Error('Error obteniendo métricas');
-      }),
+    return this.http.get<{ data: SystemMetrics }>(`${this.API_URL}/admin/system/metrics`).pipe(
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error obteniendo métricas:', error);
         return of({
-          ordenes_hoy: 0,
-          ingresos_hoy: 0,
-          alertas_pendientes: 0,
-          ultima_actualizacion: new Date().toISOString()
+          ordenesHoy: 0,
+          ingresosHoy: 0,
+          alertasPendientes: 0,
+          ultimaActualizacion: new Date().toISOString()
         });
       })
     );
@@ -95,15 +89,7 @@ export class SystemApi {
     if (revisada !== undefined) params.revisada = revisada.toString();
 
     return this.http.get<any>(`${this.API_URL}/admin/system/alerts`, { params }).pipe(
-      map((response) => {
-        if (response.success) {
-          return {
-            data: response.data,
-            pagination: response.pagination
-          };
-        }
-        throw new Error('Error obteniendo alertas');
-      }),
+      map((response) => ({ data: response.data, pagination: response.pagination })),
       catchError((error) => {
         console.error('Error obteniendo alertas:', error);
         this.toastService.showError('Error al cargar alertas del sistema');
@@ -121,33 +107,27 @@ export class SystemApi {
   markAlertsAsReviewed(alertIds: number[]): Observable<{ updatedCount: number }> {
     const body = { alertIds };
 
-    return this.http.post<any>(`${this.API_URL}/admin/system/alerts/mark-reviewed`, body).pipe(
-      map((response) => {
-        if (response.success) {
-          this.toastService.showSuccess(response.message);
-          return response.data;
-        }
-        throw new Error('Error marcando alertas');
-      }),
-      catchError((error) => {
-        console.error('Error marcando alertas:', error);
-        this.toastService.showError('Error al marcar alertas como revisadas');
-        return of({ updatedCount: 0 });
-      })
-    );
+    return this.http
+      .post<{ data: { updatedCount: number } }>(`${this.API_URL}/admin/system/alerts/mark-reviewed`, body)
+      .pipe(
+        map(({ data }) => {
+          this.toastService.showSuccess(`${data.updatedCount} alertas marcadas como revisadas`);
+          return data;
+        }),
+        catchError((error) => {
+          console.error('Error marcando alertas:', error);
+          this.toastService.showError('Error al marcar alertas como revisadas');
+          return of({ updatedCount: 0 });
+        })
+      );
   }
 
   /**
    * Obtener resumen de alertas por severidad
    */
   getAlertsSummary(): Observable<AlertSummary[]> {
-    return this.http.get<any>(`${this.API_URL}/admin/system/alerts/summary`).pipe(
-      map((response) => {
-        if (response.success) {
-          return response.data;
-        }
-        throw new Error('Error obteniendo resumen');
-      }),
+    return this.http.get<{ data: AlertSummary[] }>(`${this.API_URL}/admin/system/alerts/summary`).pipe(
+      map((response) => response.data),
       catchError((error) => {
         console.error('Error obteniendo resumen de alertas:', error);
         return of([]);
@@ -161,23 +141,17 @@ export class SystemApi {
    * Probar que los triggers del sistema funcionan
    */
   testTriggers(): Observable<TriggerTestResult> {
-    return this.http.get<any>(`${this.API_URL}/admin/system/test-triggers`).pipe(
-      map((response) => {
-        if (response.success) {
-          return response;
-        }
-        throw new Error('Error probando triggers');
-      }),
+    return this.http.get<{ data: TriggerTestResult['data'] }>(`${this.API_URL}/admin/system/test-triggers`).pipe(
+      map(({ data }) => ({ success: true, data })),
       catchError((error) => {
         console.error('Error probando triggers:', error);
         this.toastService.showError('Error al probar triggers del sistema');
         return of({
           success: false,
-          message: 'Error al probar triggers',
           data: {
-            funciones_activas: 0,
-            triggers_activos: 0,
-            metricas_funcionando: false,
+            funcionesActivas: 0,
+            triggersActivos: 0,
+            metricasFuncionando: false,
             funciones: [],
             triggers: []
           }

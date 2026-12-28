@@ -1,199 +1,33 @@
-const { query } = require('../../shared/db');
+const logs = require('./logs.repository');
 
-const logsController = {
-  // Obtener actividad reciente usando la vista
-  async getRecentActivity(req, res) {
-    try {
-      const { limit = 50, offset = 0 } = req.query;
-      
-      const queryText = `
-        SELECT 
-          tipo,
-          descripcion,
-          fecha,
-          icono,
-          color
-        FROM vista_actividad_reciente 
-        ORDER BY fecha DESC 
-        LIMIT $1 OFFSET $2
-      `;
+const LEVELS = { critica: 'error', alta: 'error', media: 'warning' };
 
-      const result = await query(queryText, [limit, offset]);
-
-      res.json({
-        success: true,
-        data: result.rows,
-        total: result.rows.length,
-        pagination: {
-          limit: parseInt(limit),
-          offset: parseInt(offset)
-        }
-      });
-      
-    } catch (error) {
-      console.error('Error al obtener actividad reciente:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener los logs del sistema',
-        error: error.message
-      });
-    }
-  },
-
-  // Obtener logs de órdenes específicas
-  async getOrderLogs(req, res) {
-    try {
-      const { limit = 20 } = req.query;
-      
-      const queryText = `
-        SELECT 
-          o.id,
-          o.total,
-          o.estado,
-          o.nombre_cliente,
-          o.email_cliente,
-          o.metodo_pago,
-          o.fecha_creacion,
-          o.fecha_actualizacion,
-          CASE 
-            WHEN o.estado = 'completada' THEN 'success'
-            WHEN o.estado = 'pendiente' THEN 'warning'
-            WHEN o.estado = 'cancelada' THEN 'danger'
-            ELSE 'secondary'
-          END as color_estado
-        FROM ordenes o
-        ORDER BY o.fecha_creacion DESC
-        LIMIT $1
-      `;
-      
-      const result = await query(queryText, [limit]);
-
-      res.json({
-        success: true,
-        data: result.rows,
-        total: result.rows.length
-      });
-      
-    } catch (error) {
-      console.error('Error al obtener logs de órdenes:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener logs de órdenes',
-        error: error.message
-      });
-    }
-  },
-
-  // Obtener logs de usuarios (registros recientes)
-  async getUserLogs(req, res) {
-    try {
-      const { limit = 20 } = req.query;
-      
-      const queryText = `
-        SELECT 
-          u.id,
-          u.nombre,
-          u.email,
-          u.role,
-          u.is_active,
-          u.fecha_registro,
-          CASE 
-            WHEN u.is_active = true THEN 'success'
-            ELSE 'secondary'
-          END as color_estado
-        FROM usuarios u
-        ORDER BY u.fecha_registro DESC
-        LIMIT $1
-      `;
-      
-      const result = await query(queryText, [limit]);
-
-      res.json({
-        success: true,
-        data: result.rows,
-        total: result.rows.length
-      });
-      
-    } catch (error) {
-      console.error('Error al obtener logs de usuarios:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener logs de usuarios',
-        error: error.message
-      });
-    }
-  },
-
-  // Obtener estadísticas generales del sistema
-  async getSystemStats(req, res) {
-    try {
-      const statsQuery = `
-        SELECT 
-          (SELECT COUNT(*) FROM usuarios WHERE is_active = true) as usuarios_activos,
-          (SELECT COUNT(*) FROM ordenes WHERE estado = 'completada' AND DATE(fecha_creacion) = CURRENT_DATE) as ordenes_hoy,
-          (SELECT COUNT(*) FROM ordenes WHERE estado = 'pendiente') as ordenes_pendientes,
-          (SELECT COALESCE(SUM(total), 0) FROM ordenes WHERE estado = 'completada' AND DATE(fecha_creacion) = CURRENT_DATE) as ingresos_hoy,
-          (SELECT COUNT(*) FROM peliculas WHERE activo = true) as peliculas_activas,
-          (SELECT COUNT(*) FROM funciones_cine WHERE activo = true AND fecha >= CURRENT_DATE) as funciones_activas
-      `;
-      
-      const result = await query(statsQuery);
-      const stats = result.rows[0];
-
-      res.json({
-        success: true,
-        data: {
-          usuarios_activos: parseInt(stats.usuarios_activos || 0),
-          ordenes_hoy: parseInt(stats.ordenes_hoy || 0),
-          ordenes_pendientes: parseInt(stats.ordenes_pendientes || 0),
-          ingresos_hoy: parseFloat(stats.ingresos_hoy || 0),
-          peliculas_activas: parseInt(stats.peliculas_activas || 0),
-          funciones_activas: parseInt(stats.funciones_activas || 0)
-        }
-      });
-      
-    } catch (error) {
-      console.error('Error al obtener estadísticas del sistema:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener estadísticas del sistema',
-        error: error.message
-      });
-    }
-  },
-
-  // Obtener logs de errores: son las alertas del sistema (tabla alertas_sistema)
-  async getErrorLogs(req, res) {
-    try {
-      const result = await query(`
-        SELECT id, tipo AS modulo, mensaje, severidad, revisada, fecha_creacion AS timestamp
-        FROM alertas_sistema
-        ORDER BY fecha_creacion DESC
-        LIMIT 50
-      `);
-
-      const nivelDe = (sev) => (sev === 'critica' || sev === 'alta') ? 'error' : (sev === 'media' ? 'warning' : 'info');
-      const data = result.rows.map(r => ({
-        id: r.id,
-        tipo: r.severidad.toUpperCase(),
-        mensaje: r.mensaje,
-        timestamp: r.timestamp,
-        nivel: nivelDe(r.severidad),
-        modulo: r.modulo,
-        revisada: r.revisada
-      }));
-
-      res.json({ success: true, data, total: data.length });
-      
-    } catch (error) {
-      console.error('Error al obtener logs de errores:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener logs de errores',
-        error: error.message
-      });
-    }
-  }
+const getRecentActivity = async (req, res) => {
+  const { limit = 50, offset = 0 } = req.query;
+  const data = await logs.activity(limit, offset);
+  res.json({ data, pagination: { limit: parseInt(limit), offset: parseInt(offset), total: data.length } });
 };
 
-module.exports = logsController;
+const getOrderLogs = async (req, res) => res.json({ data: await logs.orders(req.query.limit ?? 20) });
+
+const getUserLogs = async (req, res) => res.json({ data: await logs.users(req.query.limit ?? 20) });
+
+// Los «errores» del panel son las alertas del sistema
+const getErrorLogs = async (req, res) => {
+  const alerts = await logs.latestAlerts();
+  res.json({
+    data: alerts.map((alert) => ({
+      id: alert.id,
+      tipo: alert.severidad.toUpperCase(),
+      mensaje: alert.mensaje,
+      timestamp: alert.timestamp,
+      nivel: LEVELS[alert.severidad] || 'info',
+      modulo: alert.modulo,
+      revisada: alert.revisada
+    }))
+  });
+};
+
+const getSystemStats = async (req, res) => res.json({ data: await logs.stats() });
+
+module.exports = { getRecentActivity, getOrderLogs, getUserLogs, getErrorLogs, getSystemStats };

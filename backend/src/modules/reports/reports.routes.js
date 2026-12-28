@@ -1,47 +1,16 @@
 const express = require('express');
 const router = express.Router();
-const {
-    getVentasReport,
-    getPeliculasReport,
-    getBarReport,
-    getUsuariosReport,
-    getReporteEjecutivo,
-    getReporteCombinado
-} = require('./reports.controller');
+const controller = require('./reports.controller');
+const { authenticateToken, requireAdmin } = require('../auth/auth.middleware');
+const { asyncHandler } = require('../../shared/middleware/error-handler');
 
-const { authenticateToken } = require('../auth/auth.middleware');
-const { requireAdmin } = require('../auth/auth.middleware');
+router.use(authenticateToken, requireAdmin);
 
-// Todas las rutas requieren autenticación y permisos de admin
-router.use(authenticateToken);
-router.use(requireAdmin);
-
-// ==================== REPORTES ESPECÍFICOS ====================
-
-// GET /api/reports/ventas - Reporte de ventas
-// Query params: fechaInicio, fechaFin, formato (json/pdf)
-router.get('/ventas', getVentasReport);
-
-// GET /api/reports/peliculas - Reporte de películas populares
-// Query params: limit, formato (json/pdf)
-router.get('/peliculas', getPeliculasReport);
-
-// GET /api/reports/bar - Reporte del bar
-// Query params: limit, formato (json/pdf)
-router.get('/bar', getBarReport);
-
-// GET /api/reports/usuarios - Reporte de usuarios
-// Query params: limit, formato (json/pdf)
-router.get('/usuarios', getUsuariosReport);
-
-// ==================== REPORTES COMBINADOS ====================
-
-// GET /api/reports/combinado - Reporte combinado (Cine + Bar)
-// Query params: formato (json/pdf)
-router.get('/combinado', getReporteCombinado);
-
-// GET /api/reports/ejecutivo - Reporte ejecutivo completo
-// Query params: formato (json/pdf)
-router.get('/ejecutivo', getReporteEjecutivo);
+router.get('/ventas', asyncHandler(controller.getSales)); // ?fechaInicio&fechaFin
+router.get('/peliculas', asyncHandler(controller.getMovies)); // ?limit
+router.get('/bar', asyncHandler(controller.getBar)); // ?limit
+router.get('/usuarios', asyncHandler(controller.getUsers)); // ?limit
+router.get('/combinado', asyncHandler(controller.getCombined));
+router.get('/ejecutivo', asyncHandler(controller.getExecutive));
 
 module.exports = router;

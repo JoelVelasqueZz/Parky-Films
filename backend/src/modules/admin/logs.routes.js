@@ -1,26 +1,15 @@
 const express = require('express');
 const router = express.Router();
-const logsController = require('./logs.controller');
-const { authenticateToken } = require('../auth/auth.middleware');
-const { requireAdmin } = require('../auth/auth.middleware');
+const controller = require('./logs.controller');
+const { authenticateToken, requireAdmin } = require('../auth/auth.middleware');
+const { asyncHandler } = require('../../shared/middleware/error-handler');
 
-// Todas las rutas requieren autenticación y permisos de admin
-router.use(authenticateToken);
-router.use(requireAdmin);
+router.use(authenticateToken, requireAdmin);
 
-// GET /api/logs/activity - Obtener actividad reciente
-router.get('/activity', logsController.getRecentActivity);
-
-// GET /api/logs/orders - Obtener logs de órdenes
-router.get('/orders', logsController.getOrderLogs);
-
-// GET /api/logs/users - Obtener logs de usuarios
-router.get('/users', logsController.getUserLogs);
-
-// GET /api/logs/errors - Obtener logs de errores
-router.get('/errors', logsController.getErrorLogs);
-
-// GET /api/logs/stats - Obtener estadísticas del sistema
-router.get('/stats', logsController.getSystemStats);
+router.get('/activity', asyncHandler(controller.getRecentActivity));
+router.get('/orders', asyncHandler(controller.getOrderLogs));
+router.get('/users', asyncHandler(controller.getUserLogs));
+router.get('/errors', asyncHandler(controller.getErrorLogs));
+router.get('/stats', asyncHandler(controller.getSystemStats));
 
 module.exports = router;

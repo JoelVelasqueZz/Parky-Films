@@ -35,7 +35,7 @@
             <div class="row g-3">
               <div class="col-md-2">
                 <div class="text-center">
-                  <div class="h4 text-success mb-1">{{ estadisticasSistema.usuarios_activos }}</div>
+                  <div class="h4 text-success mb-1">{{ estadisticasSistema.usuariosActivos }}</div>
                   <div class="small text-muted">
                     <i class="fas fa-users me-1"></i>
                     Usuarios Activos
@@ -44,7 +44,7 @@
               </div>
               <div class="col-md-2">
                 <div class="text-center">
-                  <div class="h4 text-primary mb-1">{{ estadisticasSistema.ordenes_hoy }}</div>
+                  <div class="h4 text-primary mb-1">{{ estadisticasSistema.ordenesHoy }}</div>
                   <div class="small text-muted">
                     <i class="fas fa-shopping-cart me-1"></i>
                     Órdenes Hoy
@@ -53,7 +53,7 @@
               </div>
               <div class="col-md-2">
                 <div class="text-center">
-                  <div class="h4 text-warning mb-1">{{ estadisticasSistema.ordenes_pendientes }}</div>
+                  <div class="h4 text-warning mb-1">{{ estadisticasSistema.ordenesPendientes }}</div>
                   <div class="small text-muted">
                     <i class="fas fa-clock me-1"></i>
                     Pendientes
@@ -62,7 +62,7 @@
               </div>
               <div class="col-md-2">
                 <div class="text-center">
-                  <div class="h4 text-success mb-1">{{ formatearMoneda(estadisticasSistema.ingresos_hoy) }}</div>
+                  <div class="h4 text-success mb-1">{{ formatearMoneda(estadisticasSistema.ingresosHoy) }}</div>
                   <div class="small text-muted">
                     <i class="fas fa-dollar-sign me-1"></i>
                     Ingresos Hoy
@@ -71,7 +71,7 @@
               </div>
               <div class="col-md-2">
                 <div class="text-center">
-                  <div class="h4 text-info mb-1">{{ estadisticasSistema.peliculas_activas }}</div>
+                  <div class="h4 text-info mb-1">{{ estadisticasSistema.peliculasActivas }}</div>
                   <div class="small text-muted">
                     <i class="fas fa-film me-1"></i>
                     Películas Activas
@@ -80,7 +80,7 @@
               </div>
               <div class="col-md-2">
                 <div class="text-center">
-                  <div class="h4 text-secondary mb-1">{{ estadisticasSistema.funciones_activas }}</div>
+                  <div class="h4 text-secondary mb-1">{{ estadisticasSistema.funcionesActivas }}</div>
                   <div class="small text-muted">
                     <i class="fas fa-calendar me-1"></i>
                     Funciones Activas
@@ -212,20 +212,20 @@
                             <code>{{ orden.id.substring(0, 8) }}...</code>
                           </td>
                           <td>
-                            <div class="fw-semibold">{{ orden.nombre_cliente }}</div>
-                            <small class="text-muted">{{ orden.email_cliente }}</small>
+                            <div class="fw-semibold">{{ orden.nombreCliente }}</div>
+                            <small class="text-muted">{{ orden.emailCliente }}</small>
                           </td>
                           <td>
                             <span class="fw-bold">{{ formatearMoneda(orden.total) }}</span>
                           </td>
                           <td>
-                            <span class="badge" [class]="'bg-' + orden.color_estado">
+                            <span class="badge" [class]="'bg-' + orden.colorEstado">
                               {{ orden.estado }}
                             </span>
                           </td>
-                          <td>{{ orden.metodo_pago }}</td>
+                          <td>{{ orden.metodoPago }}</td>
                           <td>
-                            <small>{{ formatearFecha(orden.fecha_creacion) }}</small>
+                            <small>{{ formatearFecha(orden.fechaCreacion) }}</small>
                           </td>
                         </tr>
                       }
@@ -279,12 +279,12 @@
                             </span>
                           </td>
                           <td>
-                            <span class="badge" [class]="'bg-' + usuario.color_estado">
-                              {{ usuario.is_active ? 'Activo' : 'Inactivo' }}
+                            <span class="badge" [class]="'bg-' + usuario.colorEstado">
+                              {{ usuario.isActive ? 'Activo' : 'Inactivo' }}
                             </span>
                           </td>
                           <td>
-                            <small>{{ formatearFecha(usuario.fecha_registro) }}</small>
+                            <small>{{ formatearFecha(usuario.fechaRegistro) }}</small>
                           </td>
                         </tr>
                       }

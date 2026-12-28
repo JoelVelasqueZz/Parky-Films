@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
+import { errorMessage } from '../../../core/http/api-error';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
@@ -190,7 +191,7 @@ export class AdminConfig implements OnInit {
       valor: String(fila.valor),
       descripcion: fila.descripcion || fila.clave,
       tipo: fila.tipo,
-      fechaActualizacion: fila.fecha_actualizacion
+      fechaActualizacion: fila.fechaActualizacion
     };
   }
 
@@ -281,14 +282,14 @@ export class AdminConfig implements OnInit {
         this.guardando[c.clave] = false;
         this.calcularEstadisticas();
         const etiqueta = META[c.clave]?.etiqueta || c.clave;
-        const extra = resp.asientosActualizados
-          ? ` Se actualizaron ${resp.asientosActualizados} asientos VIP libres.`
+        const extra = resp.data.asientosActualizados
+          ? ` Se actualizaron ${resp.data.asientosActualizados} asientos VIP libres.`
           : '';
         this.toastService.showSuccess(`${etiqueta} guardado.${extra}`);
       },
       error: (err) => {
         this.guardando[c.clave] = false;
-        this.toastService.showError(err?.error?.message || 'No se pudo guardar el cambio');
+        this.toastService.showError(errorMessage(err, 'No se pudo guardar el cambio'));
       }
     });
   }

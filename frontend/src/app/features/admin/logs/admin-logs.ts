@@ -74,9 +74,7 @@ export class AdminLogs implements OnInit {
   cargarEstadisticas(): void {
     this.logsService.getSystemStats().subscribe({
       next: (response) => {
-        if (response.success) {
-          this.estadisticasSistema = response.data;
-        }
+        this.estadisticasSistema = response.data;
       },
       error: (error) => {
         console.error('Error al cargar estadísticas:', error);
@@ -87,12 +85,8 @@ export class AdminLogs implements OnInit {
   cargarActividadReciente(): void {
     this.logsService.getRecentActivity(this.limit, this.offset).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.actividadReciente = response.data;
-          this.toastService.showSuccess('Actividad reciente cargada');
-        } else {
-          this.toastService.showError('Error al cargar actividad reciente');
-        }
+        this.actividadReciente = response.data;
+        this.toastService.showSuccess('Actividad reciente cargada');
         this.cargando = false;
       },
       error: (error) => {
@@ -106,12 +100,8 @@ export class AdminLogs implements OnInit {
   cargarLogsOrdenes(): void {
     this.logsService.getOrderLogs(this.limit).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.logsOrdenes = response.data;
-          this.toastService.showSuccess('Logs de órdenes cargados');
-        } else {
-          this.toastService.showError('Error al cargar logs de órdenes');
-        }
+        this.logsOrdenes = response.data;
+        this.toastService.showSuccess('Logs de órdenes cargados');
         this.cargando = false;
       },
       error: (error) => {
@@ -125,12 +115,8 @@ export class AdminLogs implements OnInit {
   cargarLogsUsuarios(): void {
     this.logsService.getUserLogs(this.limit).subscribe({
       next: (response) => {
-        if (response.success) {
-          this.logsUsuarios = response.data;
-          this.toastService.showSuccess('Logs de usuarios cargados');
-        } else {
-          this.toastService.showError('Error al cargar logs de usuarios');
-        }
+        this.logsUsuarios = response.data;
+        this.toastService.showSuccess('Logs de usuarios cargados');
         this.cargando = false;
       },
       error: (error) => {
@@ -144,12 +130,8 @@ export class AdminLogs implements OnInit {
   cargarLogsErrores(): void {
     this.logsService.getErrorLogs().subscribe({
       next: (response) => {
-        if (response.success) {
-          this.logsErrores = response.data;
-          this.toastService.showSuccess('Logs de errores cargados');
-        } else {
-          this.toastService.showError('Error al cargar logs de errores');
-        }
+        this.logsErrores = response.data;
+        this.toastService.showSuccess('Logs de errores cargados');
         this.cargando = false;
       },
       error: (error) => {
@@ -268,14 +250,14 @@ export class AdminLogs implements OnInit {
         const col2 = pageWidth / 3;
         const col3 = (pageWidth / 3) * 2;
 
-        doc.text(`Usuarios Activos: ${this.estadisticasSistema.usuarios_activos}`, col1, yPosition);
-        doc.text(`Ordenes Hoy: ${this.estadisticasSistema.ordenes_hoy}`, col2, yPosition);
-        doc.text(`Pendientes: ${this.estadisticasSistema.ordenes_pendientes}`, col3, yPosition);
+        doc.text(`Usuarios Activos: ${this.estadisticasSistema.usuariosActivos}`, col1, yPosition);
+        doc.text(`Ordenes Hoy: ${this.estadisticasSistema.ordenesHoy}`, col2, yPosition);
+        doc.text(`Pendientes: ${this.estadisticasSistema.ordenesPendientes}`, col3, yPosition);
         yPosition += 12;
 
-        doc.text(`Ingresos Hoy: ${this.formatearMoneda(this.estadisticasSistema.ingresos_hoy)}`, col1, yPosition);
-        doc.text(`Peliculas: ${this.estadisticasSistema.peliculas_activas}`, col2, yPosition);
-        doc.text(`Funciones: ${this.estadisticasSistema.funciones_activas}`, col3, yPosition);
+        doc.text(`Ingresos Hoy: ${this.formatearMoneda(this.estadisticasSistema.ingresosHoy)}`, col1, yPosition);
+        doc.text(`Peliculas: ${this.estadisticasSistema.peliculasActivas}`, col2, yPosition);
+        doc.text(`Funciones: ${this.estadisticasSistema.funcionesActivas}`, col3, yPosition);
         yPosition += 20;
       }
 
@@ -365,13 +347,13 @@ export class AdminLogs implements OnInit {
 
           const idCorto = orden.id.substring(0, 8) + '...';
           const clienteCorto =
-            orden.nombre_cliente.length > 20 ? orden.nombre_cliente.substring(0, 17) + '...' : orden.nombre_cliente;
+            orden.nombreCliente.length > 20 ? orden.nombreCliente.substring(0, 17) + '...' : orden.nombreCliente;
 
           doc.text(idCorto, margin, yPosition);
           doc.text(clienteCorto, margin + 35, yPosition);
           doc.text(this.formatearMoneda(orden.total), margin + 85, yPosition);
           doc.text(orden.estado, margin + 110, yPosition);
-          doc.text(this.formatearFecha(orden.fecha_creacion), margin + 140, yPosition);
+          doc.text(this.formatearFecha(orden.fechaCreacion), margin + 140, yPosition);
           yPosition += 8;
         });
 
@@ -420,7 +402,7 @@ export class AdminLogs implements OnInit {
           doc.text(nombreCorto, margin + 20, yPosition);
           doc.text(emailCorto, margin + 60, yPosition);
           doc.text(usuario.role, margin + 110, yPosition);
-          doc.text(this.formatearFecha(usuario.fecha_registro), margin + 130, yPosition);
+          doc.text(this.formatearFecha(usuario.fechaRegistro), margin + 130, yPosition);
           yPosition += 8;
         });
       }
