@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -48,7 +47,7 @@ const money = new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD
   templateUrl: './order-history.html',
   styleUrl: './order-history.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, NgClass]
+  imports: [RouterLink, FormsModule]
 })
 export class OrderHistory implements OnInit {
   private orderApi = inject(OrderApi);
