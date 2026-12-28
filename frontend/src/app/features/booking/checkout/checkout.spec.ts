@@ -27,7 +27,7 @@ describe('Checkout', () => {
   const expectUrl = (path: string) => http.expectOne((req) => req.url.endsWith(path));
   const payButton = () => page.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
-  const open = async (quote: Quote, hold: ReturnType<typeof holdData> | null = null) => {
+  const open = async (quote: Quote, hold: ReturnType<typeof holdData> | null = null, options: object = OPTIONS) => {
     await TestBed.configureTestingModule(appTestingModule).compileComponents();
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(CartStore).add(canguil(), { cantidad: 1 });
@@ -37,7 +37,7 @@ describe('Checkout', () => {
     page = fixture.nativeElement;
     fixture.autoDetectChanges();
     expectUrl('/holds/current').flush({ data: hold });
-    expectUrl('/checkout/options').flush({ data: OPTIONS });
+    expectUrl('/checkout/options').flush({ data: options });
     await fixture.whenStable();
     http.match((req) => req.url.endsWith('/quote')).forEach((req) => !req.cancelled && req.flush({ data: quote }));
     await fixture.whenStable();
@@ -117,6 +117,14 @@ describe('Checkout', () => {
 
     await vi.waitFor(() => expect(TestBed.inject(CartStore).count()).toBe(0));
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/order', 'orden-1'], expect.anything());
+  });
+
+  it('la opción de PayPal no ocupa window.paypal, el nombre que usa su SDK', async () => {
+    await open(quoteData(), null, { ...OPTIONS, paypal: { clientId: 'cliente' } });
+
+    expect(page.querySelector('input[name="metodoPago"][value="paypal"]')).not.toBeNull();
+    // Un elemento con id="paypal" crea esa variable global y el botón no carga
+    expect(document.getElementById('paypal')).toBeNull();
   });
 
   it('si los puntos cubren todo, no pide otro método de pago', async () => {
