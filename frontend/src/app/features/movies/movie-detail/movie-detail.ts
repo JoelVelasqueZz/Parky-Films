@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MovieApi } from '../movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -20,6 +20,15 @@ import { DecimalPipe } from '@angular/common';
   imports: [PosterTint, ImageFallback, RouterLink, AdminShowtimes, Comments, DecimalPipe]
 })
 export class MovieDetail implements OnInit {
+  private functionService = inject(ShowtimeApi);
+  private activatedRoute = inject(ActivatedRoute);
+  private movieService = inject(MovieApi);
+  private router = inject(Router);
+  private sanitizer = inject(DomSanitizer);
+  authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private userService = inject(UserApi);
+
   pelicula: any = {};
   peliculaId = -1;
   trailerUrl: SafeResourceUrl = '';
@@ -31,17 +40,6 @@ export class MovieDetail implements OnInit {
 
   //  PROPIEDADES PARA ADMINISTRACIÓN DE FUNCIONES
   showFunctionAdmin = false;
-
-  constructor(
-    private functionService: ShowtimeApi,
-    private activatedRoute: ActivatedRoute,
-    private movieService: MovieApi, //  Solo MovieApi
-    private router: Router,
-    private sanitizer: DomSanitizer,
-    public authService: AuthSession,
-    private toastService: Toaster,
-    private userService: UserApi
-  ) {}
 
   ngOnInit(): void {
     this.activatedRoute.params.subscribe((params) => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { Pelicula, MovieApi } from '../movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -19,6 +19,14 @@ import { Hop } from '../../../shared/motion';
   imports: [PosterTint, PosterTransition, ImageFallback, NgTemplateOutlet, Hop, RouterLink, SlicePipe, DecimalPipe]
 })
 export class MovieList implements OnInit {
+  private movieService = inject(MovieApi);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  authService = inject(AuthSession);
+  private userService = inject(UserApi);
+  private toastService = inject(Toaster);
+  private functionService = inject(ShowtimeApi);
+
   peliculas: Pelicula[] = [];
   peliculasOriginales: Pelicula[] = [];
   peliculasFiltradas: Pelicula[] = [];
@@ -37,16 +45,6 @@ export class MovieList implements OnInit {
   //  Para manejar estado de favoritas
   favoritasStatus: Record<number, boolean> = {};
   favoritasLoading: Record<number, boolean> = {};
-
-  constructor(
-    private movieService: MovieApi,
-    private router: Router,
-    private route: ActivatedRoute,
-    public authService: AuthSession,
-    private userService: UserApi,
-    private toastService: Toaster,
-    private functionService: ShowtimeApi
-  ) {}
 
   ngOnInit(): void {
     this.cargarPeliculas();

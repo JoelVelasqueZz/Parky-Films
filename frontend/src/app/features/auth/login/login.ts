@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Router, RouterLink } from '@angular/router';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -12,6 +12,10 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
   imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Login implements OnInit {
+  private authService = inject(AuthSession);
+  private router = inject(Router);
+  private toastService = inject(Toaster);
+
   loginData = {
     email: '',
     password: ''
@@ -22,12 +26,6 @@ export class Login implements OnInit {
   recordarSesion = false;
   cargando = false;
   googleDisponible = false;
-
-  constructor(
-    private authService: AuthSession,
-    private router: Router,
-    private toastService: Toaster
-  ) {}
 
   // ==================== MÉTODOS DE AUTENTICACIÓN TRADICIONAL ====================
   onLogin() {

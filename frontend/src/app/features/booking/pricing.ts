@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
@@ -24,6 +24,8 @@ export interface TotalesCalculados {
  */
 @Injectable({ providedIn: 'root' })
 export class Pricing {
+  private http = inject(HttpClient);
+
   private _tarifas: Tarifas = {
     impuestoPorcentaje: 8,
     cargoServicioPorcentaje: 5,
@@ -33,7 +35,7 @@ export class Pricing {
     precioEntradaBase: 8.5
   };
 
-  constructor(private http: HttpClient) {
+  constructor() {
     this.refrescar();
   }
 

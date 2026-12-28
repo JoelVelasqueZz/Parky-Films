@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { Subscription } from 'rxjs';
 import { Toaster, ToastMessage } from './toaster';
@@ -19,10 +19,10 @@ import { Toaster, ToastMessage } from './toaster';
   ]
 })
 export class Toast implements OnInit, OnDestroy {
+  private toastService = inject(Toaster);
+
   toasts: ToastMessage[] = [];
   private subscription: Subscription = new Subscription();
-
-  constructor(private toastService: Toaster) {}
 
   ngOnInit(): void {
     this.subscription = this.toastService.toasts$.subscribe((toasts) => {

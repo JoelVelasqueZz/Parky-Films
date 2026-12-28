@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -9,14 +9,14 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class PointsApi {
+  private http = inject(HttpClient);
+  private authService = inject(AuthSession);
+
   private readonly API_URL = `${environment.apiUrl}/points`;
   private userPointsSubject = new BehaviorSubject<number>(0);
   public userPoints$ = this.userPointsSubject.asObservable();
 
-  constructor(
-    private http: HttpClient,
-    private authService: AuthSession
-  ) {
+  constructor() {
     this.initializeService();
   }
 

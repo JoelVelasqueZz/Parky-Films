@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { jsPDF } from 'jspdf';
@@ -19,6 +19,12 @@ import { apiError, errorMessage } from '../../../core/http/api-error';
   imports: [ReactiveFormsModule, FormsModule, NgClass, SlicePipe]
 })
 export class AdminBar implements OnInit, OnDestroy {
+  private barService = inject(BarApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   // ==================== PROPIEDADES DE IMAGEN ====================
   imageLoaded = false;
   imageError = false;
@@ -65,14 +71,6 @@ export class AdminBar implements OnInit, OnDestroy {
 
   // ==================== CONSTANTES ====================
   readonly categoriasDisponibles = ['bebidas', 'snacks', 'dulces', 'combos', 'helados', 'comida', 'otros'];
-
-  constructor(
-    private barService: BarApi,
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   // ==================== LIFECYCLE HOOKS ====================
 

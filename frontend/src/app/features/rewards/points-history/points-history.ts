@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { PointsApi, PointsTransaction } from '../points-api';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -11,6 +11,11 @@ import { Toaster } from '../../../shared/toast/toaster';
   styleUrls: ['./points-history.css']
 })
 export class PointsHistory implements OnInit {
+  private pointsService = inject(PointsApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+
   transactions: PointsTransaction[] = [];
   currentUserPoints = 0;
 
@@ -23,14 +28,7 @@ export class PointsHistory implements OnInit {
   hasMoreTransactions = false;
 
   // Filtros
-  filterType = 'all'; // 'all', 'ganancia', 'uso'
-
-  constructor(
-    private pointsService: PointsApi,
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private router: Router
-  ) {}
+  filterType = 'all';
 
   ngOnInit(): void {
     if (!this.authService.isLoggedIn()) {

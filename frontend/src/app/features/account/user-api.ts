@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -9,10 +9,10 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class UserApi {
+  private http = inject(HttpClient);
+
   //  API Configuration
   private readonly API_URL = environment.apiUrl;
-
-  constructor(private http: HttpClient) {}
 
   // ==================== MÉTODOS DE API ====================
 

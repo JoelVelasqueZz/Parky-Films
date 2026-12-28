@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MovieApi, ProximoEstreno } from '../movie-api';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -16,19 +16,17 @@ import { ImageFallback } from '../../../shared/poster';
   imports: [PosterTint, ImageFallback, RouterLink]
 })
 export class ComingSoonDetail implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private movieService = inject(MovieApi);
+  private sanitizer = inject(DomSanitizer);
+  authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+
   estreno: ProximoEstreno | null = null;
   trailerUrl: SafeResourceUrl = '';
   showTrailer = true;
   diasRestantes = 0;
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private movieService: MovieApi,
-    private sanitizer: DomSanitizer,
-    public authService: AuthSession,
-    private toastService: Toaster
-  ) {}
 
   ngOnInit(): void {
     this.cargarEstreno();

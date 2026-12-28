@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MovieApi, ProximoEstreno } from '../movie-api';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -14,16 +14,14 @@ import { PosterTransition, ImageFallback } from '../../../shared/poster';
   imports: [PosterTint, PosterTransition, ImageFallback, RouterLink]
 })
 export class ComingSoon implements OnInit {
+  private movieService = inject(MovieApi);
+  private router = inject(Router);
+  authService = inject(AuthSession);
+
   estrenos: ProximoEstreno[] = [];
   proximo: ProximoEstreno | null = null;
   estrenosPorMes: Record<string, ProximoEstreno[]> = {};
   mesesOrdenados: string[] = [];
-
-  constructor(
-    private movieService: MovieApi,
-    private router: Router,
-    public authService: AuthSession
-  ) {}
 
   ngOnInit(): void {
     this.cargarEstrenos();

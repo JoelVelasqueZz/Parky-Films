@@ -1,5 +1,5 @@
 import { Pricing } from '../pricing';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CartStore, CartItem } from '../cart-store';
@@ -15,17 +15,15 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
   imports: [RouterLink, ImageFallback, SlicePipe, CurrencyPipe]
 })
 export class ShoppingCart implements OnInit, OnDestroy {
+  private cartService = inject(CartStore);
+  private router = inject(Router);
+  private toastService = inject(Toaster);
+  private tarifasService = inject(Pricing);
+
   cartItems: CartItem[] = [];
   cargando = true;
   procesandoPago = false;
   private cartSubscription: Subscription = new Subscription();
-
-  constructor(
-    private cartService: CartStore,
-    private router: Router,
-    private toastService: Toaster,
-    private tarifasService: Pricing
-  ) {}
 
   ngOnInit(): void {
     this.tarifasService.refrescar();

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -70,6 +70,10 @@ export interface ProductoCreateRequest {
   providedIn: 'root'
 })
 export class BarApi {
+  private http = inject(HttpClient);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+
   private readonly API_URL = `${environment.apiUrl}/bar`;
 
   // Cache local
@@ -80,11 +84,7 @@ export class BarApi {
   private productosCache: ProductoBar[] = [];
   private categoriasCache: string[] = [];
 
-  constructor(
-    private http: HttpClient,
-    private authService: AuthSession,
-    private toastService: Toaster
-  ) {
+  constructor() {
     this.cargarProductosIniciales();
   }
 

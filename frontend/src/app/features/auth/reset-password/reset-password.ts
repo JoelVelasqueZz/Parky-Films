@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PasswordResetApi, PasswordStrength } from '../password-reset-api';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -12,6 +12,11 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
   imports: [RouterLink, ReactiveFormsModule, FormsModule]
 })
 export class ResetPassword implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private passwordResetService = inject(PasswordResetApi);
+  private toastService = inject(Toaster);
+
   token = '';
   newPassword = '';
   confirmPassword = '';
@@ -28,13 +33,6 @@ export class ResetPassword implements OnInit {
     email: '',
     nombre: ''
   };
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private passwordResetService: PasswordResetApi,
-    private toastService: Toaster
-  ) {}
 
   ngOnInit() {
     // Obtener token de la URL

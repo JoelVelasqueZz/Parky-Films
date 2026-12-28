@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -10,9 +10,9 @@ import { errorMessage } from '../../core/http/api-error';
   providedIn: 'root'
 })
 export class OrderApi {
-  private readonly API_URL = `${environment.apiUrl}/orders`;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly API_URL = `${environment.apiUrl}/orders`;
 
   // ==================== MÉTODOS DE CHECKOUT ====================
 

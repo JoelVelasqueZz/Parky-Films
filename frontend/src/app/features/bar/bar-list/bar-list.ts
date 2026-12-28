@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ProductoBar, BarApi } from '../bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -32,6 +32,13 @@ const SECCIONES: [string, string[]][] = [
   imports: [PosterTint, ImageFallback, FlyToCart, Hop, CurrencyPipe]
 })
 export class BarList implements OnInit, OnDestroy {
+  private barService = inject(BarApi);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  cartService = inject(CartStore);
+
   productos: ProductoBar[] = [];
   productosOriginales: ProductoBar[] = [];
   productosFiltrados: ProductoBar[] = [];
@@ -46,15 +53,6 @@ export class BarList implements OnInit, OnDestroy {
   mostrandoSoloDisponibles = true;
 
   private subscriptions = new Subscription();
-
-  constructor(
-    private barService: BarApi,
-    private router: Router,
-    private route: ActivatedRoute,
-    public authService: AuthSession,
-    private toastService: Toaster,
-    public cartService: CartStore
-  ) {}
 
   ngOnInit(): void {
     this.cargando = true;

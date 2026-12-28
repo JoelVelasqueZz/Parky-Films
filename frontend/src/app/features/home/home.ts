@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Pelicula, ProximoEstreno, MovieApi } from '../movies/movie-api';
@@ -18,6 +18,10 @@ import { SlicePipe, DecimalPipe } from '@angular/common';
   imports: [PosterTint, RouterLink, PosterTransition, ImageFallback, RevealOnView, SlicePipe, DecimalPipe]
 })
 export class Home implements OnInit, OnDestroy {
+  private movieService = inject(MovieApi);
+  private functionService = inject(ShowtimeApi);
+  authService = inject(AuthSession);
+
   peliculas: Pelicula[] = [];
   destacadas: Pelicula[] = [];
   destacada: Pelicula | null = null;
@@ -32,12 +36,6 @@ export class Home implements OnInit, OnDestroy {
   error = false;
 
   private subs: Subscription[] = [];
-
-  constructor(
-    private movieService: MovieApi,
-    private functionService: ShowtimeApi,
-    public authService: AuthSession
-  ) {}
 
   ngOnInit(): void {
     this.cargar();

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -45,12 +45,10 @@ export interface TriggerTestResult {
   providedIn: 'root'
 })
 export class SystemApi {
-  private readonly API_URL = environment.apiUrl;
+  private http = inject(HttpClient);
+  private toastService = inject(Toaster);
 
-  constructor(
-    private http: HttpClient,
-    private toastService: Toaster
-  ) {}
+  private readonly API_URL = environment.apiUrl;
 
   // ==================== MÉTRICAS DEL SISTEMA ====================
 

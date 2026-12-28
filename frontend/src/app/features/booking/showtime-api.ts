@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -9,10 +9,12 @@ import { soloDia } from '../../shared/dates';
   providedIn: 'root'
 })
 export class ShowtimeApi {
+  private http = inject(HttpClient);
+
   //   URL construida de forma segura
   private readonly API_URL: string;
 
-  constructor(private http: HttpClient) {
+  constructor() {
     //  CONSTRUCCIÓN SEGURA DE URL
     this.API_URL = this.buildApiUrl();
   }

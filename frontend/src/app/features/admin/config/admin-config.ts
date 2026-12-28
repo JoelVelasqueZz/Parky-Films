@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { errorMessage } from '../../../core/http/api-error';
@@ -155,6 +155,11 @@ export const META: Record<string, AjusteMeta> = {
   imports: [ReactiveFormsModule, FormsModule, CurrencyPipe]
 })
 export class AdminConfig implements OnInit {
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+  private http = inject(HttpClient);
+
   // Datos de configuración
   configuraciones: ConfiguracionSistema[] = [];
 
@@ -176,13 +181,6 @@ export class AdminConfig implements OnInit {
     porTipo: {} as Record<string, number>,
     ultimaActualizacion: ''
   };
-
-  constructor(
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private router: Router,
-    private http: HttpClient
-  ) {}
 
   private aConfig(fila: any): ConfiguracionSistema {
     return {

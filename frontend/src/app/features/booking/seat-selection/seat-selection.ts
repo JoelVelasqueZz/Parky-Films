@@ -1,6 +1,6 @@
 import { Pricing } from '../pricing';
 
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MovieApi, Pelicula } from '../../movies/movie-api';
 import { ShowtimeApi, FuncionCine } from '../showtime-api';
@@ -35,6 +35,16 @@ interface Seat {
   imports: [PosterTint, RouterLink, SlicePipe, CurrencyPipe]
 })
 export class SeatSelection implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private movieService = inject(MovieApi);
+  private functionService = inject(ShowtimeApi);
+  private cartService = inject(CartStore);
+  private toastService = inject(Toaster);
+  authService = inject(AuthSession);
+  private userService = inject(UserApi);
+  private tarifasService = inject(Pricing);
+
   pelicula: Pelicula | null = null;
   peliculaId = -1;
   funcion: FuncionCine | null = null;
@@ -47,18 +57,6 @@ export class SeatSelection implements OnInit {
   // Estados de carga
   cargando = true;
   errorConexion = false;
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private movieService: MovieApi,
-    private functionService: ShowtimeApi,
-    private cartService: CartStore,
-    private toastService: Toaster,
-    public authService: AuthSession,
-    private userService: UserApi,
-    private tarifasService: Pricing
-  ) {}
 
   ngOnInit(): void {
     this.cargarDatos();

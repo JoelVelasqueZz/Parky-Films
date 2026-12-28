@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Input, OnChanges } from '@angular/core';
+import { Directive, ElementRef, OnChanges, inject, input } from '@angular/core';
 
 interface Tono {
   h: number;
@@ -15,14 +15,14 @@ interface Tono {
  */
 @Directive({ selector: '[appTono]' })
 export class PosterTint implements OnChanges {
-  @Input('appTono') poster: string | null | undefined;
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  readonly poster = input<string | null>(undefined, { alias: 'appTono' });
 
   private static cache = new Map<string, Promise<Tono | null>>();
 
-  constructor(private el: ElementRef<HTMLElement>) {}
-
   ngOnChanges(): void {
-    const url = this.poster;
+    const url = this.poster();
     if (!url) {
       this.aplicar(null);
       return;
@@ -33,7 +33,7 @@ export class PosterTint implements OnChanges {
       PosterTint.cache.set(url, tono);
     }
     tono.then((t) => {
-      if (this.poster === url) this.aplicar(t);
+      if (this.poster() === url) this.aplicar(t);
     });
   }
 

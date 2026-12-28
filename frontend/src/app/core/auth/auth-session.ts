@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
@@ -20,6 +20,10 @@ export function motivoDelRechazo(error: any, porDefecto: string): string {
   providedIn: 'root'
 })
 export class AuthSession {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private toastService = inject(Toaster);
+
   private readonly API_URL = environment.apiUrl;
 
   public isAuthenticated = false;
@@ -31,11 +35,7 @@ export class AuthSession {
 
   private currentUserSubject = new BehaviorSubject<Usuario | null>(null);
 
-  constructor(
-    private http: HttpClient,
-    private router: Router,
-    private toastService: Toaster
-  ) {
+  constructor() {
     this.loadAuthFromStorage();
     // Los datos guardados pueden haber cambiado: se confirman con el servidor al abrir la app
     if (this.isLoggedIn()) {

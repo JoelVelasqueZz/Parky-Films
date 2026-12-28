@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, NavigationEnd, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { MovieApi } from '../../movies/movie-api';
@@ -18,6 +18,15 @@ import { ShowtimeApi } from '../../booking/showtime-api';
   imports: [RouterLinkActive, RouterLink, RouterOutlet]
 })
 export class AdminLayout implements OnInit, OnDestroy {
+  authService = inject(AuthSession);
+  private router = inject(Router);
+  private movieService = inject(MovieApi);
+  private toastService = inject(Toaster);
+  private barService = inject(BarApi);
+  private userService = inject(UserApi);
+  private rewardsService = inject(RewardApi);
+  private functionService = inject(ShowtimeApi);
+
   currentSection = 'Dashboard';
   loading = false;
   refreshing = false;
@@ -32,17 +41,6 @@ export class AdminLayout implements OnInit, OnDestroy {
   private totalRewards = 0;
 
   private routerSubscription: Subscription = new Subscription();
-
-  constructor(
-    public authService: AuthSession,
-    private router: Router,
-    private movieService: MovieApi,
-    private toastService: Toaster,
-    private barService: BarApi,
-    private userService: UserApi,
-    private rewardsService: RewardApi,
-    private functionService: ShowtimeApi
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {

@@ -1,9 +1,9 @@
-import { Directive, ElementRef, HostListener } from '@angular/core';
+import { Directive, ElementRef, HostListener, inject } from '@angular/core';
 
 /** Si un póster o una foto no carga, muestra la marca en vez del icono de imagen rota. */
 @Directive({ selector: 'img.poster, img[appImagen]' })
 export class ImageFallback {
-  constructor(private el: ElementRef<HTMLImageElement>) {}
+  private el = inject<ElementRef<HTMLImageElement>>(ElementRef);
 
   @HostListener('error')
   reserva(): void {
@@ -26,7 +26,7 @@ export class ImageFallback {
  */
 @Directive({ selector: '[appViajaPoster]' })
 export class PosterTransition {
-  constructor(private el: ElementRef<HTMLElement>) {}
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   @HostListener('click')
   marcar(): void {

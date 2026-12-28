@@ -1,5 +1,5 @@
 import { Pricing } from '../../booking/pricing';
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ShowtimeApi, FuncionCine, CreateFunctionData } from '../../booking/showtime-api';
 import { MovieApi, Pelicula } from '../../movies/movie-api';
@@ -14,8 +14,15 @@ import { Toaster } from '../../../shared/toast/toaster';
   imports: [ReactiveFormsModule, FormsModule]
 })
 export class AdminShowtimes implements OnInit {
-  @Input() peliculaId: number | null = null; // Si se usa desde movie-detail
-  @Output() funcionesChanged = new EventEmitter<void>(); //  EVENTO PARA NOTIFICAR CAMBIOS
+  private fb = inject(FormBuilder);
+  private functionService = inject(ShowtimeApi);
+  private movieService = inject(MovieApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private tarifasService = inject(Pricing);
+
+  readonly peliculaId = input<number | null>(null); // Si se usa desde movie-detail
+  readonly funcionesChanged = output<void>(); //  EVENTO PARA NOTIFICAR CAMBIOS
 
   // Formularios
   functionForm!: FormGroup;
@@ -38,14 +45,7 @@ export class AdminShowtimes implements OnInit {
   salas: string[] = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala VIP', 'Sala IMAX', 'Sala Premium'];
   formatos: string[] = ['2D', '3D', 'IMAX', '4DX', 'ScreenX'];
 
-  constructor(
-    private fb: FormBuilder,
-    private functionService: ShowtimeApi,
-    private movieService: MovieApi,
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private tarifasService: Pricing
-  ) {
+  constructor() {
     this.initForm();
   }
 
@@ -63,7 +63,7 @@ export class AdminShowtimes implements OnInit {
 
   private initForm(): void {
     this.functionForm = this.fb.group({
-      peliculaId: [this.peliculaId || '', [Validators.required]],
+      peliculaId: [this.peliculaId() || '', [Validators.required]],
       fecha: ['', [Validators.required]],
       hora: ['', [Validators.required]],
       sala: ['', [Validators.required]],
@@ -73,7 +73,7 @@ export class AdminShowtimes implements OnInit {
     });
 
     // Si hay peliculaId, deshabilitar ese campo
-    if (this.peliculaId) {
+    if (this.peliculaId()) {
       this.functionForm.get('peliculaId')?.disable();
     }
   }
@@ -99,9 +99,10 @@ export class AdminShowtimes implements OnInit {
   }
 
   private loadFunctions(): void {
-    if (this.peliculaId) {
+    const peliculaId = this.peliculaId();
+    if (peliculaId) {
       // Cargar solo funciones de esta película
-      this.functionService.getFunctionsByMovie(this.peliculaId).subscribe({
+      this.functionService.getFunctionsByMovie(peliculaId).subscribe({
         next: (funciones) => {
           this.funciones = funciones;
           this.aplicarFiltros();
@@ -132,15 +133,16 @@ export class AdminShowtimes implements OnInit {
     this.editMode = false;
     this.funcionEditando = null;
     this.showForm = true;
+    const peliculaId = this.peliculaId();
     this.functionForm.reset({
-      peliculaId: this.peliculaId || '',
+      peliculaId: peliculaId || '',
       formato: '2D',
       precio: this.tarifasService.tarifas.precioEntradaBase,
       asientosDisponibles: 50
     });
 
-    if (this.peliculaId) {
-      this.functionForm.get('peliculaId')?.setValue(this.peliculaId);
+    if (peliculaId) {
+      this.functionForm.get('peliculaId')?.setValue(peliculaId);
       this.functionForm.get('peliculaId')?.disable();
     }
   }
@@ -160,7 +162,7 @@ export class AdminShowtimes implements OnInit {
       asientosDisponibles: funcion.asientosDisponibles
     });
 
-    if (this.peliculaId) {
+    if (this.peliculaId()) {
       this.functionForm.get('peliculaId')?.disable();
     }
   }

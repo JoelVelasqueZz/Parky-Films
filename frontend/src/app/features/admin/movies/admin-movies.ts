@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Pelicula } from '../../movies/movie-api';
 import { AdminApi } from '../admin-api';
@@ -18,6 +18,12 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
   imports: [NgClass, ReactiveFormsModule, FormsModule]
 })
 export class AdminMovies implements OnInit, OnDestroy {
+  private adminService = inject(AdminApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   peliculas: Pelicula[] = [];
   peliculasFiltradas: Pelicula[] = [];
   maxAnio = new Date().getFullYear() + 5;
@@ -81,14 +87,6 @@ export class AdminMovies implements OnInit, OnDestroy {
 
   connectionStatus = 'connected'; // Siempre conectado con nueva API
   private subscriptions = new Subscription();
-
-  constructor(
-    private adminService: AdminApi,
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {

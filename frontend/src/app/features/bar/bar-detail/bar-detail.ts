@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductoBar, TamañoProducto, ExtraProducto, BarApi, ProductoCreateRequest } from '../bar-api';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -18,6 +18,13 @@ import { FlyToCart } from '../../../shared/motion';
   imports: [PosterTint, ImageFallback, ReactiveFormsModule, FormsModule, FlyToCart]
 })
 export class BarDetail implements OnInit, OnDestroy {
+  private activatedRoute = inject(ActivatedRoute);
+  private barService = inject(BarApi);
+  private router = inject(Router);
+  authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private cartService = inject(CartStore);
+
   producto: ProductoBar | null = null;
   productoId = -1;
   productoEditando: ProductoBar | null = null;
@@ -39,14 +46,7 @@ export class BarDetail implements OnInit, OnDestroy {
 
   private subscriptions = new Subscription();
 
-  constructor(
-    private activatedRoute: ActivatedRoute,
-    private barService: BarApi,
-    private router: Router,
-    public authService: AuthSession,
-    private toastService: Toaster,
-    private cartService: CartStore
-  ) {
+  constructor() {
     this.activatedRoute.params.subscribe((params) => {
       this.productoId = +params['id'];
       this.cargarProducto();

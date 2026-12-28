@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthSession, Usuario } from '../../../core/auth/auth-session';
 import { UserApi, PeliculaFavorita } from '../user-api';
@@ -14,6 +14,11 @@ import { DecimalPipe } from '@angular/common';
   imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
 export class Favorites implements OnInit {
+  authService = inject(AuthSession);
+  private userService = inject(UserApi);
+  private router = inject(Router);
+  private toastService = inject(Toaster);
+
   currentUser: Usuario | null = null;
   favoritas: PeliculaFavorita[] = [];
   loading = true;
@@ -26,13 +31,6 @@ export class Favorites implements OnInit {
 
   // Vista de tarjetas o lista
   vistaActual: 'grid' | 'list' = 'grid';
-
-  constructor(
-    public authService: AuthSession,
-    private userService: UserApi,
-    private router: Router,
-    private toastService: Toaster
-  ) {}
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();

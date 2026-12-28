@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AuthSession, RegistroUsuario } from '../../../core/auth/auth-session';
 import { Router, RouterLink } from '@angular/router';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -13,6 +13,11 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
   imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Register {
+  private authService = inject(AuthSession);
+  private router = inject(Router);
+  private toastService = inject(Toaster);
+  private passwordResetService = inject(PasswordResetApi);
+
   registerData: RegistroUsuario = {
     nombre: '',
     email: '',
@@ -25,13 +30,6 @@ export class Register {
   mostrarConfirmPassword = false;
   aceptarTerminos = false;
   cargando = false;
-
-  constructor(
-    private authService: AuthSession,
-    private router: Router,
-    private toastService: Toaster,
-    private passwordResetService: PasswordResetApi
-  ) {}
 
   // VALIDACIÓN DE EMAIL
   validarEmailAvanzado(email: string): { valid: boolean; message: string } {

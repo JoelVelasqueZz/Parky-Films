@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
 import { Pelicula, MovieApi } from '../movie-api';
@@ -13,6 +13,10 @@ import { DecimalPipe } from '@angular/common';
   imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
 export class Search implements OnInit {
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private movieService = inject(MovieApi);
+
   peliculas: Pelicula[] = [];
   termino = '';
 
@@ -20,12 +24,6 @@ export class Search implements OnInit {
   buscando = false;
   usingApi = true;
   errorBusqueda = false;
-
-  constructor(
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
-    private movieService: MovieApi //  Solo usar MovieApi
-  ) {}
 
   ngOnInit(): void {
     this.activatedRoute.params.subscribe((params) => {

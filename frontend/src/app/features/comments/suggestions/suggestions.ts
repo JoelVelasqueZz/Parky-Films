@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Comments } from '../comments/comments';
@@ -11,12 +11,10 @@ import { Comments } from '../comments/comments';
   imports: [Comments]
 })
 export class Suggestions implements OnInit {
-  currentUser: any = null;
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
 
-  constructor(
-    private authService: AuthSession,
-    private toastService: Toaster
-  ) {}
+  currentUser: any = null;
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();

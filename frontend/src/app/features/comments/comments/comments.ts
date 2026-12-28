@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import { CommentApi, Comment, CommentStats, CreateCommentData, CommentReply, CreateReplyData } from '../comment-api';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -15,7 +15,11 @@ import { errorMessage } from '../../../core/http/api-error';
   imports: [RevealOnView, ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Comments implements OnInit {
-  @Input() peliculaId?: number;
+  private commentService = inject(CommentApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+
+  readonly peliculaId = input<number>();
   @Input() tipo: 'pelicula' | 'sistema' | 'sugerencia' = 'pelicula';
   @Input() showCreateForm = true;
 
@@ -60,15 +64,9 @@ export class Comments implements OnInit {
     return this.authService.getCurrentUser();
   }
 
-  constructor(
-    private commentService: CommentApi,
-    private authService: AuthSession,
-    private toastService: Toaster
-  ) {}
-
   ngOnInit() {
     this.nuevoComentario.tipo = this.tipo;
-    this.nuevoComentario.peliculaId = this.peliculaId;
+    this.nuevoComentario.peliculaId = this.peliculaId();
 
     this.loadComments();
   }
@@ -81,10 +79,11 @@ export class Comments implements OnInit {
       return;
     }
 
-    if (!this.peliculaId) return;
+    const peliculaId = this.peliculaId();
+    if (!peliculaId) return;
 
     this.loading = true;
-    this.commentService.getByMovieWithReactions(this.peliculaId!, this.currentPage, this.limit).subscribe({
+    this.commentService.getByMovieWithReactions(peliculaId!, this.currentPage, this.limit).subscribe({
       next: (response: any) => {
         this.comentarios = response.data.comentarios;
         this.estadisticas = response.data.estadisticas;
@@ -398,7 +397,7 @@ export class Comments implements OnInit {
   resetForm() {
     this.nuevoComentario = {
       tipo: this.tipo,
-      peliculaId: this.peliculaId,
+      peliculaId: this.peliculaId(),
       titulo: '',
       contenido: '',
       puntuacion: 5

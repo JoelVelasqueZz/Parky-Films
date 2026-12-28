@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MovieApi, Pelicula } from '../../movies/movie-api';
 import { ShowtimeApi, FuncionCine } from '../showtime-api';
@@ -18,6 +18,15 @@ import { PosterTint } from '../../../shared/poster-tint';
   imports: [RouterLink, ImageFallback, NgClass, PosterTint, SlicePipe]
 })
 export class TicketPurchase implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private movieService = inject(MovieApi);
+  private functionService = inject(ShowtimeApi);
+  private cartService = inject(CartStore);
+  private toastService = inject(Toaster);
+  authService = inject(AuthSession);
+  private userService = inject(UserApi);
+
   pelicula: Pelicula | null = null;
   peliculaId = -1;
   funciones: FuncionCine[] = [];
@@ -28,17 +37,6 @@ export class TicketPurchase implements OnInit {
   cargandoFunciones = false;
   agregandoCarrito = false;
   errorConexion = false;
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private movieService: MovieApi,
-    private functionService: ShowtimeApi,
-    private cartService: CartStore,
-    private toastService: Toaster,
-    public authService: AuthSession,
-    private userService: UserApi
-  ) {}
 
   ngOnInit(): void {
     this.cargarDatos();

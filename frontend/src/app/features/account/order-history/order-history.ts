@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { OrderApi, Order, OrderDetails, OrderStats } from '../../booking/order-api';
@@ -16,6 +16,11 @@ import { NgClass } from '@angular/common';
   imports: [RouterLink, ReactiveFormsModule, FormsModule, NgClass]
 })
 export class OrderHistory implements OnInit, OnDestroy {
+  private orderService = inject(OrderApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+
   orders: Order[] = [];
   stats: OrderStats | null = null;
   selectedOrder: OrderDetails | null = null;
@@ -40,13 +45,6 @@ export class OrderHistory implements OnInit, OnDestroy {
 
   // Suscripciones
   private subscriptions = new Subscription();
-
-  constructor(
-    private orderService: OrderApi,
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private router: Router
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isLoggedIn()) {

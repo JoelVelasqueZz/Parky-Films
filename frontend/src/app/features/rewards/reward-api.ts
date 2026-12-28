@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -50,13 +50,13 @@ export interface ApiResponse<T> {
   providedIn: 'root'
 })
 export class RewardApi {
+  private http = inject(HttpClient);
+  private authService = inject(AuthSession);
+
   //   URL fija y validada
   private readonly API_URL: string;
 
-  constructor(
-    private http: HttpClient,
-    private authService: AuthSession
-  ) {
+  constructor() {
     //  CONSTRUCCIÓN SEGURA DE URL
     this.API_URL = this.buildApiUrl();
   }

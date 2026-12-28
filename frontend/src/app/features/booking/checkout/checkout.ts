@@ -1,5 +1,5 @@
 import { Pricing } from '../pricing';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CartStore, CartItem } from '../cart-store';
@@ -21,6 +21,17 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
   imports: [RouterLink, ReactiveFormsModule, FormsModule, SlicePipe, CurrencyPipe]
 })
 export class Checkout implements OnInit {
+  private cartService = inject(CartStore);
+  private orderService = inject(OrderApi);
+  private pointsService = inject(PointsApi);
+  private router = inject(Router);
+  private toastService = inject(Toaster);
+  private emailService = inject(TicketEmail);
+  private paypalService = inject(PaypalSimulator);
+  authService = inject(AuthSession);
+  private http = inject(HttpClient);
+  private tarifasService = inject(Pricing);
+
   cartItems: CartItem[] = [];
   procesandoPago = false;
   inicializandoCheckout = true;
@@ -59,19 +70,6 @@ export class Checkout implements OnInit {
   puntosAUsar = 0;
   descuentoPuntos = 0;
   aplicandoPuntos = false;
-
-  constructor(
-    private cartService: CartStore,
-    private orderService: OrderApi,
-    private pointsService: PointsApi,
-    private router: Router,
-    private toastService: Toaster,
-    private emailService: TicketEmail,
-    private paypalService: PaypalSimulator,
-    public authService: AuthSession,
-    private http: HttpClient,
-    private tarifasService: Pricing
-  ) {}
 
   ngOnInit(): void {
     this.inicializarCheckout();

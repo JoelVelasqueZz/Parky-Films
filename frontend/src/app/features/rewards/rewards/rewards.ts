@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -17,6 +17,12 @@ import { DecimalPipe, CurrencyPipe } from '@angular/common';
   imports: [ReactiveFormsModule, FormsModule, RevealOnView, DecimalPipe, CurrencyPipe]
 })
 export class Rewards implements OnInit, OnDestroy {
+  authService = inject(AuthSession);
+  private pointsService = inject(PointsApi);
+  private rewardsService = inject(RewardApi);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+
   // Estados del componente
   cargando = true;
   canjeando = false;
@@ -47,14 +53,6 @@ export class Rewards implements OnInit, OnDestroy {
 
   // Suscripciones
   private subscriptions = new Subscription();
-
-  constructor(
-    public authService: AuthSession,
-    private pointsService: PointsApi,
-    private rewardsService: RewardApi,
-    private toastService: Toaster,
-    private router: Router
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isLoggedIn()) {

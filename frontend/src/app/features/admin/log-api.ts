@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -55,9 +55,9 @@ export interface SystemStats {
   providedIn: 'root'
 })
 export class LogApi {
-  private apiUrl = `${environment.apiUrl}/logs`;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = `${environment.apiUrl}/logs`;
 
   //   Obtener actividad reciente con mejor manejo de errores
   getRecentActivity(limit = 50, offset = 0): Observable<any> {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPTY, Observable, concat } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -19,6 +19,11 @@ import { ImageFallback } from '../../../shared/poster';
   imports: [ReactiveFormsModule, FormsModule, ImageFallback]
 })
 export class AdminUsers implements OnInit {
+  private authService = inject(AuthSession);
+  private userService = inject(UserApi);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+
   // Datos de usuarios
   allUsers: Usuario[] = [];
   filteredUsers: Usuario[] = [];
@@ -57,12 +62,7 @@ export class AdminUsers implements OnInit {
     }
   > = {};
 
-  constructor(
-    private authService: AuthSession,
-    private userService: UserApi,
-    private toastService: Toaster,
-    private router: Router
-  ) {
+  constructor() {
     this.currentUserId = this.authService.getCurrentUser()?.id || 0;
   }
 

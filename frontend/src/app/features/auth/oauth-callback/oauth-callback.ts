@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -40,15 +40,13 @@ import { Toaster } from '../../../shared/toast/toaster';
   imports: [RouterLink]
 })
 export class OAuthCallback implements OnInit {
+  private router = inject(Router);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+
   procesando = true;
   contrasenaAnulada = false;
   mensajeError = '';
-
-  constructor(
-    private router: Router,
-    private authService: AuthSession,
-    private toastService: Toaster
-  ) {}
 
   ngOnInit(): void {
     this.authService.completarGoogle().subscribe({

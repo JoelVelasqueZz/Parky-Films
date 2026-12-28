@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { LogApi, ActivityLog, OrderLog, UserLog, ErrorLog, SystemStats } from '../log-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -12,6 +12,11 @@ import jsPDF from 'jspdf';
   styleUrls: ['./admin-logs.css']
 })
 export class AdminLogs implements OnInit {
+  private logsService = inject(LogApi);
+  private toastService = inject(Toaster);
+  private authService = inject(AuthSession);
+  private router = inject(Router);
+
   // Datos
   actividadReciente: ActivityLog[] = [];
   logsOrdenes: OrderLog[] = [];
@@ -26,13 +31,6 @@ export class AdminLogs implements OnInit {
   // Configuración de paginación
   limit = 20;
   offset = 0;
-
-  constructor(
-    private logsService: LogApi,
-    private toastService: Toaster,
-    private authService: AuthSession,
-    private router: Router
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {

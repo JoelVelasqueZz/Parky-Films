@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -20,6 +20,12 @@ import { soloDia } from '../../../shared/dates';
   styleUrls: ['./admin-coming-soon.css']
 })
 export class AdminComingSoon implements OnInit, OnDestroy {
+  private movieService = inject(MovieApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   // ==================== DATOS PRINCIPALES ====================
   estrenos: ProximoEstreno[] = [];
   estrenosFiltrados: ProximoEstreno[] = [];
@@ -91,14 +97,6 @@ export class AdminComingSoon implements OnInit, OnDestroy {
 
   // ==================== SUBSCRIPCIONES ====================
   private subscriptions = new Subscription();
-
-  constructor(
-    private movieService: MovieApi,
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
 
   // ==================== LIFECYCLE HOOKS ====================
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -8,13 +8,13 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class MovieApi {
+  private http = inject(HttpClient);
+
   //  API Configuration
   private readonly API_URL = environment.apiUrl;
 
   // Sin datos de respaldo: si la API falla es mejor decirlo que anunciar estrenos que ya pasaron
   private proximosEstrenos: ProximoEstreno[] = [];
-
-  constructor(private http: HttpClient) {}
 
   // ==================== MÉTODOS DE RECOMENDACIONES ====================
 

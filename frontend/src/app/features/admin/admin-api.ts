@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { map, catchError, tap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
@@ -136,6 +136,9 @@ const SIN_DATOS_BAR: BarStats = {
   providedIn: 'root'
 })
 export class AdminApi {
+  private http = inject(HttpClient);
+  private movieService = inject(MovieApi);
+
   private readonly API_URL = environment.apiUrl;
 
   // Cache para estadísticas
@@ -145,11 +148,6 @@ export class AdminApi {
   private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
   private updatingBarStats = false;
   public barStatsError = false;
-
-  constructor(
-    private http: HttpClient,
-    private movieService: MovieApi
-  ) {}
 
   // ==================== MÉTODOS DE LOG CONTROLADOS ====================
 

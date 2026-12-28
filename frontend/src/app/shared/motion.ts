@@ -3,10 +3,11 @@ import {
   Directive,
   ElementRef,
   HostListener,
-  Input,
   OnChanges,
   OnDestroy,
-  SimpleChanges
+  SimpleChanges,
+  inject,
+  input
 } from '@angular/core';
 
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,10 +18,10 @@ const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').match
  */
 @Directive({ selector: '[appAlVer]' })
 export class RevealOnView implements AfterViewInit, OnDestroy {
-  @Input('appAlVer') modo = '';
-  private observador?: IntersectionObserver;
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  constructor(private el: ElementRef<HTMLElement>) {}
+  readonly modo = input('', { alias: 'appAlVer' });
+  private observador?: IntersectionObserver;
 
   ngAfterViewInit(): void {
     this.observador = new IntersectionObserver(
@@ -37,7 +38,7 @@ export class RevealOnView implements AfterViewInit, OnDestroy {
   @HostListener('mouseenter')
   otraVez(): void {
     const el = this.el.nativeElement;
-    if (this.modo !== 'repetir' || !el.classList.contains('visto')) return;
+    if (this.modo() !== 'repetir' || !el.classList.contains('visto')) return;
     // Si aún se está moviendo no se corta a medias
     if (el.getAnimations({ subtree: true }).some((a) => a instanceof CSSAnimation && a.playState === 'running')) return;
     el.classList.remove('visto');
@@ -53,9 +54,9 @@ export class RevealOnView implements AfterViewInit, OnDestroy {
 /** Da un saltito cuando el valor sube: un producto más en el carrito, puntos ganados, una favorita nueva. */
 @Directive({ selector: '[appSalto]' })
 export class Hop implements OnChanges {
-  @Input('appSalto') valor: number | boolean = 0;
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  constructor(private el: ElementRef<HTMLElement>) {}
+  readonly valor = input<number | boolean>(0, { alias: 'appSalto' });
 
   ngOnChanges(c: SimpleChanges): void {
     const { previousValue: antes, currentValue: ahora, firstChange } = c['valor'];
@@ -79,7 +80,7 @@ export class Hop implements OnChanges {
 /** Al agregar un producto, su foto salta hasta el carrito. */
 @Directive({ selector: '[appAlCarrito]' })
 export class FlyToCart {
-  constructor(private el: ElementRef<HTMLElement>) {}
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   @HostListener('click')
   volar(): void {

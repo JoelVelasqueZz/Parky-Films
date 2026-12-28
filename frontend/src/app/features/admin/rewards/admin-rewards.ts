@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RewardApi, Reward, RewardsStats } from '../../rewards/reward-api';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -16,6 +16,10 @@ declare let bootstrap: any;
   imports: [ReactiveFormsModule, FormsModule, SlicePipe]
 })
 export class AdminRewards implements OnInit {
+  private rewardsService = inject(RewardApi);
+  private toastService = inject(Toaster);
+  private authService = inject(AuthSession);
+
   // ==================== PROPIEDADES ====================
   rewards: Reward[] = [];
   filteredRewards: Reward[] = [];
@@ -80,12 +84,6 @@ export class AdminRewards implements OnInit {
     { value: 'codigo', label: 'Código Promocional', icon: 'fas fa-ticket-alt' },
     { value: 'bonus', label: 'Bonus Extra', icon: 'fas fa-plus-circle' }
   ];
-
-  constructor(
-    private rewardsService: RewardApi,
-    private toastService: Toaster,
-    private authService: AuthSession
-  ) {}
 
   ngOnInit(): void {
     this.checkAdminAccess();

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthSession, Usuario } from '../../../core/auth/auth-session';
 import { UserApi, UpdateProfileData, UserStats } from '../user-api';
@@ -17,6 +17,15 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
   imports: [ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class Profile implements OnInit {
+  authService = inject(AuthSession);
+  private userService = inject(UserApi);
+  private pointsService = inject(PointsApi);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+  private commentService = inject(CommentApi);
+  private tarifasService = inject(Pricing);
+  private passwordResetService = inject(PasswordResetApi);
+
   currentUser: Usuario | null = null;
   userStats: UserStats | null = null;
   pointsStats: PointsStats | null = null;
@@ -56,17 +65,6 @@ export class Profile implements OnInit {
       (c) => `https://ui-avatars.com/api/?name=${nombre}&background=${c}&color=fff&size=128`
     );
   }
-
-  constructor(
-    public authService: AuthSession,
-    private userService: UserApi,
-    private pointsService: PointsApi,
-    private toastService: Toaster,
-    private router: Router,
-    private commentService: CommentApi,
-    private tarifasService: Pricing,
-    private passwordResetService: PasswordResetApi
-  ) {}
 
   ngOnInit(): void {
     this.loadUserData();

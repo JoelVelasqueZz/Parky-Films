@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AdminApi, AdminStats } from '../admin-api';
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -17,6 +17,13 @@ import { SlicePipe, CurrencyPipe } from '@angular/common';
   imports: [SlicePipe, CurrencyPipe]
 })
 export class AdminDashboard implements OnInit, OnDestroy {
+  adminService = inject(AdminApi);
+  private authService = inject(AuthSession);
+  private toastService = inject(Toaster);
+  private router = inject(Router);
+  private http = inject(HttpClient);
+  private systemService = inject(SystemApi);
+
   stats: AdminStats = {
     totalPeliculas: 0,
     totalUsuarios: 0,
@@ -72,15 +79,6 @@ export class AdminDashboard implements OnInit, OnDestroy {
 
   //  Flag para permitir primera carga sin restricciones
   private initialLoadCompleted = false;
-
-  constructor(
-    public adminService: AdminApi,
-    private authService: AuthSession,
-    private toastService: Toaster,
-    private router: Router,
-    private http: HttpClient,
-    private systemService: SystemApi
-  ) {}
 
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {

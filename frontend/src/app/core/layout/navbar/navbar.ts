@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Pelicula, MovieApi } from '../../../features/movies/movie-api';
@@ -17,6 +17,13 @@ import { Hop } from '../../../shared/motion';
   imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, FormsModule, Hop]
 })
 export class Navbar implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private movieService = inject(MovieApi);
+  authService = inject(AuthSession);
+  cartService = inject(CartStore);
+  private pointsService = inject(PointsApi);
+  tarifasService = inject(Pricing);
+
   sugerencias: Pelicula[] = [];
   mostrarSugerencias = false;
   sugerenciaSeleccionada = -1;
@@ -26,15 +33,6 @@ export class Navbar implements OnInit, OnDestroy {
   userPoints = 0;
   loadingPoints = false;
   private pointsSubscription: Subscription = new Subscription();
-
-  constructor(
-    private router: Router,
-    private movieService: MovieApi,
-    public authService: AuthSession,
-    public cartService: CartStore,
-    private pointsService: PointsApi,
-    public tarifasService: Pricing
-  ) {}
 
   ngOnInit(): void {
     this.loadUserPoints();
