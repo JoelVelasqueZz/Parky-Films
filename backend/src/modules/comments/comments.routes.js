@@ -2,13 +2,13 @@ const express = require('express');
 const router = express.Router();
 require('../../shared/middleware/validators').validarParametros(router);
 const controller = require('./comments.controller');
-const { authenticateToken } = require('../auth/auth.middleware');
+const { authenticateToken, identifyUser } = require('../auth/auth.middleware');
 const validation = require('../../shared/middleware/validation');
 const { createRules, updateRules, reactionRules, replyRules } = require('./comments.validation');
 
 router.get('/user/my-comments-with-reactions', authenticateToken, controller.getMine);
-router.get('/suggestions-with-reactions', controller.getFeedback);
-router.get('/movie/:pelicula_id/with-reactions', controller.getByMovie);
+router.get('/suggestions-with-reactions', identifyUser, controller.getFeedback);
+router.get('/movie/:pelicula_id/with-reactions', identifyUser, controller.getByMovie);
 
 router.post('/:comentario_id/replies', authenticateToken, replyRules, validation, controller.createReply);
 router.get('/:comentario_id/replies', controller.getReplies);
