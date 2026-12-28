@@ -1,370 +1,140 @@
-import { Pricing } from '../../booking/pricing';
-import { Component, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+import { rejectionReason } from '../../../core/auth/auth-session';
+import { Toaster } from '../../../shared/toast/toaster';
 import {
-  ShowtimeApi,
-  Showtime,
-  ShowtimeData,
   formatPrice,
   formatShowtimeDate,
-  isPastShowtime
+  isPastShowtime,
+  Showtime,
+  ShowtimeApi,
+  ShowtimeData
 } from '../../booking/showtime-api';
-import { MovieApi, Movie } from '../../movies/movie-api';
-import { AuthSession, rejectionReason } from '../../../core/auth/auth-session';
-import { Toaster } from '../../../shared/toast/toaster';
+import { Movie, MovieApi } from '../../movies/movie-api';
+import { ShowtimeForm } from './showtime-form/showtime-form';
 
+/** Horarios de sala. Se usa en el panel (todas las películas) y en la ficha de una película */
 @Component({
   selector: 'app-admin-showtimes',
   templateUrl: './admin-showtimes.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./admin-showtimes.css'],
-  imports: [ReactiveFormsModule, FormsModule]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, ShowtimeForm]
 })
 export class AdminShowtimes implements OnInit {
-  private fb = inject(FormBuilder);
-  private functionService = inject(ShowtimeApi);
-  private movieService = inject(MovieApi);
-  private authService = inject(AuthSession);
-  private toastService = inject(Toaster);
-  private tarifasService = inject(Pricing);
+  private readonly showtimeApi = inject(ShowtimeApi);
+  private readonly movieApi = inject(MovieApi);
+  private readonly toaster = inject(Toaster);
 
-  readonly peliculaId = input<number | null>(null); // Si se usa desde movie-detail
-  readonly funcionesChanged = output<void>(); //  EVENTO PARA NOTIFICAR CAMBIOS
+  /** Solo las funciones de esta película */
+  readonly movieId = input<number | null>(null);
+  readonly changed = output<void>();
 
-  // Formularios
-  functionForm!: FormGroup;
+  protected readonly movies = signal<Movie[]>([]);
+  protected readonly showtimes = signal<Showtime[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly submitting = signal(false);
+  /** Formulario abierto: `showtime` es null al programar una nueva */
+  protected readonly draft = signal<{ showtime: Showtime | null } | null>(null);
+  protected readonly dateFilter = signal('');
+  protected readonly roomFilter = signal('');
 
-  // Datos
-  peliculas: Movie[] = [];
-  funciones: Showtime[] = [];
-  funcionesFiltradas: Showtime[] = [];
+  protected readonly formatDate = formatShowtimeDate;
+  protected readonly formatPrice = formatPrice;
+  protected readonly isPast = isPastShowtime;
 
-  // Estados
-  loading = false;
-  submitting = false;
-  showForm = false;
-  editMode = false;
-  funcionEditando: Showtime | null = null;
+  protected readonly dates = computed(() => [...new Set(this.showtimes().map((showtime) => showtime.fecha))].sort());
+  protected readonly usedRooms = computed(() => [...new Set(this.showtimes().map((showtime) => showtime.sala))].sort());
 
-  // Filtros
-  filtroFecha = '';
-  filtroSala = '';
-  salas: string[] = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala VIP', 'Sala IMAX', 'Sala Premium'];
-  formatos: string[] = ['2D', '3D', 'IMAX', '4DX', 'ScreenX'];
+  /** Primero las que vienen, de la más cercana a la más lejana; después las finalizadas, la más reciente arriba */
+  protected readonly filtered = computed(() => {
+    const date = this.dateFilter();
+    const room = this.roomFilter();
+    const now = Date.now();
+    const start = (showtime: Showtime) => new Date(`${showtime.fecha}T${showtime.hora}`).getTime();
 
-  constructor() {
-    this.initForm();
-  }
+    return this.showtimes()
+      .filter((showtime) => (!date || showtime.fecha === date) && (!room || showtime.sala === room))
+      .sort((a, b) => {
+        const first = start(a);
+        const second = start(b);
+        if (first < now !== second < now) return first < now ? 1 : -1;
+        return first < now ? second - first : first - second;
+      });
+  });
+
+  protected readonly averageSeats = computed(() => {
+    const showtimes = this.filtered();
+    const seats = showtimes.reduce((sum, showtime) => sum + showtime.asientosDisponibles, 0);
+    return showtimes.length ? Math.round(seats / showtimes.length) : 0;
+  });
 
   ngOnInit(): void {
-    // Verificar permisos de admin
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para gestionar funciones');
-      return;
-    }
-
-    this.loadData();
-  }
-
-  // ==================== INICIALIZACIÓN ====================
-
-  private initForm(): void {
-    this.functionForm = this.fb.group({
-      peliculaId: [this.peliculaId() || '', [Validators.required]],
-      fecha: ['', [Validators.required]],
-      hora: ['', [Validators.required]],
-      sala: ['', [Validators.required]],
-      precio: ['', [Validators.required, Validators.min(0.5)]],
-      formato: ['2D', [Validators.required]],
-      asientosDisponibles: [50, [Validators.required, Validators.min(1), Validators.max(100)]]
+    this.movieApi.getAll().subscribe((movies) => {
+      this.movies.set(movies);
+      this.loading.set(false);
+      this.load();
     });
-
-    // Si hay peliculaId, deshabilitar ese campo
-    if (this.peliculaId()) {
-      this.functionForm.get('peliculaId')?.disable();
-    }
   }
 
-  private loadData(): void {
-    this.loading = true;
+  private load(): void {
+    const movieId = this.movieId();
+    const request = movieId ? this.showtimeApi.getByMovie(movieId) : this.showtimeApi.getAll();
+    request.subscribe((showtimes) => this.showtimes.set(showtimes));
+  }
 
-    // Cargar películas
-    this.movieService.getAll().subscribe({
-      next: (peliculas) => {
-        this.peliculas = peliculas;
-        this.loading = false;
+  protected titleOf(movieId: number): string {
+    return this.movies().find((movie) => movie.id === movieId)?.titulo || 'Película no encontrada';
+  }
 
-        // Cargar funciones
-        this.loadFunctions();
+  protected clearFilters(): void {
+    this.dateFilter.set('');
+    this.roomFilter.set('');
+  }
+
+  protected openForm(showtime: Showtime | null): void {
+    this.draft.set({ showtime });
+  }
+
+  protected save(data: ShowtimeData): void {
+    const editing = this.draft()?.showtime;
+    const request = editing ? this.showtimeApi.update(editing.id, data) : this.showtimeApi.create(data);
+    const done = editing ? 'Función actualizada exitosamente' : 'Función creada exitosamente';
+    const failed = editing ? 'Error al actualizar la función' : 'Error al crear la función';
+
+    this.submitting.set(true);
+    request.subscribe({
+      next: () => {
+        this.submitting.set(false);
+        this.toaster.showSuccess(done);
+        this.draft.set(null);
+        this.reload();
       },
       error: (error) => {
-        console.error('Error al cargar películas:', error);
-        this.toastService.showError('Error al cargar películas');
-        this.loading = false;
+        this.submitting.set(false);
+        this.toaster.showError(rejectionReason(error, failed));
       }
     });
   }
 
-  private loadFunctions(): void {
-    const peliculaId = this.peliculaId();
-    if (peliculaId) {
-      // Cargar solo funciones de esta película
-      this.functionService.getByMovie(peliculaId).subscribe({
-        next: (funciones) => {
-          this.funciones = funciones;
-          this.aplicarFiltros();
-        },
-        error: (error) => {
-          console.error('Error al cargar funciones:', error);
-          this.toastService.showError('Error al cargar funciones');
-        }
-      });
-    } else {
-      // Cargar todas las funciones
-      this.functionService.getAll().subscribe({
-        next: (funciones) => {
-          this.funciones = funciones;
-          this.aplicarFiltros();
-        },
-        error: (error) => {
-          console.error('Error al cargar funciones:', error);
-          this.toastService.showError('Error al cargar funciones');
-        }
-      });
-    }
-  }
+  protected remove(showtime: Showtime): void {
+    const question =
+      `¿Estás seguro de eliminar la función de ${showtime.pelicula?.titulo || 'esta película'} ` +
+      `el ${formatShowtimeDate(showtime.fecha)} a las ${showtime.hora} en ${showtime.sala}?`;
+    if (!confirm(question)) return;
 
-  // ==================== GESTIÓN DE FUNCIONES ====================
-
-  showCreateForm(): void {
-    this.editMode = false;
-    this.funcionEditando = null;
-    this.showForm = true;
-    const peliculaId = this.peliculaId();
-    this.functionForm.reset({
-      peliculaId: peliculaId || '',
-      formato: '2D',
-      precio: this.tarifasService.rates().precioEntradaBase,
-      asientosDisponibles: 50
-    });
-
-    if (peliculaId) {
-      this.functionForm.get('peliculaId')?.setValue(peliculaId);
-      this.functionForm.get('peliculaId')?.disable();
-    }
-  }
-
-  editFunction(funcion: Showtime): void {
-    this.editMode = true;
-    this.funcionEditando = funcion;
-    this.showForm = true;
-
-    this.functionForm.patchValue({
-      peliculaId: funcion.peliculaId,
-      fecha: funcion.fecha,
-      hora: funcion.hora,
-      sala: funcion.sala,
-      precio: funcion.precio,
-      formato: funcion.formato,
-      asientosDisponibles: funcion.asientosDisponibles
-    });
-
-    if (this.peliculaId()) {
-      this.functionForm.get('peliculaId')?.disable();
-    }
-  }
-
-  cancelForm(): void {
-    this.showForm = false;
-    this.editMode = false;
-    this.funcionEditando = null;
-    this.functionForm.reset();
-  }
-
-  onSubmit(): void {
-    if (this.functionForm.invalid) {
-      this.markFormGroupTouched(this.functionForm);
-      return;
-    }
-
-    this.submitting = true;
-
-    const formData = this.functionForm.getRawValue(); // getRawValue incluye campos disabled
-    const funcionData: ShowtimeData = {
-      peliculaId: formData.peliculaId,
-      fecha: formData.fecha,
-      hora: formData.hora,
-      sala: formData.sala,
-      precio: parseFloat(formData.precio),
-      formato: formData.formato,
-      asientosDisponibles: parseInt(formData.asientosDisponibles)
-    };
-
-    if (this.editMode && this.funcionEditando) {
-      // Actualizar función existente
-      this.functionService.update(this.funcionEditando.id, funcionData).subscribe({
-        next: (success) => {
-          this.submitting = false;
-          if (success) {
-            this.toastService.showSuccess('Función actualizada exitosamente');
-            this.cancelForm();
-            this.loadFunctions();
-            this.funcionesChanged.emit(); //  EMITIR EVENTO DE CAMBIO
-          } else {
-            this.toastService.showError('Error al actualizar la función');
-          }
-        },
-        error: (error) => {
-          this.submitting = false;
-          this.toastService.showError(rejectionReason(error, 'Error al actualizar la función'));
-        }
-      });
-    } else {
-      // Crear nueva función
-      this.functionService.create(funcionData).subscribe({
-        next: (success) => {
-          this.submitting = false;
-          if (success) {
-            this.toastService.showSuccess('Función creada exitosamente');
-            this.cancelForm();
-            this.loadFunctions();
-            this.funcionesChanged.emit(); //  EMITIR EVENTO DE CAMBIO
-          } else {
-            this.toastService.showError('Error al crear la función');
-          }
-        },
-        error: (error) => {
-          this.submitting = false;
-          this.toastService.showError(rejectionReason(error, 'Error al crear la función'));
-        }
-      });
-    }
-  }
-
-  deleteFunction(funcion: Showtime): void {
-    const confirmMsg =
-      `¿Estás seguro de eliminar la función de ${funcion.pelicula?.titulo || 'esta película'} ` +
-      `el ${this.formatDate(funcion.fecha)} a las ${funcion.hora} en ${funcion.sala}?`;
-
-    if (confirm(confirmMsg)) {
-      this.functionService.delete(funcion.id).subscribe({
-        next: (success) => {
-          if (success) {
-            this.toastService.showSuccess('Función eliminada exitosamente');
-            this.loadFunctions();
-            this.funcionesChanged.emit(); //  EMITIR EVENTO DE CAMBIO
-          } else {
-            this.toastService.showError('Error al eliminar la función');
-          }
-        },
-        error: (error) => {
-          console.error('Error al eliminar función:', error);
-          this.toastService.showError('Error al eliminar la función');
-        }
-      });
-    }
-  }
-
-  // ==================== FILTROS ====================
-
-  aplicarFiltros(): void {
-    let filtradas = [...this.funciones];
-
-    // Filtro por fecha
-    if (this.filtroFecha) {
-      filtradas = filtradas.filter((f) => f.fecha === this.filtroFecha);
-    }
-
-    // Filtro por sala
-    if (this.filtroSala) {
-      filtradas = filtradas.filter((f) => f.sala === this.filtroSala);
-    }
-
-    // Primero las que vienen, de la más cercana a la más lejana; después las finalizadas, la más reciente arriba
-    const ahora = Date.now();
-    const inicio = (f: Showtime) => new Date(`${f.fecha}T${f.hora}`).getTime();
-    filtradas.sort((a, b) => {
-      const ta = inicio(a),
-        tb = inicio(b);
-      if (ta < ahora !== tb < ahora) return ta < ahora ? 1 : -1;
-      return ta < ahora ? tb - ta : ta - tb;
-    });
-
-    this.funcionesFiltradas = filtradas;
-  }
-
-  clearFilters(): void {
-    this.filtroFecha = '';
-    this.filtroSala = '';
-    this.aplicarFiltros();
-  }
-
-  // ==================== UTILIDADES ====================
-
-  private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach((field) => {
-      const control = formGroup.get(field);
-      control?.markAsTouched({ onlySelf: true });
+    this.showtimeApi.delete(showtime.id).subscribe((success) => {
+      if (success) {
+        this.toaster.showSuccess('Función eliminada exitosamente');
+        this.reload();
+      } else {
+        this.toaster.showError('Error al eliminar la función');
+      }
     });
   }
 
-  isFieldInvalid(fieldName: string): boolean {
-    const field = this.functionForm.get(fieldName);
-    return field ? field.invalid && (field.dirty || field.touched) : false;
-  }
-
-  getFieldError(fieldName: string): string {
-    const field = this.functionForm.get(fieldName);
-    if (field?.errors && (field.dirty || field.touched)) {
-      if (field.errors['required']) return `${fieldName} es requerido`;
-      if (field.errors['min']) return `${fieldName} debe ser al menos ${field.errors['min'].min}`;
-      if (field.errors['max']) return `${fieldName} debe ser menor a ${field.errors['max'].max}`;
-    }
-    return '';
-  }
-
-  getPeliculaTitulo(peliculaId: number): string {
-    const pelicula = this.peliculas.find((p) => p.id === peliculaId);
-    return pelicula?.titulo || 'Película no encontrada';
-  }
-
-  formatDate(fecha: string): string {
-    return formatShowtimeDate(fecha);
-  }
-
-  formatPrice(precio: number): string {
-    return formatPrice(precio);
-  }
-
-  isPastFunction(funcion: Showtime): boolean {
-    return isPastShowtime(funcion);
-  }
-
-  getMinDate(): string {
-    return new Date().toISOString().split('T')[0]; // Fecha de hoy en formato YYYY-MM-DD
-  }
-
-  getFechasDisponibles(): string[] {
-    return [...new Set(this.funciones.map((f) => f.fecha))].sort();
-  }
-
-  getSalasUsadas(): string[] {
-    return [...new Set(this.funciones.map((f) => f.sala))].sort();
-  }
-
-  // ==================== ESTADÍSTICAS ====================
-
-  getTotalFunciones(): number {
-    return this.funcionesFiltradas.length;
-  }
-
-  getPromedioAsientos(): number {
-    if (this.funcionesFiltradas.length === 0) return 0;
-    const total = this.funcionesFiltradas.reduce((sum, f) => sum + f.asientosDisponibles, 0);
-    return Math.round(total / this.funcionesFiltradas.length);
-  }
-
-  trackFunction(index: number, funcion: Showtime): string {
-    return funcion.id;
+  private reload(): void {
+    this.load();
+    this.changed.emit();
   }
 }

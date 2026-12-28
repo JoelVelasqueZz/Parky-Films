@@ -1,0 +1,146 @@
+<div class="modal fade show" style="display: block" tabindex="-1" role="dialog" aria-modal="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          @if (!showtime()) {
+            <i class="fas fa-plus me-2"></i>
+          }
+          @if (showtime()) {
+            <i class="fas fa-edit me-2"></i>
+          }
+          {{ showtime() ? 'Editar Función' : 'Nueva Función' }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cancelled.emit()" aria-label="Cerrar"></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="modal-body">
+          <div class="row">
+            <!-- Película -->
+            @if (!movieId()) {
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Película *</label>
+                <select class="form-select" formControlName="peliculaId" [class.is-invalid]="invalid('peliculaId')">
+                  <option [ngValue]="null">Seleccionar película...</option>
+                  @for (pelicula of movies(); track pelicula.id) {
+                    <option [ngValue]="pelicula.id">
+                      {{ pelicula.titulo }}
+                    </option>
+                  }
+                </select>
+                @if (invalid('peliculaId')) {
+                  <div class="invalid-feedback">
+                    {{ errorFor('peliculaId') }}
+                  </div>
+                }
+              </div>
+            }
+            <!-- Fecha -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Fecha *</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="fecha"
+                [min]="minDate"
+                [class.is-invalid]="invalid('fecha')"
+              />
+              @if (invalid('fecha')) {
+                <div class="invalid-feedback">
+                  {{ errorFor('fecha') }}
+                </div>
+              }
+            </div>
+            <!-- Hora -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Hora *</label>
+              <input type="time" class="form-control" formControlName="hora" [class.is-invalid]="invalid('hora')" />
+              @if (invalid('hora')) {
+                <div class="invalid-feedback">
+                  {{ errorFor('hora') }}
+                </div>
+              }
+            </div>
+            <!-- Sala -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Sala *</label>
+              <select class="form-select" formControlName="sala" [class.is-invalid]="invalid('sala')">
+                <option value="">Seleccionar sala...</option>
+                @for (sala of rooms; track sala) {
+                  <option [value]="sala">
+                    {{ sala }}
+                  </option>
+                }
+              </select>
+              @if (invalid('sala')) {
+                <div class="invalid-feedback">
+                  {{ errorFor('sala') }}
+                </div>
+              }
+            </div>
+            <!-- Formato -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Formato *</label>
+              <select class="form-select" formControlName="formato">
+                @for (formato of formats; track formato) {
+                  <option [value]="formato">
+                    {{ formato }}
+                  </option>
+                }
+              </select>
+            </div>
+            <!-- Precio -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Precio ($) *</label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="precio"
+                step="0.50"
+                min="0.50"
+                [class.is-invalid]="invalid('precio')"
+              />
+              @if (invalid('precio')) {
+                <div class="invalid-feedback">
+                  {{ errorFor('precio') }}
+                </div>
+              }
+            </div>
+            <!-- Asientos -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Asientos Disponibles *</label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="asientosDisponibles"
+                min="1"
+                max="100"
+                [class.is-invalid]="invalid('asientosDisponibles')"
+              />
+              @if (invalid('asientosDisponibles')) {
+                <div class="invalid-feedback">
+                  {{ errorFor('asientosDisponibles') }}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelled.emit()" [disabled]="submitting()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting() || form.invalid">
+            @if (submitting()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            @if (!submitting()) {
+              <i class="fas fa-save me-2"></i>
+            }
+            {{ showtime() ? 'Actualizar' : 'Crear' }} Función
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>
