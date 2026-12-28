@@ -18,7 +18,7 @@ const emptyReward = (): Partial<Reward> => ({
   nombre: '',
   descripcion: '',
   categoria: 'peliculas',
-  tipo: 'descuento',
+  tipo: 'producto',
   puntosRequeridos: 0,
   valor: 0,
   stock: 0,

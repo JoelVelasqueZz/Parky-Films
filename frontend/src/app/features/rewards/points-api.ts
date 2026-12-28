@@ -117,7 +117,8 @@ export interface UserPointsResponse {
 
 export interface PointsTransaction {
   id: number;
-  tipo: 'ganancia' | 'uso';
+  /** Al cancelar una compra, `devolucion` repone los usados y `reverso` quita los ganados */
+  tipo: 'ganancia' | 'uso' | 'devolucion' | 'reverso';
   puntos: number;
   concepto: string;
   puntosAnteriores: number;
