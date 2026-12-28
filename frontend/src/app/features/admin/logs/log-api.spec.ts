@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { appTestingModule } from '../../../testing/test-providers';
+import { appTestingModule } from '../../../../testing/test-providers';
 import { LogApi } from './log-api';
 
 describe('LogApi', () => {
