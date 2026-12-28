@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
 import { timeAgo } from '../../../../shared/dates';
+import { Toaster } from '../../../../shared/toast/toaster';
 import { NO_METRICS, SystemAlert, SystemApi, SystemMetrics } from '../../system-api';
 
 const REFRESH_EVERY = 2 * 60 * 1000;
@@ -19,6 +20,7 @@ const REFRESH_EVERY = 2 * 60 * 1000;
 export class SystemAlerts {
   private readonly api = inject(SystemApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly toaster = inject(Toaster);
 
   protected readonly metrics = signal<SystemMetrics>(NO_METRICS);
   protected readonly alerts = signal<SystemAlert[]>([]);
@@ -51,18 +53,22 @@ export class SystemAlerts {
   }
 
   protected markAll(): void {
-    this.markAsReviewed(this.alerts().map((item) => item.id));
+    this.markAsReviewed(
+      this.alerts().map((item) => item.id),
+      (count) => `${count} alertas marcadas como revisadas`
+    );
   }
 
   protected markOne(id: number): void {
-    this.markAsReviewed([id]);
+    this.markAsReviewed([id], () => 'Alerta marcada como revisada');
   }
 
-  private markAsReviewed(ids: number[]): void {
+  private markAsReviewed(ids: number[], message: (count: number) => string): void {
     this.api.markAsReviewed(ids).subscribe((count) => {
       if (count === 0) return;
       this.alerts.update((alerts) => alerts.filter((item) => !ids.includes(item.id)));
       this.load();
+      this.toaster.showSuccess(message(count));
     });
   }
 }
