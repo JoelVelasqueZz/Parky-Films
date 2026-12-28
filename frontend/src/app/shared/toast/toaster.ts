@@ -1,5 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
+const MAX_VISIBLE = 3;
+
 /** Avisos que aparecen un momento en la esquina */
 @Injectable({
   providedIn: 'root'
@@ -30,7 +32,11 @@ export class Toaster {
 
   private show(type: ToastMessage['type'], icon: string, message: string, duration: number): void {
     const id = crypto.randomUUID();
-    this.list.update((toasts) => [...toasts, { id, type, icon, message, duration }]);
+    // El mismo aviso no se repite, y los más antiguos ceden su sitio
+    this.list.update((toasts) => [
+      ...toasts.filter((toast) => toast.message !== message).slice(1 - MAX_VISIBLE),
+      { id, type, icon, message, duration }
+    ]);
     setTimeout(() => this.remove(id), duration);
   }
 }

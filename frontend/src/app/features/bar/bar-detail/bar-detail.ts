@@ -6,14 +6,13 @@ import { of } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 
 import { AuthSession } from '../../../core/auth/auth-session';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 import { FlyToCart } from '../../../shared/motion';
 import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
-import { CartStore } from '../../booking/cart-store';
+import { CartStore, MAX_PER_PRODUCT } from '../../booking/cart-store';
 import { BarApi, BarProduct, ProductExtra, ProductSize, finalPrice, hasDiscount } from '../bar-api';
-
-const MAX_QUANTITY = 10;
 
 @Component({
   selector: 'app-bar-detail',
@@ -27,6 +26,7 @@ export class BarDetail {
   private router = inject(Router);
   private toaster = inject(Toaster);
   private cart = inject(CartStore);
+  private confirmer = inject(Confirmer);
   protected readonly auth = inject(AuthSession);
 
   protected readonly product = signal<BarProduct | null>(null);
@@ -35,7 +35,7 @@ export class BarDetail {
   protected readonly extras = signal<ProductExtra[]>([]);
   protected readonly quantity = signal(1);
   protected readonly notes = signal('');
-  protected readonly maxQuantity = MAX_QUANTITY;
+  protected readonly maxQuantity = MAX_PER_PRODUCT;
 
   /** Un tamaño elegido tiene su propio precio; sin tamaños, el del producto con su descuento */
   protected readonly basePrice = computed(() => {
@@ -99,18 +99,15 @@ export class BarDetail {
     );
   }
 
-  protected add(product: BarProduct): void {
-    const quantity = this.quantity();
+  protected async add(product: BarProduct): Promise<void> {
     if (!this.addToCart(product)) return;
 
-    this.toaster.showSuccess(
-      quantity === 1
-        ? `"${product.nombre}" agregado al carrito`
-        : `${quantity}x "${product.nombre}" agregados al carrito`
-    );
-    const goToCart = confirm(
-      'Producto agregado al carrito!\n\nQué te gustaría hacer?\n\nAceptar = Ver carrito\nCancelar = Seguir comprando'
-    );
+    const goToCart = await this.confirmer.ask({
+      title: 'Agregado al carrito',
+      lines: [`${this.quantity()} × ${product.nombre}`],
+      accept: 'Ver carrito',
+      reject: 'Seguir en el bar'
+    });
     if (goToCart) this.router.navigate(['/cart']);
     else this.resetChoices();
   }
@@ -120,14 +117,13 @@ export class BarDetail {
   }
 
   private addToCart(product: BarProduct): boolean {
-    const added = this.cart.addToCart({
-      tipo: 'bar',
-      producto: product,
+    const added = this.cart.add(product, {
       cantidad: this.quantity(),
-      precioTotal: this.total(),
-      opciones: { tamano: this.size() ?? undefined, extras: this.extras(), notas: this.notes().trim() }
+      tamano: this.size(),
+      extras: this.extras(),
+      notas: this.notes().trim()
     });
-    if (!added) this.toaster.showError('Error al agregar al carrito');
+    if (!added) this.toaster.showError(`Puedes llevar hasta ${MAX_PER_PRODUCT} unidades de cada producto`);
     return added;
   }
 

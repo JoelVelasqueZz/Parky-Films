@@ -1,7 +1,21 @@
 const config = require('./config.repository');
 const { clearSettingsCache } = require('../../shared/settings/settings.service');
 const { badRequest, notFound } = require('../../shared/errors');
-const { esDecimal } = require('../../shared/middleware/validators');
+const { esDecimal, esEntero } = require('../../shared/middleware/validators');
+
+// Mínimo y máximo de los ajustes que se cobran o que limitan la compra. Los demás, entre 0 y 1000000
+const PORCENTAJE = { min: 0, max: 100 };
+const LIMITS = {
+  impuesto_porcentaje: PORCENTAJE,
+  cargo_servicio_porcentaje: PORCENTAJE,
+  entrada_nino_porcentaje: PORCENTAJE,
+  entrada_tercera_edad_porcentaje: PORCENTAJE,
+  entrada_discapacidad_porcentaje: PORCENTAJE,
+  precio_vip_multiplicador: { min: 1, max: 5 },
+  reserva_minutos: { min: 1, max: 60, entero: true },
+  compra_max_entradas: { min: 1, max: 20, entero: true },
+  cancelacion_minutos: { min: 0, max: 10080, entero: true }
+};
 
 const isJson = (value) => {
   try {
@@ -12,8 +26,13 @@ const isJson = (value) => {
   }
 };
 
-const reasonToReject = (type, value) => {
-  if (type === 'number' && !esDecimal(value, 0, 1000000)) return 'El valor debe ser un número entre 0 y 1000000';
+const reasonToReject = (key, type, value) => {
+  if (type === 'number') {
+    const { min, max, entero } = LIMITS[key] ?? { min: 0, max: 1000000 };
+    if (!(entero ? esEntero : esDecimal)(value, min, max)) {
+      return `El valor debe ser un número${entero ? ' entero' : ''} entre ${min} y ${max}`;
+    }
+  }
   if (type === 'boolean' && !['true', 'false'].includes(value.toLowerCase())) return 'El valor debe ser true o false';
   if (type === 'json' && !isJson(value)) return 'El valor no es un JSON válido';
   if (type === 'string' && value === '') return 'El valor no puede estar vacío';
@@ -26,7 +45,7 @@ const update = async (key, rawValue) => {
   const type = await config.findType(key);
   if (type === undefined) throw notFound('Esa configuración no existe', 'SETTING_NOT_FOUND');
 
-  const message = reasonToReject(type, value);
+  const message = reasonToReject(key, type, value);
   if (message) throw badRequest(message, 'INVALID_DATA', [{ field: 'valor', message }]);
 
   const saved = await config.update(key, type === 'boolean' ? value.toLowerCase() : value);

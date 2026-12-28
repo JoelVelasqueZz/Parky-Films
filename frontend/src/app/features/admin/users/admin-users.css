@@ -2,3 +2,7 @@
   width: 2rem;
   height: 2rem;
 }
+/* Un correo largo se parte en vez de montarse sobre la columna vecina */
+.correo {
+  overflow-wrap: anywhere;
+}

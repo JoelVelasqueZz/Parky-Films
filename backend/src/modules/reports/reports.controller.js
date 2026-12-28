@@ -1,5 +1,6 @@
 const reports = require('./reports.service');
 const pdf = require('./reports.pdf');
+const { localDay } = require('../../shared/dates');
 
 /** Responde el reporte como datos o, con `?formato=pdf`, como archivo para descargar */
 const report = (name, build, toPdf) => async (req, res) => {
@@ -7,7 +8,7 @@ const report = (name, build, toPdf) => async (req, res) => {
   if (req.query.formato !== 'pdf') return res.json({ data });
 
   const file = await toPdf(data);
-  const date = new Date().toISOString().split('T')[0];
+  const date = localDay();
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename="reporte-${name}-${date}.pdf"`);
   res.send(file);

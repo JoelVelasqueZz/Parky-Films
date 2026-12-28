@@ -1,6 +1,7 @@
 /** Plano de asientos de una función: se crea según la sala y la cantidad que se ofrece */
 const showtimes = require('./showtimes.repository');
 const { getSettings } = require('../../shared/settings/settings.service');
+const { transaction } = require('../../shared/db');
 
 // Tamaño habitual de cada sala
 const SALAS = {
@@ -48,15 +49,11 @@ function getSalaConfiguration(nombreSala, totalAsientos) {
   return { ...mejor, filasVip };
 }
 
-/** Crea los asientos de una función que todavía no los tiene */
-const generateSeats = async (funcionId) => {
-  const funcion = await showtimes.findActive(funcionId);
-  if (!funcion) throw new Error('Función no encontrada');
-  if ((await showtimes.countSeats(funcionId)) > 0) throw new Error('Esta función ya tiene asientos generados');
-
+/** Crea el plano de una función bloqueada en `db` */
+const createSeats = async (funcion, db) => {
   const configuracion = getSalaConfiguration(funcion.sala, funcion.asientosDisponibles);
   const { precioVipMultiplicador: multiplicadorVip } = await getSettings();
-  let total = 0;
+  const asientos = [];
   let disponibles = 0;
   let vip = 0;
 
@@ -67,8 +64,7 @@ const generateSeats = async (funcionId) => {
     for (let numero = 1; numero <= configuracion.asientosPorFila; numero++) {
       // Los que sobran de la cantidad ofrecida quedan deshabilitados
       const deshabilitado = disponibles >= funcion.asientosDisponibles;
-      await showtimes.addSeat({ funcionId, fila: letra(fila), numero, esVip, precio, deshabilitado });
-      total++;
+      asientos.push({ fila: letra(fila), numero, vip: esVip, precio, deshabilitado });
       if (!deshabilitado) {
         disponibles++;
         if (esVip) vip++;
@@ -76,8 +72,17 @@ const generateSeats = async (funcionId) => {
     }
   }
 
+  await showtimes.addSeats(funcion.id, asientos, db);
   const { filas, asientosPorFila, filasVip } = configuracion;
-  return { total, disponibles, vip, configuracion: { filas, asientosPorFila, filasVip } };
+  return { total: asientos.length, disponibles, vip, configuracion: { filas, asientosPorFila, filasVip } };
 };
 
-module.exports = { generateSeats, getSalaConfiguration };
+/** Crea el plano si falta. Dos personas que lo abren a la vez no lo crean dos veces */
+const generateSeats = (funcionId) =>
+  transaction(async (db) => {
+    const funcion = await showtimes.lock(funcionId, db);
+    if (!funcion) throw new Error('Función no encontrada');
+    return (await showtimes.countSeats(funcionId, db)) > 0 ? null : createSeats(funcion, db);
+  });
+
+module.exports = { createSeats, generateSeats, getSalaConfiguration };

@@ -8,6 +8,8 @@ const pageOf = (query, defaultLimit) => {
   return { page, limit, offset: (page - 1) * limit };
 };
 
+const pagination = ({ page, limit }, total) => ({ page, limit, total, totalPages: Math.ceil(total / limit) });
+
 const create = asyncHandler(async (req, res) => {
   res.status(201).json({ data: await service.create(req.user.id, req.body) });
 });
@@ -26,9 +28,10 @@ const createReply = asyncHandler(async (req, res) => {
 });
 
 const getReplies = asyncHandler(async (req, res) => {
-  const { page, limit, offset } = pageOf(req.query, 10);
-  const data = await comments.findReplies(req.params.comentario_id, limit, offset);
-  res.json({ data, pagination: { page, limit, total: data.length } });
+  const { comentario_id: id } = req.params;
+  const page = pageOf(req.query, 10);
+  const [data, total] = await Promise.all([comments.findReplies(id, page.limit, page.offset), comments.countReplies(id)]);
+  res.json({ data, pagination: pagination(page, total) });
 });
 
 const deleteReply = asyncHandler(async (req, res) => {
@@ -40,21 +43,27 @@ const addReaction = asyncHandler(async (req, res) => {
 });
 
 const getByMovie = asyncHandler(async (req, res) => {
-  const { page, limit, offset } = pageOf(req.query, 20);
-  const data = await service.getByMovie(req.params.pelicula_id, req.user?.id ?? null, limit, offset);
-  res.json({ data, pagination: { page, limit, total: data.estadisticas.totalComentarios } });
+  const page = pageOf(req.query, 20);
+  const data = await service.getByMovie(req.params.pelicula_id, req.user?.id ?? null, page.limit, page.offset);
+  res.json({ data, pagination: pagination(page, data.estadisticas.totalComentarios) });
 });
 
 const getMine = asyncHandler(async (req, res) => {
-  const { page, limit, offset } = pageOf(req.query, 20);
-  const data = await comments.findByUser(req.user.id, limit, offset);
-  res.json({ data, pagination: { page, limit, total: data.length } });
+  const page = pageOf(req.query, 20);
+  const [data, total] = await Promise.all([
+    comments.findByUser(req.user.id, page.limit, page.offset),
+    comments.countByUser(req.user.id)
+  ]);
+  res.json({ data, pagination: pagination(page, total) });
 });
 
 const getFeedback = asyncHandler(async (req, res) => {
-  const { page, limit, offset } = pageOf(req.query, 50);
-  const data = await comments.findFeedback(req.user?.id ?? null, limit, offset);
-  res.json({ data, pagination: { page, limit, total: data.length } });
+  const page = pageOf(req.query, 50);
+  const [data, total] = await Promise.all([
+    comments.findFeedback(req.user?.id ?? null, page.limit, page.offset),
+    comments.countFeedback()
+  ]);
+  res.json({ data, pagination: pagination(page, total) });
 });
 
 module.exports = {

@@ -68,68 +68,28 @@
             {{ formatDate(showtime.fecha) }}<br />{{ showtime.sala }},
             {{ showtime.formato }}
           </p>
-          @if (inCart(); as item) {
+          @if (held()) {
             <div class="aviso">
-              Ya tienes {{ item.cantidad }} entrada(s) de esta función en el carrito.
+              Ya tienes {{ held() }} asiento{{ held() === 1 ? '' : 's' }} de esta función.
               <a class="enlace" routerLink="/cart">Ver carrito</a>
             </div>
           }
-          <div class="cantidad">
-            <span id="lbl-cant">Entradas</span>
-            <div class="stepper" role="group" aria-labelledby="lbl-cant">
-              <button
-                type="button"
-                (click)="quantity.set(quantity() - 1)"
-                [disabled]="quantity() <= 1"
-                aria-label="Quitar una entrada"
-              >
-                <i class="fas fa-minus" aria-hidden="true"></i>
-              </button>
-              <output aria-live="polite">{{ quantity() }}</output>
-              <button
-                type="button"
-                (click)="quantity.set(quantity() + 1)"
-                [disabled]="quantity() >= maxQuantity()"
-                aria-label="Agregar una entrada"
-              >
-                <i class="fas fa-plus" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
           <div class="total">
-            <span>Total</span>
-            <b>{{ formatPrice(total()) }}</b>
+            <span>Precio por entrada</span>
+            <b>{{ formatPrice(showtime.precio) }}</b>
           </div>
           <div class="acciones">
-            <button
-              class="btn btn-primary btn-lg"
-              (click)="chooseSeats(showtime)"
-              [disabled]="quantity() > showtime.asientosDisponibles"
-            >
-              Elegir asientos
-            </button>
-            <button
-              class="btn btn-outline-light"
-              (click)="addToCart(showtime)"
-              [disabled]="quantity() > showtime.asientosDisponibles"
-            >
-              Agregar al carrito
-            </button>
-            <button
-              class="btn btn-outline-light"
-              (click)="buyNow(showtime)"
-              [disabled]="quantity() > showtime.asientosDisponibles"
-            >
-              Comprar ya
+            <button class="btn btn-primary btn-lg" (click)="chooseSeats(showtime)">
+              {{ held() ? 'Cambiar asientos' : 'Elegir asientos' }}
             </button>
           </div>
-          <p class="nota">«Agregar al carrito» y «Comprar ya» asignan los asientos por ti.</p>
+          <p class="nota">Los asientos VIP cuestan más. Niños, tercera edad y personas con discapacidad pagan menos.</p>
           <a class="enlace cancelar" [routerLink]="['/movie', movieId]">Cancelar</a>
         </aside>
       } @else {
         <aside class="resumen resumen-vacio" aria-label="Resumen de tu compra">
           <h2 class="h3">Tu compra</h2>
-          <p class="text-muted mb-0">Elige una función para ver el total y seguir con la compra.</p>
+          <p class="text-muted mb-0">Elige una función para ver el precio y seguir con la compra.</p>
         </aside>
       }
     </div>

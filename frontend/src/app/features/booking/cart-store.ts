@@ -1,175 +1,74 @@
 import { Injectable, computed, signal } from '@angular/core';
 
 import { BarProduct, ProductExtra, ProductSize } from '../bar/bar-api';
-import { Movie } from '../movies/movie-api';
-import { Showtime } from './showtime-api';
 
-export interface SeatInfo {
-  id: number;
-  seatId: string;
-  precio: number;
-  esVip: boolean;
+/**
+ * Un producto del bar elegido. Se guarda en el navegador sin precios: los calcula el servidor.
+ * Las entradas no están aquí, sino en la reserva de asientos (`HoldStore`)
+ */
+export interface CartItem {
+  id: string;
+  productoId: number;
+  nombre: string;
+  /** «Tamaño: Grande | Extras: Queso» */
+  detalle: string;
+  tamanoId: number | null;
+  extrasIds: number[];
+  notas: string;
+  cantidad: number;
 }
 
-export interface BarOptions {
-  tamano?: ProductSize;
+export interface ProductChoice {
+  cantidad: number;
+  tamano?: ProductSize | null;
   extras?: ProductExtra[];
   notas?: string;
 }
 
-/** Lo que se guarda en el navegador: cambiar un nombre descarta los carritos guardados */
-export interface CartItem {
-  id: string;
-  tipo: 'pelicula' | 'bar';
-
-  // Entradas
-  pelicula?: Movie;
-  funcion?: Showtime;
-  asientosSeleccionados?: string[];
-  asientosInfo?: SeatInfo[];
-
-  // Productos del bar
-  barProduct?: BarProduct;
-  barOptions?: BarOptions;
-  itemKey?: string;
-  nombre?: string;
-
-  cantidad: number;
-  precio: number; // unitario; en entradas con asientos VIP, el promedio
-  subtotal: number;
-}
-
-export interface TicketsToAdd {
-  tipo: 'pelicula';
-  pelicula: Movie;
-  funcion: Showtime;
-  cantidad: number;
-  asientosSeleccionados?: string[];
-  asientosInfo?: SeatInfo[];
-  /** Suma de los asientos elegidos; sin ella se cobra el precio de la función */
-  precioTotalReal?: number;
-}
-
-export interface BarProductToAdd {
-  tipo: 'bar';
-  producto: BarProduct;
-  cantidad: number;
-  opciones: BarOptions;
-  precioTotal: number;
-}
-
-const STORAGE_KEY = 'movieCart';
-const MAX_PER_PRODUCT = 10;
+const STORAGE_KEY = 'parky.carrito';
+const OLD_KEY = 'movieCart';
+export const MAX_PER_PRODUCT = 10;
 
 @Injectable({ providedIn: 'root' })
 export class CartStore {
-  private readonly list = signal<CartItem[]>([]);
+  private readonly list = signal<CartItem[]>(restore());
 
   readonly items = this.list.asReadonly();
-  readonly total = computed(() => this.items().reduce((total, item) => total + item.subtotal, 0));
   readonly count = computed(() => this.items().reduce((total, item) => total + item.cantidad, 0));
 
-  constructor() {
-    this.restore();
-  }
+  /** `false` si no se pudo agregar: no está a la venta o pasa del máximo */
+  add(product: BarProduct, choice: ProductChoice): boolean {
+    if (!product.disponible) return false;
+    const item = toItem(product, choice);
+    const same = this.items().find((other) => sameChoice(other, item));
+    if ((same?.cantidad ?? 0) + item.cantidad > MAX_PER_PRODUCT) return false;
 
-  /** `false` si no se pudo agregar: sin existencias, repetido o por encima del máximo */
-  addToCart(item: TicketsToAdd | BarProductToAdd): boolean {
-    return item.tipo === 'pelicula' ? this.addTickets(item) : this.addBarProduct(item);
-  }
-
-  removeFromCart(itemId: string): void {
-    this.save(this.items().filter((item) => item.id !== itemId));
-  }
-
-  updateQuantity(itemId: string, quantity: number): void {
-    if (quantity <= 0) {
-      this.removeFromCart(itemId);
-      return;
-    }
     this.save(
-      this.items().map((item) => {
-        if (item.id !== itemId) return item;
-        const max = item.tipo === 'pelicula' ? item.funcion?.asientosDisponibles || 20 : MAX_PER_PRODUCT;
-        return withQuantity(item, Math.min(quantity, max));
-      })
+      same
+        ? this.items().map((other) => (other === same ? { ...other, cantidad: other.cantidad + item.cantidad } : other))
+        : [...this.items(), item]
     );
+    return true;
   }
 
-  clearCart(): void {
+  remove(id: string): void {
+    this.save(this.items().filter((item) => item.id !== id));
+  }
+
+  setQuantity(id: string, quantity: number): void {
+    const cantidad = Math.min(MAX_PER_PRODUCT, Math.max(1, quantity));
+    this.save(this.items().map((item) => (item.id === id ? { ...item, cantidad } : item)));
+  }
+
+  clear(): void {
     this.save([]);
   }
 
-  /** Unidades de un producto del bar, sumando sus distintas opciones */
-  getProductQuantity(productId: number): number {
+  /** Unidades de un producto, sumando sus distintas opciones */
+  quantityOf(productId: number): number {
     return this.items()
-      .filter((item) => item.tipo === 'bar' && item.barProduct?.id === productId)
+      .filter((item) => item.productoId === productId)
       .reduce((total, item) => total + item.cantidad, 0);
-  }
-
-  private addTickets(tickets: TicketsToAdd): boolean {
-    const { pelicula, funcion, asientosSeleccionados = [], asientosInfo = [], precioTotalReal } = tickets;
-    const cantidad = tickets.cantidad || 1;
-    if (funcion.asientosDisponibles < cantidad) return false;
-
-    const repeated = this.items().some(
-      (item) =>
-        item.tipo === 'pelicula' &&
-        item.pelicula?.id === pelicula.id &&
-        item.funcion?.id === funcion.id &&
-        JSON.stringify(item.asientosSeleccionados) === JSON.stringify(asientosSeleccionados)
-    );
-    if (repeated) return false;
-
-    const subtotal = precioTotalReal || funcion.precio * cantidad;
-    this.save([
-      ...this.items(),
-      {
-        id: newId(),
-        tipo: 'pelicula',
-        pelicula,
-        funcion,
-        cantidad,
-        precio: subtotal / cantidad,
-        subtotal,
-        asientosSeleccionados,
-        asientosInfo
-      }
-    ]);
-    return true;
-  }
-
-  private addBarProduct({ producto, opciones, precioTotal, ...rest }: BarProductToAdd): boolean {
-    if (!producto.disponible) return false;
-
-    const cantidad = rest.cantidad || 1;
-    const itemKey = barItemKey(producto, opciones);
-    const existing = this.items().find(
-      (item) => item.tipo === 'bar' && item.barProduct?.id === producto.id && item.itemKey === itemKey
-    );
-
-    if (existing) {
-      const total = existing.cantidad + cantidad;
-      if (total > MAX_PER_PRODUCT) return false;
-      this.save(this.items().map((item) => (item === existing ? withQuantity(item, total) : item)));
-      return true;
-    }
-
-    this.save([
-      ...this.items(),
-      {
-        id: newId(),
-        tipo: 'bar',
-        barProduct: producto,
-        barOptions: opciones,
-        itemKey,
-        cantidad,
-        precio: precioTotal / cantidad,
-        subtotal: precioTotal,
-        nombre: barItemName(producto, opciones)
-      }
-    ]);
-    return true;
   }
 
   private save(items: CartItem[]): void {
@@ -180,46 +79,50 @@ export class CartStore {
       console.error('Error guardando carrito:', error);
     }
   }
+}
 
-  private restore(): void {
+const toItem = (product: BarProduct, { cantidad, tamano, extras = [], notas = '' }: ProductChoice): CartItem => ({
+  id: crypto.randomUUID(),
+  productoId: product.id,
+  nombre: product.nombre,
+  detalle: [
+    tamano && `Tamaño: ${tamano.nombre}`,
+    extras.length > 0 && `Extras: ${extras.map((extra) => extra.nombre).join(', ')}`
+  ]
+    .filter(Boolean)
+    .join(' | '),
+  tamanoId: tamano?.id ?? null,
+  extrasIds: extras.map((extra) => extra.id!).sort((a, b) => a - b),
+  notas,
+  cantidad
+});
+
+const sameChoice = (a: CartItem, b: CartItem): boolean =>
+  a.productoId === b.productoId &&
+  a.tamanoId === b.tamanoId &&
+  a.notas === b.notas &&
+  a.extrasIds.join() === b.extrasIds.join();
+
+function restore(): CartItem[] {
+  try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
+    if (saved) return JSON.parse(saved);
 
-    try {
-      const items: CartItem[] = JSON.parse(saved);
-      this.save(items.some(usesOldNames) ? [] : items);
-    } catch (error) {
-      console.error('Error cargando carrito:', error);
-    }
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? '[]');
+    localStorage.removeItem(OLD_KEY);
+    return old.flatMap(fromOldCart);
+  } catch (error) {
+    console.error('Error cargando carrito:', error);
+    return [];
   }
 }
 
-/** Guardado cuando la API todavía nombraba los campos como la base de datos */
-const usesOldNames = (item: CartItem): boolean =>
-  'asientos_seleccionados' in item || (!!item.barProduct && !('esCombo' in item.barProduct));
-
-const withQuantity = (item: CartItem, cantidad: number): CartItem => ({
-  ...item,
-  cantidad,
-  subtotal: item.precio * cantidad
-});
-
-const newId = (): string => Date.now().toString() + Math.random().toString(36).slice(2, 11);
-
-/** Dos productos son la misma línea si coinciden tamaño y extras */
-function barItemKey(product: BarProduct, { tamano, extras }: BarOptions): string {
-  const size = tamano ? `_size_${tamano.nombre}` : '';
-  const added = extras?.length
-    ? `_extras_${extras
-        .map((extra) => extra.nombre)
-        .sort()
-        .join('_')}`
-    : '';
-  return `bar_${product.id}${size}${added}`;
+interface OldItem {
+  barProduct?: BarProduct;
+  barOptions?: { tamano?: ProductSize; extras?: ProductExtra[]; notas?: string };
+  cantidad: number;
 }
 
-function barItemName(product: BarProduct, { tamano, extras }: BarOptions): string {
-  const size = tamano ? ` (${tamano.nombre})` : '';
-  const added = extras?.length ? ` + ${extras.map((extra) => extra.nombre).join(', ')}` : '';
-  return `${product.nombre}${size}${added}`;
-}
+/** Los carritos anteriores guardaban precios y entradas sin reservar: solo se conservan los productos del bar */
+const fromOldCart = ({ barProduct, barOptions, cantidad }: OldItem): CartItem[] =>
+  barProduct && 'esCombo' in barProduct ? [toItem(barProduct, { ...barOptions, cantidad })] : [];

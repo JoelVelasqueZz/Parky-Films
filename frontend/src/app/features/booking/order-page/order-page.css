@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+.pagina {
+  max-width: 900px;
+}
+.aviso {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--butaca-suave);
+  border-radius: var(--r-control);
+}
+.aviso p {
+  margin: 0;
+}
+.aviso p + p {
+  margin-top: 0.35rem;
+}

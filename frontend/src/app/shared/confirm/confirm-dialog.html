@@ -1,0 +1,14 @@
+<dialog #dialog aria-labelledby="confirm-title" (cancel)="dismiss($event)">
+  @if (confirmer.question(); as question) {
+    <h2 id="confirm-title">{{ question.title }}</h2>
+    @for (line of question.lines; track $index) {
+      <p>{{ line }}</p>
+    }
+    <div class="acciones">
+      <button type="button" class="btn btn-outline-secondary" (click)="confirmer.answer(false)">
+        {{ question.reject }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="confirmer.answer(true)">{{ question.accept }}</button>
+    </div>
+  }
+</dialog>

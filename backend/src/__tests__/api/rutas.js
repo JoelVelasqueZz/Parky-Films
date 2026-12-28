@@ -22,15 +22,17 @@ const RUTAS = {
     'GET /movies/recommendations',
     'GET /favorites/', 'GET /favorites/check/:peliculaId', 'POST /favorites/', 'DELETE /favorites/clear', 'DELETE /favorites/:peliculaId',
     'GET /history/', 'GET /history/stats', 'POST /history/', 'DELETE /history/clear',
-    'POST /orders/checkout/initialize', 'POST /orders/checkout/validate', 'POST /orders/checkout/apply-points', 'POST /orders/checkout/process',
-    'GET /orders/', 'GET /orders/stats',
+    'POST /holds/', 'GET /holds/current', 'DELETE /holds/:id',
+    'GET /checkout/options', 'POST /checkout/quote', 'POST /checkout/payments', 'GET /checkout/payments/:clave',
+    'POST /checkout/payments/:clave/capture', 'POST /checkout/payments/:clave/cancel',
+    'GET /orders/', 'GET /orders/stats', 'GET /orders/tickets',
     'GET /points/', 'GET /points/history', 'GET /points/value/:puntos', 'POST /points/welcome',
     'GET /rewards/', 'GET /rewards/categories', 'GET /rewards/my/redemptions', 'POST /rewards/redeem/:id',
     'GET /comments/user/my-comments-with-reactions', 'POST /comments/', 'POST /comments/:comentario_id/replies', 'POST /comments/:id/reactions'
   ],
   dueno: [
     'PUT /users/:id',
-    'GET /orders/:orderId', 'POST /orders/:orderId/cancel',
+    'GET /orders/:orderId', 'GET /orders/:orderId/cancellation', 'POST /orders/:orderId/cancel',
     'PATCH /rewards/use/:codigo',
     'PUT /comments/:id', 'DELETE /comments/:id', 'DELETE /comments/replies/:reply_id'
   ],
@@ -45,7 +47,7 @@ const RUTAS = {
     'POST /rewards/', 'PUT /rewards/:id', 'DELETE /rewards/:id', 'GET /rewards/admin/stats',
     'GET /admin/stats', 'GET /admin/bar-stats', 'GET /admin/system/metrics', 'GET /admin/system/alerts',
     'POST /admin/system/alerts/mark-reviewed', 'GET /admin/system/alerts/summary',
-    'GET /admin/system/stats', 'GET /admin/system/test-triggers', 'GET /admin/config', 'PUT /admin/config/:clave',
+    'GET /admin/system/stats', 'GET /admin/config', 'PUT /admin/config/:clave',
     'GET /reports/ventas', 'GET /reports/peliculas', 'GET /reports/bar', 'GET /reports/usuarios', 'GET /reports/combinado', 'GET /reports/ejecutivo',
     'GET /logs/activity', 'GET /logs/orders', 'GET /logs/users', 'GET /logs/errors', 'GET /logs/stats'
   ]

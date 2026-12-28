@@ -1,0 +1,42 @@
+<dialog #dialog aria-labelledby="paypal-demo-titulo" (cancel)="dismiss($event)">
+  <p class="logo" id="paypal-demo-titulo">
+    <i class="fab fa-paypal" aria-hidden="true"></i> <span>Pay<b>Pal</b></span>
+  </p>
+
+  <div aria-live="polite">
+    @if (step() === 'approved') {
+      <div class="espera">
+        <span class="listo"><i class="fas fa-check" aria-hidden="true"></i></span>
+        <p class="titulo">Pago aprobado</p>
+        <p>Volviendo a Parky Films…</p>
+      </div>
+    } @else if (step() === 'paying' || connecting()) {
+      <div class="espera">
+        <span class="giro"><i class="fab fa-paypal" aria-hidden="true"></i></span>
+        <p class="titulo">{{ step() === 'paying' ? 'Procesando tu pago…' : 'Conectando con PayPal…' }}</p>
+        <p>{{ step() === 'paying' ? 'No cierres esta página.' : 'Un momento, por favor.' }}</p>
+      </div>
+    }
+  </div>
+
+  @if (step() === 'review' && !connecting()) {
+    <div class="cuenta">
+      <span class="inicial" aria-hidden="true">{{ name().charAt(0) }}</span>
+      <p>
+        <strong>{{ name() }}</strong><small>{{ email() }}</small>
+      </p>
+    </div>
+    <div class="monto">
+      <p>Pagas a Parky Films</p>
+      <strong>{{ total() | currency: 'USD' }}</strong>
+    </div>
+    <div class="origen">
+      <i class="fas fa-wallet" aria-hidden="true"></i>
+      <p>Saldo de PayPal<small>Saldo ficticio para la demostración</small></p>
+      <span>{{ total() | currency: 'USD' }}</span>
+    </div>
+    <button type="button" class="pagar" (click)="approve.emit()">Completar compra</button>
+    <button type="button" class="volver" (click)="cancelled.emit()">Cancelar y volver a Parky Films</button>
+    <p class="nota">No se cobra dinero real ni se usa una cuenta de PayPal.</p>
+  }
+</dialog>

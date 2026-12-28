@@ -10,7 +10,7 @@ const where = (userId, { tipoAccion, fechaDesde, fechaHasta }) => {
   let sql = 'WHERE h.usuario_id = $1 AND p.activo = true';
   if (tipoAccion && tipoAccion !== 'todas') sql += ` AND h.tipo_accion = $${params.push(tipoAccion)}`;
   if (fechaDesde) sql += ` AND h.fecha_vista >= $${params.push(fechaDesde)}`;
-  if (fechaHasta) sql += ` AND h.fecha_vista <= $${params.push(fechaHasta)}`;
+  if (fechaHasta) sql += ` AND h.fecha_vista < $${params.push(fechaHasta)}::date + 1`;
   return { sql, params };
 };
 
@@ -32,21 +32,22 @@ const count = async (userId, filters) => {
   return (await one(`SELECT COUNT(*) AS total ${FROM} ${sql}`, params)).total;
 };
 
-const findRecent = (userId, movieId, action, since) =>
+/** La misma actividad, anotada hace menos de 30 segundos. La hora la pone la base, como en `add` */
+const findRecent = (userId, movieId, action) =>
   one(
-    `SELECT id, fecha_vista FROM historial
-      WHERE usuario_id = $1 AND pelicula_id = $2 AND tipo_accion = $3 AND fecha_vista > $4
-      ORDER BY fecha_vista DESC
+    `SELECT id FROM historial
+      WHERE usuario_id = $1 AND pelicula_id = $2 AND tipo_accion = $3 AND fecha_vista > CURRENT_TIMESTAMP - INTERVAL '30 seconds'
       LIMIT 1`,
-    [userId, movieId, action, since]
+    [userId, movieId, action]
   );
 
-const add = (userId, movieId, action) =>
+const add = (userId, movieId, action, db) =>
   one(
     `INSERT INTO historial (usuario_id, pelicula_id, tipo_accion, fecha_vista)
      VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
      RETURNING id, usuario_id, pelicula_id, tipo_accion, fecha_vista`,
-    [userId, movieId, action]
+    [userId, movieId, action],
+    db
   );
 
 const removeAll = async (userId) => (await query('DELETE FROM historial WHERE usuario_id = $1', [userId])).rowCount;

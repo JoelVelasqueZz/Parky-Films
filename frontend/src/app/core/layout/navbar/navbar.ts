@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { CartStore } from '../../../features/booking/cart-store';
+import { HoldStore } from '../../../features/booking/hold-store';
+import { TicketStore, shortDay } from '../../../features/booking/ticket-store';
 import { Movie, MovieApi } from '../../../features/movies/movie-api';
 import { PointsApi } from '../../../features/rewards/points-api';
 import { Hop } from '../../../shared/motion';
@@ -19,7 +21,15 @@ export class Navbar {
   private router = inject(Router);
   private movieApi = inject(MovieApi);
   protected readonly auth = inject(AuthSession);
-  protected readonly cart = inject(CartStore);
+  private cart = inject(CartStore);
+  private holds = inject(HoldStore);
+
+  /** Productos del bar y asientos apartados */
+  protected readonly cartCount = computed(() => this.cart.count() + (this.holds.hold()?.asientos.length ?? 0));
+
+  /** La función más cercana para la que hay entradas */
+  protected readonly ticket = inject(TicketStore).next;
+  protected readonly shortDay = shortDay;
 
   protected readonly points = inject(PointsApi).points;
   protected readonly pointsLabel = computed(() => {
@@ -82,7 +92,8 @@ export class Navbar {
     this.router.navigate([this.router.url === '/rewards' ? '/profile' : '/rewards']);
   }
 
-  protected logout(): void {
+  protected async logout(): Promise<void> {
+    if (!(await this.holds.confirmLeaving('cerrar sesión'))) return;
     this.auth.logout();
     this.router.navigate(['/home']);
   }

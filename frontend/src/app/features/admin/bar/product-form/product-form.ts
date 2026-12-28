@@ -80,18 +80,9 @@ export class ProductForm {
 
   protected readonly categories = BAR_CATEGORIES;
   protected readonly imageExamples: ImageExample[] = [
-    { url: 'assets/bar/coca-cola-grande.png', label: 'Bebida Local', icon: 'fas fa-folder' },
-    { url: 'assets/bar/palomitas-clasicas.png', label: 'Snack Local', icon: 'fas fa-folder' },
-    {
-      url: 'https://via.placeholder.com/300x300/ffc107/000000?text=Producto+Bar',
-      label: 'URL Externa',
-      icon: 'fas fa-globe'
-    },
-    {
-      url: 'https://images.unsplash.com/photo-1585936650265-c85cf2d04c95?w=300&h=300&fit=crop',
-      label: 'Ejemplo Bebida',
-      icon: 'fas fa-cocktail'
-    }
+    { url: 'assets/bar/coca-cola-grande.png', label: 'Bebida', icon: 'fas fa-folder' },
+    { url: 'assets/bar/palomitas-clasicas.png', label: 'Snack', icon: 'fas fa-folder' },
+    { url: 'assets/bar/combo-clasico.png', label: 'Combo', icon: 'fas fa-folder' }
   ];
 
   protected setImage(imagen: string): void {

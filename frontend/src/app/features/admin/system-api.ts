@@ -75,15 +75,4 @@ export class SystemApi {
       })
     );
   }
-
-  /** Comprueba los triggers de la base; solo avisa si la comprobación falla */
-  testTriggers(): Observable<unknown> {
-    return this.http.get(`${this.url}/test-triggers`).pipe(
-      catchError((error) => {
-        console.error('Error probando triggers:', error);
-        this.toaster.showError('Error al probar triggers del sistema');
-        return of(null);
-      })
-    );
-  }
 }

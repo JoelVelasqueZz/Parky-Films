@@ -76,17 +76,22 @@ const one = async (text, params, db) => (await many(text, params, db))[0];
 // Función para transacciones
 const transaction = async (callback) => {
   const client = await pool.connect();
-  
+  // Si la conexión se corta a mitad, falla la consulta en curso y no todo el servidor
+  let broken;
+  const onError = (error) => (broken = error);
+  client.on('error', onError);
+
   try {
     await client.query('BEGIN');
     const result = await callback(client);
     await client.query('COMMIT');
     return result;
   } catch (error) {
-    await client.query('ROLLBACK');
+    await client.query('ROLLBACK').catch((rollbackError) => (broken = rollbackError));
     throw error;
   } finally {
-    client.release();
+    client.off('error', onError);
+    client.release(broken); // una conexión rota no vuelve al grupo
   }
 };
 
@@ -95,10 +100,8 @@ const closeDB = async () => {
   await pool.end();
 };
 
-pool.on('error', (err) => {
-  console.error('Error inesperado en el pool de PostgreSQL:', err);
-  process.exit(-1);
-});
+// PostgreSQL cortó una conexión en reposo: el grupo abre otra con la siguiente consulta
+pool.on('error', (error) => console.error('Se cortó una conexión con PostgreSQL:', error.message));
 
 module.exports = {
   pool,

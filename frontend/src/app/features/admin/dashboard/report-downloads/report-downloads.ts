@@ -6,6 +6,7 @@ import { AuthSession } from '../../../../core/auth/auth-session';
 import { downloadFile } from '../../../../shared/download';
 import { Toaster } from '../../../../shared/toast/toaster';
 import { AdminApi, ReportKind } from '../../admin-api';
+import { today } from '../../../../shared/dates';
 
 interface Report {
   kind: ReportKind;
@@ -55,10 +56,7 @@ export class ReportDownloads {
 
     this.api.getReport(kind).subscribe({
       next: (file) => {
-        downloadFile(
-          new Blob([file], { type: 'application/pdf' }),
-          `${kind}-${new Date().toISOString().split('T')[0]}.pdf`
-        );
+        downloadFile(new Blob([file], { type: 'application/pdf' }), `${kind}-${today()}.pdf`);
         this.generating.set(false);
         this.toaster.showSuccess(`${name} descargado exitosamente`);
       },

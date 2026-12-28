@@ -9,7 +9,7 @@ export interface SystemSetting {
 }
 
 export interface SettingGroup {
-  id: 'puntos' | 'precios' | 'alertas';
+  id: 'precios' | 'compra' | 'puntos' | 'alertas';
   title: string;
   text: string;
   icon: string;
@@ -36,6 +36,12 @@ export const SETTING_GROUPS: SettingGroup[] = [
     title: 'Precios e impuestos',
     text: 'Se aplican a todo lo que se cobra: carrito, pago, asientos y funciones nuevas.',
     icon: 'fa-ticket'
+  },
+  {
+    id: 'compra',
+    title: 'Entradas y reservas',
+    text: 'Quién paga menos, cuánto se guardan los asientos y hasta cuándo se puede cancelar.',
+    icon: 'fa-clock'
   },
   {
     id: 'puntos',
@@ -94,6 +100,69 @@ export const SETTING_META: Record<string, SettingMeta> = {
     fallback: '8',
     critical: true,
     help: 'Se calcula sobre el subtotal más el cargo por servicio.'
+  },
+  entrada_nino_porcentaje: {
+    group: 'compra',
+    label: 'Entrada de niño (hasta 12 años)',
+    unit: '% del precio',
+    min: 0,
+    max: 100,
+    step: 5,
+    fallback: '75',
+    critical: true,
+    help: 'Parte del precio del asiento que paga un niño, también en VIP.'
+  },
+  entrada_tercera_edad_porcentaje: {
+    group: 'compra',
+    label: 'Entrada de tercera edad (desde 65 años)',
+    unit: '% del precio',
+    min: 0,
+    max: 100,
+    step: 5,
+    fallback: '50',
+    critical: true,
+    help: 'Parte del precio del asiento que paga la tercera edad, también en VIP.'
+  },
+  entrada_discapacidad_porcentaje: {
+    group: 'compra',
+    label: 'Entrada de persona con discapacidad',
+    unit: '% del precio',
+    min: 0,
+    max: 100,
+    step: 5,
+    fallback: '50',
+    critical: true,
+    help: 'Parte del precio del asiento que paga una persona con discapacidad, también en VIP.'
+  },
+  reserva_minutos: {
+    group: 'compra',
+    label: 'Tiempo para pagar',
+    unit: 'min',
+    min: 1,
+    max: 60,
+    step: 1,
+    fallback: '10',
+    help: 'Cuánto se guardan los asientos elegidos. Vale para las reservas nuevas.'
+  },
+  compra_max_entradas: {
+    group: 'compra',
+    label: 'Entradas por compra',
+    unit: 'entradas',
+    min: 1,
+    max: 20,
+    step: 1,
+    fallback: '10',
+    help: 'Cuántos asientos puede elegir un cliente a la vez.'
+  },
+  cancelacion_minutos: {
+    group: 'compra',
+    label: 'Límite para cancelar',
+    unit: 'min antes',
+    min: 0,
+    max: 10080,
+    step: 5,
+    fallback: '60',
+    help: 'Hasta cuántos minutos antes de la función se puede cancelar una compra.'
   },
   puntos_por_dolar: {
     group: 'puntos',

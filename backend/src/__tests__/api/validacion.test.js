@@ -1,7 +1,9 @@
 /** Datos inválidos en los formularios: la API responde 400, 404 o 409, nunca 500 */
+const { randomUUID } = require('crypto');
 const { crearEntorno } = require('./entorno');
 const { UUID } = require('./rutas');
 const { enParalelo } = require('./en-paralelo');
+const limits = require('../../shared/middleware/limits');
 
 const VALORES = [
   null,
@@ -25,11 +27,26 @@ const VALORES = [
 describe('Datos inválidos', () => {
   let e;
   let fecha;
+  let funcionLibre; // las otras pruebas cambian los asientos de la función común
+  let asientoLibre;
+  let productoLibre;
   beforeAll(async () => {
     e = await crearEntorno();
     await e.query(
       `INSERT INTO configuracion_sistema (clave, valor, tipo) VALUES ('precio_vip_multiplicador', '1.5', 'number') ON CONFLICT DO NOTHING`
     );
+    funcionLibre = (
+      await e.query(
+        `INSERT INTO funciones_cine (pelicula_id, fecha, hora, sala, precio) VALUES ($1, CURRENT_DATE + 4, '20:00', 'Sala 9', 5) RETURNING id`,
+        [e.ids.pelicula]
+      )
+    ).rows[0].id;
+    asientoLibre = (
+      await e.query(`INSERT INTO asientos (funcion_id, fila, numero, precio) VALUES ($1, 'A', 1, 5) RETURNING id`, [funcionLibre])
+    ).rows[0].id;
+    productoLibre = (
+      await e.query("INSERT INTO productos_bar (nombre, precio, categoria) VALUES ('Agua', 4, 'Bebidas') RETURNING id")
+    ).rows[0].id;
     fecha = (await e.query(`SELECT (CURRENT_DATE + 10)::text AS f`)).rows[0].f;
     ['error', 'warn', 'log'].forEach((m) => jest.spyOn(console, m).mockImplementation(() => {}));
   });
@@ -101,23 +118,8 @@ describe('Datos inválidos', () => {
       disponible: true,
       terminos: ['Uno']
     };
-    const cartItems = [
-      {
-        tipo: 'pelicula',
-        cantidad: 1,
-        precio: 5,
-        pelicula: { id: e.ids.pelicula, titulo: 'P' },
-        funcion: { id: e.ids.funcion, precio: 5 },
-        asientosSeleccionados: ['A2']
-      },
-      {
-        tipo: 'bar',
-        cantidad: 2,
-        precio: '4.00',
-        productoId: e.ids.producto,
-        barProduct: { id: e.ids.producto, nombre: 'Nachos', categoria: 'Snacks', precio: 4 },
-        barOptions: { extras: [], notas: 'Sin sal' }
-      }
+    const productos = [
+      { productoId: productoLibre, cantidad: 2, tamanoId: null, extrasIds: [], notas: 'Sin sal' }
     ];
     return [
       ['post /movies', pelicula, 201],
@@ -126,7 +128,7 @@ describe('Datos inválidos', () => {
       ['post /bar', producto, 201],
       [`put /bar/${e.ids.producto}`, producto, 200],
       ['post /functions', funcion, 201],
-      [`put /functions/${e.ids.funcion}`, { ...funcion, sala: 'Sala 2', peliculaId: undefined, activo: true }, 200],
+      [`put /functions/${e.ids.funcion}`, { ...funcion, sala: 'Sala 2', asientosDisponibles: 1, peliculaId: undefined, activo: true }, 200],
       ['post /rewards', recompensa, 201],
       [`put /rewards/${e.ids.recompensa}`, recompensa, 200],
       [
@@ -142,16 +144,17 @@ describe('Datos inválidos', () => {
       ],
       ['post /favorites', { peliculaId: e.ids.pelicula }, 201],
       ['post /history', { peliculaId: e.ids.pelicula, tipoAccion: 'vista' }, 201],
-      ['post /orders/checkout/initialize', { cartItems }, 200],
-      ['post /orders/checkout/validate', { cartItems }, 200],
+      ['post /holds', { funcionId: funcionLibre, asientos: [{ asientoId: asientoLibre, tipoEntrada: 'nino' }] }, 201],
+      ['post /checkout/quote', { reservaId: null, productos, puntos: 0 }, 200],
       [
-        'post /orders/checkout/process',
+        'post /checkout/payments',
         {
-          nombreCliente: 'Cliente',
-          emailCliente: 'c@cine.test',
-          metodoPago: 'paypal',
-          paypal: { transactionId: 'T1', payerId: 'P', status: 'COMPLETED' },
-          cartItems
+          clave: randomUUID(),
+          metodo: 'tarjeta',
+          tarjeta: 'aprobada',
+          totalEsperado: 9.07,
+          cliente: { nombre: 'Cliente', email: 'c@cine.test', telefono: '0991234567' },
+          productos
         },
         201
       ],
@@ -175,16 +178,25 @@ describe('Datos inválidos', () => {
       const variantes = Object.keys(cuerpo).flatMap((clave) =>
         [undefined, ...VALORES].map((valor) => [clave, valor, { ...cuerpo, [clave]: valor }])
       );
-      // También dentro de cada item del carrito
-      (cuerpo.cartItems || []).forEach((item, i) =>
-        Object.keys(item).forEach((clave) =>
-          VALORES.forEach((valor) => {
-            const cartItems = cuerpo.cartItems.map((otro, j) => (i === j ? { ...item, [clave]: valor } : otro));
-            variantes.push([`cartItems[${i}].${clave}`, valor, { ...cuerpo, cartItems }]);
-          })
+      // También dentro de cada producto, de cada asiento y de los datos del cliente
+      for (const lista of ['productos', 'asientos']) {
+        (cuerpo[lista] || []).forEach((item, i) =>
+          Object.keys(item).forEach((clave) =>
+            VALORES.forEach((valor) => {
+              const items = cuerpo[lista].map((otro, j) => (i === j ? { ...item, [clave]: valor } : otro));
+              variantes.push([`${lista}[${i}].${clave}`, valor, { ...cuerpo, [lista]: items }]);
+            })
+          )
+        );
+      }
+      Object.keys(cuerpo.cliente || {}).forEach((clave) =>
+        VALORES.forEach((valor) =>
+          variantes.push([`cliente.${clave}`, valor, { ...cuerpo, cliente: { ...cuerpo.cliente, [clave]: valor } }])
         )
       );
       return variantes.map(([clave, valor, datos]) => async () => {
+        // El límite de compras respondería 429 antes de validar nada
+        limits.compra.resetKey(String(e.usuarios.admin.id));
         const { status } = await e.pedir(metodo, url, 'admin', datos);
         return status < 500 ? null : `${ruta} ${clave}=${String(JSON.stringify(valor)).slice(0, 30)} -> ${status}`;
       });
@@ -207,20 +219,14 @@ describe('Datos inválidos', () => {
       ],
       [
         'post',
-        '/orders/checkout/process',
+        '/checkout/payments',
         {
-          nombreCliente: 'Cliente',
-          emailCliente: 'c@cine.test',
-          metodoPago: 'tarjeta',
-          cartItems: [
-            {
-              tipo: 'pelicula',
-              cantidad: 1,
-              precio: 5,
-              pelicula: { id: ids.pelicula },
-              funcion: { id: UUID, precio: 5 }
-            }
-          ]
+          clave: randomUUID(),
+          metodo: 'tarjeta',
+          tarjeta: 'aprobada',
+          cliente: { nombre: 'Cliente', email: 'c@cine.test' },
+          reservaId: UUID,
+          productos: []
         },
         409
       ]

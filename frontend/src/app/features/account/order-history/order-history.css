@@ -4,36 +4,36 @@
 .filtros {
   margin-bottom: var(--s-4);
 }
-.datos-orden {
+.tipos {
+  margin-bottom: var(--s-4);
+}
+.mini-poster {
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: var(--s-3);
-  margin: 0 0 var(--s-4);
-}
-.datos-orden dt {
-  font-size: 0.92rem;
-  font-weight: 500;
+  place-items: center;
+  width: 60px;
+  height: 90px;
+  border-radius: var(--r-poster);
+  object-fit: cover;
+  background: var(--lobby);
   color: var(--niebla);
+  font-size: 1.4rem;
 }
-.datos-orden dd {
-  margin: 0;
-  font-weight: 600;
-  word-break: break-word;
+.mini-poster.sin-imagen {
+  padding: 12px;
+  object-fit: contain;
 }
-.totales-orden {
-  margin-left: auto;
-  max-width: 320px;
-  border-top: 1px solid var(--linea);
-  padding-top: var(--s-3);
+.funcion {
+  margin: 3px 0 0;
 }
-.totales-orden > div {
+@media (max-width: 560px) {
+  .fila-c-cuerpo {
+    flex-basis: 60%;
+  }
+}
+.fila-c-titulo {
   display: flex;
-  justify-content: space-between;
-  padding: 2px 0;
-}
-.totales-orden .total {
-  font-stretch: var(--ancho-dato);
-  font-weight: 650;
-  font-size: 1.6rem;
-  margin-top: var(--s-2);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
 }

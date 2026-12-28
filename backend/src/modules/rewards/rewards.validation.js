@@ -2,7 +2,7 @@ const { body, param, query } = require('express-validator');
 const { campo, esEntero, esTexto, MAX_ENTERO } = require('../../shared/middleware/validators');
 
 const CATEGORIES = ['peliculas', 'bar', 'especial', 'descuentos'];
-const TYPES = ['descuento', 'producto', 'paquete', 'experiencia', 'codigo', 'bonus'];
+const TYPES = ['producto', 'paquete', 'experiencia', 'codigo', 'bonus'];
 const IMAGE_PREFIXES = ['http://', 'https://', 'assets/', 'data:'];
 
 const isImageUrl = (value) => esTexto(value, 500) && IMAGE_PREFIXES.some((prefix) => value.startsWith(prefix));

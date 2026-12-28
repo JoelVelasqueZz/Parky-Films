@@ -197,3 +197,24 @@
     align-items: center;
   }
 }
+.entradas {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  max-width: 420px;
+}
+.entradas > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.linea-problema {
+  margin: 0.4rem 0 0;
+  color: var(--peligro);
+}
+.pagar {
+  display: grid;
+  place-items: center;
+}

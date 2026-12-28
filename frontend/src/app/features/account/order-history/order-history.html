@@ -17,6 +17,20 @@
     }
   </div>
 
+  <div class="chips tipos" role="group" aria-label="Tipo de compra">
+    @for (option of kinds; track option.label) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="kind() === option.id"
+        [attr.aria-pressed]="kind() === option.id"
+        (click)="show(option.id)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+
   @if (loading()) {
     <div class="vacio-c">
       <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
@@ -62,8 +76,9 @@
             <label class="form-label" for="f-pago">Método de pago</label>
             <select id="f-pago" class="form-select" [(ngModel)]="method">
               <option value="all">Todos</option>
-              <option value="tarjeta">Tarjeta de crédito</option>
+              <option value="tarjeta">Tarjeta</option>
               <option value="paypal">PayPal</option>
+              <option value="puntos">Puntos</option>
             </select>
           </div>
           <div class="col-md-4">
@@ -74,12 +89,25 @@
     }
     @if (!loadFailed() && filtered().length === 0) {
       <div class="vacio-c">
-        <h2>Aún no tienes compras</h2>
-        <p>Cuando compres entradas o productos del bar, los verás aquí.</p>
-        <div class="chips" style="justify-content: center">
+        @if (orders().length > 0) {
+          <h2>Ninguna compra coincide con los filtros</h2>
+          <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()">Quitar filtros</button>
+        } @else if (kind() === 'entradas') {
+          <h2>Aún no has comprado entradas</h2>
+          <p>Elige una película y aparta tus asientos.</p>
           <a class="btn btn-primary" routerLink="/movies">Ver cartelera</a>
-          <a class="btn btn-outline-secondary" routerLink="/bar">Ver el bar</a>
-        </div>
+        } @else if (kind() === 'bar') {
+          <h2>Aún no has comprado en el bar</h2>
+          <p>Pide canguil, bebidas o un combo para tu próxima función.</p>
+          <a class="btn btn-primary" routerLink="/bar">Ver el bar</a>
+        } @else {
+          <h2>Aún no tienes compras</h2>
+          <p>Cuando compres entradas o productos del bar, los verás aquí.</p>
+          <div class="chips" style="justify-content: center">
+            <a class="btn btn-primary" routerLink="/movies">Ver cartelera</a>
+            <a class="btn btn-outline-secondary" routerLink="/bar">Ver el bar</a>
+          </div>
+        }
       </div>
     }
     @if (filtered().length > 0) {
@@ -87,24 +115,46 @@
         <div class="lista-c">
           @for (order of filtered(); track order.id) {
             <div class="fila-c">
+              @if (order.peliculaTitulo) {
+                <img class="mini-poster" [src]="order.peliculaPoster" alt="" appImagen loading="lazy" />
+              } @else {
+                <span class="mini-poster" aria-hidden="true"><i class="fas fa-mug-hot"></i></span>
+              }
               <div class="fila-c-cuerpo">
                 <h2 class="fila-c-titulo">
-                  Orden #{{ order.id.substring(0, 8) }}
-                  <span class="sello ms-2" [class]="statusClass[order.estado]">{{ statusText[order.estado] }}</span>
+                  {{ order.peliculaTitulo ?? (order.productos ? 'Compra en el bar' : 'Compra') }}
+                  @if (order.porAsistir) {
+                    <span class="sello oscuro">Por asistir</span>
+                  } @else {
+                    <span class="sello" [class]="statusClass[order.estado]">{{ statusText[order.estado] }}</span>
+                  }
                 </h2>
+                @if (order.funcionFecha) {
+                  <p class="funcion">
+                    {{ shortDate(order.funcionFecha) }} · {{ order.funcionHora }}, {{ order.funcionSala }},
+                    {{ order.totalEntradas }} entrada{{ order.totalEntradas === 1 ? '' : 's' }}
+                  </p>
+                }
+                @if (order.productos) {
+                  <p class="funcion">{{ order.productos }}</p>
+                }
                 <p class="fila-c-meta">
-                  {{ formatDate(order.fechaCreacion) }}, {{ itemCount(order) }} producto{{
-                    itemCount(order) === 1 ? '' : 's'
-                  }}, pagado con {{ order.metodoPago }}
+                  Orden #{{ order.id.substring(0, 8) }}, {{ formatDate(order.fechaCreacion) }}, pagado con
+                  {{ methodText(order.metodoPago) }}
                 </p>
+                @if (refundText(order)) {
+                  <p class="fila-c-meta">{{ refundText(order) }}</p>
+                }
               </div>
               <div class="fila-c-fin">
                 <span class="monto-c">{{ formatCurrency(order.total) }}</span>
                 <button class="btn btn-outline-secondary btn-sm" (click)="view(order.id)" [disabled]="loadingDetails()">
                   Ver
                 </button>
-                @if (order.estado === 'pendiente') {
-                  <button class="btn btn-outline-secondary btn-sm" (click)="cancel(order)">Cancelar</button>
+                @if (order.cancelable || order.estado === 'pendiente') {
+                  <button class="btn btn-outline-secondary btn-sm" (click)="cancel(order)" [disabled]="cancelling()">
+                    Cancelar
+                  </button>
                 }
               </div>
             </div>
@@ -131,111 +181,7 @@
 
       @if (selected(); as order) {
         <div class="modal-body">
-          <dl class="datos-orden">
-            <div>
-              <dt>Orden</dt>
-              <dd>#{{ order.id.substring(0, 8) }}</dd>
-            </div>
-            <div>
-              <dt>Fecha</dt>
-              <dd>{{ formatDate(order.fechaCreacion) }}</dd>
-            </div>
-            <div>
-              <dt>Estado</dt>
-              <dd>
-                <span class="sello" [class]="statusClass[order.estado]">{{ statusText[order.estado] }}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Pago</dt>
-              <dd>{{ order.metodoPago }}</dd>
-            </div>
-            <div>
-              <dt>Cliente</dt>
-              <dd>{{ order.nombreCliente }}</dd>
-            </div>
-            <div>
-              <dt>Correo</dt>
-              <dd>{{ order.emailCliente }}</dd>
-            </div>
-          </dl>
-          @if (order.itemsPeliculas?.length) {
-            <div class="mb-4">
-              <h3 class="panel-c-titulo">Entradas</h3>
-              <div class="table-responsive">
-                <table class="table table-sm">
-                  <thead>
-                    <tr>
-                      <th>Película</th>
-                      <th>Función</th>
-                      <th>Cant.</th>
-                      <th>Precio</th>
-                      <th>Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of order.itemsPeliculas; track item.id) {
-                      <tr>
-                        <td>{{ item.peliculaTitulo }}</td>
-                        <td>
-                          {{ item.funcionSala }}<br /><small class="text-muted"
-                            >{{ showtimeDate(item.funcionFecha) }},
-                            {{ item.funcionHora || 'Hora no disponible' }}</small
-                          >
-                        </td>
-                        <td>{{ item.cantidad }}</td>
-                        <td>{{ formatCurrency(item.precioUnitario) }}</td>
-                        <td>{{ formatCurrency(item.subtotal) }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          }
-          @if (order.itemsBar?.length) {
-            <div class="mb-4">
-              <h3 class="panel-c-titulo">Bar</h3>
-              <div class="table-responsive">
-                <table class="table table-sm">
-                  <thead>
-                    <tr>
-                      <th>Producto</th>
-                      <th>Cant.</th>
-                      <th>Precio</th>
-                      <th>Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of order.itemsBar; track item.id) {
-                      <tr>
-                        <td>
-                          {{ item.productoNombre }}<br /><small class="text-muted">{{ item.productoCategoria }}</small>
-                        </td>
-                        <td>{{ item.cantidad }}</td>
-                        <td>{{ formatCurrency(item.precioUnitario) }}</td>
-                        <td>{{ formatCurrency(item.subtotal) }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          }
-          <div class="totales-orden">
-            <div>
-              <span>Subtotal</span><span>{{ formatCurrency(order.subtotal) }}</span>
-            </div>
-            <div>
-              <span>Cargo por servicio</span><span>{{ formatCurrency(order.cargoServicio) }}</span>
-            </div>
-            <div>
-              <span>Impuestos</span><span>{{ formatCurrency(order.impuestos) }}</span>
-            </div>
-            <div class="total">
-              <span>Total</span><span>{{ formatCurrency(order.total) }}</span>
-            </div>
-          </div>
+          <app-order-detail [order]="order" />
         </div>
       }
 

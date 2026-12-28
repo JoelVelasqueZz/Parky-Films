@@ -232,11 +232,11 @@
                       />
                     </th>
                     <th>Usuario</th>
-                    <th>Email</th>
+                    <th class="d-none d-xl-table-cell">Email</th>
                     <th>Rol</th>
                     <th>Estado</th>
-                    <th>Registro</th>
-                    <th>Estadísticas</th>
+                    <th class="d-none d-xl-table-cell">Registro</th>
+                    <th class="d-none d-xl-table-cell">Estadísticas</th>
                     <th width="200">Acciones</th>
                   </tr>
                 </thead>
@@ -258,24 +258,20 @@
                           <img
                             appImagen
                             [src]="user.avatar"
-                            class="rounded-circle me-3"
+                            class="rounded-circle me-3 d-none d-xl-block"
                             width="40"
                             height="40"
                             [alt]="user.nombre"
                           />
                           <div>
                             <div class="fw-semibold">{{ user.nombre }}</div>
-                            <small class="text-muted">ID: {{ user.id }}</small>
+                            <small class="text-muted correo d-xl-none">{{ user.email }}</small>
+                            <small class="text-muted d-none d-xl-block">ID: {{ user.id }}</small>
                           </div>
                         </div>
                       </td>
                       <!-- Email -->
-                      <td>
-                        <div class="d-flex align-items-center">
-                          <i class="fas fa-envelope me-2 text-muted"></i>
-                          {{ user.email }}
-                        </div>
-                      </td>
+                      <td class="correo d-none d-xl-table-cell">{{ user.email }}</td>
                       <!-- Rol -->
                       <td>
                         <div class="btn-group btn-group-sm">
@@ -304,7 +300,7 @@
                         </span>
                       </td>
                       <!-- Fecha Registro -->
-                      <td>
+                      <td class="d-none d-xl-table-cell">
                         <small class="text-muted">
                           <i class="fas fa-calendar me-1"></i>
                           {{ formatDate(user.fechaRegistro ?? '') }}
@@ -313,7 +309,7 @@
                         </small>
                       </td>
                       <!-- Estadísticas -->
-                      <td>
+                      <td class="d-none d-xl-table-cell">
                         <div class="small text-muted">
                           <div>
                             <i class="fas fa-heart text-danger me-1"></i>

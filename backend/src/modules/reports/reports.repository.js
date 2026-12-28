@@ -91,7 +91,7 @@ const recentActivity = (limit) =>
     [limit]
   );
 
-/** Ingresos de las órdenes completadas: en total y separados en entradas y bar */
+/** Todo lo vendido en órdenes completadas. Entradas y bar van sin cargo ni impuestos; el total es lo que se pagó */
 const income = () =>
   one(`SELECT
          (SELECT COALESCE(SUM(oip.subtotal), 0)
@@ -100,7 +100,17 @@ const income = () =>
          (SELECT COALESCE(SUM(oib.subtotal), 0)
             FROM orden_items_bar oib JOIN ordenes o ON oib.orden_id = o.id
            WHERE o.estado = 'completada') AS bar,
-         (SELECT COALESCE(SUM(total), 0) FROM ordenes WHERE estado = 'completada') AS total`);
+         (SELECT COALESCE(SUM(oip.cantidad), 0)
+            FROM orden_items_peliculas oip JOIN ordenes o ON oip.orden_id = o.id
+           WHERE o.estado = 'completada') AS entradas_vendidas,
+         (SELECT COALESCE(SUM(oib.cantidad), 0)
+            FROM orden_items_bar oib JOIN ordenes o ON oib.orden_id = o.id
+           WHERE o.estado = 'completada') AS productos_vendidos,
+         (SELECT COALESCE(SUM(total), 0) FROM ordenes WHERE estado = 'completada') AS total,
+         (SELECT COALESCE(SUM(impuestos + cargo_servicio), 0) FROM ordenes WHERE estado = 'completada') AS cargos_e_impuestos,
+         (SELECT COALESCE(SUM(descuento_puntos), 0) FROM ordenes WHERE estado = 'completada') AS descuento_puntos,
+         (SELECT COUNT(*) FROM ordenes WHERE estado = 'completada') AS ordenes,
+         (SELECT COUNT(*) FROM usuarios WHERE is_active = true) AS usuarios_activos`);
 
 module.exports = {
   salesByDay,

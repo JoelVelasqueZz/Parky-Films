@@ -6,7 +6,7 @@
         @if (loading()) {
           <span>Cargando…</span>
         } @else {
-          <span>{{ items().length }} actividad{{ items().length !== 1 ? 'es' : '' }}</span>
+          <span>Las películas que viste y las que compraste.</span>
         }
       </p>
     </div>
@@ -15,7 +15,7 @@
     }
   </div>
 
-  @if (items().length > 0) {
+  @if (items().length > 0 || filtering()) {
     <div class="barra-c">
       <div class="chips" role="group" aria-label="Filtrar por actividad">
         <span class="chips-etiqueta">Actividad</span>
@@ -47,9 +47,14 @@
     </div>
   } @else if (items().length === 0) {
     <div class="vacio-c">
-      <h2>Aún no hay actividad</h2>
-      <p>Aquí aparecerán las películas que veas y las entradas que compres.</p>
-      <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
+      @if (filtering()) {
+        <h2>No hay actividad con estos filtros</h2>
+        <button type="button" class="btn btn-primary" (click)="clearFilters()">Quitar filtros</button>
+      } @else {
+        <h2>Aún no hay actividad</h2>
+        <p>Aquí aparecerán las películas que veas y las entradas que compres.</p>
+        <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
+      }
     </div>
   } @else {
     <div class="lista-c">
@@ -58,7 +63,7 @@
           <img class="mini" [src]="item.poster" [alt]="'Póster de ' + item.titulo" loading="lazy" />
           <div class="fila-c-cuerpo">
             <h2 class="fila-c-titulo">{{ item.titulo }}</h2>
-            <p class="fila-c-meta">{{ item.genero }}, {{ item.anio }}. Vista {{ timeAgo(item.fechaVista) }}</p>
+            <p class="fila-c-meta">{{ item.genero }}, {{ item.anio }}. {{ timeAgo(item.fechaVista) }}</p>
           </div>
           <div class="fila-c-fin">
             <span class="sello" [class.ok]="item.tipoAccion === 'comprada'">{{

@@ -51,10 +51,6 @@ export class HistoryApi {
     );
   }
 
-  recordPurchase(peliculaId: number): Observable<unknown> {
-    return this.http.post(this.url, { peliculaId, tipoAccion: 'comprada' });
-  }
-
   clear(): Observable<boolean> {
     return this.http.delete(`${this.url}/clear`).pipe(
       map(() => true),

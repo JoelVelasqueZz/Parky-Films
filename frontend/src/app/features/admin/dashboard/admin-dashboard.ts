@@ -162,12 +162,10 @@ export class AdminDashboard {
   }
 
   protected refreshAll(): void {
-    this.toaster.showInfo('Actualizando todas las estadísticas y sistema de auditoría...');
     this.reload();
   }
 
   protected retry(): void {
-    this.toaster.showInfo('Reintentando cargar datos...');
     this.reload();
   }
 
@@ -191,8 +189,6 @@ export class AdminDashboard {
   }
 
   protected checkConnection(): void {
-    this.toaster.showInfo('Verificando conexión con el backend...');
-
     this.api.isAvailable().subscribe((available) => {
       if (available) {
         this.toaster.showSuccess('Conexión con backend exitosa');
@@ -213,8 +209,6 @@ export class AdminDashboard {
   }
 
   protected showDataStatus(): void {
-    this.toaster.showInfo('Verificando estado del sistema...');
-
     this.api.getStats().subscribe({
       next: (stats) => {
         this.toaster.showInfo(`

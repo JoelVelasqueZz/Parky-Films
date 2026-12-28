@@ -1,15 +1,12 @@
 const { one, many } = require('../../shared/db');
 
-const countByUser = async (userId, rewardId) =>
+const countByUser = async (userId, rewardId, db) =>
   (
     await one('SELECT COUNT(*) AS total FROM canjes_recompensas WHERE usuario_id = $1 AND recompensa_id = $2', [
       userId,
       rewardId
-    ])
+    ], db)
   ).total;
-
-const codeExists = async (code) =>
-  Boolean(await one('SELECT 1 FROM canjes_recompensas WHERE codigo_canje = $1', [code]));
 
 const insert = ({ userId, rewardId, code, points, expiresAt, metadata }, db) =>
   one(
@@ -50,4 +47,4 @@ const markUsed = (code) =>
 const count = () =>
   one('SELECT COUNT(*) AS total_canjes, COALESCE(SUM(puntos_usados), 0) AS puntos_canjeados FROM canjes_recompensas');
 
-module.exports = { countByUser, codeExists, insert, findByUser, findByCode, markUsed, count };
+module.exports = { countByUser, insert, findByUser, findByCode, markUsed, count };

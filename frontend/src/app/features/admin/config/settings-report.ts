@@ -1,6 +1,8 @@
 import { jsPDF } from 'jspdf';
 
 import { SETTING_META, SystemSetting } from './settings';
+import { today } from '../../../shared/dates';
+import { addLogo } from '../../../shared/pdf-logo';
 
 const SETTING_TYPES: SystemSetting['tipo'][] = ['number', 'string', 'boolean', 'json'];
 
@@ -18,6 +20,7 @@ export function saveSettingsReport(settings: SystemSetting[]): void {
   // Título principal
   doc.setFontSize(20);
   doc.setFont('helvetica', 'bold');
+  addLogo(doc, margin, 12, 18);
   doc.text('CONFIGURACION DEL SISTEMA', pageWidth / 2, yPosition, { align: 'center' });
 
   yPosition += 10;
@@ -201,7 +204,7 @@ export function saveSettingsReport(settings: SystemSetting[]): void {
   });
 
   // =========================== GUARDAR PDF ===========================
-  const fileName = `configuracion-sistema-parkyfilms-${new Date().toISOString().split('T')[0]}.pdf`;
+  const fileName = `configuracion-sistema-parkyfilms-${today()}.pdf`;
   doc.save(fileName);
 }
 

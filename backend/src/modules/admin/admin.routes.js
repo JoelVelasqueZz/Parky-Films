@@ -17,7 +17,6 @@ router.get('/system/alerts', asyncHandler(system.getAlerts));
 router.post('/system/alerts/mark-reviewed', asyncHandler(system.markAlertsReviewed));
 router.get('/system/alerts/summary', asyncHandler(system.getAlertsSummary));
 router.get('/system/stats', asyncHandler(system.getStats));
-router.get('/system/test-triggers', asyncHandler(system.testTriggers));
 
 // Ajustes (tabla configuracion_sistema)
 router.get('/config', asyncHandler(config.getAll));

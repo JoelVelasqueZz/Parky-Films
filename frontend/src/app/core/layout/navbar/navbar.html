@@ -4,6 +4,21 @@
       <img src="parky.svg" alt="" width="32" height="32" /><span>Parky Films</span>
     </a>
 
+    @if (ticket(); as next) {
+      <a
+        class="pase"
+        routerLink="/profile"
+        [queryParams]="{ seccion: 'entradas' }"
+        [title]="'Tu entrada para ' + next.peliculaTitulo"
+        [attr.aria-label]="'Tu entrada para ' + next.peliculaTitulo + ', ' + shortDay(next.fecha) + ' ' + next.hora"
+      >
+        <i class="fas fa-ticket" aria-hidden="true"></i>
+        <span
+          >{{ shortDay(next.fecha) }} <b>{{ next.hora }}</b></span
+        >
+      </a>
+    }
+
     <button
       class="barra-toggle"
       type="button"
@@ -80,13 +95,13 @@
           type="button"
           class="icono-btn"
           data-carrito
-          [appSalto]="cart.count()"
+          [appSalto]="cartCount()"
           [routerLink]="['/cart']"
           aria-label="Carrito"
         >
           <i class="fas fa-shopping-cart" aria-hidden="true"></i>
-          @if (cart.count() > 0) {
-            <span class="cuenta">{{ cart.count() }}</span>
+          @if (cartCount() > 0) {
+            <span class="cuenta">{{ cartCount() }}</span>
           }
         </button>
 

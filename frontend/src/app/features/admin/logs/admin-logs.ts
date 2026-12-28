@@ -72,25 +72,24 @@ export class AdminLogs {
 
     switch (this.section()) {
       case 'activity':
-        this.fetch(this.logApi.getRecentActivity(LIMIT), this.activity, 'Actividad reciente cargada', 'actividad');
+        this.fetch(this.logApi.getRecentActivity(LIMIT), this.activity, 'actividad');
         break;
       case 'orders':
-        this.fetch(this.logApi.getOrderLogs(LIMIT), this.orders, 'Logs de órdenes cargados', 'logs de órdenes');
+        this.fetch(this.logApi.getOrderLogs(LIMIT), this.orders, 'logs de órdenes');
         break;
       case 'users':
-        this.fetch(this.logApi.getUserLogs(LIMIT), this.users, 'Logs de usuarios cargados', 'logs de usuarios');
+        this.fetch(this.logApi.getUserLogs(LIMIT), this.users, 'logs de usuarios');
         break;
       case 'errors':
-        this.fetch(this.logApi.getErrorLogs(), this.errors, 'Logs de errores cargados', 'logs de errores');
+        this.fetch(this.logApi.getErrorLogs(), this.errors, 'logs de errores');
         break;
     }
   }
 
-  private fetch<T>(request: Observable<T>, target: WritableSignal<T>, done: string, subject: string): void {
+  private fetch<T>(request: Observable<T>, target: WritableSignal<T>, subject: string): void {
     request.subscribe({
       next: (entries) => {
         target.set(entries);
-        this.toaster.showSuccess(done);
         this.loading.set(false);
       },
       error: (error) => {

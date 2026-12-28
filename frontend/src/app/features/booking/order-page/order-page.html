@@ -1,0 +1,42 @@
+<section class="pagina">
+  <div class="migas-c"><a routerLink="/order-history">Mis compras</a> / Compra</div>
+
+  @if (order.isLoading()) {
+    <p class="text-muted" aria-busy="true">Cargando tu compra…</p>
+  } @else if (order.value(); as compra) {
+    <div class="pagina-titulo">
+      <h1>{{ bought ? '¡Compra confirmada!' : 'Tu compra' }}</h1>
+    </div>
+    @if (bought) {
+      <div class="aviso" role="status">
+        <p>
+          {{ hasTickets() ? 'Muestra esta compra en la entrada del cine.' : 'Recoge tu pedido en el bar del cine.' }}
+        </p>
+        @if (bought.correo) {
+          <p>Enviaremos el comprobante a {{ bought.correo }}. Si no llega, tu compra sigue guardada aquí.</p>
+        }
+        @if (bought.puntos > 0) {
+          <p>
+            Ganaste <b>{{ bought.puntos }} puntos</b>.
+          </p>
+        }
+      </div>
+    }
+    <div class="panel-c">
+      <app-order-detail [order]="compra" />
+    </div>
+    <div class="chips mt-4">
+      <a class="btn btn-primary" routerLink="/order-history">Ver mis compras</a>
+      <a class="btn btn-outline-secondary" routerLink="/movies">Volver a la cartelera</a>
+    </div>
+  } @else {
+    <div class="vacio-c">
+      <h1 class="h2">No encontramos esta compra</h1>
+      <p>Puede ser de otra cuenta o no haberse cargado por la conexión.</p>
+      <div class="chips" style="justify-content: center">
+        <button type="button" class="btn btn-primary" (click)="order.reload()">Reintentar</button>
+        <a class="btn btn-outline-secondary" routerLink="/order-history">Ver mis compras</a>
+      </div>
+    </div>
+  }
+</section>

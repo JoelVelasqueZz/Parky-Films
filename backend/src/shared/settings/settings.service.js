@@ -12,7 +12,13 @@ const DEFAULTS = {
   precio_entrada_base: 8.5,
   precio_vip_multiplicador: 1.5,
   impuesto_porcentaje: 8,
-  cargo_servicio_porcentaje: 5
+  cargo_servicio_porcentaje: 5,
+  reserva_minutos: 10,
+  compra_max_entradas: 10,
+  cancelacion_minutos: 60,
+  entrada_nino_porcentaje: 75,
+  entrada_tercera_edad_porcentaje: 50,
+  entrada_discapacidad_porcentaje: 50
 };
 
 const CACHE_MS = 15000;
@@ -44,19 +50,14 @@ const clearSettingsCache = () => {
   cacheUntil = 0;
 };
 
-const toCents = (amount) => Math.round(amount * 100) / 100;
-
-/** Total de una compra: el cargo por servicio va sobre el subtotal y el impuesto sobre ambos */
-const calculateTotals = async (subtotal) => {
-  const settings = await getSettings();
-  const serviceFee = subtotal * (settings.cargoServicioPorcentaje / 100);
-  const taxes = (subtotal + serviceFee) * (settings.impuestoPorcentaje / 100);
-  return {
-    subtotal: toCents(subtotal),
-    serviceFee: toCents(serviceFee),
-    taxes: toCents(taxes),
-    total: toCents(subtotal + serviceFee + taxes)
-  };
+/**
+ * Total de una compra en centavos: el cargo por servicio va sobre el subtotal y el impuesto sobre ambos.
+ * En centavos la suma siempre coincide con lo que se muestra
+ */
+const totalsInCents = (subtotal, settings) => {
+  const serviceFee = Math.round((subtotal * settings.cargoServicioPorcentaje) / 100);
+  const taxes = Math.round(((subtotal + serviceFee) * settings.impuestoPorcentaje) / 100);
+  return { subtotal, serviceFee, taxes, total: subtotal + serviceFee + taxes };
 };
 
-module.exports = { getSettings, clearSettingsCache, calculateTotals };
+module.exports = { getSettings, clearSettingsCache, totalsInCents };

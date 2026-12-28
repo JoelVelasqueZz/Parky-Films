@@ -79,7 +79,8 @@ export class AdminShowtimes implements OnInit {
 
   private load(): void {
     const movieId = this.movieId();
-    const request = movieId ? this.showtimeApi.getByMovie(movieId) : this.showtimeApi.getAll();
+    const all = { includeStarted: true };
+    const request = movieId ? this.showtimeApi.getByMovie(movieId, all) : this.showtimeApi.getAll(all);
     request.subscribe((showtimes) => this.showtimes.set(showtimes));
   }
 

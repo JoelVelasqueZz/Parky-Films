@@ -50,11 +50,8 @@
               <p class="fila-c-meta">{{ formatDate(transaction.fecha) }}</p>
             </div>
             <div class="fila-c-fin">
-              <span
-                class="monto-c"
-                [class.mas]="transaction.tipo === 'ganancia'"
-                [class.menos]="transaction.tipo !== 'ganancia'"
-                >{{ transaction.tipo === 'ganancia' ? '+' : '−' }}{{ transaction.puntos }}</span
+              <span class="monto-c" [class.mas]="adds(transaction)" [class.menos]="!adds(transaction)"
+                >{{ adds(transaction) ? '+' : '−' }}{{ transaction.puntos }}</span
               >
               @if (transaction.puntosNuevos !== undefined && transaction.puntosNuevos !== null) {
                 <span class="saldo-final">saldo {{ transaction.puntosNuevos }}</span>

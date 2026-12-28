@@ -106,6 +106,8 @@ describe('Recuperación de contraseña', () => {
         .createTransport({ streamTransport: true, buffer: true }).sendMail(correo);
       expect(message.toString()).toMatch(/^To: admin@cine\.test\r?$/m);
       expect(message.toString()).toContain('multipart/alternative');
+      expect(correo.html).toContain('cid:logo');
+      expect(message.toString()).toMatch(/Content-Id: <logo>/i);
     });
 
     test('si el envío falla, la respuesta es la misma y el registro no muestra la dirección', async () => {

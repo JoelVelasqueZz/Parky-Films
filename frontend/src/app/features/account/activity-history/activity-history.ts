@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../core/auth/auth-session';
+import { dayOf, timeAgo } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { HistoryApi, HistoryItem } from '../history-api';
 
@@ -46,6 +47,9 @@ export class ActivityHistory implements OnInit {
     { value: 'mes', label: 'Este mes' }
   ];
 
+  protected readonly filtering = computed(() => this.type() !== 'todas' || this.range() !== 'todas');
+  protected readonly timeAgo = timeAgo;
+
   ngOnInit(): void {
     this.load();
   }
@@ -62,8 +66,13 @@ export class ActivityHistory implements OnInit {
     this.load();
   }
 
+  protected clearFilters(): void {
+    this.type.set('todas');
+    this.filterByRange('todas');
+  }
+
   protected goTo(page: number): void {
-    if (page < 1 || page > this.pages().length) return;
+    if (page < 1 || page > this.pages().length || page === this.page()) return;
     this.page.set(page);
     this.load();
   }
@@ -92,19 +101,6 @@ export class ActivityHistory implements OnInit {
     });
   }
 
-  protected timeAgo(date: string): string {
-    const elapsed = Date.now() - new Date(date).getTime();
-    const minutes = Math.floor(elapsed / (60 * 1000));
-    const hours = Math.floor(elapsed / (60 * 60 * 1000));
-    const days = Math.floor(elapsed / DAY);
-
-    if (minutes < 60) return minutes <= 1 ? 'Hace un momento' : `Hace ${minutes} minutos`;
-    if (hours < 24) return hours === 1 ? 'Hace 1 hora' : `Hace ${hours} horas`;
-    if (days < 7) return days === 1 ? 'Ayer' : `Hace ${days} días`;
-    return new Date(date).toLocaleDateString('es-ES');
-  }
-
-  /** La primera página sustituye la lista; las siguientes se añaden */
   private load(): void {
     this.loading.set(true);
     const options = {
@@ -115,7 +111,7 @@ export class ActivityHistory implements OnInit {
     };
 
     this.historyApi.getMine(options).subscribe((items) => {
-      this.items.update((shown) => (this.page() === 1 ? items : [...shown, ...items]));
+      this.items.set(items);
       this.hasMore.set(items.length === PAGE_SIZE);
       this.loading.set(false);
     });
@@ -132,7 +128,6 @@ function dateRange(range: DateFilter): { fechaDesde?: string; fechaHasta?: strin
     semana: new Date(today.getTime() - 7 * DAY),
     mes: new Date(today.getTime() - 30 * DAY)
   }[range];
-  const day = (date: Date) => date.toISOString().split('T')[0];
 
-  return { fechaDesde: day(from), fechaHasta: day(today) };
+  return { fechaDesde: dayOf(from), fechaHasta: dayOf(today) };
 }

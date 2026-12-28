@@ -60,12 +60,10 @@ export class Login implements OnInit {
     this.auth.login(this.email(), this.password(), this.remember()).subscribe(({ success, message, user }) => {
       this.loading.set(false);
       if (!success) {
-        this.toaster.showError(message);
         this.errorText.set(message);
         return;
       }
 
-      this.toaster.showSuccess(message);
       this.successText.set(message);
 
       const redirectUrl = localStorage.getItem('redirectUrl');
@@ -84,7 +82,6 @@ export class Login implements OnInit {
 
   private showGoogleError(error: string): void {
     const message = GOOGLE_ERRORS[error] ?? 'No se pudo iniciar sesión. Inténtalo de nuevo.';
-    this.toaster.showError(message);
     this.errorText.set(message);
     window.history.replaceState({}, document.title, window.location.pathname);
   }

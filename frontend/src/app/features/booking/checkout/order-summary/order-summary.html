@@ -1,61 +1,60 @@
 <h2>Tu pedido</h2>
+@if (quote().funcion; as funcion) {
+  <p class="it-nombre">{{ funcion.peliculaTitulo }}</p>
+  <p class="it-datos">{{ funcion.hora }}, {{ funcion.sala }}</p>
+}
 <ul class="items">
-  @for (item of items(); track item.id) {
+  @for (entrada of quote().entradas; track entrada.asientoId) {
     <li>
       <div>
-        @if (item.tipo === 'pelicula' && item.pelicula) {
-          <p class="it-nombre">{{ item.pelicula.titulo }}</p>
-          <p class="it-datos">{{ item.funcion?.hora || '' | slice: 0 : 5 }}, {{ item.funcion?.sala || 'Sala' }}</p>
-          <p class="it-datos">
-            {{ item.cantidad }} entrada{{ item.cantidad > 1 ? 's' : '' }}
-            @if (item.precio > (item.funcion?.precio || 0)) {
-              <span>, incluye VIP</span>
-            }
-          </p>
-        }
-        @if (item.tipo === 'bar' && item.barProduct) {
-          <p class="it-nombre">{{ name(item) }}</p>
-          @if (options(item)) {
-            <p class="it-datos">{{ options(item) }}</p>
-          }
-          <p class="it-datos">Cantidad: {{ item.cantidad }}{{ item.barProduct.esCombo ? ', combo' : '' }}</p>
-        }
+        <p class="it-nombre">Asiento {{ entrada.asiento }}{{ entrada.esVip ? ' VIP' : '' }}</p>
+        <p class="it-datos">{{ entrada.tipoNombre }}</p>
       </div>
-      <b>{{ item.subtotal | currency: 'USD' }}</b>
+      <b>{{ entrada.precio | currency: 'USD' }}</b>
+    </li>
+  }
+  @for (producto of quote().productos; track $index) {
+    <li>
+      <div>
+        <p class="it-nombre">{{ producto.nombre }}</p>
+        @if (options(producto)) {
+          <p class="it-datos">{{ options(producto) }}</p>
+        }
+        <p class="it-datos">Cantidad: {{ producto.cantidad }}{{ producto.esCombo ? ', combo' : '' }}</p>
+      </div>
+      <b>{{ producto.subtotal | currency: 'USD' }}</b>
     </li>
   }
 </ul>
 <dl class="desglose">
   <div>
     <dt>Subtotal</dt>
-    <dd>{{ totals().subtotal | currency: 'USD' }}</dd>
+    <dd>{{ quote().subtotal | currency: 'USD' }}</dd>
   </div>
   <div>
     <dt>Cargo por servicio</dt>
-    <dd>{{ totals().serviceFee | currency: 'USD' }}</dd>
+    <dd>{{ quote().cargoServicio | currency: 'USD' }}</dd>
   </div>
   <div>
     <dt>Impuestos</dt>
-    <dd>{{ totals().taxes | currency: 'USD' }}</dd>
+    <dd>{{ quote().impuestos | currency: 'USD' }}</dd>
   </div>
-  @if (discount(); as discount) {
+  @if (quote().puntos.usados > 0) {
     <div class="desc">
-      <dt>Puntos ({{ pointsUsed() }})</dt>
-      <dd>−{{ discount.descuento | currency: 'USD' }}</dd>
+      <dt>Puntos ({{ quote().puntos.usados }})</dt>
+      <dd>−{{ quote().puntos.descuento | currency: 'USD' }}</dd>
     </div>
   }
 </dl>
 <p class="total">
-  <span>Total</span><b>{{ total() | currency: 'USD' }}</b>
+  <span>Total</span><b>{{ quote().total | currency: 'USD' }}</b>
 </p>
-@if (pointsToEarn() > 0) {
+@if (quote().puntos.porGanar > 0) {
   <p class="gana">
-    Con esta compra sumas <b>{{ pointsToEarn() }} puntos</b>.
+    Con esta compra sumas <b>{{ quote().puntos.porGanar }} puntos</b>.
   </p>
 }
-@if (discount()) {
-  <p class="gana">Te quedarán {{ pointsAvailable() - (pointsUsed() ?? 0) }} puntos.</p>
+@if (quote().puntos.usados > 0) {
+  <p class="gana">Te quedarán {{ quote().puntos.disponibles - quote().puntos.usados }} puntos.</p>
 }
-@if (canAskAboutPoints()) {
-  <button type="button" class="enlace" (click)="pointsHelp.emit()">¿Cómo funcionan los puntos?</button>
-}
+<button type="button" class="enlace" (click)="pointsHelp.emit()">¿Cómo funcionan los puntos?</button>

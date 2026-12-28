@@ -13,7 +13,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
   auth.restoreSessionIfNeeded();
   if (auth.isLoggedIn()) return true;
 
-  toast.showWarning('Debes iniciar sesión para seleccionar asientos y comprar entradas.');
+  toast.showWarning('Inicia sesión para continuar.');
   localStorage.setItem('redirectUrl', state.url);
   router.navigate(['/login']);
   return false;

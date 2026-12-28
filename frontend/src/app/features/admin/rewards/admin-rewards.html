@@ -197,12 +197,7 @@
                     <div>
                       @if (reward.valor && reward.valor > 0) {
                         <span class="d-block">
-                          <i class="fas fa-dollar-sign me-1 text-success"></i>
-                          @if (reward.tipo === 'descuento') {
-                            <span>${{ reward.valor }}%</span>
-                          } @else {
-                            <span>${{ reward.valor }}</span>
-                          }
+                          <span>{{ reward.tipo === 'descuento' ? reward.valor + ' %' : '$' + reward.valor }}</span>
                         </span>
                       }
                       @if (needsStock(reward.tipo)) {

@@ -47,6 +47,8 @@ export interface Seat {
   numero: number;
   esVip: boolean;
   estaOcupado: boolean;
+  /** Otra persona lo tiene apartado mientras paga */
+  estaReservado: boolean;
   estaDeshabilitado: boolean;
   precio: number;
 }
@@ -76,12 +78,13 @@ export class ShowtimeApi {
   private http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/functions`;
 
-  getAll(): Observable<Showtime[]> {
-    return this.list(this.url);
+  /** Las funciones que ya empezaron solo se entregan al panel */
+  getAll({ includeStarted = false } = {}): Observable<Showtime[]> {
+    return this.list(this.url, includeStarted);
   }
 
-  getByMovie(movieId: number): Observable<Showtime[]> {
-    return this.list(`${this.url}/movie/${movieId}`);
+  getByMovie(movieId: number, { includeStarted = false } = {}): Observable<Showtime[]> {
+    return this.list(`${this.url}/movie/${movieId}`, includeStarted);
   }
 
   getById(id: string): Observable<Showtime | null> {
@@ -135,8 +138,9 @@ export class ShowtimeApi {
     );
   }
 
-  private list(url: string): Observable<Showtime[]> {
-    return this.http.get<ApiResponse<ShowtimeResponse[]>>(url).pipe(
+  private list(url: string, includeStarted: boolean): Observable<Showtime[]> {
+    const params = includeStarted ? { incluirPasadas: true } : undefined;
+    return this.http.get<ApiResponse<ShowtimeResponse[]>>(url, { params }).pipe(
       map(({ data }) => data.map(toShowtime)),
       catchError((error) => {
         console.error('Error al obtener funciones:', error);

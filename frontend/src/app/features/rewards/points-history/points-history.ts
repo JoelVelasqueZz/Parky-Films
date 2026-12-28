@@ -7,7 +7,9 @@ import { PointsApi, PointsTransaction } from '../points-api';
 
 const PAGE_SIZE = 20;
 
-type Filter = 'all' | PointsTransaction['tipo'];
+type Filter = 'all' | 'ganancia' | 'uso' | 'cancelacion';
+
+const isCancellation = ({ tipo }: PointsTransaction) => tipo === 'devolucion' || tipo === 'reverso';
 
 @Component({
   selector: 'app-points-history',
@@ -29,15 +31,23 @@ export class PointsHistory implements OnInit {
   protected readonly filters: { value: Filter; label: string }[] = [
     { value: 'all', label: 'Todos' },
     { value: 'ganancia', label: 'Ganados' },
-    { value: 'uso', label: 'Usados' }
+    { value: 'uso', label: 'Usados' },
+    { value: 'cancelacion', label: 'Por cancelaciones' }
   ];
   protected readonly filter = signal<Filter>('all');
   protected readonly filtered = computed(() => {
     const filter = this.filter();
-    return filter === 'all' ? this.transactions() : this.transactions().filter((t) => t.tipo === filter);
+    return this.transactions().filter(
+      (t) => filter === 'all' || t.tipo === filter || (filter === 'cancelacion' && isCancellation(t))
+    );
   });
   protected readonly earned = computed(() => this.total('ganancia'));
   protected readonly used = computed(() => this.total('uso'));
+
+  /** Suma puntos al saldo */
+  protected adds({ tipo }: PointsTransaction): boolean {
+    return tipo === 'ganancia' || tipo === 'devolucion';
+  }
 
   protected readonly formatDate = formatDateTime;
 

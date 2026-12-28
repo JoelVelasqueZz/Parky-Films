@@ -24,11 +24,7 @@ const addToHistory = asyncHandler(async (req, res) => {
   const movie = await movies.findById(peliculaId);
   if (!movie) throw notFound('Película no encontrada');
 
-  // La misma actividad no se anota dos veces en menos de 30 segundos
-  const lastHour = new Date();
-  lastHour.setHours(lastHour.getHours() - 1);
-  const recent = await history.findRecent(req.user.id, peliculaId, tipoAccion, lastHour.toISOString());
-  if (recent && Date.now() - new Date(recent.fechaVista).getTime() < 30000) {
+  if (await history.findRecent(req.user.id, peliculaId, tipoAccion)) {
     throw conflict('Actividad registrada recientemente', 'DUPLICATE_ACTIVITY');
   }
 

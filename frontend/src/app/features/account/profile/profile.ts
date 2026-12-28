@@ -1,11 +1,16 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 
 import { AuthSession } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
+import { MyTickets } from '../../booking/my-tickets/my-tickets';
 import { Pricing } from '../../booking/pricing';
+import { TicketStore } from '../../booking/ticket-store';
 import { PointsApi, UserPointsResponse } from '../../rewards/points-api';
+import { FavoritesApi } from '../favorites-api';
 import { HistoryApi, UserStats } from '../history-api';
 import { UserApi } from '../user-api';
 import { MyComments } from './my-comments/my-comments';
@@ -15,25 +20,43 @@ const AVATAR_COLORS = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4
 /** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
 const REWARD_STEPS = [200, 300, 450, 650, 850];
 
+const TABS = [
+  { id: 'info', label: 'Información personal' },
+  { id: 'puntos', label: 'Puntos' },
+  { id: 'comentarios', label: 'Mis comentarios' },
+  { id: 'estadisticas', label: 'Estadísticas' }
+];
+const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
+
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.html',
   styleUrls: ['./panel.css', './profile.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, MyComments, PasswordForm]
+  imports: [FormsModule, RouterLink, MyComments, MyTickets, PasswordForm]
 })
 export class Profile implements OnInit {
   private userApi = inject(UserApi);
   private historyApi = inject(HistoryApi);
+  private favoritesApi = inject(FavoritesApi);
   private pointsApi = inject(PointsApi);
   private pricing = inject(Pricing);
   private toaster = inject(Toaster);
+  private tickets = inject(TicketStore);
   protected readonly auth = inject(AuthSession);
+
+  private readonly asked = toSignal(inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('seccion'))));
+  /** «Tus entradas» existe solo mientras hay una función próxima. Al llegar a ella, espera a saberlo */
+  protected readonly tabs = computed(() => {
+    const waiting = this.asked() === TICKETS_TAB.id && this.tickets.state() !== 'ready';
+    return this.tickets.next() || waiting ? [TICKETS_TAB, ...TABS] : TABS;
+  });
+  /** La sección que pide la dirección, o los datos si no está disponible */
+  protected readonly section = computed(() => this.tabs().find((tab) => tab.id === this.asked())?.id ?? 'info');
 
   protected readonly user = this.auth.user;
   protected readonly stats = signal<UserStats | null>(null);
-  /** Nunca se llega a cargar */
-  protected readonly favoritesCount = 0;
+  protected readonly favoritesCount = signal(0);
 
   private readonly balance = signal<UserPointsResponse | null>(null);
   protected readonly points = computed(() => this.balance()?.puntosActuales ?? 0);
@@ -65,6 +88,7 @@ export class Profile implements OnInit {
     if (!user) return;
 
     this.historyApi.getStats(user.id).subscribe((stats) => this.stats.set(stats));
+    this.favoritesApi.getMine().subscribe((favorites) => this.favoritesCount.set(favorites.length));
     this.pointsApi.getUserPoints().subscribe((balance) => this.balance.set(balance));
     this.pointsApi.giveWelcomePoints().subscribe();
   }

@@ -1,37 +1,22 @@
-const { query, one, many } = require('../../shared/db');
+const { one, many, transaction } = require('../../shared/db');
 
-// Lista de una tabla hija dentro de cada producto
-const lista = (alias, campo) => `
-  COALESCE(
-    json_agg(json_build_object('id', ${alias}.id, ${campo})) FILTER (WHERE ${alias}.id IS NOT NULL),
-    '[]'
-  )`;
+// Cada lista sale de su propia consulta: unir las tres tablas a la vez repetía sus filas
+const lista = (tabla, columnas, orden) => `
+  COALESCE((SELECT json_agg(json_build_object(${columnas}) ORDER BY ${orden}) FROM ${tabla} t WHERE t.producto_id = pb.id), '[]')`;
 
-const findAll = () =>
-  many(`
-    SELECT pb.*,
-           ${lista('pt', "'nombre', pt.nombre, 'precio', pt.precio")} AS tamanos,
-           ${lista('pe', "'nombre', pe.nombre, 'precio', pe.precio")} AS extras,
-           ${lista('ci', "'item_nombre', ci.item_nombre")} AS combo_items
-      FROM productos_bar pb
-      LEFT JOIN producto_tamanos pt ON pb.id = pt.producto_id
-      LEFT JOIN producto_extras pe ON pb.id = pe.producto_id
-      LEFT JOIN combo_items ci ON pb.id = ci.producto_id
-     WHERE pb.eliminado = false
-     GROUP BY pb.id
-     ORDER BY pb.categoria, pb.nombre`);
+const SELECT = `
+  SELECT pb.*,
+         ${lista('producto_tamanos', "'id', t.id, 'nombre', t.nombre, 'precio', t.precio", 't.precio, t.id')} AS tamanos,
+         ${lista('producto_extras', "'id', t.id, 'nombre', t.nombre, 'precio', t.precio", 't.precio, t.id')} AS extras,
+         ${lista('combo_items', "'id', t.id, 'item_nombre', t.item_nombre", 't.id')} AS combo_items
+    FROM productos_bar pb
+   WHERE pb.eliminado = false`;
 
-const findById = async (id) => {
-  const product = await one('SELECT * FROM productos_bar WHERE id = $1 AND eliminado = false', [id]);
-  if (!product) return undefined;
+const findAll = () => many(`${SELECT} ORDER BY pb.categoria, pb.nombre`);
 
-  const [tamanos, extras, comboItems] = await Promise.all([
-    many('SELECT DISTINCT id, nombre, precio FROM producto_tamanos WHERE producto_id = $1 ORDER BY precio ASC', [id]),
-    many('SELECT DISTINCT id, nombre, precio FROM producto_extras WHERE producto_id = $1 ORDER BY precio ASC', [id]),
-    many('SELECT DISTINCT id, item_nombre FROM combo_items WHERE producto_id = $1 ORDER BY id ASC', [id])
-  ]);
-  return { ...product, tamanos, extras, comboItems };
-};
+const findMany = (ids, db) => many(`${SELECT} AND pb.id = ANY($1)`, [ids], db);
+
+const findById = async (id, db) => (await findMany([id], db))[0];
 
 const categories = () =>
   many(`
@@ -43,25 +28,26 @@ const categories = () =>
 
 // ==================== ESCRITURA ====================
 
-const addSizes = async (productId, sizes = []) => {
+const addSizes = async (db, productId, sizes = []) => {
   for (const { nombre, precio } of sizes) {
-    await query('INSERT INTO producto_tamanos (producto_id, nombre, precio) VALUES ($1, $2, $3)', [productId, nombre, precio]);
+    await db.query('INSERT INTO producto_tamanos (producto_id, nombre, precio) VALUES ($1, $2, $3)', [productId, nombre, precio]);
   }
 };
 
-const addExtras = async (productId, extras = []) => {
+const addExtras = async (db, productId, extras = []) => {
   for (const { nombre, precio } of extras) {
-    await query('INSERT INTO producto_extras (producto_id, nombre, precio) VALUES ($1, $2, $3)', [productId, nombre, precio]);
+    await db.query('INSERT INTO producto_extras (producto_id, nombre, precio) VALUES ($1, $2, $3)', [productId, nombre, precio]);
   }
 };
 
-const addComboItems = async (productId, items = []) => {
+const addComboItems = async (db, productId, items = []) => {
   for (const { itemNombre } of items) {
-    await query('INSERT INTO combo_items (producto_id, item_nombre) VALUES ($1, $2)', [productId, itemNombre]);
+    await db.query('INSERT INTO combo_items (producto_id, item_nombre) VALUES ($1, $2)', [productId, itemNombre]);
   }
 };
 
-const create = async (data) => {
+/** El producto y sus listas se guardan juntos o no se guarda nada */
+const create = (data) => transaction(async (db) => {
   const { id } = await one(
     `INSERT INTO productos_bar (nombre, descripcion, precio, categoria, imagen, disponible, es_combo, descuento, eliminado)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, false)
@@ -75,16 +61,17 @@ const create = async (data) => {
       data.disponible !== false,
       data.esCombo || false,
       data.descuento || 0
-    ]
+    ],
+    db
   );
-  await addSizes(id, data.tamanos ?? []);
-  await addExtras(id, data.extras ?? []);
-  if (data.esCombo) await addComboItems(id, data.comboItems ?? []);
-  return findById(id);
-};
+  await addSizes(db, id, data.tamanos ?? []);
+  await addExtras(db, id, data.extras ?? []);
+  if (data.esCombo) await addComboItems(db, id, data.comboItems ?? []);
+  return findById(id, db);
+});
 
 /** Lo que no llega se conserva; una lista que llega sustituye a la anterior */
-const update = async (id, data) => {
+const update = (id, data) => transaction(async (db) => {
   const updated = await one(
     `UPDATE productos_bar SET
         nombre = COALESCE($1, nombre),
@@ -108,24 +95,25 @@ const update = async (id, data) => {
       data.esCombo ?? null,
       data.descuento ?? null,
       id
-    ]
+    ],
+    db
   );
   if (!updated) return undefined;
 
   if (data.tamanos !== undefined) {
-    await query('DELETE FROM producto_tamanos WHERE producto_id = $1', [id]);
-    await addSizes(id, data.tamanos);
+    await db.query('DELETE FROM producto_tamanos WHERE producto_id = $1', [id]);
+    await addSizes(db, id, data.tamanos);
   }
   if (data.extras !== undefined) {
-    await query('DELETE FROM producto_extras WHERE producto_id = $1', [id]);
-    await addExtras(id, data.extras);
+    await db.query('DELETE FROM producto_extras WHERE producto_id = $1', [id]);
+    await addExtras(db, id, data.extras);
   }
   if (data.comboItems !== undefined) {
-    await query('DELETE FROM combo_items WHERE producto_id = $1', [id]);
-    if (data.esCombo) await addComboItems(id, data.comboItems);
+    await db.query('DELETE FROM combo_items WHERE producto_id = $1', [id]);
+    if (data.esCombo) await addComboItems(db, id, data.comboItems);
   }
-  return findById(id);
-};
+  return findById(id, db);
+});
 
 const toggleAvailability = (id) =>
   one(
@@ -144,4 +132,4 @@ const remove = (id) =>
     [id]
   );
 
-module.exports = { findAll, findById, categories, create, update, toggleAvailability, remove };
+module.exports = { findAll, findMany, findById, categories, create, update, toggleAvailability, remove };

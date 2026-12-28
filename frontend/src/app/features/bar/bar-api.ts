@@ -131,19 +131,14 @@ export class BarApi {
   }
 }
 
-/** La lista de la API repite tamaños, extras y componentes cuando un producto tiene varios de cada uno */
 const toProduct = (product: BarProduct): BarProduct => ({
   ...product,
-  imagen: product.imagen || 'assets/bar/default.png',
+  imagen: product.imagen || 'canguil.svg',
   descuento: product.descuento ?? undefined,
-  tamanos: unique(product.tamanos),
-  extras: unique(product.extras),
-  comboItems: unique(product.comboItems)
+  tamanos: product.tamanos ?? [],
+  extras: product.extras ?? [],
+  comboItems: product.comboItems ?? []
 });
-
-const unique = <T extends { id?: number }>(items: T[] = []): T[] => [
-  ...new Map(items.map((item) => [item.id, item])).values()
-];
 
 /** Solo los campos que la API admite al guardar */
 const toPayload = (product: Partial<BarProductData>): Partial<BarProductData> => {
