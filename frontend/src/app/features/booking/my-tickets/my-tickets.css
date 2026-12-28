@@ -4,6 +4,7 @@
 .pases {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 1.5rem;
   margin: 0;
   padding: 0;
@@ -60,7 +61,7 @@
   width: calc(var(--muesca) * 2);
   height: calc(var(--muesca) * 2);
   border-radius: 50%;
-  background: var(--papel);
+  background: var(--lobby); /* el del panel que lo contiene */
 }
 .corte::before {
   left: calc(var(--muesca) * -1);
@@ -90,11 +91,8 @@
   color: var(--marquesina);
 }
 .ayuda {
-  margin-top: 1.5rem;
+  max-width: none;
+  margin: 1.5rem 0 0;
+  text-align: center;
   color: var(--niebla);
-}
-@media (max-width: 520px) {
-  .pases {
-    justify-content: center;
-  }
 }

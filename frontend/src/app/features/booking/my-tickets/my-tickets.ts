@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TicketStore, shortDay } from '../ticket-store';
 import { dateOnly } from '../../../shared/dates';
 
-/** Los boletos de las próximas funciones, listos para mostrar en la entrada */
+/** Los boletos de las próximas funciones, dentro del perfil */
 @Component({
   selector: 'app-my-tickets',
   templateUrl: './my-tickets.html',

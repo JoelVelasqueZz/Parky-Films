@@ -1,11 +1,12 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Navbar } from '../../core/layout/navbar/navbar';
 import { dayOf } from '../../shared/dates';
 import { USER } from '../../../testing/purchase';
 import { appTestingModule } from '../../../testing/test-providers';
-import { MyTickets } from './my-tickets/my-tickets';
 import { TicketStore, UpcomingTicket, shortDay } from './ticket-store';
 
 const inDays = (days: number) => {
@@ -40,35 +41,63 @@ describe('Próximas entradas', () => {
   });
   afterEach(() => localStorage.clear());
 
-  const open = async (component: typeof Navbar | typeof MyTickets, tickets: UpcomingTicket[]) => {
-    const fixture = TestBed.createComponent(component as typeof Navbar);
+  const answer = (tickets: UpcomingTicket[]) => {
     TestBed.tick();
     http.expectOne((req) => req.url.endsWith('/orders/tickets')).flush({ data: tickets });
+  };
+  const navbar = async (tickets: UpcomingTicket[]) => {
+    const fixture = TestBed.createComponent(Navbar);
+    answer(tickets);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   };
+  const profile = async (url: string, tickets: UpcomingTicket[]) => {
+    const harness = await RouterTestingHarness.create(url);
+    answer(tickets);
+    harness.detectChanges();
+    return harness.routeNativeElement!;
+  };
+  const tabs = (page: HTMLElement) => [...page.querySelectorAll('.nav-tabs a')].map((tab) => tab.textContent!.trim());
 
-  it('la barra muestra el boleto de la función más cercana y lleva a «Tus entradas»', async () => {
-    const page = await open(Navbar, [ticket(), ticket({ ordenId: 'orden-2', hora: '20:00' })]);
+  it('la barra muestra el boleto de la función más cercana y lleva a la sección del perfil', async () => {
+    const page = await navbar([ticket(), ticket({ ordenId: 'orden-2', hora: '20:00' })]);
     const link = page.querySelector<HTMLAnchorElement>('a.pase')!;
     expect(link.textContent).toContain('Mañana');
     expect(link.textContent).toContain('14:50');
-    expect(link.getAttribute('href')).toBe('/tickets');
+    expect(link.getAttribute('href')).toBe('/profile?seccion=entradas');
   });
 
-  it('sin entradas no hay boleto en la barra y la página invita a la cartelera', async () => {
-    expect((await open(Navbar, [])).querySelector('a.pase')).toBeNull();
-    const page = TestBed.createComponent(MyTickets);
-    await page.whenStable();
-    expect(page.nativeElement.textContent).toContain('No tienes entradas próximas');
+  it('sin entradas próximas no hay boleto en la barra ni sección en el perfil', async () => {
+    expect((await navbar([])).querySelector('a.pase')).toBeNull();
+    const harness = await RouterTestingHarness.create('/profile?seccion=entradas');
+    expect(tabs(harness.routeNativeElement!)).not.toContain('Tus entradas');
+    expect(harness.routeNativeElement!.textContent).toContain('Datos de la cuenta');
   });
 
-  it('«Tus entradas» muestra QR, código, asientos y cuánto falta', async () => {
-    const page = await open(MyTickets, [ticket()]);
-    expect(page.querySelector('img')!.src).toContain('data:image/png');
-    for (const text of ['Akira', 'ABCDEFGH23', 'E5', 'E6', 'Sala 4', 'Comienza en 2 d 14 h 45 min']) {
+  it('el perfil abre «Tus entradas» con QR, código, asientos y cuánto falta', async () => {
+    const page = await profile('/profile?seccion=entradas', [ticket()]);
+    expect(page.querySelector<HTMLImageElement>('app-my-tickets img')!.src).toContain('data:image/png');
+    for (const text of [
+      'Hola, Ana Prueba',
+      'Akira',
+      'ABCDEFGH23',
+      'E5',
+      'E6',
+      'Sala 4',
+      'Comienza en 2 d 14 h 45 min'
+    ]) {
       expect(page.textContent).toContain(text);
     }
+  });
+
+  it('el perfil ofrece la sección sin abrirla, y cada pestaña muestra lo suyo', async () => {
+    const page = await profile('/profile', [ticket()]);
+    expect(tabs(page)).toEqual(['Tus entradas', 'Información personal', 'Puntos', 'Mis comentarios', 'Estadísticas']);
+    expect(page.textContent).toContain('Datos de la cuenta');
+    await TestBed.inject(Router).navigateByUrl('/profile?seccion=puntos');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(page.textContent).toContain('Progreso hacia tu próxima recompensa');
+    expect(page.textContent).not.toContain('Datos de la cuenta');
   });
 
   it('la cuenta sale del reloj del servidor y avisa cuando ya empezó', () => {

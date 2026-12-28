@@ -7,7 +7,7 @@
       }
     </span>
     <div class="perfil-quien">
-      <h1>{{ user()?.nombre }}</h1>
+      <h1>Hola, {{ user()?.nombre }}</h1>
       <p class="perfil-correo">{{ user()?.email }}</p>
       @if (user()?.role) {
         <p class="perfil-rol">{{ auth.isAdmin() ? 'Administrador' : 'Cliente' }}</p>
@@ -18,198 +18,21 @@
     </button>
   </header>
 
-  <ul class="nav nav-tabs" id="profileTabs" role="tablist">
-    <li class="nav-item" role="presentation">
-      <button
-        class="nav-link active"
-        id="info-tab"
-        data-bs-toggle="tab"
-        data-bs-target="#info"
-        type="button"
-        role="tab"
-        aria-controls="info"
-        aria-selected="true"
-      >
-        Información personal
-      </button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button
+  <nav class="nav nav-tabs" aria-label="Secciones del perfil">
+    @for (tab of tabs(); track tab.id) {
+      <a
         class="nav-link"
-        id="points-tab"
-        data-bs-toggle="tab"
-        data-bs-target="#points"
-        type="button"
-        role="tab"
-        aria-controls="points"
-        aria-selected="false"
+        [class.active]="tab.id === section()"
+        [attr.aria-current]="tab.id === section() ? 'page' : null"
+        routerLink="/profile"
+        [queryParams]="{ seccion: tab.id === 'info' ? null : tab.id }"
+        >{{ tab.label }}</a
       >
-        Puntos
-      </button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button
-        class="nav-link"
-        id="comments-tab"
-        data-bs-toggle="tab"
-        data-bs-target="#comments"
-        type="button"
-        role="tab"
-        aria-controls="comments"
-        aria-selected="false"
-      >
-        Mis comentarios
-      </button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button
-        class="nav-link"
-        id="stats-tab"
-        data-bs-toggle="tab"
-        data-bs-target="#stats"
-        type="button"
-        role="tab"
-        aria-controls="stats"
-        aria-selected="false"
-      >
-        Estadísticas
-      </button>
-    </li>
-  </ul>
+    }
+  </nav>
 
-  <div class="tab-content" id="profileTabsContent">
-    <!-- INFORMACIÓN PERSONAL -->
-    <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
-      <div class="info-grid">
-        <section class="panel-pf">
-          <h2 class="panel-titulo">{{ editing() ? 'Editar información' : 'Datos de la cuenta' }}</h2>
-
-          @if (!editing()) {
-            <dl class="ficha">
-              <div>
-                <dt>Nombre</dt>
-                <dd>{{ user()?.nombre }}</dd>
-              </div>
-              <div>
-                <dt>Correo</dt>
-                <dd>{{ user()?.email }}</dd>
-              </div>
-              <div>
-                <dt>Miembro desde</dt>
-                <dd>{{ longDate(user()?.fechaRegistro) }}</dd>
-              </div>
-              <div>
-                <dt>Tiempo en la plataforma</dt>
-                <dd>{{ accountAge() }}</dd>
-              </div>
-              <div>
-                <dt>Estado</dt>
-                <dd><span class="estado-ok">Cuenta activa</span></dd>
-              </div>
-            </dl>
-          }
-
-          @if (editing()) {
-            <form (ngSubmit)="save()">
-              <div class="mb-3">
-                <label for="nombre" class="form-label">Nombre completo</label>
-                <input type="text" class="form-control" id="nombre" [(ngModel)]="name" name="nombre" required />
-              </div>
-              <div class="mb-3">
-                <label for="email" class="form-label">Correo electrónico</label>
-                <input
-                  type="email"
-                  class="form-control"
-                  id="email"
-                  [(ngModel)]="email"
-                  name="email"
-                  required
-                  [readonly]="user()?.tienePassword === false"
-                  aria-describedby="emailAyuda"
-                />
-                @if (user()?.tienePassword === false) {
-                  <small id="emailAyuda" class="text-muted">Para cambiarlo, primero crea una contraseña.</small>
-                }
-              </div>
-              @if (emailChanged()) {
-                <div class="mb-3">
-                  <label for="passwordCorreo" class="form-label">Contraseña actual</label>
-                  <input
-                    type="password"
-                    class="form-control"
-                    id="passwordCorreo"
-                    name="passwordCorreo"
-                    [(ngModel)]="currentPassword"
-                    autocomplete="current-password"
-                    aria-describedby="passwordCorreoAyuda"
-                  />
-                  <small id="passwordCorreoAyuda" class="text-muted"
-                    >La pedimos para cambiar el correo.
-                    @if (user()?.oauthProvider) {
-                      Tu cuenta dejará de estar enlazada con Google.
-                    }
-                  </small>
-                </div>
-              }
-              <div class="mb-4">
-                <span class="form-label d-block">Avatar</span>
-                <div class="d-flex align-items-center gap-3 mb-2">
-                  <img [src]="avatar()" class="avatar-vista" alt="Avatar actual" />
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm"
-                    (click)="showAvatars.set(!showAvatars())"
-                  >
-                    {{ showAvatars() ? 'Ocultar opciones' : 'Cambiar avatar' }}
-                  </button>
-                </div>
-                @if (showAvatars()) {
-                  <div class="avatar-opciones">
-                    @for (option of avatarOptions(); track option) {
-                      <button
-                        type="button"
-                        class="avatar-opcion"
-                        [class.activo]="avatar() === option"
-                        (click)="chooseAvatar(option)"
-                        aria-label="Elegir este avatar"
-                      >
-                        <img [src]="option" alt="" />
-                      </button>
-                    }
-                  </div>
-                }
-              </div>
-              <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary" [disabled]="saving()">
-                  {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
-                </button>
-                <button type="button" class="btn btn-outline-secondary" (click)="toggleEdit()" [disabled]="saving()">
-                  Cancelar
-                </button>
-              </div>
-            </form>
-          }
-        </section>
-
-        <nav class="panel-pf atajos" aria-label="Atajos">
-          <h2 class="panel-titulo">Atajos</h2>
-          <a [routerLink]="['/favorites']"><i class="fas fa-heart" aria-hidden="true"></i>Mis favoritas</a>
-          <a [routerLink]="['/history']"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i>Mi historial</a>
-          <a routerLink="/tickets"><i class="fas fa-qrcode" aria-hidden="true"></i>Tus entradas</a>
-          <a [routerLink]="['/order-history']"><i class="fas fa-ticket" aria-hidden="true"></i>Mis compras</a>
-          <a [routerLink]="['/movies']"><i class="fas fa-film" aria-hidden="true"></i>Explorar cartelera</a>
-          <a routerLink="/rewards">
-            <i class="fas fa-gift" aria-hidden="true"></i>Recompensas <span class="cuenta">{{ points() }}</span>
-          </a>
-          <a [routerLink]="['/suggestions']"><i class="fas fa-lightbulb" aria-hidden="true"></i>Enviar sugerencias</a>
-        </nav>
-
-        <app-password-form class="panel-pf" />
-      </div>
-    </div>
-
-    <!-- PUNTOS -->
-    <div class="tab-pane fade" id="points" role="tabpanel" aria-labelledby="points-tab">
+  @switch (section()) {
+    @case ('puntos') {
       <section class="panel-pf">
         <div class="cifras">
           <div class="cifra">
@@ -245,15 +68,11 @@
           ¿Cómo ganar más puntos?
         </button>
       </div>
-    </div>
-
-    <!-- COMENTARIOS -->
-    <div class="tab-pane fade" id="comments" role="tabpanel" aria-labelledby="comments-tab">
+    }
+    @case ('comentarios') {
       <app-my-comments class="panel-pf" />
-    </div>
-
-    <!-- ESTADÍSTICAS -->
-    <div class="tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats-tab">
+    }
+    @case ('estadisticas') {
       <div class="info-grid iguales">
         <section class="panel-pf">
           <h2 class="panel-titulo">Puntos</h2>
@@ -302,6 +121,142 @@
           }
         </section>
       </div>
-    </div>
-  </div>
+    }
+    @default {
+      <div class="info-grid">
+        <div class="principal">
+          @if (section() === 'entradas') {
+            <app-my-tickets class="panel-pf" />
+          } @else {
+            <section class="panel-pf">
+              <h2 class="panel-titulo">{{ editing() ? 'Editar información' : 'Datos de la cuenta' }}</h2>
+
+              @if (!editing()) {
+                <dl class="ficha">
+                  <div>
+                    <dt>Nombre</dt>
+                    <dd>{{ user()?.nombre }}</dd>
+                  </div>
+                  <div>
+                    <dt>Correo</dt>
+                    <dd>{{ user()?.email }}</dd>
+                  </div>
+                  <div>
+                    <dt>Miembro desde</dt>
+                    <dd>{{ longDate(user()?.fechaRegistro) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Tiempo en la plataforma</dt>
+                    <dd>{{ accountAge() }}</dd>
+                  </div>
+                  <div>
+                    <dt>Estado</dt>
+                    <dd><span class="estado-ok">Cuenta activa</span></dd>
+                  </div>
+                </dl>
+              }
+
+              @if (editing()) {
+                <form (ngSubmit)="save()">
+                  <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre completo</label>
+                    <input type="text" class="form-control" id="nombre" [(ngModel)]="name" name="nombre" required />
+                  </div>
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Correo electrónico</label>
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="email"
+                      [(ngModel)]="email"
+                      name="email"
+                      required
+                      [readonly]="user()?.tienePassword === false"
+                      aria-describedby="emailAyuda"
+                    />
+                    @if (user()?.tienePassword === false) {
+                      <small id="emailAyuda" class="text-muted">Para cambiarlo, primero crea una contraseña.</small>
+                    }
+                  </div>
+                  @if (emailChanged()) {
+                    <div class="mb-3">
+                      <label for="passwordCorreo" class="form-label">Contraseña actual</label>
+                      <input
+                        type="password"
+                        class="form-control"
+                        id="passwordCorreo"
+                        name="passwordCorreo"
+                        [(ngModel)]="currentPassword"
+                        autocomplete="current-password"
+                        aria-describedby="passwordCorreoAyuda"
+                      />
+                      <small id="passwordCorreoAyuda" class="text-muted"
+                        >La pedimos para cambiar el correo.
+                        @if (user()?.oauthProvider) {
+                          Tu cuenta dejará de estar enlazada con Google.
+                        }
+                      </small>
+                    </div>
+                  }
+                  <div class="mb-4">
+                    <span class="form-label d-block">Avatar</span>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                      <img [src]="avatar()" class="avatar-vista" alt="Avatar actual" />
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        (click)="showAvatars.set(!showAvatars())"
+                      >
+                        {{ showAvatars() ? 'Ocultar opciones' : 'Cambiar avatar' }}
+                      </button>
+                    </div>
+                    @if (showAvatars()) {
+                      <div class="avatar-opciones">
+                        @for (option of avatarOptions(); track option) {
+                          <button
+                            type="button"
+                            class="avatar-opcion"
+                            [class.activo]="avatar() === option"
+                            (click)="chooseAvatar(option)"
+                            aria-label="Elegir este avatar"
+                          >
+                            <img [src]="option" alt="" />
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                      {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      (click)="toggleEdit()"
+                      [disabled]="saving()"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              }
+            </section>
+            <app-password-form class="panel-pf" />
+          }
+        </div>
+        <nav class="panel-pf atajos" aria-label="Atajos">
+          <h2 class="panel-titulo">Atajos</h2>
+          <a [routerLink]="['/favorites']"><i class="fas fa-heart" aria-hidden="true"></i>Mis favoritas</a>
+          <a [routerLink]="['/history']"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i>Mi historial</a>
+          <a [routerLink]="['/order-history']"><i class="fas fa-ticket" aria-hidden="true"></i>Mis compras</a>
+          <a [routerLink]="['/movies']"><i class="fas fa-film" aria-hidden="true"></i>Explorar cartelera</a>
+          <a routerLink="/rewards">
+            <i class="fas fa-gift" aria-hidden="true"></i>Recompensas <span class="cuenta">{{ points() }}</span>
+          </a>
+          <a [routerLink]="['/suggestions']"><i class="fas fa-lightbulb" aria-hidden="true"></i>Enviar sugerencias</a>
+        </nav>
+      </div>
+    }
+  }
 </div>

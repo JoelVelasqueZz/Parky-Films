@@ -65,6 +65,12 @@
   margin-bottom: 0;
 }
 
+/* Los datos y la contraseña, o las entradas; al lado, los atajos */
+.principal {
+  display: grid;
+  gap: var(--s-4);
+}
+
 /* Ficha de datos */
 .ficha {
   margin: 0;
@@ -271,7 +277,8 @@
   }
   .pf .nav-tabs {
     flex-wrap: nowrap;
-    overflow-x: auto;
+    overflow: auto hidden;
+    scrollbar-width: none;
     gap: var(--s-3);
   }
   .pf .nav-tabs .nav-link {

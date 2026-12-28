@@ -379,52 +379,57 @@
   }
 }
 
-/* Boleto de la próxima función: cuelga del borde de arriba y sobresale un poco de la barra */
+/* Boleto de la próxima función: el talón que cuelga del botón del perfil */
 .pase {
-  --muesca: 5px;
+  --corte: 0px; /* dónde se separa el talón */
   order: 1;
-  align-self: flex-start;
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  gap: 1px;
-  width: 64px;
-  height: calc(var(--alto-barra) + 8px);
-  margin: 0 0 -8px -0.75rem;
-  padding-bottom: 8px;
-  border-radius: 0 0 14px 14px;
-  background: var(--marquesina);
-  color: var(--tinta);
-  font-size: 0.85rem;
-  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 44px;
+  margin-left: -2rem;
+  padding: 0 1rem 0 0.9rem;
+  border-left: 2px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 0 14px 14px 0;
+  background: var(--butaca);
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.15;
   text-decoration: none;
-  -webkit-mask:
-    radial-gradient(circle var(--muesca) at 0 22px, transparent 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--muesca) at 100% 22px, transparent 98%, #000) right / 51% 100% no-repeat;
   mask:
-    radial-gradient(circle var(--muesca) at 0 22px, transparent 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--muesca) at 100% 22px, transparent 98%, #000) right / 51% 100% no-repeat;
+    radial-gradient(circle 5px at var(--corte) 0, transparent 96%, #000) intersect,
+    radial-gradient(circle 5px at var(--corte) 100%, transparent 96%, #000);
   transition: background-color 0.15s;
 }
 .pase i {
-  margin-bottom: 3px;
-  font-size: 1.15rem;
+  color: var(--marquesina);
+  font-size: 1.1rem;
 }
 .pase b {
+  display: block;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 .pase:hover {
-  background: var(--marquesina-hover);
+  background: var(--butaca-hover);
 }
 .pase:focus-visible {
-  outline: 3px solid var(--tinta);
+  outline: 3px solid var(--marquesina);
   outline-offset: -4px;
 }
-/* Con el boleto no cabe todo en una fila: ceden el buscador y los espacios */
+
+/* Con el boleto no cabe todo en una fila: ceden el nombre, el buscador y los espacios */
 @media (min-width: 992px) {
   .barra-in:has(.pase) {
     flex-wrap: nowrap;
+  }
+  .barra-in:has(.pase) .marca {
+    flex: none;
+  }
+}
+@media (max-width: 1359.98px) and (min-width: 992px) {
+  .barra-in:has(.pase) .usuario-btn > span:not(.inicial) {
+    display: none;
   }
 }
 @media (max-width: 1199.98px) and (min-width: 992px) {
@@ -435,13 +440,50 @@
     gap: 0.9rem;
   }
 }
+@media (max-width: 1049.98px) and (min-width: 992px) {
+  .barra-in:has(.pase) .barra-links {
+    gap: 0.6rem;
+  }
+  .barra-in:has(.pase) .barra-colapso {
+    gap: 0.6rem;
+  }
+}
+@media (max-width: 1199.98px) and (min-width: 992px) {
+  .pase {
+    margin-left: -1.25rem;
+  }
+}
+@media (min-width: 992px) {
+  .barra-in:has(.pase) .usuario-btn {
+    border-radius: var(--r-pill) 0 0 var(--r-pill);
+  }
+}
+/* En el teléfono el perfil está dentro del menú: el talón queda suelto, con el icono a un lado del corte */
 @media (max-width: 991.98px) {
   .pase {
+    --corte: 42px;
     order: 0;
-    height: 68px;
-    margin: 0 0 -4px auto;
+    gap: 1.1rem;
+    margin-left: auto;
+    padding-left: 0.75rem;
+    border-left: 0;
+    border-radius: 14px;
   }
   .pase + .barra-toggle {
-    margin-left: -1rem;
+    margin-left: 0;
+  }
+  .barra-in:has(.pase) {
+    column-gap: 0.6rem;
+  }
+}
+@media (max-width: 400px) {
+  .barra-in:has(.pase) .marca {
+    gap: 0.45rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 345px) {
+  .barra-in:has(.pase) .marca span {
+    display: none;
   }
 }

@@ -7,13 +7,15 @@
     @if (ticket(); as next) {
       <a
         class="pase"
-        routerLink="/tickets"
+        routerLink="/profile"
+        [queryParams]="{ seccion: 'entradas' }"
         [title]="'Tu entrada para ' + next.peliculaTitulo"
         [attr.aria-label]="'Tu entrada para ' + next.peliculaTitulo + ', ' + shortDay(next.fecha) + ' ' + next.hora"
       >
-        <i class="fas fa-qrcode" aria-hidden="true"></i>
-        <span>{{ shortDay(next.fecha) }}</span>
-        <b>{{ next.hora }}</b>
+        <i class="fas fa-ticket" aria-hidden="true"></i>
+        <span
+          >{{ shortDay(next.fecha) }} <b>{{ next.hora }}</b></span
+        >
       </a>
     }
 
@@ -120,7 +122,6 @@
                 <small>{{ points() }} puntos disponibles</small>
               </li>
               <li><a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a></li>
-              <li><a class="dropdown-item" routerLink="/tickets">Tus entradas</a></li>
               <li><a class="dropdown-item" [routerLink]="['/order-history']">Mis compras</a></li>
               <li><a class="dropdown-item" [routerLink]="['/favorites']">Favoritas</a></li>
               <li><a class="dropdown-item" [routerLink]="['/history']">Historial de películas</a></li>

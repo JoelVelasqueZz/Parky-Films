@@ -58,11 +58,6 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
-    path: 'tickets',
-    loadComponent: () => import('./features/booking/my-tickets/my-tickets').then((m) => m.MyTickets),
-    canActivate: [authGuard]
-  },
-  {
     path: 'suggestions',
     loadComponent: () => import('./features/comments/suggestions/suggestions').then((m) => m.Suggestions),
     canActivate: [authGuard]
