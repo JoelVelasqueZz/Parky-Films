@@ -50,7 +50,7 @@ const TERMINOS = {
       titulo: 'Puntos y niveles',
       parrafos: [
         '100 puntos equivalen a 1 USD de descuento. Los puntos no se cambian por dinero.',
-        'Los niveles cuentan los días en que fuiste al cine durante los últimos 12 meses. El regalo de cumpleaños se entrega una vez al año.'
+        'Los niveles cuentan los días en que fuiste al cine durante los últimos 12 meses. El regalo de cumpleaños se entrega una vez al año, si la fecha de nacimiento lleva guardada al menos 30 días.'
       ]
     }
   ]

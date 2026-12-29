@@ -24,7 +24,10 @@ const birthdayYear = async (userId) =>
     await one(
       `SELECT EXTRACT(YEAR FROM ultimo)::int AS anio
          FROM (SELECT (fecha_nacimiento + make_interval(years => EXTRACT(YEAR FROM age(CURRENT_DATE, fecha_nacimiento))::int))::date AS ultimo
-                 FROM usuarios WHERE id = $1 AND fecha_nacimiento IS NOT NULL) c
+                 FROM usuarios
+                WHERE id = $1 AND fecha_nacimiento IS NOT NULL
+                  -- Para que no se ponga «hoy» solo para cobrarlo
+                  AND fecha_nacimiento_desde <= now() - INTERVAL '30 days') c
         WHERE CURRENT_DATE - ultimo BETWEEN 0 AND 6`,
       [userId]
     )

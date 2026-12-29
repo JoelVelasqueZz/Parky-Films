@@ -100,6 +100,34 @@ const findOverlap = ({ sala, fecha, hora, peliculaId, exceptId = null }, cleanin
     db
   );
 
+/** Las salas donde a una película le quedan funciones */
+const roomsOfMovie = async (movieId, db) =>
+  (
+    await many(
+      `SELECT DISTINCT sala FROM funciones_cine
+        WHERE pelicula_id = $1 AND activo AND estado = 'programada' AND fecha >= CURRENT_DATE - 1
+        ORDER BY sala`,
+      [movieId],
+      db
+    )
+  ).map((row) => row.sala);
+
+/** Primera función por venir de la película que se cruza con otra, contando la limpieza */
+const findMovieClash = (movieId, cleaningMinutes, db) =>
+  one(
+    `SELECT f.sala, f.fecha, f.hora, o.hora AS otra_hora, op.titulo AS otra
+       FROM funciones_cine f JOIN peliculas p ON p.id = f.pelicula_id
+       JOIN funciones_cine o ON o.sala = f.sala AND o.id <> f.id AND o.fecha BETWEEN f.fecha - 1 AND f.fecha + 1
+       JOIN peliculas op ON op.id = o.pelicula_id
+      WHERE f.pelicula_id = $1 AND f.activo AND f.estado = 'programada' AND f.fecha + f.hora > LOCALTIMESTAMP
+        AND o.activo AND op.activo AND o.estado = 'programada'
+        AND o.fecha + o.hora >= f.fecha + f.hora
+        AND o.fecha + o.hora < f.fecha + f.hora + make_interval(mins => ${MINUTES} + $2)
+      ORDER BY f.fecha, f.hora LIMIT 1`,
+    [movieId, cleaningMinutes],
+    db
+  );
+
 /** Hay compras vivas o un pago a medias para esta función */
 /** Ya se validó alguna entrada en la puerta */
 const hasEntries = async (id, db) =>
@@ -230,6 +258,9 @@ module.exports = {
   isPast,
   lockRoom,
   findOverlap,
+  roomsOfMovie,
+  findMovieClash,
+  DEFAULT_MINUTES,
   hasEntries,
   hasSales,
   hasUpcomingSales,

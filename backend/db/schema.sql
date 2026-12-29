@@ -2067,6 +2067,20 @@ ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS telefono VARCHAR(20);
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS documento_tipo VARCHAR(10) CHECK (documento_tipo IN ('cedula', 'pasaporte', 'ruc'));
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS documento VARCHAR(20);
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS fecha_nacimiento DATE;
+
+-- Desde cuándo está guardada la fecha de nacimiento: el regalo de cumpleaños pide 30 días
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS fecha_nacimiento_desde TIMESTAMPTZ;
+CREATE OR REPLACE FUNCTION sellar_nacimiento() RETURNS TRIGGER AS $$
+BEGIN
+  IF TG_OP = 'INSERT' OR NEW.fecha_nacimiento IS DISTINCT FROM OLD.fecha_nacimiento THEN
+    NEW.fecha_nacimiento_desde := CASE WHEN NEW.fecha_nacimiento IS NULL THEN NULL ELSE now() END;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS trg_sellar_nacimiento ON usuarios;
+CREATE TRIGGER trg_sellar_nacimiento BEFORE INSERT OR UPDATE OF fecha_nacimiento ON usuarios
+  FOR EACH ROW EXECUTE FUNCTION sellar_nacimiento();
+UPDATE usuarios SET fecha_nacimiento_desde = now() WHERE fecha_nacimiento IS NOT NULL AND fecha_nacimiento_desde IS NULL;
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS acepta_promociones BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS acepta_recomendaciones BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS eliminada_en TIMESTAMPTZ;

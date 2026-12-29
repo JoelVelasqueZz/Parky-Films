@@ -34,12 +34,16 @@ describe('Niveles', () => {
         fechaNacimiento: (await c.dato("SELECT (CURRENT_DATE - INTERVAL '20 years' + make_interval(days => $1))::date::text AS d", [dias])).d
       });
     await cumple(0);
+    // Desde la revisión, la fecha debe llevar 30 días guardada
+    const envejecer = () => c.query("UPDATE usuarios SET fecha_nacimiento_desde = now() - INTERVAL '31 days' WHERE id = $1", [c.usuarios.cliente.id]);
+    await envejecer();
     const antes = await c.saldo('cliente');
     await nivel();
     await nivel();
     expect(await c.saldo('cliente')).toBe(antes + 100);
     await cumple(1);
     await cumple(0);
+    await envejecer();
     await nivel();
     expect(await c.saldo('cliente')).toBe(antes + 100);
   });

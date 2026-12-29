@@ -79,6 +79,44 @@ describe('Revisión de la fase 5', () => {
     expect(await estadoBar(ordenId)).toBe('preparando');
   });
 
+  test('alargar una película no puede dejar funciones cruzadas', async () => {
+    const pelicula = await c.crearPelicula({ titulo: 'Corta', minutos: 90 });
+    const fecha = await c.hoy(20);
+    const programar = (peliculaId, hora) =>
+      c.pedir('post', '/functions', 'admin', { peliculaId, fecha, hora, sala: 'Sala 3', precio: 5 });
+    expect((await programar(pelicula, '10:00')).status).toBe(201);
+    expect((await programar(await c.crearPelicula({ titulo: 'Siguiente' }), '12:00')).status).toBe(201);
+    const ficha = (await c.pedir('get', `/movies/${pelicula}`)).body.data;
+    const cambiar = (duracionMinutos) =>
+      c.pedir('put', `/movies/${pelicula}`, 'admin', { ...ficha, fechaEstreno: ficha.fechaEstreno, duracionMinutos });
+
+    const larga = await cambiar(101); // 10:00 + 101 + 20 de limpieza pasa de las 12:00
+    expect([larga.status, larga.body.code]).toEqual([409, 'ROOM_BUSY']);
+    expect((await c.dato('SELECT duracion_minutos AS n FROM peliculas WHERE id = $1', [pelicula])).n).toBe(90);
+    expect((await cambiar(100)).status).toBe(200);
+  });
+
+  test('el regalo de cumpleaños exige que la fecha lleve 30 días guardada', async () => {
+    const funcionId = await c.crearFuncion();
+    await c.comprar('cliente', { funcionId });
+    await c.mover(funcionId, -600);
+    const { d } = await c.dato("SELECT (CURRENT_DATE - INTERVAL '20 years')::date::text AS d");
+    const antes = await c.saldo('cliente');
+    await c.pedir('put', '/account', 'cliente', { fechaNacimiento: d });
+    const nivel = () => c.pedir('get', '/account/level', 'cliente');
+    await nivel();
+    expect(await c.saldo('cliente')).toBe(antes);
+    const envejecer = (dias) =>
+      c.query('UPDATE usuarios SET fecha_nacimiento_desde = now() - make_interval(days => $2) WHERE id = $1', [c.usuarios.cliente.id, dias]);
+    await envejecer(29);
+    await c.pedir('put', '/account', 'cliente', { fechaNacimiento: d }); // guardar lo mismo no reinicia la cuenta
+    await nivel();
+    expect(await c.saldo('cliente')).toBe(antes);
+    await envejecer(30);
+    await nivel();
+    expect(await c.saldo('cliente')).toBe(antes + 100);
+  });
+
   test('eliminar la cuenta borra los dígitos de la tarjeta y la auditoría no copia el código de entrada', async () => {
     const { body } = await c.pedir('post', '/account/cards', 'otro', { marca: 'Visa', ultimos4: '7391', mes: 12, anio: 2030 });
     const funcionId = await c.crearFuncion();

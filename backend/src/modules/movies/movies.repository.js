@@ -63,7 +63,7 @@ const create = (movie) =>
     values(movie)
   );
 
-const update = (id, movie) =>
+const update = (id, movie, db) =>
   one(
     `UPDATE peliculas
       SET titulo = $1, sinopsis = $2, poster = $3, fecha_estreno = $4,
@@ -72,7 +72,8 @@ const update = (id, movie) =>
           fecha_actualizacion = CURRENT_TIMESTAMP
       WHERE id = $14 AND activo = true
       RETURNING *`,
-    [...values(movie), id]
+    [...values(movie), id],
+    db
   );
 
 /** La película no se borra: queda inactiva */

@@ -29,7 +29,8 @@ import { AccountApi, Level } from '../../account-api';
         <p class="regalo" role="status">Este año ya recibiste {{ data.regalo }} puntos por tu cumpleaños.</p>
       } @else {
         <p class="nota">
-          Para el regalo, guarda tu fecha de nacimiento y entra aquí el día de tu cumpleaños o los 6 siguientes.
+          Para el regalo, guarda tu fecha de nacimiento al menos 30 días antes y entra aquí el día de tu cumpleaños o
+          los 6 siguientes.
         </p>
       }
     }
