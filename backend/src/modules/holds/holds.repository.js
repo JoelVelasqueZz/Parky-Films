@@ -74,7 +74,8 @@ const findDetail = (holdId, db) =>
             json_build_object(
               'id', f.id, 'fecha', f.fecha, 'hora', to_char(f.hora, 'HH24:MI'), 'sala', f.sala, 'formato', f.formato,
               'precio', f.precio, 'pelicula_id', p.id, 'pelicula_titulo', p.titulo, 'pelicula_poster', p.poster,
-              'a_la_venta', f.activo AND p.activo AND f.fecha + f.hora > LOCALTIMESTAMP
+              'idioma', f.idioma, 'clasificacion', p.clasificacion,
+              'a_la_venta', f.activo AND f.estado = 'programada' AND p.activo AND f.fecha + f.hora > LOCALTIMESTAMP
             ) AS funcion,
             COALESCE((
               SELECT json_agg(json_build_object(

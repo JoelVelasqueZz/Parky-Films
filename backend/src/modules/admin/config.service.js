@@ -5,7 +5,16 @@ const { esDecimal, esEntero } = require('../../shared/middleware/validators');
 
 // Mínimo y máximo de los ajustes que se cobran o que limitan la compra. Los demás, entre 0 y 1000000
 const PORCENTAJE = { min: 0, max: 100 };
+const PRECIO = { min: 0.01, max: 9999.99 };
 const LIMITS = {
+  limpieza_minutos: { min: 0, max: 240, entero: true },
+  dia_barato: { min: 0, max: 7, entero: true },
+  dia_barato_descuento: PORCENTAJE,
+  precio_2d: PRECIO,
+  precio_3d: PRECIO,
+  precio_imax: PRECIO,
+  precio_4dx: PRECIO,
+  precio_screenx: PRECIO,
   impuesto_porcentaje: PORCENTAJE,
   cargo_servicio_porcentaje: PORCENTAJE,
   entrada_nino_porcentaje: PORCENTAJE,

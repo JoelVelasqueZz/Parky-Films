@@ -1,0 +1,107 @@
+/** Programar funciones: sin cruces de sala y sin mover a escondidas lo que ya se vendió */
+const showtimes = require('./showtimes.repository');
+const { createSeats } = require('./seats.service');
+const movies = require('../movies/movies.repository');
+const { transaction } = require('../../shared/db');
+const { getSettings } = require('../../shared/settings/settings.service');
+const { badRequest, notFound, conflict } = require('../../shared/errors');
+
+// Cambiar cualquiera de estos cambia lo que compró la gente
+const SOLD_FIELDS = ['fecha', 'hora', 'sala', 'formato', 'idioma'];
+
+/** Bloquea la sala hasta el final de la transacción y rechaza el horario si se cruza con otra función */
+const ensureRoomFree = async ({ sala, fecha, hora, peliculaId, exceptId }, { limpiezaMinutos }, db) => {
+  await showtimes.lockRoom(sala, db);
+  const other = await showtimes.findOverlap({ sala, fecha, hora, peliculaId, exceptId }, limpiezaMinutos, db);
+  if (!other) return;
+  throw conflict(
+    `La sala está ocupada: «${other.titulo}» empieza a las ${other.hora} del ${other.fecha}. ` +
+      `Entre funciones hay ${limpiezaMinutos} minutos de limpieza`,
+    'ROOM_BUSY'
+  );
+};
+
+const create = async (data) => {
+  if (!(await movies.findById(data.peliculaId))) throw notFound('Película no encontrada');
+  if (await showtimes.isPast(data.fecha, data.hora)) throw badRequest('La función debe programarse en una fecha y hora futuras');
+  const settings = await getSettings();
+  return transaction(async (db) => {
+    await ensureRoomFree(data, settings, db);
+    return showtimes.create(data, db);
+  });
+};
+
+const hasSales = () =>
+  conflict('Esta función tiene entradas vendidas: usa «Reprogramar» o «Cancelar función» para avisar a quienes compraron', 'HAS_SALES');
+
+/** La función con los cambios encima. Lo que no llega se queda como está */
+const withChanges = (current, changes) => {
+  const next = { ...current };
+  for (const field of showtimes.FIELDS) if (changes[field] !== undefined) next[field] = changes[field];
+  next.hora = next.hora.slice(0, 5);
+  return next;
+};
+
+const update = async (id, changes) => {
+  if (!showtimes.FIELDS.some((field) => changes[field] !== undefined)) {
+    throw badRequest('No se proporcionaron campos para actualizar');
+  }
+  const settings = await getSettings();
+  return transaction(async (db) => {
+    const current = await showtimes.lock(id, db);
+    if (!current) throw notFound('Función no encontrada');
+    if (current.estado === 'cancelada') throw conflict('Esta función está cancelada: ya no se cambia', 'ALREADY_CANCELLED');
+
+    const next = withChanges(current, changes);
+    const moved = SOLD_FIELDS.some((field) => next[field] !== current[field]);
+    const hidden = current.activo && !next.activo;
+    if ((moved || hidden) && (await showtimes.hasSales(id, db))) throw hasSales();
+    const newTime = next.fecha !== current.fecha || next.hora !== current.hora;
+    if (newTime && (await showtimes.isPast(next.fecha, next.hora, db))) {
+      throw badRequest('La función debe moverse a una fecha y hora futuras');
+    }
+    if (next.activo && (moved || !current.activo)) {
+      await ensureRoomFree({ ...next, exceptId: id }, settings, db);
+    }
+
+    const { precio, asientosDisponibles } = changes;
+    const hasSeats = (await showtimes.countSeats(id, db)) > 0;
+    const resize = hasSeats && asientosDisponibles !== undefined && Number(asientosDisponibles) !== current.asientosLibres;
+    if (resize && (await showtimes.hasTakenSeats(id, db))) {
+      throw conflict('La función ya tiene entradas vendidas o reservadas: no se puede cambiar la cantidad de asientos', 'SEATS_TAKEN');
+    }
+
+    // Quien estaba eligiendo asientos para el horario anterior vuelve a empezar
+    if (moved || hidden) await showtimes.releaseHolds(id, db);
+    const saved = await showtimes.update(id, changes, db);
+    if (resize) {
+      await showtimes.removeSeats(id, db);
+      await createSeats(saved, db);
+    } else if (hasSeats && precio !== undefined && Number(precio) !== current.precio) {
+      await showtimes.repriceSeats(id, precio, settings.precioVipMultiplicador, db);
+    }
+    return saved;
+  });
+};
+
+/** La función no se borra: queda inactiva. Con entradas vendidas, ni eso */
+const remove = (id) =>
+  transaction(async (db) => {
+    if (!(await showtimes.lock(id, db))) throw notFound('Función no encontrada');
+    if (await showtimes.hasSales(id, db)) throw hasSales();
+    await showtimes.releaseHolds(id, db);
+    return showtimes.deactivate(id, db);
+  });
+
+const PRICE_SETTING = { '2D': 'precio2d', '3D': 'precio3d', IMAX: 'precioImax', '4DX': 'precio4dx', ScreenX: 'precioScreenx' };
+
+/** Precio que se propone al crear una función: el del formato, con descuento el día barato */
+const priceFor = async (fecha, formato) => {
+  const settings = await getSettings();
+  const base = settings[PRICE_SETTING[formato]];
+  const weekday = new Date(`${fecha}T00:00:00Z`).getUTCDay() || 7; // 1 lunes … 7 domingo
+  const descuento = weekday === settings.diaBarato ? settings.diaBaratoDescuento : 0;
+  return { base, descuento, precio: Math.round(Math.round(base * 100) * ((100 - descuento) / 100)) / 100 };
+};
+
+module.exports = { create, update, remove, priceFor, ensureRoomFree };

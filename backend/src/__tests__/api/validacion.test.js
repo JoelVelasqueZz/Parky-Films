@@ -302,7 +302,9 @@ describe('Datos inválidos', () => {
       const una = await crear(`CURRENT_DATE + 5, '16:00', 'Sala 3'`);
       await crear(`CURRENT_DATE + 5, '19:00', 'Sala 3'`);
       expect((await e.pedir('put', `/functions/${una.id}`, 'admin', { hora: '19:00' })).status).toBe(409);
-      expect((await e.pedir('put', `/functions/${una.id}`, 'admin', { hora: '17:00' })).status).toBe(200);
+      // Fase 5: a las 17:00 todavía se cruza con la de las 19:00; a las 13:00 la sala está libre
+      expect((await e.pedir('put', `/functions/${una.id}`, 'admin', { hora: '17:00' })).status).toBe(409);
+      expect((await e.pedir('put', `/functions/${una.id}`, 'admin', { hora: '13:00' })).status).toBe(200);
     });
   });
 });

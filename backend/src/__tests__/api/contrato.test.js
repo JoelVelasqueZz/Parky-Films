@@ -152,6 +152,8 @@ describe('Contrato de la API', () => {
       activo: true
     });
     await acierta('GET /functions/', '/functions');
+    await acierta('GET /functions/catalog', '/functions/catalog');
+    await acierta('GET /functions/price', '/functions/price?formato=3D', 'admin');
     await acierta('GET /functions/movie/:peliculaId', `/functions/movie/${ids.pelicula}`);
     await acierta('GET /functions/date/:fecha', `/functions/date/${MANANA}`);
     await acierta('GET /functions/:funcionId', `/functions/${ids.funcion}`);
@@ -170,6 +172,7 @@ describe('Contrato de la API', () => {
     await acierta('GET /coming-soon/', '/coming-soon');
     await acierta('GET /coming-soon/search', '/coming-soon/search?q=Estreno');
     await acierta('GET /coming-soon/:id', `/coming-soon/${anunciado.id}`);
+    await acierta('POST /coming-soon/:id/presale', `/coming-soon/${anunciado.id}/presale`, 'admin');
 
     const producto = { nombre: 'Refresco', descripcion: 'Frío', precio: 2.5, categoria: 'Bebidas' };
     const bebida = await acierta('POST /bar/', '/bar', 'admin', producto);

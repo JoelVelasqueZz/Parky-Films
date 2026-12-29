@@ -2,6 +2,7 @@
 const holds = require('./holds.repository');
 const showtimes = require('../showtimes/showtimes.repository');
 const { ticketCents } = require('./tickets');
+const { SOLO_ADULTOS } = require('../showtimes/catalog');
 const { transaction } = require('../../shared/db');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { badRequest, conflict, notFound } = require('../../shared/errors');
@@ -40,7 +41,10 @@ const hold = async (userId, showtimeId, seats) => {
     await holds.lockUser(userId, db);
     const previous = await holds.findUnfinished(userId, db);
     if (previous?.estado === 'en_pago') throw paymentInProgress();
-    await lockShowtimeOnSale(showtimeId, db);
+    const { clasificacion } = await lockShowtimeOnSale(showtimeId, db);
+    if (SOLO_ADULTOS.includes(clasificacion) && seats.some((seat) => seat.tipoEntrada === 'nino')) {
+      throw badRequest(`Esta película es ${clasificacion}: no se venden entradas de niño`, 'CHILD_NOT_ALLOWED');
+    }
 
     const seatIds = seats.map((seat) => seat.asientoId);
     const found = await holds.findSeats(showtimeId, seatIds, db);

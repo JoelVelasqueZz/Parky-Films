@@ -1,37 +1,40 @@
 const showtimes = require('./showtimes.repository');
-const { createSeats, generateSeats } = require('./seats.service');
-const movies = require('../movies/movies.repository');
-const { transaction } = require('../../shared/db');
-const { getSettings } = require('../../shared/settings/settings.service');
+const service = require('./showtimes.service');
+const { generateSeats } = require('./seats.service');
+const catalog = require('./catalog');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
-const { ApiError, badRequest, notFound, conflict } = require('../../shared/errors');
+const { ApiError, notFound, conflict } = require('../../shared/errors');
 
 const found = (showtime) => {
   if (!showtime) throw notFound('Función no encontrada');
   return showtime;
 };
 
-/** Las funciones que ya empezaron solo las pide el panel, con ?incluirPasadas=true */
+/** Las funciones que ya empezaron o se cancelaron solo las pide el panel, con ?incluirPasadas=true */
 const listShowtimes = asyncHandler(async (req, res) => {
-  const { peliculaId: movieId, fecha: date } = req.params;
+  const { fecha, formato, idioma, clasificacion, horario } = req.query;
   const includeStarted = req.query.incluirPasadas === 'true' && req.user?.role === 'admin';
-  res.json({ data: await showtimes.list({ movieId, date, includeStarted }) });
+  const filters = { fecha: req.params.fecha ?? fecha, formato, idioma, clasificacion, horario };
+  res.json({ data: await showtimes.list({ movieId: req.params.peliculaId, includeStarted, ...filters }) });
 });
 
 const getShowtimeById = asyncHandler(async (req, res) => {
   res.json({ data: found(await showtimes.findDetail(req.params.funcionId)) });
 });
 
+const getCatalog = (req, res) => {
+  const { CLASIFICACIONES: clasificaciones, FORMATOS: formatos, IDIOMAS: idiomas } = catalog;
+  res.json({ data: { clasificaciones, formatos, idiomas } });
+};
+
+const getPrice = asyncHandler(async (req, res) => {
+  const { fecha = new Date().toLocaleDateString('en-CA'), formato = '2D' } = req.query;
+  res.json({ data: await service.priceFor(fecha, formato) });
+});
+
 const createShowtime = asyncHandler(async (req, res) => {
-  const { peliculaId, fecha, hora, sala, precio, formato = '2D', asientosDisponibles = 50 } = req.body;
-
-  if (!(await movies.findById(peliculaId))) throw notFound('Película no encontrada');
-  if (await showtimes.isPast(fecha, hora)) throw badRequest('La función debe programarse en una fecha y hora futuras');
-  if (await showtimes.findConflict(sala, fecha, hora)) {
-    throw conflict('Ya existe una función programada en esa sala, fecha y hora');
-  }
-
-  const funcion = await showtimes.create({ peliculaId, fecha, hora, sala, precio, formato, asientosDisponibles });
+  const { peliculaId, fecha, hora, sala, precio, formato = '2D', idioma = 'doblada', asientosDisponibles = 50 } = req.body;
+  const funcion = await service.create({ peliculaId, fecha, hora, sala, precio, formato, idioma, asientosDisponibles });
   // Si los asientos fallan, la función queda creada: se generan al abrir su plano
   const asientos = await generateSeats(funcion.id).catch((error) => {
     console.error('Error al generar asientos:', error);
@@ -41,39 +44,11 @@ const createShowtime = asyncHandler(async (req, res) => {
 });
 
 const updateShowtime = asyncHandler(async (req, res) => {
-  const { funcionId } = req.params;
-  const final = found(await showtimes.previewChange(funcionId, req.body));
-
-  if (final.cambiaHorario && final.pasada) throw badRequest('La función debe moverse a una fecha y hora futuras');
-  if ((req.body.activo ?? final.activo) && (await showtimes.findConflict(final.sala, final.fecha, final.hora, funcionId))) {
-    throw conflict('Ya existe otra función en esa sala, fecha y hora');
-  }
-  if (!showtimes.FIELDS.some((field) => req.body[field] !== undefined)) {
-    throw badRequest('No se proporcionaron campos para actualizar');
-  }
-  const data = await transaction(async (db) => {
-    const current = await showtimes.lock(funcionId, db);
-    const { precio, asientosDisponibles } = req.body;
-    const hasSeats = (await showtimes.countSeats(funcionId, db)) > 0;
-    const resize = hasSeats && asientosDisponibles !== undefined && Number(asientosDisponibles) !== current.asientosLibres;
-    if (resize && (await showtimes.hasTakenSeats(funcionId, db))) {
-      throw conflict('La función ya tiene entradas vendidas o reservadas: no se puede cambiar la cantidad de asientos', 'SEATS_TAKEN');
-    }
-
-    const saved = await showtimes.update(funcionId, req.body, db);
-    if (resize) {
-      await showtimes.removeSeats(funcionId, db);
-      await createSeats(saved, db);
-    } else if (hasSeats && precio !== undefined && Number(precio) !== current.precio) {
-      await showtimes.repriceSeats(funcionId, precio, (await getSettings()).precioVipMultiplicador, db);
-    }
-    return saved;
-  });
-  res.json({ data });
+  res.json({ data: await service.update(req.params.funcionId, req.body) });
 });
 
 const deleteShowtime = asyncHandler(async (req, res) => {
-  res.json({ data: found(await showtimes.deactivate(req.params.funcionId)) });
+  res.json({ data: await service.remove(req.params.funcionId) });
 });
 
 const getSeats = asyncHandler(async (req, res) => {
@@ -93,6 +68,8 @@ const getSeats = asyncHandler(async (req, res) => {
 module.exports = {
   listShowtimes,
   getShowtimeById,
+  getCatalog,
+  getPrice,
   createShowtime,
   updateShowtime,
   deleteShowtime,

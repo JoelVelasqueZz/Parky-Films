@@ -33,6 +33,10 @@ const updateComingSoon = asyncHandler(async (req, res) => {
   res.json({ data: found(await comingSoon.update(req.params.id, req.body)) });
 });
 
+const openPresale = asyncHandler(async (req, res) => {
+  res.status(201).json({ data: found(await comingSoon.openPresale(req.params.id)) });
+});
+
 const deleteComingSoon = asyncHandler(async (req, res) => {
   res.json({ data: found(await comingSoon.remove(req.params.id)) });
 });
@@ -43,5 +47,6 @@ module.exports = {
   searchComingSoon,
   createComingSoon,
   updateComingSoon,
+  openPresale,
   deleteComingSoon
 };

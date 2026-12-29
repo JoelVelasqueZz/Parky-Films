@@ -18,7 +18,15 @@ const DEFAULTS = {
   cancelacion_minutos: 60,
   entrada_nino_porcentaje: 75,
   entrada_tercera_edad_porcentaje: 50,
-  entrada_discapacidad_porcentaje: 50
+  entrada_discapacidad_porcentaje: 50,
+  limpieza_minutos: 20,
+  dia_barato: 2,
+  dia_barato_descuento: 30,
+  precio_2d: 5.5,
+  precio_3d: 6.5,
+  precio_imax: 8,
+  precio_4dx: 8.5,
+  precio_screenx: 7.5
 };
 
 const CACHE_MS = 15000;

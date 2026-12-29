@@ -1,4 +1,14 @@
 const { query, one, many } = require('../../shared/db');
+const { showtimeFilters } = require('../showtimes/showtimes.filters');
+
+const ON_SALE = `f.pelicula_id = p.id AND f.activo AND f.estado = 'programada' AND f.fecha + f.hora > LOCALTIMESTAMP`;
+
+// Se vende antes de estrenarse, o está en sus primeros siete días
+const ETIQUETA = `CASE
+  WHEN p.fecha_estreno > CURRENT_DATE AND EXISTS (SELECT 1 FROM funciones_cine f WHERE ${ON_SALE}) THEN 'preventa'
+  WHEN CURRENT_DATE - p.fecha_estreno BETWEEN 0 AND 6 THEN 'estreno'
+ END AS etiqueta`;
+const SELECT = `SELECT p.*, ${ETIQUETA} FROM peliculas p WHERE p.activo = true`;
 
 // Columnas que se escriben, en el orden de los parámetros
 const values = (movie) => [
@@ -12,24 +22,28 @@ const values = (movie) => [
   movie.duracion,
   movie.rating,
   movie.director,
-  movie.trailer
+  movie.trailer,
+  movie.duracionMinutos,
+  movie.clasificacion
 ];
 
-const findAll = ({ genero, anio }) => {
+/** Con filtros de función, solo las películas que tienen alguna a la venta que los cumpla */
+const findAll = ({ genero, anio, clasificacion, ...showtime }) => {
   const params = [];
   let filters = '';
-  if (genero) filters += ` AND genero = $${params.push(genero)}`;
-  if (anio) filters += ` AND anio = $${params.push(anio)}`;
-  return many(`SELECT * FROM peliculas WHERE activo = true${filters} ORDER BY fecha_creacion DESC`, params);
+  if (genero) filters += ` AND p.genero = $${params.push(genero)}`;
+  if (anio) filters += ` AND p.anio = $${params.push(anio)}`;
+  if (clasificacion) filters += ` AND p.clasificacion = $${params.push(clasificacion)}`;
+  const wanted = showtimeFilters(showtime, params);
+  if (wanted) filters += ` AND EXISTS (SELECT 1 FROM funciones_cine f WHERE ${ON_SALE}${wanted})`;
+  return many(`${SELECT}${filters} ORDER BY p.fecha_creacion DESC`, params);
 };
 
-const findById = (id) => one('SELECT * FROM peliculas WHERE id = $1 AND activo = true', [id]);
+const findById = (id) => one(`${SELECT} AND p.id = $1`, [id]);
 
 const search = (term) =>
   many(
-    `SELECT * FROM peliculas
-      WHERE activo = true AND (titulo ILIKE $1 OR director ILIKE $1 OR genero ILIKE $1)
-      ORDER BY titulo`,
+    `${SELECT} AND (p.titulo ILIKE $1 OR p.director ILIKE $1 OR p.genero ILIKE $1) ORDER BY p.titulo`,
     [`%${term}%`]
   );
 
@@ -41,9 +55,10 @@ const genres = async () => {
 const create = (movie) =>
   one(
     `INSERT INTO peliculas (
-        titulo, sinopsis, poster, fecha_estreno, estudio, genero, anio, duracion, rating, director, trailer, activo
+        titulo, sinopsis, poster, fecha_estreno, estudio, genero, anio, duracion, rating, director, trailer,
+        duracion_minutos, clasificacion, activo
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, true)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, true)
       RETURNING *`,
     values(movie)
   );
@@ -53,9 +68,9 @@ const update = (id, movie) =>
     `UPDATE peliculas
       SET titulo = $1, sinopsis = $2, poster = $3, fecha_estreno = $4,
           estudio = $5, genero = $6, anio = $7, duracion = $8,
-          rating = $9, director = $10, trailer = $11,
+          rating = $9, director = $10, trailer = $11, duracion_minutos = $12, clasificacion = $13,
           fecha_actualizacion = CURRENT_TIMESTAMP
-      WHERE id = $12 AND activo = true
+      WHERE id = $14 AND activo = true
       RETURNING *`,
     [...values(movie), id]
   );
