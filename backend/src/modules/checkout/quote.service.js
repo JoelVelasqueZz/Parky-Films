@@ -11,6 +11,9 @@ const { ApiError, badRequest, conflict } = require('../../shared/errors');
 
 const cents = (amount) => Math.round(amount * 100);
 const dollars = (amount) => amount / 100;
+/** Sobre este total (USD) una factura no puede ir a «Consumidor final» */
+const BILLING_LIMIT = 50;
+
 const sum = (list, value) => list.reduce((total, item) => total + value(item), 0);
 
 const holdExpired = () => conflict('El tiempo para pagar terminó y tus asientos quedaron libres. Elígelos otra vez', 'HOLD_EXPIRED');
@@ -121,8 +124,9 @@ const quote = async (userId, { reservaId, productos, puntos }, db) => {
       descuento: dollars(puntos),
       porGanar: points.pointsFor(dollars(total), settings)
     },
-    total: dollars(total)
+    total: dollars(total),
+    pideFacturacion: dollars(total) > BILLING_LIMIT
   };
 };
 
-module.exports = { quote, holdExpired };
+module.exports = { quote, holdExpired, BILLING_LIMIT };

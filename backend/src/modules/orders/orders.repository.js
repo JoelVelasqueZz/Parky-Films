@@ -67,7 +67,7 @@ const KINDS = {
   bar: 'AND EXISTS (SELECT 1 FROM orden_items_bar WHERE orden_id = o.id)'
 };
 
-const findByUser = (userId, { kind, limit, offset, minutes }) =>
+const findByUser = (userId, { kind, state, limit, offset, minutes }) =>
   many(
     `SELECT o.id, o.total, o.subtotal, o.estado, o.metodo_pago, o.fecha_creacion, o.reembolso_monto, o.reembolso_estado,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_peliculas WHERE orden_id = o.id), 0) AS total_entradas,
@@ -88,14 +88,19 @@ const findByUser = (userId, { kind, limit, offset, minutes }) =>
        FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id JOIN peliculas p ON p.id = f.pelicula_id
       WHERE i.orden_id = o.id ORDER BY f.fecha, f.hora LIMIT 1
    ) show ON true
-   WHERE o.usuario_id = $1 ${KINDS[kind] ?? ''}
+   WHERE o.usuario_id = $1 AND ($5::text IS NULL OR o.estado = $5) ${KINDS[kind] ?? ''}
    ORDER BY o.fecha_creacion DESC
    LIMIT $2 OFFSET $3`,
-    [userId, limit, offset, minutes]
+    [userId, limit, offset, minutes, state ?? null]
   );
 
-const countByUser = async (userId, kind) =>
-  (await one(`SELECT COUNT(*) AS total FROM ordenes o WHERE o.usuario_id = $1 ${KINDS[kind] ?? ''}`, [userId])).total;
+const countByUser = async (userId, kind, state) =>
+  (
+    await one(
+      `SELECT COUNT(*) AS total FROM ordenes o WHERE o.usuario_id = $1 AND ($2::text IS NULL OR o.estado = $2) ${KINDS[kind] ?? ''}`,
+      [userId, state ?? null]
+    )
+  ).total;
 
 /** Entradas de funciones que no han terminado */
 const findUpcomingTickets = (userId) =>

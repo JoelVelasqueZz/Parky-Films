@@ -15,7 +15,8 @@ const RUTAS = {
     'GET /coming-soon/', 'GET /coming-soon/search', 'GET /coming-soon/:id',
     'GET /bar/', 'GET /bar/categories', 'GET /bar/:id',
     'GET /comments/suggestions-with-reactions',
-    'GET /comments/movie/:pelicula_id/with-reactions', 'GET /comments/:comentario_id/replies'
+    'GET /comments/movie/:pelicula_id/with-reactions', 'GET /comments/:comentario_id/replies',
+    'POST /support/'
   ],
   sesion: [
     'GET /auth/verify', 'POST /auth/logout', 'PUT /auth/change-password',
@@ -27,6 +28,8 @@ const RUTAS = {
     'POST /checkout/payments/:clave/capture', 'POST /checkout/payments/:clave/cancel',
     'GET /orders/', 'GET /orders/stats', 'GET /orders/tickets',
     'GET /bar-orders/mine', 'POST /bar-orders/request',
+    'GET /account/', 'PUT /account/', 'PUT /account/preferences', 'PUT /account/billing', 'POST /account/cards',
+    'DELETE /account/cards/:id', 'POST /account/acceptances', 'POST /account/delete', 'GET /support/mine',
     'GET /points/', 'GET /points/history', 'GET /points/value/:puntos', 'POST /points/welcome',
     'GET /rewards/', 'GET /rewards/categories', 'GET /rewards/my/redemptions', 'POST /rewards/redeem/:id',
     'GET /comments/user/my-comments-with-reactions', 'POST /comments/', 'POST /comments/:comentario_id/replies', 'POST /comments/:id/reactions'
@@ -42,7 +45,7 @@ const RUTAS = {
     'GET /bar-orders/screen', 'GET /bar-orders/', 'PATCH /bar-orders/:ordenId'
   ],
   admin: [
-    'GET /users/', 'PATCH /users/:id/status',
+    'GET /users/', 'PATCH /users/:id/status', 'GET /support/', 'PATCH /support/:id',
     'POST /movies/', 'PUT /movies/:id', 'DELETE /movies/:id',
     'GET /functions/price', 'POST /functions/', 'PUT /functions/:funcionId', 'DELETE /functions/:funcionId', 'POST /functions/:funcionId/cancel', 'POST /functions/:funcionId/reschedule',
     'POST /coming-soon/', 'POST /coming-soon/:id/presale', 'PUT /coming-soon/:id', 'DELETE /coming-soon/:id',

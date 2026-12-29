@@ -32,6 +32,7 @@ describe('Datos inválidos', () => {
   let productoLibre;
   beforeAll(async () => {
     e = await crearEntorno();
+    await e.irAlCine('admin', e.ids.pelicula);
     await e.query(
       `INSERT INTO configuracion_sistema (clave, valor, tipo) VALUES ('precio_vip_multiplicador', '1.5', 'number') ON CONFLICT DO NOTHING`
     );

@@ -32,5 +32,7 @@ module.exports = {
   compra: limite(15, 30, { keyGenerator: (req) => String(req.user.id) }),
   // Por cuenta: el código de la pantalla del bar es corto y no se debe poder adivinar a fuerza de intentos
   retiro: limite(15, 20, { keyGenerator: (req) => String(req.user.id) }),
+  // Se puede escribir sin cuenta: se limita por equipo
+  soporte: limite(60, 10),
   cambioDeContrasena: limite(15, 5, { ...soloFallos, keyGenerator: (req) => String(req.user.id) })
 };

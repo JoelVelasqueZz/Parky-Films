@@ -9,7 +9,7 @@ const { createHash } = require('crypto');
 const payments = require('./payments.repository');
 const paypal = require('./paypal.client');
 const testCards = require('./test-cards');
-const { quote, holdExpired } = require('./quote.service');
+const { quote, holdExpired, BILLING_LIMIT } = require('./quote.service');
 const sales = require('./sales.service');
 const receipt = require('./receipt.email');
 const holds = require('../holds/holds.repository');
@@ -17,16 +17,20 @@ const { lockShowtimeOnSale } = require('../holds/holds.service');
 const showtimes = require('../showtimes/showtimes.repository');
 const points = require('../points/points.service');
 const bar = require('../bar/bar.repository');
+const account = require('../account/account.repository');
+const { VERSION } = require('../legal/legal.texts');
 const { transaction } = require('../../shared/db');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { ApiError, badRequest, conflict, notFound } = require('../../shared/errors');
 
 const fingerprintOf = (request) => createHash('sha256').update(JSON.stringify(request)).digest('hex');
 
-/** El desglose que se cobra. Lo que cambia solo, como la hora, no forma parte. `retiro`: el día elegido para el bar */
-const purchaseOf = (quoted, client, retiro) => ({
+/** Lo que se cobra y a nombre de quién. `extra`: día de retiro, datos de factura y tarjeta guardada */
+const purchaseOf = (quoted, client, { retiro, facturacion, tarjetaGuardada } = {}) => ({
   cliente: client,
   ...(retiro && { retiro }),
+  ...(facturacion && { facturacion }),
+  ...(tarjetaGuardada && { tarjetaGuardada }),
   funcion: quoted.funcion,
   entradas: quoted.entradas,
   productos: quoted.productos,
@@ -129,12 +133,15 @@ const quoteLocked = async (userId, request, db) => {
   return quote(userId, request, db);
 };
 
-const begin = (userId, key, request, expectedTotal) =>
+const begin = (userId, key, request, expectedTotal, card) =>
   transaction(async (db) => {
     await holds.lockUser(userId, db);
     // La misma clave pudo llegar dos veces a la vez: la segunda espera aquí y encuentra a la primera
     const existing = await payments.findByKey(userId, key, db);
     if (existing) return { created: false };
+    if (!(await account.hasAccepted(userId, VERSION, db))) {
+      throw conflict('Antes de comprar, acepta los términos y la política de privacidad', 'TERMS_REQUIRED');
+    }
 
     const quoted = await quoteLocked(userId, request, db);
     if (expectedTotal !== undefined && Math.round(expectedTotal * 100) !== Math.round(quoted.total * 100)) {
@@ -145,6 +152,10 @@ const begin = (userId, key, request, expectedTotal) =>
     }
     if (quoted.total > 0 && request.metodo === 'puntos') {
       throw badRequest('Tus puntos no cubren toda la compra: elige cómo pagar el resto', 'POINTS_NOT_ENOUGH');
+    }
+
+    if (quoted.total > BILLING_LIMIT && !request.facturacion) {
+      throw badRequest(`Las compras de más de $${BILLING_LIMIT} necesitan tus datos de facturación`, 'BILLING_REQUIRED');
     }
 
     const waits = request.metodo === 'paypal';
@@ -158,7 +169,7 @@ const begin = (userId, key, request, expectedTotal) =>
         state: waits ? 'esperando' : 'en_proceso',
         total: quoted.total,
         points: request.puntos,
-        purchase: purchaseOf(quoted, request.cliente, request.retiro)
+        purchase: purchaseOf(quoted, request.cliente, { ...request, tarjetaGuardada: card })
       },
       db
     );
@@ -189,14 +200,23 @@ const payByCard = async (userId, key, card) => {
   else await reject(userId, key, result.state, result.reason);
 };
 
+/** La tarjeta propia con la que se paga: la de otra persona es como si no existiera */
+const savedCard = async (userId, id) => {
+  const card = await account.findCard(userId, id);
+  if (!card) throw notFound('Tarjeta no encontrada', 'CARD_NOT_FOUND');
+  if (card.vencida) throw badRequest('Esa tarjeta ya venció', 'CARD_EXPIRED');
+  return { marca: card.marca, ultimos4: card.ultimos4 };
+};
+
 /** `request`: { metodo, tarjeta, reservaId, productos, puntos, cliente }, ya validado y sin nada más */
 const pay = async (userId, key, request, expectedTotal) => {
   if (request.metodo === 'paypal' && !paypal.isEnabled()) {
     throw badRequest('PayPal no está disponible', 'PAYPAL_NOT_CONFIGURED');
   }
   await getSettings(); // queda en la caché: la transacción no necesita otra conexión
+  const card = request.tarjetaId ? await savedCard(userId, request.tarjetaId) : null;
 
-  const { created } = await begin(userId, key, request, expectedTotal);
+  const { created } = await begin(userId, key, request, expectedTotal, card);
   let payment = await payments.findByKey(userId, key);
   if (payment.huella !== fingerprintOf(request)) {
     throw conflict('Esa clave ya se usó para otra compra', 'PAYMENT_KEY_REUSED');
@@ -205,7 +225,8 @@ const pay = async (userId, key, request, expectedTotal) => {
   if (payment.estado === 'esperando' && !payment.paypalOrdenId) await openPayPalOrder(userId, payment);
   // Ni los puntos ni el PayPal simulado consultan a nadie: se aprueban siempre
   else if (created && ['puntos', 'paypal_demo'].includes(request.metodo)) await complete(userId, key);
-  else if (created && request.metodo === 'tarjeta') await payByCard(userId, key, request.tarjeta);
+  // Una tarjeta guardada es de prueba: siempre se aprueba
+  else if (created && request.metodo === 'tarjeta') await payByCard(userId, key, card ? 'aprobada' : request.tarjeta);
 
   payment = await payments.findByKey(userId, key);
   return { created, payment: present(payment) };
@@ -260,7 +281,7 @@ const beginCapture = (userId, key) =>
     };
     // Una compra que tenía asientos no se cobra sin su reserva
     if (payment.compra.funcion && !payment.reservaId) throw holdExpired();
-    const now = purchaseOf(await quoteLocked(userId, request, db), payment.compra.cliente, payment.compra.retiro);
+    const now = purchaseOf(await quoteLocked(userId, request, db), payment.compra.cliente, payment.compra);
     if (JSON.stringify(sorted(now)) !== JSON.stringify(sorted(payment.compra))) {
       throw conflict('Tu compra cambió después de abrir PayPal. No se hizo ningún cobro: vuelve a pagar', 'PURCHASE_CHANGED');
     }

@@ -106,7 +106,7 @@ describe('Contrato de la API', () => {
     await acierta('GET /legal/', '/legal');
     await acierta('GET /auth/providers', '/auth/providers');
     const nueva = { nombre: 'Persona Nueva', email: 'nueva@cine.test', password: 'clave-nueva-1' };
-    await acierta('POST /auth/register', '/auth/register', null, { ...nueva, confirmarPassword: nueva.password });
+    await acierta('POST /auth/register', '/auth/register', null, { ...nueva, confirmarPassword: nueva.password, aceptaTerminos: true, mayorDe15: true });
     await acierta('POST /auth/login', '/auth/login', null, nueva);
     await acierta('GET /auth/verify', '/auth/verify', 'cliente');
     await acierta('POST /auth/forgot-password', '/auth/forgot-password', null, { email: nueva.email });
@@ -276,7 +276,31 @@ describe('Contrato de la API', () => {
     await acierta('PATCH /rewards/use/:codigo', `/rewards/use/${codigo}`, 'cliente');
     await acierta('GET /rewards/admin/stats', '/rewards/admin/stats', 'admin');
 
+    // Cuenta, privacidad y soporte
+    await acierta('GET /account/', '/account', 'cliente');
+    await acierta('PUT /account/', '/account', 'cliente', { apellido: 'Prueba' });
+    await acierta('PUT /account/preferences', '/account/preferences', 'cliente', { promociones: true });
+    await acierta('PUT /account/billing', '/account/billing', 'cliente', { documentoTipo: 'cedula', documento: '1710034065', nombre: 'Cliente' });
+    const tarjeta = await acierta('POST /account/cards', '/account/cards', 'cliente', { marca: 'Visa', ultimos4: '4242', mes: 12, anio: 2030 });
+    await acierta('DELETE /account/cards/:id', `/account/cards/${tarjeta.id}`, 'cliente');
+    const { version } = (await e.pedir('get', '/legal')).body.data;
+    await acierta('POST /account/acceptances', '/account/acceptances', 'cliente', { version, aceptaTerminos: true, mayorDe15: true });
+    const solicitud = await acierta('POST /support/', '/support', 'cliente', {
+      nombre: 'Cliente',
+      correo: 'cliente@cine.test',
+      motivo: 'consulta',
+      mensaje: 'Una consulta de prueba'
+    });
+    await acierta('GET /support/mine', '/support/mine', 'cliente');
+    await acierta('GET /support/', '/support', 'admin');
+    await acierta('PATCH /support/:id', `/support/${solicitud.id}`, 'admin', { estado: 'atendida' });
+    const baja = { nombre: 'Se Va', email: 'seva@cine.test', password: 'clave-nueva-9', confirmarPassword: 'clave-nueva-9' };
+    const { body } = await e.pedir('post', '/auth/register', null, { ...baja, aceptaTerminos: true, mayorDe15: true });
+    e.usuarios.baja = { id: body.data.user.id, token: body.data.token };
+    await acierta('POST /account/delete', '/account/delete', 'baja', { password: baja.password });
+
     // Reseñas
+    await e.irAlCine('cliente', ids.pelicula);
     const resena = await acierta('POST /comments/', '/comments', 'cliente', {
       tipo: 'pelicula',
       peliculaId: ids.pelicula,

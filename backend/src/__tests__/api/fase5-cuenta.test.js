@@ -125,7 +125,8 @@ describe('Cuenta y privacidad', () => {
   });
 
   describe('eliminar la cuenta', () => {
-    const MARCAS = ['Zoraida', 'Quintanilla', 'zoraida@privado.test', '0987654321', '1710034065'];
+    // Su cédula es solo suya: otra persona de este archivo ya usa la 1710034065
+    const MARCAS = ['Zoraida', 'Quintanilla', 'zoraida@privado.test', '0987654321', '0923456784'];
     let token;
 
     const buscar = async () => {
@@ -149,8 +150,8 @@ describe('Cuenta y privacidad', () => {
       });
       token = alta.body.data.token;
       c.usuarios.zoraida = { id: alta.body.data.user.id, token };
-      await c.pedir('put', '/account', 'zoraida', { apellido: 'Quintanilla', telefono: '0987654321', documentoTipo: 'cedula', documento: '1710034065' });
-      await c.pedir('put', '/account/billing', 'zoraida', { documentoTipo: 'cedula', documento: '1710034065', nombre: 'Zoraida Quintanilla' });
+      await c.pedir('put', '/account', 'zoraida', { apellido: 'Quintanilla', telefono: '0987654321', documentoTipo: 'cedula', documento: '0923456784' });
+      await c.pedir('put', '/account/billing', 'zoraida', { documentoTipo: 'cedula', documento: '0923456784', nombre: 'Zoraida Quintanilla' });
       await c.pedir('post', '/support', 'zoraida', { nombre: 'Zoraida', correo: 'zoraida@privado.test', motivo: 'consulta', mensaje: 'Soy Zoraida Quintanilla' });
     });
 

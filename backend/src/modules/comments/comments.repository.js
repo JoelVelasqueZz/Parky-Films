@@ -49,6 +49,22 @@ const hasReviewed = async (userId, peliculaId) =>
     ])
   );
 
+const movieExists = async (peliculaId) => Boolean(await one('SELECT 1 FROM peliculas WHERE id = $1', [peliculaId]));
+
+/** Compró entradas de una función de esta película que ya empezó y no se canceló */
+const hasAttended = async (userId, peliculaId) =>
+  Boolean(
+    await one(
+      `SELECT 1 FROM ordenes o
+         JOIN orden_items_peliculas i ON i.orden_id = o.id
+         JOIN funciones_cine f ON f.id = i.funcion_id
+        WHERE o.usuario_id = $1 AND o.estado = 'completada' AND f.pelicula_id = $2
+          AND f.estado <> 'cancelada' AND f.fecha + f.hora <= LOCALTIMESTAMP
+        LIMIT 1`,
+      [userId, peliculaId]
+    )
+  );
+
 const findByMovie = (peliculaId, userId, limit, offset) =>
   many(
     `SELECT c.*, ${AUTHOR}, p.titulo AS pelicula_titulo, p.poster AS pelicula_poster, ${COUNTERS}, ${userReaction(4)}
@@ -185,6 +201,8 @@ module.exports = {
   update,
   remove,
   hasReviewed,
+  hasAttended,
+  movieExists,
   findByMovie,
   findByUser,
   countByUser,

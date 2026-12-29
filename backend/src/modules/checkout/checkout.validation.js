@@ -2,6 +2,7 @@ const { body } = require('express-validator');
 const { campo, esDecimal, esEntero, esFecha, esTexto, esUUID } = require('../../shared/middleware/validators');
 const validation = require('../../shared/middleware/validation');
 const { TEST_CARDS } = require('./test-cards');
+const { billingFields } = require('../account/account.validation');
 
 const MAX_PER_PRODUCT = 10;
 const METHODS = ['tarjeta', 'paypal_demo', 'paypal', 'puntos'];
@@ -34,9 +35,17 @@ const paymentRules = [
   campo('clave', esUUID, 'Falta la clave del pago'),
   campo('metodo', (v) => METHODS.includes(v), 'El método de pago no es válido'),
   body('tarjeta').custom((card, { req }) => {
-    if (req.body.metodo === 'tarjeta' && !TEST_CARDS.includes(card)) throw new Error('Elige una tarjeta de prueba');
+    if (req.body.metodo === 'tarjeta' && req.body.tarjetaId == null && !TEST_CARDS.includes(card)) {
+      throw new Error('Elige una tarjeta de prueba');
+    }
     return true;
   }),
+  campo('tarjetaId', (v) => esEntero(v), 'La tarjeta no es válida', { opcional: true }),
+  // Los datos de la factura solo se revisan si llegan
+  async (req, res, next) => {
+    if (req.body.facturacion != null) for (const rule of billingFields('facturacion.')) await rule.run(req);
+    next();
+  },
   campo('totalEsperado', (v) => esDecimal(v, 0, 1000000), 'El total no es válido', { opcional: true }),
   campo('cliente.nombre', (v) => esTexto(v, 255, 2), 'Escribe tu nombre (de 2 a 255 caracteres)'),
   body('cliente.email').isString().bail().trim().isEmail().isLength({ max: 255 }).withMessage('Escribe un correo válido'),
@@ -61,9 +70,19 @@ const readPurchase = ({ reservaId, productos, puntos, retiro }) => ({
   puntos: Number(puntos ?? 0)
 });
 
-const readPayment = ({ metodo, tarjeta, cliente, ...purchase }) => ({
+const readBilling = ({ documentoTipo, documento, nombre, direccion }) => ({
+  documentoTipo,
+  documento,
+  nombre: nombre.trim(),
+  direccion: direccion?.trim() || null
+});
+
+const readPayment = ({ metodo, tarjeta, tarjetaId, facturacion, cliente, ...purchase }) => ({
   metodo,
-  tarjeta: metodo === 'tarjeta' ? tarjeta : null,
+  // Con una tarjeta guardada no se elige otra de prueba
+  tarjeta: metodo === 'tarjeta' && tarjetaId == null ? tarjeta : null,
+  ...(metodo === 'tarjeta' && tarjetaId != null && { tarjetaId: Number(tarjetaId) }),
+  ...(facturacion && { facturacion: readBilling(facturacion) }),
   cliente: { nombre: cliente.nombre.trim(), email: cliente.email.trim(), telefono: cliente.telefono?.trim() || null },
   ...readPurchase(purchase)
 });
