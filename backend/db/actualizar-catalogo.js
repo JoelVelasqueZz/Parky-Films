@@ -148,7 +148,7 @@ function sentar(f, cuantos, vip) {
 
     // ---------- limpiar ----------
     for (const t of ['ordenes', 'productos_bar', 'recompensas']) await c.query(`ALTER TABLE ${t} DISABLE TRIGGER USER`);
-    await c.query(`TRUNCATE entradas, pagos, reserva_asientos, reservas, orden_items_peliculas, orden_items_bar, ordenes, asientos, funciones_cine, favoritas, historial,
+    await c.query(`TRUNCATE entrada_usos, orden_cambios, funcion_cambios, pedidos_bar, avisos_pendientes, entradas, pagos, reserva_asientos, reservas, orden_items_peliculas, orden_items_bar, ordenes, asientos, funciones_cine, favoritas, historial,
       comentarios_reacciones, respuestas_comentarios, comentarios, canjes_recompensas, transacciones_puntos,
       alertas_sistema, auditoria_sistema, peliculas, proximos_estrenos RESTART IDENTITY`);
     await c.query(`DELETE FROM productos_bar WHERE nombre LIKE 'Prueba CRUD%'`);
