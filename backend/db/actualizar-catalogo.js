@@ -277,6 +277,11 @@ function sentar(f, cuantos, vip) {
         JOIN asientos a ON a.funcion_id = i.funcion_id AND a.fila || a.numero = elegido.asiento`);
     await insertar(c, 'orden_items_bar', ['orden_id', 'producto_id', 'cantidad', 'precio_unitario', 'subtotal', 'tamano_seleccionado', 'extras_seleccionados'],
       compras.flatMap(o => o.bar.map(b => [o.id, b.p.id, b.cantidad, b.precio, r2(b.precio * b.cantidad), b.tamano && JSON.stringify(b.tamano), JSON.stringify(b.extras)])));
+    // Como al comprar en la web: queda por retirar lo del bar de una función que no ha empezado, o lo comprado hoy
+    await insertar(c, 'pedidos_bar', ['orden_id', 'dia'], compras
+      .filter(o => o.estado === 'completada' && o.bar.length)
+      .map(o => [o.id, o.entradas.length ? (o.entradas[0].f.inicio > AHORA ? o.entradas[0].f.fecha : null) : (+o.t >= +HOY ? iso(HOY) : null)])
+      .filter(([, dia]) => dia));
 
     // ---------- historial y favoritas ----------
     const historial = [];
