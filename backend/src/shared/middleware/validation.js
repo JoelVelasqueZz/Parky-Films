@@ -5,7 +5,7 @@ const { badRequest } = require('../errors');
 const validation = (req, res, next) => {
   const result = validationResult(req);
   if (result.isEmpty()) return next();
-  const fields = result.array().map((error) => ({ field: error.path, message: error.msg }));
+  const fields = result.array().map((error) => ({ field: error.path ?? error.param, message: error.msg }));
   next(badRequest('Datos de entrada inválidos', 'INVALID_DATA', fields));
 };
 
