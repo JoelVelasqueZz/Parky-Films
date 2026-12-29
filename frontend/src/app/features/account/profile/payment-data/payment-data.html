@@ -1,0 +1,82 @@
+@if (problem()) {
+  <p class="alert alert-danger" role="alert">{{ problem() }}</p>
+}
+
+<h2 class="panel-titulo">Tarjetas de prueba</h2>
+<p class="nota">
+  Solo se guarda la marca, los 4 últimos dígitos y el vencimiento. No escribas el número completo ni el código de
+  seguridad.
+</p>
+
+<ul class="tarjetas-g">
+  @for (saved of cards(); track saved.id) {
+    <li>
+      <span>
+        <b>{{ saved.marca }} •••• {{ saved.ultimos4 }}</b>
+        <small>Vence {{ saved.mes }}/{{ saved.anio }}</small>
+      </span>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="removeCard(saved)">Quitar</button>
+    </li>
+  } @empty {
+    <li class="sin">No tienes tarjetas guardadas.</li>
+  }
+</ul>
+
+<form class="nueva" [formGroup]="card" (ngSubmit)="addCard()">
+  <div>
+    <label class="form-label" for="marca">Marca</label>
+    <select class="form-select" id="marca" formControlName="marca">
+      @for (brand of brands; track brand) {
+        <option [value]="brand">{{ brand }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label class="form-label" for="ultimos4">Últimos 4</label>
+    <input
+      class="form-control"
+      id="ultimos4"
+      formControlName="ultimos4"
+      maxlength="4"
+      inputmode="numeric"
+      autocomplete="off"
+    />
+  </div>
+  <div>
+    <label class="form-label" for="mes">Mes</label>
+    <select class="form-select" id="mes" formControlName="mes">
+      @for (month of months; track month) {
+        <option [ngValue]="month">{{ month }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label class="form-label" for="anio">Año</label>
+    <select class="form-select" id="anio" formControlName="anio">
+      @for (year of years; track year) {
+        <option [ngValue]="year">{{ year }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Guardar tarjeta</button>
+</form>
+
+<h2 class="panel-titulo factura">Facturación</h2>
+<p class="nota">
+  @if (billed()) {
+    Estos datos se proponen al pagar.
+  } @else {
+    Por ahora tus compras van a «Consumidor final». Sobre $50 hacen falta datos.
+  }
+  El comprobante es simulado: no es una factura del SRI.
+</p>
+
+<form [formGroup]="billing" (ngSubmit)="saveBilling()">
+  <app-billing-fields [form]="billing" />
+  <div class="botones">
+    <button type="submit" class="btn btn-primary">Guardar facturación</button>
+    @if (billed()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="removeBilling()">Usar «Consumidor final»</button>
+    }
+  </div>
+</form>

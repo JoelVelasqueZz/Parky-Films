@@ -69,6 +69,12 @@
         </button>
       </div>
     }
+    @case ('pagos') {
+      <app-payment-data class="panel-pf angosto" />
+    }
+    @case ('privacidad') {
+      <app-privacy-settings class="panel-pf angosto" />
+    }
     @case ('comentarios') {
       <app-my-comments class="panel-pf" />
     }
@@ -242,6 +248,7 @@
                 </form>
               }
             </section>
+            <app-personal-data class="panel-pf" />
             <app-password-form class="panel-pf" />
           }
         </div>

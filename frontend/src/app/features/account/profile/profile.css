@@ -49,6 +49,10 @@
 }
 
 /* Paneles */
+.angosto {
+  display: block;
+  max-width: 640px;
+}
 .pf .nav-tabs {
   margin-bottom: 1.75rem;
 }

@@ -105,6 +105,37 @@
               </p>
             }
           }
+          <h2 class="t-pago" id="t-factura">Factura</h2>
+          <div class="metodos" role="radiogroup" aria-labelledby="t-factura">
+            <label class="metodo" [class.on]="!billed()">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="factura"
+                [checked]="!billed()"
+                [disabled]="precio.pideFacturacion"
+                (change)="chooseBilling(false)"
+              />
+              <span>Consumidor final</span>
+            </label>
+            <label class="metodo" [class.on]="billed()">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="factura"
+                [checked]="billed()"
+                (change)="chooseBilling(true)"
+              />
+              <span>Con mis datos</span>
+            </label>
+          </div>
+          @if (precio.pideFacturacion) {
+            <p class="aviso">Sobre $50 la factura necesita tus datos.</p>
+          }
+          @if (billed()) {
+            <app-billing-fields [form]="billing" />
+          }
+          <p class="nota-factura">El comprobante es simulado: no es una factura del SRI.</p>
           <h2 class="t-pago" id="t-pago">Método de pago</h2>
           @if (method() === 'puntos') {
             <p class="aviso">Tus puntos cubren toda la compra. No hace falta otro método de pago.</p>
@@ -146,7 +177,22 @@
                 </label>
               }
             </div>
-            @if (method() === 'tarjeta') {
+            @if (method() === 'tarjeta' && cards().length) {
+              <label class="form-label" for="tarjeta-guardada">Con qué tarjeta</label>
+              <select
+                id="tarjeta-guardada"
+                class="form-select guardada"
+                name="tarjetaGuardada"
+                [ngModel]="savedCard()"
+                (ngModelChange)="savedCard.set($event)"
+              >
+                <option [ngValue]="null">Una de prueba</option>
+                @for (saved of cards(); track saved.id) {
+                  <option [ngValue]="saved.id">{{ saved.marca }} •••• {{ saved.ultimos4 }}</option>
+                }
+              </select>
+            }
+            @if (method() === 'tarjeta' && !savedCard()) {
               <fieldset class="tarjetas">
                 <legend>Elige cómo responderá el banco</legend>
                 @for (option of options()?.tarjetas; track option.id) {
@@ -178,10 +224,16 @@
           <label class="form-check terminos">
             <input type="checkbox" class="form-check-input" [(ngModel)]="acceptsTerms" name="aceptaTerminos" required />
             <span class="form-check-label"
-              >Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a> de Parky
-              Films.</span
+              >Acepto los <a routerLink="/terminos" target="_blank">términos de compra</a> y la
+              <a routerLink="/privacidad" target="_blank">política de privacidad</a> de Parky Films.</span
             >
           </label>
+          @if (needsTerms()) {
+            <label class="form-check terminos">
+              <input type="checkbox" class="form-check-input" [(ngModel)]="adult" name="mayorDe15" required />
+              <span class="form-check-label">Tengo 15 años o más.</span>
+            </label>
+          }
           @if (problem()) {
             <p class="alert alert-danger" role="alert">{{ problem() }}</p>
           }

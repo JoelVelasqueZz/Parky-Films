@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
+import { Billing } from '../account/account-api';
 import { ProductExtra, ProductSize } from '../bar/bar-api';
 import { TicketType } from './tickets';
 import { BarOrderState } from '../bar/bar-order-api';
@@ -64,6 +65,8 @@ export interface OrderDetails extends Order {
   cambio?: ShowtimeMove | null;
   /** Cómo va lo del bar; `null` si no hay nada que retirar */
   pedidoBar?: { estado: BarOrderState; dia: string } | null;
+  /** Sin datos, la factura fue a «Consumidor final» */
+  facturacion?: Billing | null;
   emailCliente: string;
   nombreCliente: string;
   telefonoCliente?: string;

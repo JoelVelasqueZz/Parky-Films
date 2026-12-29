@@ -17,6 +17,10 @@
   font-weight: 600;
   word-break: break-word;
 }
+.simulado {
+  color: var(--niebla);
+  font-size: 0.9rem;
+}
 .totales-orden {
   margin-left: auto;
   max-width: 320px;

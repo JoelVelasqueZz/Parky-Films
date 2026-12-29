@@ -41,7 +41,18 @@
     <dt>Correo</dt>
     <dd>{{ order().emailCliente }}</dd>
   </div>
+  <div>
+    <dt>Factura a</dt>
+    <dd>
+      @if (order().facturacion; as datos) {
+        {{ datos.nombre }} · {{ datos.documento }}
+      } @else {
+        Consumidor final
+      }
+    </dd>
+  </div>
 </dl>
+<p class="simulado">Comprobante simulado: no es una factura del SRI ni tiene valor tributario.</p>
 @if (order().itemsPeliculas.length) {
   <h3 class="panel-c-titulo">Entradas</h3>
   <ul class="lineas">

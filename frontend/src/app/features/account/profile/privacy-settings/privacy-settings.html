@@ -1,0 +1,72 @@
+<h2 class="panel-titulo">Permisos</h2>
+<p class="nota">Los dos son opcionales y puedes cambiarlos cuando quieras.</p>
+
+<label class="form-check form-switch">
+  <input
+    type="checkbox"
+    class="form-check-input"
+    id="promociones"
+    [checked]="account()?.permisos?.promociones ?? false"
+    [disabled]="!account()"
+    (change)="toggle('promociones', $event)"
+  />
+  <span class="form-check-label"><b>Promociones</b><small>Avisos comerciales de Parky Films.</small></span>
+</label>
+<label class="form-check form-switch">
+  <input
+    type="checkbox"
+    class="form-check-input"
+    id="recomendaciones"
+    [checked]="account()?.permisos?.recomendaciones ?? false"
+    [disabled]="!account()"
+    (change)="toggle('recomendaciones', $event)"
+  />
+  <span class="form-check-label"><b>Recomendaciones</b><small>Usar tus compras para sugerirte películas.</small></span>
+</label>
+
+<p class="textos">
+  <a routerLink="/privacidad">Política de privacidad</a> · <a routerLink="/terminos">Términos de compra</a> ·
+  <a routerLink="/soporte">Pedir mis datos</a>
+</p>
+
+<h2 class="panel-titulo eliminar">Eliminar mi cuenta</h2>
+@if (account()?.eliminacion; as info) {
+  <div class="columnas">
+    <div>
+      <h3>Se borra</h3>
+      <ul>
+        @for (line of info.borrado; track line) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </div>
+    <div>
+      <h3>Se conserva</h3>
+      <ul>
+        @for (line of info.queda; track line) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+}
+
+@if (problem()) {
+  <p class="alert alert-danger" role="alert">{{ problem() }}</p>
+}
+
+<form class="confirmar" (submit)="$event.preventDefault(); deleteAccount()">
+  <label class="form-label" for="confirmar-eliminar">
+    {{ hasPassword ? 'Tu contraseña' : 'Escribe ELIMINAR' }}
+  </label>
+  <input
+    id="confirmar-eliminar"
+    class="form-control"
+    [type]="hasPassword ? 'password' : 'text'"
+    [formControl]="confirmation"
+    [attr.autocomplete]="hasPassword ? 'current-password' : 'off'"
+  />
+  <button type="submit" class="btn btn-outline-danger" [disabled]="deleting()">
+    {{ deleting() ? 'Eliminando…' : 'Eliminar mi cuenta' }}
+  </button>
+</form>

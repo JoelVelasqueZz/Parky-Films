@@ -15,6 +15,9 @@ import { HistoryApi, UserStats } from '../history-api';
 import { UserApi } from '../user-api';
 import { MyComments } from './my-comments/my-comments';
 import { PasswordForm } from './password-form/password-form';
+import { PaymentData } from './payment-data/payment-data';
+import { PersonalData } from './personal-data/personal-data';
+import { PrivacySettings } from './privacy-settings/privacy-settings';
 
 const AVATAR_COLORS = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
 /** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
@@ -22,9 +25,11 @@ const REWARD_STEPS = [200, 300, 450, 650, 850];
 
 const TABS = [
   { id: 'info', label: 'Información personal' },
+  { id: 'pagos', label: 'Tarjetas y facturación' },
   { id: 'puntos', label: 'Puntos' },
   { id: 'comentarios', label: 'Mis comentarios' },
-  { id: 'estadisticas', label: 'Estadísticas' }
+  { id: 'estadisticas', label: 'Estadísticas' },
+  { id: 'privacidad', label: 'Privacidad' }
 ];
 const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
 
@@ -33,7 +38,7 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
   templateUrl: './profile.html',
   styleUrls: ['./panel.css', './profile.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, MyComments, MyTickets, PasswordForm]
+  imports: [FormsModule, RouterLink, MyComments, MyTickets, PasswordForm, PaymentData, PersonalData, PrivacySettings]
 })
 export class Profile implements OnInit {
   private userApi = inject(UserApi);
