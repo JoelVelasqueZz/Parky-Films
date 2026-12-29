@@ -101,6 +101,10 @@ const findOverlap = ({ sala, fecha, hora, peliculaId, exceptId = null }, cleanin
   );
 
 /** Hay compras vivas o un pago a medias para esta función */
+/** Ya se validó alguna entrada en la puerta */
+const hasEntries = async (id, db) =>
+  (await one('SELECT EXISTS (SELECT 1 FROM entrada_usos WHERE funcion_id = $1) AS hay', [id], db)).hay;
+
 const hasSales = async (id, db) =>
   (
     await one(
@@ -226,6 +230,7 @@ module.exports = {
   isPast,
   lockRoom,
   findOverlap,
+  hasEntries,
   hasSales,
   hasUpcomingSales,
   releaseHolds,

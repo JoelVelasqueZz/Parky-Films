@@ -146,6 +146,10 @@ const reschedule = async (id, { fecha, hora, sala, motivo }, admin) => {
     if (after.sala !== before.sala && !sameLayout(before.sala, after.sala) && (await showtimes.hasSales(id, db))) {
       throw conflict('Esa sala tiene otro plano de asientos: no se pueden conservar las butacas vendidas', 'DIFFERENT_LAYOUT');
     }
+    // Quien ya entró perdería la función nueva y no podría pedir el reembolso
+    if (await showtimes.hasEntries(id, db)) {
+      throw conflict('Ya entró gente a esta función: no se puede mover', 'TICKETS_USED');
+    }
     await ensureRoomFree({ ...after, peliculaId: current.peliculaId, exceptId: id }, settings, db);
     await showtimes.releaseHolds(id, db);
     await showtimes.update(id, after, db);

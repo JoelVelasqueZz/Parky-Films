@@ -39,9 +39,11 @@ const anonymize = async (userId, email, db) => {
 
   await run(
     `UPDATE ordenes SET email_cliente = NULL, nombre_cliente = 'Cuenta eliminada', telefono_cliente = NULL,
-       facturacion = NULL, paypal_payer_id = NULL WHERE usuario_id = $1`
+       facturacion = NULL, paypal_payer_id = NULL,
+       metodo_pago = CASE WHEN metodo_pago LIKE '%••%' THEN 'Tarjeta de prueba' ELSE metodo_pago END
+     WHERE usuario_id = $1`
   );
-  await run("UPDATE pagos SET compra = compra - 'cliente' - 'facturacion' WHERE usuario_id = $1");
+  await run("UPDATE pagos SET compra = compra - 'cliente' - 'facturacion' - 'tarjetaGuardada' WHERE usuario_id = $1");
   await run('UPDATE orden_items_bar SET notas = NULL WHERE orden_id IN (SELECT id FROM ordenes WHERE usuario_id = $1)');
   await run('DELETE FROM avisos_pendientes WHERE enviado_en IS NULL AND orden_id IN (SELECT id FROM ordenes WHERE usuario_id = $1)');
   // Un PayPal abierto sin cobrar ya no se podrá cobrar

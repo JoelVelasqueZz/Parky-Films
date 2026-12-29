@@ -218,7 +218,7 @@ CREATE OR REPLACE FUNCTION campos_personales(tabla text) RETURNS text[] AS $$
   SELECT CASE tabla
     WHEN 'usuarios' THEN ARRAY['password_hash', 'nombre', 'apellido', 'email', 'telefono', 'documento_tipo', 'documento',
                                'fecha_nacimiento', 'avatar', 'oauth_provider_id']
-    WHEN 'ordenes' THEN ARRAY['email_cliente', 'nombre_cliente', 'telefono_cliente', 'facturacion', 'paypal_payer_id']
+    WHEN 'ordenes' THEN ARRAY['email_cliente', 'nombre_cliente', 'telefono_cliente', 'facturacion', 'paypal_payer_id', 'codigo_entrada']
     ELSE ARRAY[]::text[]
   END
 $$ LANGUAGE sql IMMUTABLE;

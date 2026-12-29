@@ -33,7 +33,14 @@ const startToday = (userId, orderId, db) =>
     `UPDATE pedidos_bar p SET estado = 'preparando', preparando_en = now()
        FROM ordenes o
       WHERE o.id = p.orden_id AND o.usuario_id = $1 AND o.estado = 'completada'
-        AND p.estado = 'pagado' AND p.dia = CURRENT_DATE AND ($2::uuid IS NULL OR p.orden_id = $2)
+        AND p.estado = 'pagado' AND ($2::uuid IS NULL OR p.orden_id = $2)
+        -- Pasada la medianoche, la función de anoche puede seguir
+        AND (p.dia = CURRENT_DATE OR (p.dia = CURRENT_DATE - 1 AND EXISTS (
+          SELECT 1 FROM orden_items_peliculas i
+            JOIN funciones_cine f ON f.id = i.funcion_id
+            JOIN peliculas m ON m.id = f.pelicula_id
+           WHERE i.orden_id = p.orden_id
+             AND f.fecha + f.hora + make_interval(mins => COALESCE(m.duracion_minutos, ${DEFAULT_MINUTES})) > LOCALTIMESTAMP)))
      RETURNING p.orden_id`,
     [userId, orderId],
     db
@@ -64,6 +71,8 @@ const expire = () =>
   many(
     `UPDATE pedidos_bar p SET estado = 'no_retirado', no_retirado_en = now()
       WHERE p.estado IN ('pagado', 'listo')
+        -- Lo recién preparado tiene media hora para recogerse
+        AND (p.estado = 'pagado' OR p.listo_en IS NULL OR p.listo_en < now() - interval '30 minutes')
         AND EXISTS (SELECT 1 FROM ordenes WHERE id = p.orden_id AND estado = 'completada')
         AND NOT EXISTS (
           SELECT 1 FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id

@@ -128,6 +128,8 @@ const findForCancellation = (orderId, minutes, db) =>
     `SELECT o.id, o.usuario_id, o.estado, o.total, o.subtotal, o.puntos_usados, o.metodo_pago, ${USED} AS usada,
           ${CHANGED} AS cambio_pendiente,
           COALESCE(${START} <= LOCALTIMESTAMP, false) AS empezada,
+          EXISTS (SELECT 1 FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id
+                   WHERE i.orden_id = o.id AND f.estado = 'cancelada') AS funcion_cancelada,
           (SELECT estado FROM pedidos_bar WHERE orden_id = o.id) AS bar_estado,
           (SELECT COALESCE(SUM(subtotal), 0) FROM orden_items_bar WHERE orden_id = o.id) AS bar_subtotal,
           (${START} - make_interval(mins => $2))::timestamptz AS limite,

@@ -17,6 +17,8 @@ const noChange = () => conflict('Esta compra no tiene un cambio de horario por r
 const reasonToReject = (order, minutes) => {
   if (order.estado === 'pendiente') return null;
   if (order.estado !== 'completada') return { code: 'ORDER_NOT_ACTIVE', message: 'Esta compra ya está cancelada' };
+  // El cine canceló la función: se devuelve aunque todavía no le haya tocado el turno del reembolso
+  if (order.funcionCancelada) return null;
   if (order.usada) return { code: 'TICKET_USED', message: 'La entrada ya se usó: esta compra no se puede cancelar' };
   // Si el cine movió la función, se puede pedir el reembolso hasta que empiece
   if (order.cambioPendiente) return order.empezada ? { code: 'TOO_LATE', message: 'La función ya empezó' } : null;
@@ -61,6 +63,9 @@ const calculate = (order, balance, byCinema) => {
   };
 };
 
+/** Manda lo que decidió el cine: canceló la función o movió su horario */
+const isByCinema = (order) => order.funcionCancelada || order.cambioPendiente;
+
 const findOwn = async (orderId, user, minutes, db) => {
   const order = await orders.findForCancellation(orderId, minutes, db);
   if (!order || (user.role !== 'admin' && order.usuarioId !== user.id)) throw orderNotFound();
@@ -78,7 +83,7 @@ const preview = async (orderId, user) => {
     limite: order.limite,
     minutosAntes: cancelacionMinutos,
     metodoPago: order.metodoPago,
-    ...calculate(order, (await points.getBalance(order.usuarioId)).puntosActuales, order.cambioPendiente)
+    ...calculate(order, (await points.getBalance(order.usuarioId)).puntosActuales, isByCinema(order))
   };
 };
 
@@ -104,11 +109,12 @@ const revert = async (order, byCinema, db) => {
   const ownerId = order.usuarioId;
   const result = calculate(order, (await points.getBalance(ownerId, db)).puntosActuales, byCinema);
   const detail = { orden_id: order.id };
-  if (result.puntosRetirados > 0) {
-    await points.revokePoints(ownerId, result.puntosRetirados, 'Puntos ganados en una compra cancelada', detail, db);
-  }
+  // Primero vuelven los usados: los ganados pueden salir de ellos
   if (result.puntosDevueltos > 0) {
     await points.returnPoints(ownerId, result.puntosDevueltos, 'Puntos devueltos por una compra cancelada', detail, db);
+  }
+  if (result.puntosRetirados > 0) {
+    await points.revokePoints(ownerId, result.puntosRetirados, 'Puntos ganados en una compra cancelada', detail, db);
   }
   await orders.freeSeats(order.id, db);
   await orders.cancelBarOrder(order.id, db);
@@ -140,15 +146,19 @@ const cancel = async (orderId, user, expectedRefund, { onlyChange = false } = {}
     const rejection = reasonToReject(order, cancelacionMinutos);
     if (rejection) throw conflict(rejection.message, rejection.code);
 
-    const byCinema = order.cambioPendiente;
+    const byCinema = isByCinema(order);
     const expected = calculate(order, (await points.getBalance(order.usuarioId, db)).puntosActuales, byCinema).reembolso;
     if (expectedRefund !== undefined && Math.round(expectedRefund * 100) !== Math.round(expected * 100)) {
       throw conflict(`El reembolso cambió: ahora es de $${expected.toFixed(2)}. Revísalo antes de cancelar`, 'REFUND_CHANGED');
     }
-    return revert(order, byCinema, db);
+    const result = await revert(order, byCinema, db);
+    // Se adelantó a la tarea que reembolsa: el correo de la cancelación sale igual
+    if (order.funcionCancelada) await changes.addNotice(orderId, 'cancelacion', 0, db);
+    return result;
   });
 
   await payBack(orderId, saved);
+  notices.sendPending().catch((error) => console.error('No se pudieron enviar avisos:', error.message));
   const { byPayPal, paypalCapturaId, ...result } = saved;
   return { id: orderId, estado: 'cancelada', reembolsoEstado: await orders.findRefundState(orderId), ...result };
 };
