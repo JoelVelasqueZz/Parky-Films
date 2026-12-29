@@ -1,4 +1,5 @@
 const { randomInt } = require('crypto');
+const { esPersonal } = require('../auth/auth.middleware');
 const rewards = require('./rewards.repository');
 const redemptions = require('./redemptions.repository');
 const points = require('../points/points.service');
@@ -98,7 +99,7 @@ const getRedemptions = async (userId, includeUsed) => (await redemptions.findByU
 const useCode = async (code, user) => {
   const used = () => badRequest('Este código ya fue utilizado', 'CODE_USED');
 
-  const redemption = await redemptions.findByCode(code, user.id, user.role === 'admin');
+  const redemption = await redemptions.findByCode(code, user.id, esPersonal(user));
   if (!redemption) throw notFound('Código de canje no encontrado', 'CODE_NOT_FOUND');
   if (redemption.usado) throw used();
   if (new Date() > redemption.fechaExpiracion) throw badRequest('Este código ha expirado', 'CODE_EXPIRED');

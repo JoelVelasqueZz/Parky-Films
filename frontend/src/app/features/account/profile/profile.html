@@ -10,7 +10,7 @@
       <h1>Hola, {{ user()?.nombre }}</h1>
       <p class="perfil-correo">{{ user()?.email }}</p>
       @if (user()?.role) {
-        <p class="perfil-rol">{{ auth.isAdmin() ? 'Administrador' : 'Cliente' }}</p>
+        <p class="perfil-rol">{{ roleLabel() }}</p>
       }
     </div>
     <button class="btn btn-outline-secondary" (click)="toggleEdit()" [disabled]="saving()">

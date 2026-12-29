@@ -1,0 +1,91 @@
+<div class="validador">
+  <h1>Validar entradas</h1>
+
+  <form (submit)="$event.preventDefault(); submit()">
+    <label for="ticket-code">Código que está debajo del QR</label>
+    <div class="fila">
+      <input
+        #input
+        id="ticket-code"
+        class="form-control form-control-lg"
+        [formControl]="code"
+        maxlength="200"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+      />
+      <button type="submit" class="btn btn-primary" [disabled]="checking()">Comprobar</button>
+    </div>
+  </form>
+
+  <button type="button" class="btn btn-outline-secondary camara" (click)="scanning() ? stopCamera() : startCamera()">
+    <i class="fas" [class]="scanning() ? 'fa-xmark' : 'fa-camera'" aria-hidden="true"></i>
+    {{ scanning() ? 'Cerrar la cámara' : 'Leer el QR con la cámara' }}
+  </button>
+  <video #video [hidden]="!scanning()" playsinline muted aria-label="Vista de la cámara"></video>
+  @if (cameraError()) {
+    <p class="nota" role="alert">{{ cameraError() }}</p>
+  }
+
+  <div aria-live="assertive">
+    @if (checking()) {
+      <div class="vacio-c">
+        <div class="spinner-border" role="status"><span class="visually-hidden">Comprobando…</span></div>
+      </div>
+    }
+    @if (error()) {
+      <p class="nota" role="alert">{{ error() }}</p>
+    }
+    @if (check(); as entry) {
+      @if (result(); as outcome) {
+        <article class="resultado" [class]="outcome.tone">
+          <i class="fas" [class]="outcome.icon" aria-hidden="true"></i>
+          <h2>{{ outcome.title }}</h2>
+
+          @switch (entry.resultado) {
+            @case ('ya_usada') {
+              <p>Entró a las {{ clock(entry.usadaEn) }}.</p>
+            }
+            @case ('temprano') {
+              <p>Se puede entrar desde 60 minutos antes de la función.</p>
+            }
+            @case ('cancelada') {
+              <p>La compra o la función está cancelada.</p>
+            }
+            @case ('falsa') {
+              <p>No es una entrada de este cine.</p>
+            }
+          }
+
+          @if (entry.funcion; as show) {
+            @if (entry.resultado === 'valida') {
+              <p class="personas">
+                <b>{{ entry.personas }} {{ entry.personas === 1 ? 'persona' : 'personas' }}</b>
+                <span>{{ types() }}</span>
+              </p>
+            }
+            <dl>
+              <dt>Película</dt>
+              <dd>{{ show.titulo }}</dd>
+              <dt>Función</dt>
+              <dd>{{ show.hora }} · {{ show.sala }} · {{ show.formato }} · {{ language(show.idioma) }}</dd>
+              <dt>Butacas</dt>
+              <dd>{{ entry.asientos?.join(', ') }}</dd>
+            </dl>
+            @if (rating(); as info) {
+              <p class="edad" [class.pedir]="info.age">
+                <span class="clasif">{{ info.id }}</span> {{ info.text }}
+              </p>
+            }
+          }
+
+          @if (entry.resultado === 'valida' && reducedFare()) {
+            <p class="edad pedir">Hay tarifas reducidas: comprueba el documento.</p>
+          }
+
+          <button type="button" class="btn btn-outline-secondary" (click)="next()">Siguiente entrada</button>
+        </article>
+      }
+    }
+  </div>
+</div>

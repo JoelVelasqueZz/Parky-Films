@@ -21,7 +21,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         if (token !== auth.getToken()) return;
         if (error.status === 401 && SESSION_ENDED.includes(error.error?.code)) {
           auth.sessionEnded(error);
-        } else if (error.status === 403 && auth.isAdmin()) {
+        } else if (error.status === 403 && auth.isStaff()) {
           auth.checkRole();
         }
       }

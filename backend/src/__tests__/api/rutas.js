@@ -36,7 +36,7 @@ const RUTAS = {
     'PATCH /rewards/use/:codigo',
     'PUT /comments/:id', 'DELETE /comments/:id', 'DELETE /comments/replies/:reply_id'
   ],
-  personal: [],
+  personal: ['GET /tickets/today', 'POST /tickets/validate'],
   admin: [
     'GET /users/', 'PATCH /users/:id/status',
     'POST /movies/', 'PUT /movies/:id', 'DELETE /movies/:id',

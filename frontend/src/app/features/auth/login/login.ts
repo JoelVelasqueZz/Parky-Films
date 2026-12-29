@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { AuthSession } from '../../../core/auth/auth-session';
+import { AuthSession, HOME_BY_ROLE } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 
 /** Motivos con los que el servidor devuelve al login cuando falla el acceso con Google */
@@ -70,7 +70,7 @@ export class Login implements OnInit {
       localStorage.removeItem('redirectUrl');
       setTimeout(() => {
         if (redirectUrl) window.location.href = redirectUrl;
-        else this.router.navigate([user?.role === 'admin' ? '/admin' : '/home']);
+        else this.router.navigate([HOME_BY_ROLE[user?.role ?? 'cliente']]);
       }, 1000);
     });
   }

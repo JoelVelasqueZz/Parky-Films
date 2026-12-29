@@ -161,15 +161,17 @@ export class AuthSession {
     }
   }
 
-  /** El servidor negó algo a un administrador: si ya no lo es, deja el panel */
+  /** El servidor negó algo al personal: si ya no lo es, deja la sección */
   checkRole(): void {
     if (this.checkingRole) return;
     this.checkingRole = true;
 
     this.verifyToken().subscribe(() => {
       this.checkingRole = false;
-      if (this.isLoggedIn() && !this.isAdmin() && this.router.url.startsWith('/admin')) {
-        this.toaster.showWarning('Tu cuenta ya no tiene permisos de administrador.');
+      const { url } = this.router;
+      const lost = (url.startsWith('/admin') && !this.isAdmin()) || (url.startsWith('/empleado') && !this.isStaff());
+      if (this.isLoggedIn() && lost) {
+        this.toaster.showWarning('Tu cuenta ya no tiene esos permisos.');
         this.router.navigate(['/home']);
       }
     });
@@ -244,6 +246,8 @@ export class AuthSession {
 export type Role = 'admin' | 'empleado' | 'cliente';
 
 export const ROLE_LABELS: Record<Role, string> = { admin: 'Administrador', empleado: 'Empleado', cliente: 'Cliente' };
+/** A dónde llega cada rol al iniciar sesión */
+export const HOME_BY_ROLE: Record<Role, string> = { admin: '/admin', empleado: '/empleado', cliente: '/home' };
 
 export interface User {
   id: number;

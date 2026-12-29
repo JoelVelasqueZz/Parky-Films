@@ -128,6 +128,12 @@
               <li><hr class="dropdown-divider" /></li>
               <li><a class="dropdown-item" routerLink="/rewards" routerLinkActive="active">Recompensas</a></li>
               <li><a class="dropdown-item" routerLink="/points-history">Historial de puntos</a></li>
+              @if (auth.isStaff()) {
+                <li><hr class="dropdown-divider" /></li>
+                <li class="menu-seccion">Personal</li>
+                <li><a class="dropdown-item" [routerLink]="['/empleado/validar']">Validar entradas</a></li>
+                <li><a class="dropdown-item" [routerLink]="['/empleado']">Funciones de hoy</a></li>
+              }
               @if (auth.isAdmin()) {
                 <li><hr class="dropdown-divider" /></li>
                 <li class="menu-seccion">Administración</li>

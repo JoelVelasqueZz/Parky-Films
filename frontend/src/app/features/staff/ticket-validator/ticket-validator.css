@@ -1,0 +1,97 @@
+.validador {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.fila {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.fila input {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  min-width: 0;
+}
+
+.camara {
+  width: 100%;
+  margin-top: var(--s-3);
+}
+
+video {
+  width: 100%;
+  margin-top: var(--s-3);
+  border-radius: var(--r-panel);
+}
+
+.nota {
+  margin-top: var(--s-3);
+  color: var(--peligro);
+}
+
+.resultado {
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border: 3px solid var(--color);
+  border-radius: var(--r-panel);
+  text-align: center;
+}
+
+.bien {
+  --color: var(--ok);
+  background: var(--butaca-suave);
+}
+
+.espera {
+  --color: var(--marquesina-texto);
+  background: var(--marquesina-suave);
+  border-style: dashed;
+}
+
+.mal {
+  --color: var(--peligro);
+  background: var(--peligro-suave);
+  border-style: double;
+  border-width: 6px;
+}
+
+.resultado > i {
+  font-size: 3.5rem;
+  color: var(--color);
+}
+
+h2 {
+  margin-top: var(--s-2);
+  font-size: var(--t-3);
+  color: var(--color);
+}
+
+.personas {
+  display: flex;
+  flex-direction: column;
+}
+
+.personas b {
+  font-size: var(--t-2);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-1) var(--s-3);
+  text-align: left;
+}
+
+dt {
+  color: var(--niebla);
+  font-weight: 500;
+}
+
+dd {
+  margin: 0;
+}
+
+.edad.pedir {
+  font-weight: 700;
+}

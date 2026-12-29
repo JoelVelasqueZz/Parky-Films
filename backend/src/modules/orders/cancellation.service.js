@@ -14,6 +14,7 @@ const orderNotFound = () => notFound('Orden no encontrada', 'ORDER_NOT_FOUND');
 const reasonToReject = (order, minutes) => {
   if (order.estado === 'pendiente') return null;
   if (order.estado !== 'completada') return { code: 'ORDER_NOT_ACTIVE', message: 'Esta compra ya está cancelada' };
+  if (order.usada) return { code: 'TICKET_USED', message: 'La entrada ya se usó: esta compra no se puede cancelar' };
   if (!order.limite) {
     return { code: 'BAR_ONLY', message: 'Las compras solo del bar no se pueden cancelar: no tienen una función de la que contar el tiempo' };
   }

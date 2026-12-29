@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
-import { AuthSession } from '../../../core/auth/auth-session';
+import { AuthSession, ROLE_LABELS } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { MyTickets } from '../../booking/my-tickets/my-tickets';
 import { Pricing } from '../../booking/pricing';
@@ -55,6 +55,7 @@ export class Profile implements OnInit {
   protected readonly section = computed(() => this.tabs().find((tab) => tab.id === this.asked())?.id ?? 'info');
 
   protected readonly user = this.auth.user;
+  protected readonly roleLabel = computed(() => ROLE_LABELS[this.user()?.role ?? 'cliente']);
   protected readonly stats = signal<UserStats | null>(null);
   protected readonly favoritesCount = signal(0);
 

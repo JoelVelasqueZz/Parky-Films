@@ -195,6 +195,7 @@ const repriceSeats = (showtimeId, price, vipMultiplier, db) =>
   );
 
 module.exports = {
+  DEFAULT_MINUTES,
   FIELDS,
   list,
   findDetail,
