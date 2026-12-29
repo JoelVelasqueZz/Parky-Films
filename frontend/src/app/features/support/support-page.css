@@ -1,0 +1,44 @@
+.soporte {
+  max-width: 640px;
+}
+
+.contacto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--s-3);
+}
+
+dt {
+  color: var(--niebla);
+  font-weight: 500;
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+small {
+  color: var(--niebla);
+  font-weight: 400;
+}
+
+h2 {
+  font-size: var(--t-1);
+  margin-top: var(--s-5);
+}
+
+.solicitudes {
+  list-style: none;
+  padding: 0;
+}
+
+.solicitudes li {
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--linea);
+  overflow-wrap: anywhere;
+}
+
+.respuesta {
+  color: var(--niebla);
+}

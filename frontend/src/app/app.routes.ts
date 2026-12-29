@@ -100,6 +100,17 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   { path: 'buscar/:termino', loadComponent: () => import('./features/movies/search/search').then((m) => m.Search) },
+  {
+    path: 'terminos',
+    data: { documento: 'terminos' },
+    loadComponent: () => import('./features/legal/legal-page').then((m) => m.LegalPage)
+  },
+  {
+    path: 'privacidad',
+    data: { documento: 'privacidad' },
+    loadComponent: () => import('./features/legal/legal-page').then((m) => m.LegalPage)
+  },
+  { path: 'soporte', loadComponent: () => import('./features/support/support-page').then((m) => m.SupportPage) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then((m) => m.Login) },
   { path: 'register', loadComponent: () => import('./features/auth/register/register').then((m) => m.Register) },
   {

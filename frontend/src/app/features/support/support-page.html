@@ -1,0 +1,90 @@
+<section class="pagina soporte">
+  <div class="pagina-titulo"><h1>Soporte</h1></div>
+
+  <dl class="contacto">
+    <div>
+      <dt>Teléfono</dt>
+      <dd>+593 99 000 0000 <small>(ficticio)</small></dd>
+    </div>
+    <div>
+      <dt>WhatsApp</dt>
+      <dd>+593 99 000 0001 <small>(ficticio)</small></dd>
+    </div>
+    <div>
+      <dt>Dirección</dt>
+      <dd>Machala, El Oro, Ecuador <small>(de demostración)</small></dd>
+    </div>
+  </dl>
+
+  <p>
+    Parky Films es un proyecto académico: los números no existen. Escríbenos con este formulario. También sirve para
+    pedir los datos que tenemos de ti o que los borremos, como explica la
+    <a routerLink="/privacidad">política de privacidad</a>.
+  </p>
+
+  @if (sent()) {
+    <p class="alert alert-success" role="status">Recibimos tu mensaje. Respondemos en un máximo de 15 días.</p>
+  }
+  @if (problem()) {
+    <p class="alert alert-danger" role="alert">{{ problem() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="send()">
+    <div class="mb-3">
+      <label class="form-label" for="soporte-nombre">Nombre</label>
+      <input class="form-control" id="soporte-nombre" formControlName="nombre" maxlength="150" autocomplete="name" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="soporte-correo">Correo</label>
+      <input
+        class="form-control"
+        id="soporte-correo"
+        type="email"
+        formControlName="correo"
+        maxlength="255"
+        autocomplete="email"
+      />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="soporte-motivo">Motivo</label>
+      <select class="form-select" id="soporte-motivo" formControlName="motivo">
+        @for (reason of reasons; track reason.id) {
+          <option [value]="reason.id">{{ reason.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="soporte-mensaje">Mensaje</label>
+      <textarea
+        class="form-control"
+        id="soporte-mensaje"
+        formControlName="mensaje"
+        rows="5"
+        maxlength="2000"
+      ></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="sending()">
+      {{ sending() ? 'Enviando…' : 'Enviar' }}
+    </button>
+  </form>
+
+  @if (requests().length) {
+    <h2>Tus solicitudes</h2>
+    <ul class="solicitudes">
+      @for (request of requests(); track request.id) {
+        <li>
+          <p>
+            <b>{{ reasonText(request.motivo) }}</b> · {{ formatDate(request.fechaCreacion) }}
+            <span class="sello" [class]="request.estado === 'atendida' ? 'ok' : 'alerta'">
+              {{ request.estado === 'atendida' ? 'Atendida' : 'Pendiente' }}
+            </span>
+          </p>
+          <p>{{ request.mensaje }}</p>
+          @if (request.respuesta) {
+            <p class="respuesta">Respuesta: {{ request.respuesta }}</p>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -165,11 +165,17 @@
           #terminos="ngModel"
         />
         <span class="form-check-label">
-          Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a> de Parky Films.
+          Acepto los <a routerLink="/terminos" target="_blank">términos de compra</a> y la
+          <a routerLink="/privacidad" target="_blank">política de privacidad</a> de Parky Films.
           @if (terminos.invalid && terminos.touched) {
             <small class="text-danger d-block">Debes aceptarlos para continuar.</small>
           }
         </span>
+      </label>
+
+      <label class="form-check terminos">
+        <input type="checkbox" class="form-check-input" [(ngModel)]="adult" name="mayorDe15" required />
+        <span class="form-check-label">Tengo 15 años o más.</span>
       </label>
 
       <button

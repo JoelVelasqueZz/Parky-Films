@@ -46,10 +46,10 @@ export class AuthSession {
   // ==================== ENTRAR Y SALIR ====================
 
   register(data: RegisterData): Observable<AuthResponse> {
-    const { nombre, email, password, confirmarPassword } = data;
+    const { nombre, email, password, confirmarPassword, aceptaTerminos, mayorDe15 } = data;
     return this.enter(
       'register',
-      { nombre, email, password, confirmarPassword },
+      { nombre, email, password, confirmarPassword, aceptaTerminos, mayorDe15 },
       'Usuario registrado exitosamente',
       'Error al registrar usuario'
     );
@@ -113,6 +113,11 @@ export class AuthSession {
   }
 
   /** Si el servidor la rechaza, el error lleva el motivo */
+  /** Borra la sesión de este navegador sin avisar al servidor: la cuenta ya no existe */
+  forget(): void {
+    this.clear();
+  }
+
   changePassword(currentPassword: string, newPassword: string, confirmNewPassword: string): Observable<string> {
     const body = { currentPassword, newPassword, confirmNewPassword };
     return this.http.put(`${this.API_URL}/auth/change-password`, body).pipe(
@@ -266,6 +271,8 @@ export interface RegisterData {
   email: string;
   password: string;
   confirmarPassword: string;
+  aceptaTerminos: boolean;
+  mayorDe15: boolean;
 }
 
 export interface AuthResponse {

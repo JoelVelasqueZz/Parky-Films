@@ -23,6 +23,7 @@ export class Register {
   protected readonly password = signal('');
   protected readonly confirmation = signal('');
   protected readonly acceptTerms = signal(false);
+  protected readonly adult = signal(false);
   protected readonly showPassword = signal(false);
   protected readonly showConfirmation = signal(false);
   protected readonly loading = signal(false);
@@ -45,7 +46,9 @@ export class Register {
         nombre: this.name(),
         email: this.email(),
         password: this.password(),
-        confirmarPassword: this.confirmation()
+        confirmarPassword: this.confirmation(),
+        aceptaTerminos: this.acceptTerms(),
+        mayorDe15: this.adult()
       })
       .subscribe(({ success, message }) => {
         this.loading.set(false);
@@ -70,7 +73,8 @@ export class Register {
       emailProblem(this.email()) ??
       (!passwordStrength(this.password()).valid ? 'Usa una contraseña de entre 8 y 72 caracteres' : null) ??
       (this.mismatch() ? 'Las contraseñas no coinciden' : null) ??
-      (!this.acceptTerms() ? 'Debes aceptar los términos y condiciones' : null)
+      (!this.acceptTerms() ? 'Debes aceptar los términos y condiciones' : null) ??
+      (!this.adult() ? 'Debes declarar que tienes 15 años o más' : null)
     );
   }
 }
