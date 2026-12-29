@@ -31,6 +31,8 @@ export class AuthSession {
   readonly user = this.currentUser.asReadonly();
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
   readonly isAdmin = computed(() => this.currentUser()?.role === 'admin');
+  /** Personal del cine: valida entradas y atiende el bar */
+  readonly isStaff = computed(() => ['admin', 'empleado'].includes(this.currentUser()?.role ?? ''));
   readonly userName = computed(() => this.currentUser()?.nombre || 'Usuario');
 
   constructor() {
@@ -44,10 +46,10 @@ export class AuthSession {
   // ==================== ENTRAR Y SALIR ====================
 
   register(data: RegisterData): Observable<AuthResponse> {
-    const { nombre, email, password, confirmarPassword } = data;
+    const { nombre, email, password, confirmarPassword, aceptaTerminos, mayorDe15 } = data;
     return this.enter(
       'register',
-      { nombre, email, password, confirmarPassword },
+      { nombre, email, password, confirmarPassword, aceptaTerminos, mayorDe15 },
       'Usuario registrado exitosamente',
       'Error al registrar usuario'
     );
@@ -111,6 +113,11 @@ export class AuthSession {
   }
 
   /** Si el servidor la rechaza, el error lleva el motivo */
+  /** Borra la sesión de este navegador sin avisar al servidor: la cuenta ya no existe */
+  forget(): void {
+    this.clear();
+  }
+
   changePassword(currentPassword: string, newPassword: string, confirmNewPassword: string): Observable<string> {
     const body = { currentPassword, newPassword, confirmNewPassword };
     return this.http.put(`${this.API_URL}/auth/change-password`, body).pipe(
@@ -159,15 +166,17 @@ export class AuthSession {
     }
   }
 
-  /** El servidor negó algo a un administrador: si ya no lo es, deja el panel */
+  /** El servidor negó algo al personal: si ya no lo es, deja la sección */
   checkRole(): void {
     if (this.checkingRole) return;
     this.checkingRole = true;
 
     this.verifyToken().subscribe(() => {
       this.checkingRole = false;
-      if (this.isLoggedIn() && !this.isAdmin() && this.router.url.startsWith('/admin')) {
-        this.toaster.showWarning('Tu cuenta ya no tiene permisos de administrador.');
+      const { url } = this.router;
+      const lost = (url.startsWith('/admin') && !this.isAdmin()) || (url.startsWith('/empleado') && !this.isStaff());
+      if (this.isLoggedIn() && lost) {
+        this.toaster.showWarning('Tu cuenta ya no tiene esos permisos.');
         this.router.navigate(['/home']);
       }
     });
@@ -239,11 +248,17 @@ export class AuthSession {
 
 // ==================== INTERFACES ====================
 
+export type Role = 'admin' | 'empleado' | 'cliente';
+
+export const ROLE_LABELS: Record<Role, string> = { admin: 'Administrador', empleado: 'Empleado', cliente: 'Cliente' };
+/** A dónde llega cada rol al iniciar sesión */
+export const HOME_BY_ROLE: Record<Role, string> = { admin: '/admin', empleado: '/empleado', cliente: '/home' };
+
 export interface User {
   id: number;
   nombre: string;
   email: string;
-  role: 'admin' | 'cliente';
+  role: Role;
   avatar: string;
   fechaRegistro?: string;
   isActive?: boolean;
@@ -256,6 +271,8 @@ export interface RegisterData {
   email: string;
   password: string;
   confirmarPassword: string;
+  aceptaTerminos: boolean;
+  mayorDe15: boolean;
 }
 
 export interface AuthResponse {

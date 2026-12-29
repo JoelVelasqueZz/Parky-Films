@@ -24,6 +24,10 @@ const create = async (userId, { tipo, peliculaId, titulo, contenido, puntuacion 
     if (await comments.hasReviewed(userId, peliculaId)) {
       throw badRequest('Ya has comentado esta película. Puedes editar tu comentario existente.', 'ALREADY_REVIEWED');
     }
+    if (!(await comments.movieExists(peliculaId))) throw notFound('Película no encontrada', 'MOVIE_NOT_FOUND');
+    if (!(await comments.hasAttended(userId, peliculaId))) {
+      throw forbidden('Solo puede reseñar quien compró entradas de esta película y ya fue a verla', 'REVIEW_NOT_ALLOWED');
+    }
   }
 
   return comments

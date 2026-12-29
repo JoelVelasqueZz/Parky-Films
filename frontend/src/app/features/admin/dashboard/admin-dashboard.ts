@@ -7,6 +7,7 @@ import { RouterLink } from '@angular/router';
 import { timeAgo } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { AdminApi, AdminStats, BarStats } from '../admin-api';
+import { OccupancyReport } from './occupancy/occupancy';
 import { ReportDownloads } from './report-downloads/report-downloads';
 import { SystemAlerts } from './system-alerts/system-alerts';
 
@@ -50,7 +51,7 @@ interface ActivityEntry {
   templateUrl: './admin-dashboard.html',
   styleUrls: ['./dashboard-shared.css', './admin-dashboard.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, ReportDownloads, RouterLink, SlicePipe, SystemAlerts]
+  imports: [CurrencyPipe, OccupancyReport, ReportDownloads, RouterLink, SlicePipe, SystemAlerts]
 })
 export class AdminDashboard {
   private readonly api = inject(AdminApi);

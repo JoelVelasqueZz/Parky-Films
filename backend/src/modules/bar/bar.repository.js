@@ -49,8 +49,8 @@ const addComboItems = async (db, productId, items = []) => {
 /** El producto y sus listas se guardan juntos o no se guarda nada */
 const create = (data) => transaction(async (db) => {
   const { id } = await one(
-    `INSERT INTO productos_bar (nombre, descripcion, precio, categoria, imagen, disponible, es_combo, descuento, eliminado)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, false)
+    `INSERT INTO productos_bar (nombre, descripcion, precio, categoria, imagen, disponible, es_combo, descuento, existencias, eliminado)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false)
      RETURNING id`,
     [
       data.nombre,
@@ -60,7 +60,8 @@ const create = (data) => transaction(async (db) => {
       data.imagen || null,
       data.disponible !== false,
       data.esCombo || false,
-      data.descuento || 0
+      data.descuento || 0,
+      data.existencias ?? null
     ],
     db
   );
@@ -82,6 +83,7 @@ const update = (id, data) => transaction(async (db) => {
         disponible = COALESCE($6, disponible),
         es_combo = COALESCE($7, es_combo),
         descuento = COALESCE($8, descuento),
+        existencias = CASE WHEN $10::boolean THEN $11::int ELSE existencias END,
         fecha_actualizacion = CURRENT_TIMESTAMP
       WHERE id = $9 AND eliminado = false
       RETURNING id`,
@@ -94,7 +96,10 @@ const update = (id, data) => transaction(async (db) => {
       data.disponible ?? null,
       data.esCombo ?? null,
       data.descuento ?? null,
-      id
+      id,
+      // Vacío significa sin límite: solo cambia si llega
+      data.existencias !== undefined,
+      data.existencias ?? null
     ],
     db
   );
@@ -115,6 +120,21 @@ const update = (id, data) => transaction(async (db) => {
   return findById(id, db);
 });
 
+/** Aparta unidades al cobrar. Devuelve false si ya no alcanzan; sin límite, siempre alcanzan */
+const takeStock = async (productId, quantity, db) =>
+  Boolean(
+    await one(
+      `UPDATE productos_bar SET existencias = existencias - $2::int
+        WHERE id = $1 AND (existencias IS NULL OR existencias >= $2::int) RETURNING id`,
+      [productId, quantity],
+      db
+    )
+  );
+
+/** El cobro no se hizo: las unidades vuelven */
+const returnStock = (productId, quantity, db) =>
+  db.query('UPDATE productos_bar SET existencias = existencias + $2 WHERE id = $1 AND existencias IS NOT NULL', [productId, quantity]);
+
 const toggleAvailability = (id) =>
   one(
     `UPDATE productos_bar SET disponible = NOT disponible, fecha_actualizacion = CURRENT_TIMESTAMP
@@ -132,4 +152,4 @@ const remove = (id) =>
     [id]
   );
 
-module.exports = { findAll, findMany, findById, categories, create, update, toggleAvailability, remove };
+module.exports = { findAll, findMany, findById, categories, create, update, takeStock, returnStock, toggleAvailability, remove };

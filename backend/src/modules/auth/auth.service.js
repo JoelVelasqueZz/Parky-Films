@@ -3,6 +3,8 @@ const accounts = require('../users/users.service');
 const points = require('../points/points.service');
 const sessions = require('./sessions.service');
 const password = require('./password');
+const account = require('../account/account.repository');
+const { VERSION } = require('../legal/legal.texts');
 const validation = require('./auth.validation');
 const { conflict, notFound, unauthorized } = require('../../shared/errors');
 
@@ -51,6 +53,8 @@ const register = async (data) => {
     .catch((error) => {
       throw error.code === '23505' ? emailTaken() : error;
     });
+
+  await account.accept(user.id, VERSION);
 
   // Si fallan los puntos de bienvenida, el registro sigue adelante
   await points

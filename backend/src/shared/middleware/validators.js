@@ -51,6 +51,7 @@ const PARAMETROS = {
   fecha: esFecha,
   funcionId: esUUID,
   orderId: esUUID,
+  ordenId: esUUID,
   puntos: (v) => esEntero(v, 0)
 };
 ['id', 'peliculaId', 'pelicula_id', 'userId', 'comentario_id', 'reply_id'].forEach((nombre) => {

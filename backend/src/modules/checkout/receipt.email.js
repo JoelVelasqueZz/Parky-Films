@@ -14,8 +14,9 @@ const METHODS = {
   puntos: 'Puntos'
 };
 const SHOW_CODE = 'Muestra este código QR en la entrada del cine. Vale para todo el grupo.';
-const PICK_UP = 'Recoge tu pedido en el bar del cine.';
-const NOT_AN_INVOICE = 'Este comprobante no es una factura ni tiene valor tributario.';
+const PICK_UP =
+  'Recoge tu pedido en el bar del cine. El día del retiro, escanea el código de la pantalla del bar para que lo preparemos. Si no lo retiras, no se devuelve el dinero.';
+const NOT_AN_INVOICE = 'Comprobante simulado: no es una factura del SRI ni tiene valor tributario.';
 const SHOW_ID = 'Compraste entradas con tarifa reducida: te pediremos la identificación en la entrada del cine.';
 
 const money = (amount) => `$${amount.toFixed(2)}`;

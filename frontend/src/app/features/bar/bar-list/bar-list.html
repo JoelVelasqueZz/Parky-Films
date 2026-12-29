@@ -67,16 +67,16 @@
           <article
             class="producto"
             [class.combo]="product.esCombo"
-            [class.agotado]="!product.disponible"
+            [class.agotado]="soldOut(product)"
             [appTono]="product.imagen"
           >
             <a class="imagen" [routerLink]="['/bar', product.id]" [attr.aria-label]="'Ver ' + product.nombre">
               <img appImagen [src]="product.imagen" [alt]="product.nombre" loading="lazy" />
             </a>
-            @if (product.disponible && hasDiscount(product)) {
+            @if (!soldOut(product) && hasDiscount(product)) {
               <span class="etiqueta">Ahorras {{ product.descuento | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
             }
-            @if (!product.disponible) {
+            @if (soldOut(product)) {
               <span class="etiqueta etiqueta-gris">Agotado</span>
             }
             <div class="cuerpo">
@@ -102,7 +102,7 @@
                     <span>{{ product.precio | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
                   }
                 </p>
-                @if (product.disponible) {
+                @if (!soldOut(product)) {
                   @if (!hasOptions(product) && !product.esCombo) {
                     <button class="btn btn-primary" appAlCarrito (click)="add(product)">
                       {{ quantityInCart(product) ? 'En carrito (' + quantityInCart(product) + ')' : 'Agregar' }}

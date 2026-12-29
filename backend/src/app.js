@@ -1,3 +1,6 @@
+// Las fechas sin hora se comparan con el día de Ecuador, esté donde esté el servidor
+process.env.TZ = 'America/Guayaquil';
+
 const path = require('path');
 const express = require('express');
 const cors = require('cors');

@@ -18,6 +18,7 @@ jest.mock('../../modules/users/users.repository');
 jest.mock('../../modules/users/users.service');
 jest.mock('../../modules/auth/sessions.service');
 jest.mock('../../modules/points/points.service');
+jest.mock('../../modules/account/account.repository');
 
 // Igual que en la app: si el controlador falla, responde el manejador de errores
 const llamar = (controlador, req, res) =>
@@ -66,7 +67,9 @@ describe('AuthController - Pruebas Unitarias', () => {
         nombre: 'Test User',
         email: 'test@example.com',
         password: 'password123',
-        confirmarPassword: 'password456'
+        confirmarPassword: 'password456',
+        aceptaTerminos: true,
+        mayorDe15: true
       };
 
       await llamar(authController.register, mockReq, mockRes);
@@ -82,7 +85,9 @@ describe('AuthController - Pruebas Unitarias', () => {
         nombre: 'Test User',
         email: 'test@example.com',
         password: '1234567',
-        confirmarPassword: '1234567'
+        confirmarPassword: '1234567',
+        aceptaTerminos: true,
+        mayorDe15: true
       };
 
       await llamar(authController.register, mockReq, mockRes);
@@ -98,7 +103,9 @@ describe('AuthController - Pruebas Unitarias', () => {
         nombre: 'Test User',
         email: 'invalidemail',
         password: 'password123',
-        confirmarPassword: 'password123'
+        confirmarPassword: 'password123',
+        aceptaTerminos: true,
+        mayorDe15: true
       };
 
       await llamar(authController.register, mockReq, mockRes);
@@ -122,7 +129,9 @@ describe('AuthController - Pruebas Unitarias', () => {
         nombre: 'Test User',
         email: 'test@example.com',
         password: 'password123',
-        confirmarPassword: 'password123'
+        confirmarPassword: 'password123',
+        aceptaTerminos: true,
+        mayorDe15: true
       };
 
       users.emailExists.mockResolvedValue(false);
@@ -156,7 +165,9 @@ describe('AuthController - Pruebas Unitarias', () => {
         nombre: 'Test User',
         email: 'existing@example.com',
         password: 'password123',
-        confirmarPassword: 'password123'
+        confirmarPassword: 'password123',
+        aceptaTerminos: true,
+        mayorDe15: true
       };
 
       users.emailExists.mockResolvedValue(true);

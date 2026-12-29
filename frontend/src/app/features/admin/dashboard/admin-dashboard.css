@@ -3,6 +3,8 @@
 }
 .resumen {
   display: grid;
+  /* Sin esto, una tabla ancha ensancha toda la página en el teléfono */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
   max-width: 1100px;
 }

@@ -5,6 +5,7 @@ import { rejectionReason } from '../../../core/http/api-error';
 import { Toaster } from '../../../shared/toast/toaster';
 import {
   formatPrice,
+  LANGUAGE_LABELS,
   formatShowtimeDate,
   isPastShowtime,
   Showtime,
@@ -12,6 +13,7 @@ import {
   ShowtimeData
 } from '../../booking/showtime-api';
 import { Movie, MovieApi } from '../../movies/movie-api';
+import { ChangeKind, ShowtimeChange, ShowtimeChangeData } from './showtime-change/showtime-change';
 import { ShowtimeForm } from './showtime-form/showtime-form';
 
 /** Horarios de sala. Se usa en el panel (todas las películas) y en la ficha de una película */
@@ -19,7 +21,7 @@ import { ShowtimeForm } from './showtime-form/showtime-form';
   selector: 'app-admin-showtimes',
   templateUrl: './admin-showtimes.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, ShowtimeForm]
+  imports: [FormsModule, ShowtimeChange, ShowtimeForm]
 })
 export class AdminShowtimes implements OnInit {
   private readonly showtimeApi = inject(ShowtimeApi);
@@ -36,12 +38,15 @@ export class AdminShowtimes implements OnInit {
   protected readonly submitting = signal(false);
   /** Formulario abierto: `showtime` es null al programar una nueva */
   protected readonly draft = signal<{ showtime: Showtime | null } | null>(null);
+  /** La función que se está moviendo o cancelando */
+  protected readonly change = signal<{ showtime: Showtime; kind: ChangeKind } | null>(null);
   protected readonly dateFilter = signal('');
   protected readonly roomFilter = signal('');
 
   protected readonly formatDate = formatShowtimeDate;
   protected readonly formatPrice = formatPrice;
   protected readonly isPast = isPastShowtime;
+  protected readonly languages = LANGUAGE_LABELS;
 
   protected readonly dates = computed(() => [...new Set(this.showtimes().map((showtime) => showtime.fecha))].sort());
   protected readonly usedRooms = computed(() => [...new Set(this.showtimes().map((showtime) => showtime.sala))].sort());
@@ -118,19 +123,49 @@ export class AdminShowtimes implements OnInit {
     });
   }
 
+  protected applyChange(data: ShowtimeChangeData): void {
+    const current = this.change();
+    if (!current) return;
+    const { id } = current.showtime;
+    const done = (message: string) => {
+      this.submitting.set(false);
+      this.change.set(null);
+      this.toaster.showSuccess(message);
+      this.reload();
+    };
+    const failed = (error: unknown) => {
+      this.submitting.set(false);
+      this.toaster.showError(rejectionReason(error, 'No se pudo cambiar la función'));
+    };
+
+    this.submitting.set(true);
+    if (current.kind === 'cancel') {
+      this.showtimeApi.cancel(id, data.motivo.trim()).subscribe({
+        next: ({ compras, reembolsadas }) =>
+          done(`Función cancelada. Compras reembolsadas: ${reembolsadas} de ${compras}.`),
+        error: failed
+      });
+    } else {
+      this.showtimeApi.reschedule(id, { ...data, motivo: data.motivo.trim() }).subscribe({
+        next: ({ compras }) => done(`Función reprogramada. Compras avisadas: ${compras}.`),
+        error: failed
+      });
+    }
+  }
+
   protected remove(showtime: Showtime): void {
     const question =
       `¿Estás seguro de eliminar la función de ${showtime.pelicula?.titulo || 'esta película'} ` +
       `el ${formatShowtimeDate(showtime.fecha)} a las ${showtime.hora} en ${showtime.sala}?`;
     if (!confirm(question)) return;
 
-    this.showtimeApi.delete(showtime.id).subscribe((success) => {
-      if (success) {
+    this.showtimeApi.delete(showtime.id).subscribe({
+      next: () => {
         this.toaster.showSuccess('Función eliminada exitosamente');
         this.reload();
-      } else {
-        this.toaster.showError('Error al eliminar la función');
-      }
+      },
+      // Con entradas vendidas, el servidor explica qué hacer
+      error: (error) => this.toaster.showError(rejectionReason(error, 'Error al eliminar la función'))
     });
   }
 

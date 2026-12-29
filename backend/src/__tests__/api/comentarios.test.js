@@ -5,6 +5,7 @@ describe('Reacción propia en las listas de comentarios', () => {
   let e, rutas;
   beforeAll(async () => {
     e = await crearEntorno();
+    await e.irAlCine('cliente', e.ids.pelicula);
     const resena = await e.pedir('post', '/comments', 'cliente', {
       tipo: 'pelicula',
       peliculaId: e.ids.pelicula,

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { adminGuard } from './core/auth/admin-guard';
 import { authGuard } from './core/auth/auth-guard';
+import { staffGuard } from './core/auth/staff-guard';
 import { leavePurchase } from './features/booking/hold-store';
 
 export const routes: Routes = [
@@ -39,6 +40,11 @@ export const routes: Routes = [
     path: 'bar/:id',
     loadComponent: () => import('./features/bar/bar-detail/bar-detail').then((m) => m.BarDetail),
     canDeactivate: [leavePurchase]
+  },
+  {
+    path: 'retiro',
+    loadComponent: () => import('./features/bar/pickup/pickup').then((m) => m.Pickup),
+    canActivate: [authGuard]
   },
   {
     path: 'cart',
@@ -94,6 +100,17 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   { path: 'buscar/:termino', loadComponent: () => import('./features/movies/search/search').then((m) => m.Search) },
+  {
+    path: 'terminos',
+    data: { documento: 'terminos' },
+    loadComponent: () => import('./features/legal/legal-page').then((m) => m.LegalPage)
+  },
+  {
+    path: 'privacidad',
+    data: { documento: 'privacidad' },
+    loadComponent: () => import('./features/legal/legal-page').then((m) => m.LegalPage)
+  },
+  { path: 'soporte', loadComponent: () => import('./features/support/support-page').then((m) => m.SupportPage) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then((m) => m.Login) },
   { path: 'register', loadComponent: () => import('./features/auth/register/register').then((m) => m.Register) },
   {
@@ -112,6 +129,11 @@ export const routes: Routes = [
     path: 'admin',
     canActivate: [authGuard, adminGuard],
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes)
+  },
+  {
+    path: 'empleado',
+    canActivate: [authGuard, staffGuard],
+    loadChildren: () => import('./features/staff/staff.routes').then((m) => m.staffRoutes)
   },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: '**', redirectTo: '/home' }

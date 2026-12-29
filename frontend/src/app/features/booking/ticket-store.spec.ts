@@ -92,7 +92,15 @@ describe('Próximas entradas', () => {
 
   it('el perfil ofrece la sección sin abrirla, y cada pestaña muestra lo suyo', async () => {
     const page = await profile('/profile', [ticket()]);
-    expect(tabs(page)).toEqual(['Tus entradas', 'Información personal', 'Puntos', 'Mis comentarios', 'Estadísticas']);
+    expect(tabs(page)).toEqual([
+      'Tus entradas',
+      'Información personal',
+      'Tarjetas y facturación',
+      'Puntos',
+      'Mis comentarios',
+      'Estadísticas',
+      'Privacidad'
+    ]);
     expect(page.textContent).toContain('Datos de la cuenta');
     await TestBed.inject(Router).navigateByUrl('/profile?seccion=puntos');
     await new Promise((resolve) => setTimeout(resolve));

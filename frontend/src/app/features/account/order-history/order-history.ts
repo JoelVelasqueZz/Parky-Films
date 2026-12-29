@@ -68,19 +68,18 @@ export class OrderHistory implements OnInit {
   protected readonly kind = signal<OrderKind | undefined>(undefined);
 
   protected readonly showFilters = signal(false);
-  protected readonly status = signal('all');
+  /** El estado lo filtra el servidor: así salen todas las de ese estado, no solo las ya cargadas */
+  protected readonly status = signal<Order['estado'] | 'all'>('all');
   protected readonly method = signal('all');
   protected readonly range = signal<DateRange>('all');
 
   protected readonly filtered = computed(() => {
-    const status = this.status();
     const method = this.method();
     const range = this.range();
     const since = range === 'all' ? null : rangeStart(range);
 
     return this.orders().filter(
       (order) =>
-        (status === 'all' || order.estado === status) &&
         (method === 'all' || order.metodoPago.toLowerCase().includes(method)) &&
         (!since || new Date(order.fechaCreacion) >= since)
     );
@@ -118,8 +117,14 @@ export class OrderHistory implements OnInit {
     this.load();
   }
 
+  protected filterByStatus(status: Order['estado'] | 'all'): void {
+    if (status === this.status()) return;
+    this.status.set(status);
+    this.load(1, true);
+  }
+
   protected resetFilters(): void {
-    this.status.set('all');
+    this.filterByStatus('all');
     this.method.set('all');
     this.range.set('all');
     this.showFilters.set(false);
@@ -222,19 +227,28 @@ export class OrderHistory implements OnInit {
     this.toaster.showError(rejectionReason(error, 'No se pudo cancelar la compra. Inténtalo otra vez.'));
   }
 
+  /** Respondió a un cambio de horario desde el detalle */
+  protected afterAnswer(): void {
+    this.closeDetails();
+    this.tickets.load().subscribe();
+    this.reload();
+  }
+
   private reload(): void {
     this.load();
     this.loadStats();
   }
 
-  private load(page = 1): void {
+  /** `quiet` deja la página en su sitio: el filtro que se está usando no desaparece mientras carga */
+  private load(page = 1, quiet = false): void {
     this.loadFailed.set(false);
-    (page === 1 ? this.loading : this.loadingMore).set(true);
+    if (!quiet) (page === 1 ? this.loading : this.loadingMore).set(true);
 
     const kind = this.kind();
-    this.orderApi.getUserOrders(page, PAGE_SIZE, kind).subscribe({
+    const status = this.status();
+    this.orderApi.getUserOrders(page, PAGE_SIZE, kind, status === 'all' ? undefined : status).subscribe({
       next: ({ orders, hasMore }) => {
-        if (kind !== this.kind()) return; // Llegó tarde: ya se eligió otro tipo
+        if (kind !== this.kind() || status !== this.status()) return; // Llegó tarde: ya se eligió otra cosa
         this.orders.update((shown) => (page === 1 ? orders : [...shown, ...orders]));
         this.hasMore.set(hasMore);
         this.page.set(page);

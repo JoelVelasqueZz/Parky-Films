@@ -53,6 +53,10 @@ const marca = d => `${iso(d)} ${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(
 const mas = (d, dias) => { const x = new Date(d); x.setDate(x.getDate() + dias); return x; };
 const minutos = dur => { const m = dur.match(/(\d+)h (\d+)/); return +m[1] * 60 + +m[2]; };
 
+/** Clasificación de ejemplo para la demostración, no la oficial */
+const clasificacion = p =>
+  p.publico === 'familiar' || p.genero === 'Animación' ? 'TP' : p.genero === 'Terror' ? '18+' : p.publico === 'noche' ? '15+' : '12+';
+
 const AHORA = new Date();
 const HOY = new Date(AHORA.getFullYear(), AHORA.getMonth(), AHORA.getDate());
 
@@ -130,7 +134,8 @@ function sentar(f, cuantos, vip) {
   try {
     await c.query('BEGIN');
 
-    const usuarios = await q(`SELECT id, nombre, email, role, fecha_registro FROM usuarios WHERE is_active ORDER BY id`);
+    // El personal no compra entradas de ejemplo
+    const usuarios = await q(`SELECT id, nombre, email, role, fecha_registro FROM usuarios WHERE is_active AND role <> 'empleado' ORDER BY id`);
     if (!usuarios.length) throw new Error('No hay usuarios. Corre primero db/seed.js.');
     const ajustes = Object.fromEntries((await q('SELECT clave, valor FROM configuracion_sistema WHERE tipo = \'number\'')).map(r => [r.clave, +r.valor]));
     const pct = (k, def) => (Number.isFinite(ajustes[k]) ? ajustes[k] : def);
@@ -143,7 +148,7 @@ function sentar(f, cuantos, vip) {
 
     // ---------- limpiar ----------
     for (const t of ['ordenes', 'productos_bar', 'recompensas']) await c.query(`ALTER TABLE ${t} DISABLE TRIGGER USER`);
-    await c.query(`TRUNCATE entradas, pagos, reserva_asientos, reservas, orden_items_peliculas, orden_items_bar, ordenes, asientos, funciones_cine, favoritas, historial,
+    await c.query(`TRUNCATE entrada_usos, orden_cambios, funcion_cambios, pedidos_bar, avisos_pendientes, entradas, pagos, reserva_asientos, reservas, orden_items_peliculas, orden_items_bar, ordenes, asientos, funciones_cine, favoritas, historial,
       comentarios_reacciones, respuestas_comentarios, comentarios, canjes_recompensas, transacciones_puntos,
       alertas_sistema, auditoria_sistema, peliculas, proximos_estrenos RESTART IDENTITY`);
     await c.query(`DELETE FROM productos_bar WHERE nombre LIKE 'Prueba CRUD%'`);
@@ -153,13 +158,13 @@ function sentar(f, cuantos, vip) {
     // La web las lista por fecha_creacion descendente: la primera del catálogo queda arriba
     for (const [i, p] of PELICULAS.entries()) {
       const creada = marca(new Date(+mas(new Date(p.estreno + 'T09:00'), -21) - i * 60000));
-      p.id = (await q(`INSERT INTO peliculas (titulo,sinopsis,poster,fecha_estreno,estudio,genero,anio,duracion,rating,director,trailer,fecha_creacion,fecha_actualizacion)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12) RETURNING id`,
-        [p.titulo, p.sinopsis, p.poster, p.estreno, p.estudio, p.genero, p.anio, p.duracion, p.rating, p.director, p.trailer, creada]))[0].id;
+      p.id = (await q(`INSERT INTO peliculas (titulo,sinopsis,poster,fecha_estreno,estudio,genero,anio,duracion,rating,director,trailer,fecha_creacion,fecha_actualizacion,clasificacion)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13) RETURNING id`,
+        [p.titulo, p.sinopsis, p.poster, p.estreno, p.estudio, p.genero, p.anio, p.duracion, p.rating, p.director, p.trailer, creada, clasificacion(p)]))[0].id;
     }
     await insertar(c, 'proximos_estrenos',
-      ['titulo', 'sinopsis', 'poster', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores'],
-      ESTRENOS.filter(e => e.estreno > iso(HOY)).map(e => [e.titulo, e.sinopsis, e.poster, e.estreno, e.estudio, e.genero, e.director, e.trailer, e.duracion, e.actores]));
+      ['titulo', 'sinopsis', 'poster', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores', 'clasificacion'],
+      ESTRENOS.filter(e => e.estreno > iso(HOY)).map(e => [e.titulo, e.sinopsis, e.poster, e.estreno, e.estudio, e.genero, e.director, e.trailer, e.duracion, e.actores, clasificacion(e)]));
 
     // ---------- programación ----------
     const dias = new Map();
@@ -252,8 +257,8 @@ function sentar(f, cuantos, vip) {
     // ---------- funciones y asientos ----------
     // De los días pasados solo se guardan las funciones que tuvieron compras en la web
     const funciones = [...dias].flatMap(([fecha, l]) => (fecha >= iso(HOY) ? l : l.filter(f => usadas.has(f))));
-    await insertar(c, 'funciones_cine', ['id', 'pelicula_id', 'fecha', 'hora', 'sala', 'precio', 'formato', 'asientos_disponibles', 'fecha_creacion'],
-      funciones.map(f => [f.id, f.pelicula.id, f.fecha, f.hora, f.sala.nombre, f.precio, f.sala.formato, f.sala.filas * f.sala.ancho - f.ocupados.size, marca(mas(new Date(f.fecha + 'T09:00'), -10))]));
+    await insertar(c, 'funciones_cine', ['id', 'pelicula_id', 'fecha', 'hora', 'sala', 'precio', 'formato', 'idioma', 'asientos_disponibles', 'fecha_creacion'],
+      funciones.map((f, i) => [f.id, f.pelicula.id, f.fecha, f.hora, f.sala.nombre, f.precio, f.sala.formato, i % 3 === 0 ? 'subtitulada' : 'doblada', f.sala.filas * f.sala.ancho - f.ocupados.size, marca(mas(new Date(f.fecha + 'T09:00'), -10))]));
     await insertar(c, 'asientos', ['funcion_id', 'fila', 'numero', 'es_vip', 'esta_ocupado', 'precio'],
       funciones.flatMap(f => Array.from({ length: f.sala.filas * f.sala.ancho }, (_, k) => {
         const fila = Math.floor(k / f.sala.ancho), numero = (k % f.sala.ancho) + 1, vip = esVip(f.sala, fila);
@@ -272,6 +277,11 @@ function sentar(f, cuantos, vip) {
         JOIN asientos a ON a.funcion_id = i.funcion_id AND a.fila || a.numero = elegido.asiento`);
     await insertar(c, 'orden_items_bar', ['orden_id', 'producto_id', 'cantidad', 'precio_unitario', 'subtotal', 'tamano_seleccionado', 'extras_seleccionados'],
       compras.flatMap(o => o.bar.map(b => [o.id, b.p.id, b.cantidad, b.precio, r2(b.precio * b.cantidad), b.tamano && JSON.stringify(b.tamano), JSON.stringify(b.extras)])));
+    // Como al comprar en la web: queda por retirar lo del bar de una función que no ha empezado, o lo comprado hoy
+    await insertar(c, 'pedidos_bar', ['orden_id', 'dia'], compras
+      .filter(o => o.estado === 'completada' && o.bar.length)
+      .map(o => [o.id, o.entradas.length ? (o.entradas[0].f.inicio > AHORA ? o.entradas[0].f.fecha : null) : (+o.t >= +HOY ? iso(HOY) : null)])
+      .filter(([, dia]) => dia));
 
     // ---------- historial y favoritas ----------
     const historial = [];
@@ -371,15 +381,15 @@ function sentar(f, cuantos, vip) {
     const dinero = n => `$${n.toFixed(2)}`;
     const alertas = [];
     for (const o of compras) {
-      if (o.estado === 'cancelada') alertas.push(['orden_cancelada', `${o.u.nombre} canceló una orden de ${dinero(o.total)}`, 'alta', o.cambio]);
-      if (o.estado === 'reembolsada') alertas.push(['orden_reembolsada', `Se reembolsó una orden de ${dinero(o.total)} a ${o.u.nombre}`, 'alta', o.cambio]);
-      if (o.total >= pct('alerta_orden_monto', 100)) alertas.push(['orden_alto_valor', `Orden de ${dinero(o.total)} de ${o.u.nombre}`, 'media', o.t]);
+      if (o.estado === 'cancelada') alertas.push(['orden_cancelada', `Un cliente canceló una orden de ${dinero(o.total)}`, 'alta', o.cambio]);
+      if (o.estado === 'reembolsada') alertas.push(['orden_reembolsada', `Se reembolsó una orden de ${dinero(o.total)}`, 'alta', o.cambio]);
+      if (o.total >= pct('alerta_orden_monto', 100)) alertas.push(['orden_alto_valor', `Orden de ${dinero(o.total)}`, 'media', o.t]);
     }
     const ventana = mas(AHORA, -pct('alerta_cliente_dias', 30));
     for (const u of usuarios) {
       const suyas = compras.filter(o => o.u === u && o.estado === 'completada' && o.t >= ventana);
       const total = suyas.reduce((s, o) => s + o.total, 0);
-      if (total >= pct('alerta_cliente_monto', 100) * 2) alertas.push(['cliente_compras_altas', `${u.nombre} acumula ${dinero(total)} en compras de los últimos ${pct('alerta_cliente_dias', 30)} días`, 'media', suyas[suyas.length - 1].t]);
+      if (total >= pct('alerta_cliente_monto', 100) * 2) alertas.push(['cliente_compras_altas', `Un cliente acumula ${dinero(total)} en compras de los últimos ${pct('alerta_cliente_dias', 30)} días`, 'media', suyas[suyas.length - 1].t]);
     }
     const llena = funciones.filter(f => f.inicio > AHORA).map(f => [f, f.sala.filas * f.sala.ancho - f.ocupados.size]).filter(x => x[1] <= 22).sort((a, b) => a[0].inicio - b[0].inicio).slice(0, 2);
     llena.forEach(([f, libres], i) => alertas.push(['pocos_asientos', `Quedan ${libres} asientos para ${f.pelicula.titulo}, ${f.fecha === iso(HOY) ? 'hoy' : 'mañana'} a las ${f.hora} en ${f.sala.nombre}`, 'baja', new Date(+AHORA - (25 + i * 40) * 60000)]));

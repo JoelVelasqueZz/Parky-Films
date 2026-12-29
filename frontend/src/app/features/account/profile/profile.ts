@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
-import { AuthSession } from '../../../core/auth/auth-session';
+import { AuthSession, ROLE_LABELS } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 import { MyTickets } from '../../booking/my-tickets/my-tickets';
 import { Pricing } from '../../booking/pricing';
@@ -13,8 +13,12 @@ import { PointsApi, UserPointsResponse } from '../../rewards/points-api';
 import { FavoritesApi } from '../favorites-api';
 import { HistoryApi, UserStats } from '../history-api';
 import { UserApi } from '../user-api';
+import { LevelCard } from './level-card/level-card';
 import { MyComments } from './my-comments/my-comments';
 import { PasswordForm } from './password-form/password-form';
+import { PaymentData } from './payment-data/payment-data';
+import { PersonalData } from './personal-data/personal-data';
+import { PrivacySettings } from './privacy-settings/privacy-settings';
 
 const AVATAR_COLORS = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
 /** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
@@ -22,9 +26,11 @@ const REWARD_STEPS = [200, 300, 450, 650, 850];
 
 const TABS = [
   { id: 'info', label: 'Información personal' },
+  { id: 'pagos', label: 'Tarjetas y facturación' },
   { id: 'puntos', label: 'Puntos' },
   { id: 'comentarios', label: 'Mis comentarios' },
-  { id: 'estadisticas', label: 'Estadísticas' }
+  { id: 'estadisticas', label: 'Estadísticas' },
+  { id: 'privacidad', label: 'Privacidad' }
 ];
 const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
 
@@ -33,7 +39,17 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
   templateUrl: './profile.html',
   styleUrls: ['./panel.css', './profile.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, MyComments, MyTickets, PasswordForm]
+  imports: [
+    LevelCard,
+    FormsModule,
+    RouterLink,
+    MyComments,
+    MyTickets,
+    PasswordForm,
+    PaymentData,
+    PersonalData,
+    PrivacySettings
+  ]
 })
 export class Profile implements OnInit {
   private userApi = inject(UserApi);
@@ -55,6 +71,7 @@ export class Profile implements OnInit {
   protected readonly section = computed(() => this.tabs().find((tab) => tab.id === this.asked())?.id ?? 'info');
 
   protected readonly user = this.auth.user;
+  protected readonly roleLabel = computed(() => ROLE_LABELS[this.user()?.role ?? 'cliente']);
   protected readonly stats = signal<UserStats | null>(null);
   protected readonly favoritesCount = signal(0);
 
@@ -89,8 +106,12 @@ export class Profile implements OnInit {
 
     this.historyApi.getStats(user.id).subscribe((stats) => this.stats.set(stats));
     this.favoritesApi.getMine().subscribe((favorites) => this.favoritesCount.set(favorites.length));
-    this.pointsApi.getUserPoints().subscribe((balance) => this.balance.set(balance));
+    this.loadBalance();
     this.pointsApi.giveWelcomePoints().subscribe();
+  }
+
+  protected loadBalance(): void {
+    this.pointsApi.getUserPoints().subscribe((balance) => this.balance.set(balance));
   }
 
   protected toggleEdit(): void {
@@ -151,7 +172,7 @@ export class Profile implements OnInit {
     if (!since) return '0 días';
 
     const days = Math.ceil(Math.abs(Date.now() - new Date(since).getTime()) / (1000 * 60 * 60 * 24));
-    if (days < 30) return `${days} días`;
+    if (days < 30) return `${days} ${days === 1 ? 'día' : 'días'}`;
     if (days < 365) {
       const months = Math.floor(days / 30);
       return `${months} ${months === 1 ? 'mes' : 'meses'}`;

@@ -4,7 +4,7 @@
       <li class="pase sala">
         <h2>{{ ticket.peliculaTitulo }}</h2>
         <p class="cuando">{{ shortDate(ticket.fecha) }} · {{ ticket.hora }}</p>
-        <p class="falta">{{ store.countdown(ticket) }}</p>
+        <p class="falta">{{ ticket.usadaEn ? 'Ya ingresaste' : store.countdown(ticket) }}</p>
         <img [src]="ticket.codigoQr" width="230" height="230" [alt]="'Código QR para ' + ticket.peliculaTitulo" />
         <p class="codigo">{{ ticket.codigoEntrada }}</p>
         <div class="corte" aria-hidden="true"></div>

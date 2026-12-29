@@ -5,8 +5,10 @@ import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
+import { Billing } from '../account/account-api';
 import { ProductExtra, ProductSize } from '../bar/bar-api';
 import { TicketType } from './tickets';
+import { BarOrderState } from '../bar/bar-order-api';
 
 export interface Order {
   id: string;
@@ -31,6 +33,23 @@ export interface Order {
   cancelable: boolean;
   reembolsoMonto: number | null;
   reembolsoEstado: 'pendiente' | 'completado' | null;
+  canceladaPorCine?: boolean;
+  /** El cine movió la función y falta responder */
+  cambioPendiente?: boolean;
+}
+
+export interface ScheduleSlot {
+  fecha: string;
+  hora: string;
+  sala: string;
+}
+
+/** El último cambio de horario de la función comprada */
+export interface ShowtimeMove {
+  respuesta: 'aceptado' | 'reembolsado' | null;
+  antes: ScheduleSlot;
+  despues: ScheduleSlot;
+  motivo: string;
 }
 
 export interface OrderDetails extends Order {
@@ -43,6 +62,11 @@ export interface OrderDetails extends Order {
   codigoEntrada: string | null;
   /** El QR de ese código, como imagen */
   codigoQr: string | null;
+  cambio?: ShowtimeMove | null;
+  /** Cómo va lo del bar; `null` si no hay nada que retirar */
+  pedidoBar?: { estado: BarOrderState; dia: string } | null;
+  /** Sin datos, la factura fue a «Consumidor final» */
+  facturacion?: Billing | null;
   emailCliente: string;
   nombreCliente: string;
   telefonoCliente?: string;
@@ -110,10 +134,15 @@ export class OrderApi {
   private readonly url = `${environment.apiUrl}/orders`;
 
   /** Sin `kind`, todas. Una compra con entradas y productos sale en los dos tipos */
-  getUserOrders(page = 1, limit = 20, kind?: OrderKind): Observable<{ orders: Order[]; hasMore: boolean }> {
+  getUserOrders(
+    page = 1,
+    limit = 20,
+    kind?: OrderKind,
+    status?: Order['estado']
+  ): Observable<{ orders: Order[]; hasMore: boolean }> {
     return this.http
       .get<ApiResponse<Order[]> & { pagination: { hasMore: boolean } }>(this.url, {
-        params: { page, limit, ...(kind && { tipo: kind }) }
+        params: { page, limit, ...(kind && { tipo: kind }), ...(status && { estado: status }) }
       })
       .pipe(map(({ data, pagination }) => ({ orders: data, hasMore: pagination.hasMore })));
   }
@@ -149,6 +178,11 @@ export class OrderApi {
     return this.http
       .get<ApiResponse<Cancellation>>(`${this.url}/${orderId}/cancellation`)
       .pipe(map(({ data }) => data));
+  }
+
+  /** Respuesta a un cambio de horario */
+  answerChange(orderId: string, respuesta: 'aceptar' | 'reembolso'): Observable<unknown> {
+    return this.http.post(`${this.url}/${orderId}/change-response`, { respuesta });
   }
 
   /** `expectedRefund`: el reembolso que se mostró. Si cambió, el servidor no cancela y avisa */

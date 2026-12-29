@@ -64,7 +64,7 @@
         <div class="row g-3 align-items-end">
           <div class="col-md-4">
             <label class="form-label" for="f-estado">Estado</label>
-            <select id="f-estado" class="form-select" [(ngModel)]="status">
+            <select id="f-estado" class="form-select" [ngModel]="status()" (ngModelChange)="filterByStatus($event)">
               <option value="all">Todos</option>
               <option value="completada">Completadas</option>
               <option value="pendiente">Pendientes</option>
@@ -89,7 +89,7 @@
     }
     @if (!loadFailed() && filtered().length === 0) {
       <div class="vacio-c">
-        @if (orders().length > 0) {
+        @if (orders().length > 0 || status() !== 'all') {
           <h2>Ninguna compra coincide con los filtros</h2>
           <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()">Quitar filtros</button>
         } @else if (kind() === 'entradas') {
@@ -127,6 +127,12 @@
                     <span class="sello oscuro">Por asistir</span>
                   } @else {
                     <span class="sello" [class]="statusClass[order.estado]">{{ statusText[order.estado] }}</span>
+                  }
+                  @if (order.cambioPendiente) {
+                    <span class="sello alerta">Cambió el horario</span>
+                  }
+                  @if (order.canceladaPorCine) {
+                    <span class="sello mal">La canceló el cine</span>
                   }
                 </h2>
                 @if (order.funcionFecha) {
@@ -181,7 +187,7 @@
 
       @if (selected(); as order) {
         <div class="modal-body">
-          <app-order-detail [order]="order" />
+          <app-order-detail [order]="order" (changed)="afterAnswer()" />
         </div>
       }
 

@@ -9,6 +9,7 @@ router.get('/search', controller.searchComingSoon);
 router.get('/', controller.getAllComingSoon);
 router.get('/:id', controller.getComingSoonById);
 router.post('/', authenticateToken, requireAdmin, validarNuevoEstreno, controller.createComingSoon);
+router.post('/:id/presale', authenticateToken, requireAdmin, controller.openPresale);
 router.put('/:id', authenticateToken, requireAdmin, validarCambioDeEstreno, controller.updateComingSoon);
 router.delete('/:id', authenticateToken, requireAdmin, controller.deleteComingSoon);
 

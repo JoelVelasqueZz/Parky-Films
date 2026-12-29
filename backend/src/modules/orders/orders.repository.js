@@ -54,8 +54,12 @@ const findById = (orderId) =>
 // Cuándo empieza la función de una orden. Las compras solo del bar no tienen
 const START = `(SELECT MIN(f.fecha + f.hora) FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id WHERE i.orden_id = o.id)`;
 
-// Sin la duración en minutos, una función cuenta como próxima hasta 3 horas después de empezar
-const UPCOMING = "f.fecha + f.hora > LOCALTIMESTAMP - interval '3 hours'";
+// Una función cuenta como próxima hasta que termina; sin la duración, hasta 3 horas después de empezar
+const UPCOMING = 'f.fecha + f.hora + make_interval(mins => COALESCE(p.duracion_minutos, 180)) > LOCALTIMESTAMP';
+
+const USED = 'EXISTS (SELECT 1 FROM entrada_usos WHERE orden_id = o.id)';
+// El cine movió la función y falta la respuesta
+const CHANGED = 'EXISTS (SELECT 1 FROM orden_cambios WHERE orden_id = o.id AND respuesta IS NULL)';
 
 // «Mis compras» separa lo que tiene entradas de lo que tiene productos; una compra con ambos sale en los dos
 const KINDS = {
@@ -63,12 +67,17 @@ const KINDS = {
   bar: 'AND EXISTS (SELECT 1 FROM orden_items_bar WHERE orden_id = o.id)'
 };
 
-const findByUser = (userId, { kind, limit, offset, minutes }) =>
+const findByUser = (userId, { kind, state, limit, offset, minutes }) =>
   many(
     `SELECT o.id, o.total, o.subtotal, o.estado, o.metodo_pago, o.fecha_creacion, o.reembolso_monto, o.reembolso_estado,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_peliculas WHERE orden_id = o.id), 0) AS total_entradas,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_bar WHERE orden_id = o.id), 0) AS total_productos_bar,
-          COALESCE(o.estado = 'completada' AND ${START} - make_interval(mins => $4) > LOCALTIMESTAMP, false) AS cancelable,
+          COALESCE(o.estado = 'completada' AND NOT ${USED} AND CASE
+            WHEN ${START} IS NULL THEN EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = o.id AND estado = 'pagado')
+            WHEN ${CHANGED} THEN ${START} > LOCALTIMESTAMP
+            ELSE ${START} - make_interval(mins => $4) > LOCALTIMESTAMP
+              AND NOT EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = o.id AND estado IN ('preparando', 'listo', 'entregado', 'no_retirado')) END, false) AS cancelable,
+          o.cancelada_por_cine, o.estado = 'completada' AND ${CHANGED} AS cambio_pendiente,
           show.*, COALESCE(o.estado = 'completada' AND show.proxima, false) AS por_asistir,
           (SELECT string_agg(b.cantidad || ' × ' || COALESCE(pb.nombre, 'Producto no disponible'), ', ' ORDER BY b.id)
              FROM orden_items_bar b LEFT JOIN productos_bar pb ON pb.id = b.producto_id WHERE b.orden_id = o.id) AS productos
@@ -79,21 +88,27 @@ const findByUser = (userId, { kind, limit, offset, minutes }) =>
        FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id JOIN peliculas p ON p.id = f.pelicula_id
       WHERE i.orden_id = o.id ORDER BY f.fecha, f.hora LIMIT 1
    ) show ON true
-   WHERE o.usuario_id = $1 ${KINDS[kind] ?? ''}
+   WHERE o.usuario_id = $1 AND ($5::text IS NULL OR o.estado = $5) ${KINDS[kind] ?? ''}
    ORDER BY o.fecha_creacion DESC
    LIMIT $2 OFFSET $3`,
-    [userId, limit, offset, minutes]
+    [userId, limit, offset, minutes, state ?? null]
   );
 
-const countByUser = async (userId, kind) =>
-  (await one(`SELECT COUNT(*) AS total FROM ordenes o WHERE o.usuario_id = $1 ${KINDS[kind] ?? ''}`, [userId])).total;
+const countByUser = async (userId, kind, state) =>
+  (
+    await one(
+      `SELECT COUNT(*) AS total FROM ordenes o WHERE o.usuario_id = $1 AND ($2::text IS NULL OR o.estado = $2) ${KINDS[kind] ?? ''}`,
+      [userId, state ?? null]
+    )
+  ).total;
 
 /** Entradas de funciones que no han terminado */
 const findUpcomingTickets = (userId) =>
   many(
     `SELECT o.id AS orden_id, o.codigo_entrada, p.titulo AS pelicula_titulo, f.fecha, to_char(f.hora, 'HH24:MI') AS hora, f.sala,
             array_agg(a.fila || a.numero ORDER BY a.fila, a.numero) AS asientos,
-            EXTRACT(EPOCH FROM f.fecha + f.hora - LOCALTIMESTAMP)::int AS segundos_para_empezar
+            EXTRACT(EPOCH FROM f.fecha + f.hora - LOCALTIMESTAMP)::int AS segundos_para_empezar,
+            (SELECT usado_en FROM entrada_usos u WHERE u.orden_id = o.id AND u.funcion_id = f.id) AS usada_en
        FROM ordenes o
        JOIN entradas e ON e.orden_id = o.id AND e.activa
        JOIN asientos a ON a.id = e.asiento_id
@@ -110,7 +125,13 @@ const findUpcomingTickets = (userId) =>
 
 const findForCancellation = (orderId, minutes, db) =>
   one(
-    `SELECT o.id, o.usuario_id, o.estado, o.total, o.puntos_usados, o.metodo_pago,
+    `SELECT o.id, o.usuario_id, o.estado, o.total, o.subtotal, o.puntos_usados, o.metodo_pago, ${USED} AS usada,
+          ${CHANGED} AS cambio_pendiente,
+          COALESCE(${START} <= LOCALTIMESTAMP, false) AS empezada,
+          EXISTS (SELECT 1 FROM orden_items_peliculas i JOIN funciones_cine f ON f.id = i.funcion_id
+                   WHERE i.orden_id = o.id AND f.estado = 'cancelada') AS funcion_cancelada,
+          (SELECT estado FROM pedidos_bar WHERE orden_id = o.id) AS bar_estado,
+          (SELECT COALESCE(SUM(subtotal), 0) FROM orden_items_bar WHERE orden_id = o.id) AS bar_subtotal,
           (${START} - make_interval(mins => $2))::timestamptz AS limite,
           ${START} - make_interval(mins => $2) <= LOCALTIMESTAMP AS vencido,
           ARRAY(SELECT DISTINCT funcion_id::text FROM orden_items_peliculas WHERE orden_id = o.id AND funcion_id IS NOT NULL) AS funciones,
@@ -132,11 +153,28 @@ const freeSeats = (orderId, db) =>
     [orderId]
   );
 
-const markCancelled = (orderId, amount, refundState, db) =>
+const markCancelled = (orderId, amount, refundState, byCinema, db) =>
   db.query(
-    `UPDATE ordenes SET estado = 'cancelada', fecha_cancelacion = now(), reembolso_monto = $2, reembolso_estado = $3 WHERE id = $1`,
-    [orderId, amount, refundState]
+    `UPDATE ordenes SET estado = 'cancelada', fecha_cancelacion = now(), reembolso_monto = $2, reembolso_estado = $3,
+       cancelada_por_cine = $4 WHERE id = $1`,
+    [orderId, amount, refundState, byCinema]
   );
+
+/** Lo entregado se queda como está. Las existencias vuelven solo si nadie lo había empezado a preparar */
+const cancelBarOrder = async (orderId, db) => {
+  await db.query(
+    `UPDATE productos_bar pb SET existencias = pb.existencias + s.cantidad
+       FROM (SELECT producto_id, SUM(cantidad)::int AS cantidad FROM orden_items_bar
+              WHERE orden_id = $1 AND EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = $1 AND estado = 'pagado')
+              GROUP BY producto_id) s
+      WHERE pb.id = s.producto_id AND pb.existencias IS NOT NULL`,
+    [orderId]
+  );
+  await db.query(
+    `UPDATE pedidos_bar SET estado = 'cancelado', cancelado_en = now() WHERE orden_id = $1 AND estado <> 'entregado'`,
+    [orderId]
+  );
+};
 
 const setRefundState = (orderId, state) => one('UPDATE ordenes SET reembolso_estado = $2 WHERE id = $1 RETURNING id', [orderId, state]);
 
@@ -175,6 +213,7 @@ module.exports = {
   lock,
   freeSeats,
   markCancelled,
+  cancelBarOrder,
   setRefundState,
   findRefundState,
   findPendingRefunds,

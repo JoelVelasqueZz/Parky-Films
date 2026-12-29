@@ -10,7 +10,7 @@
       <h1>Hola, {{ user()?.nombre }}</h1>
       <p class="perfil-correo">{{ user()?.email }}</p>
       @if (user()?.role) {
-        <p class="perfil-rol">{{ auth.isAdmin() ? 'Administrador' : 'Cliente' }}</p>
+        <p class="perfil-rol">{{ roleLabel() }}</p>
       }
     </div>
     <button class="btn btn-outline-secondary" (click)="toggleEdit()" [disabled]="saving()">
@@ -61,6 +61,8 @@
         </div>
       </section>
 
+      <app-level-card class="panel-pf" (loaded)="loadBalance()" />
+
       <div class="acciones-pf">
         <a class="btn btn-primary" routerLink="/rewards">Ver recompensas</a>
         <a class="btn btn-outline-secondary" routerLink="/points-history">Historial de puntos</a>
@@ -68,6 +70,12 @@
           ¿Cómo ganar más puntos?
         </button>
       </div>
+    }
+    @case ('pagos') {
+      <app-payment-data class="panel-pf angosto" />
+    }
+    @case ('privacidad') {
+      <app-privacy-settings class="panel-pf angosto" />
     }
     @case ('comentarios') {
       <app-my-comments class="panel-pf" />
@@ -242,6 +250,7 @@
                 </form>
               }
             </section>
+            <app-personal-data class="panel-pf" />
             <app-password-form class="panel-pf" />
           }
         </div>

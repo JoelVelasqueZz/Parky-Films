@@ -1,12 +1,19 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { AuthSession } from '../../../core/auth/auth-session';
 import { rejectionReason } from '../../../core/http/api-error';
+import { dayOf, today } from '../../../shared/dates';
 import { openModal } from '../../../shared/modal';
 import { Toaster } from '../../../shared/toast/toaster';
+import { Account, AccountApi } from '../../account/account-api';
+import { BillingFields, billingForm, billingOf } from '../../account/billing-fields/billing-fields';
+import { PICKUP_RULE } from '../../bar/bar-order-api';
+import { LegalApi } from '../../legal/legal-api';
 import { PointsApi } from '../../rewards/points-api';
 import { CartStore } from '../cart-store';
 import { CheckoutApi, CheckoutOptions, Payment, PaymentMethod, PaymentRequest } from '../checkout-api';
@@ -30,7 +37,17 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   templateUrl: './checkout.html',
   styleUrl: './checkout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, PurchaseSteps, CurrencyPipe, PointsRedeem, OrderSummary, PaypalButton, PaypalDemo],
+  imports: [
+    RouterLink,
+    FormsModule,
+    PurchaseSteps,
+    CurrencyPipe,
+    PointsRedeem,
+    OrderSummary,
+    PaypalButton,
+    PaypalDemo,
+    BillingFields
+  ],
   providers: [PurchaseQuote]
 })
 export class Checkout implements OnInit {
@@ -40,6 +57,8 @@ export class Checkout implements OnInit {
   private flow = inject(PaymentFlow);
   private pointsApi = inject(PointsApi);
   private tickets = inject(TicketStore);
+  private accounts = inject(AccountApi);
+  private legal = inject(LegalApi);
   private router = inject(Router);
   private toaster = inject(Toaster);
   private user = inject(AuthSession).user();
@@ -55,6 +74,29 @@ export class Checkout implements OnInit {
   protected readonly chosenMethod = signal<Exclude<PaymentMethod, 'puntos'>>('tarjeta');
   protected readonly card = signal('aprobada');
   protected readonly acceptsTerms = signal(false);
+  // Solo para compras sin función: con ella, el bar se retira ese día
+  protected readonly today = today();
+  protected readonly lastPickupDay = dayOf(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
+  protected readonly pickupDay = signal(this.today);
+  protected readonly pickupRule = PICKUP_RULE;
+
+  /** Lo guardado en el perfil. Sin ello se puede comprar igual: el servidor revisa todo */
+  private readonly account = signal<Account | null>(null);
+  protected readonly cards = computed(() => {
+    const now = new Date();
+    const month = now.getFullYear() * 12 + now.getMonth() + 1;
+    return (this.account()?.tarjetas ?? []).filter((card) => card.anio * 12 + card.mes >= month);
+  });
+  protected readonly savedCard = signal<number | null>(null);
+  /** Las cuentas anteriores y las de Google aceptan los términos al comprar */
+  protected readonly needsTerms = computed(() => this.account()?.terminosAceptados === false);
+  protected readonly adult = signal(false);
+
+  private readonly ownData = signal(false);
+  /** Con datos propios: porque se eligió, o porque el total ya no admite «Consumidor final» */
+  protected readonly billed = computed(() => this.ownData() || !!this.quote()?.pideFacturacion);
+  protected readonly billing = billingForm();
+  private readonly billingStatus = toSignal(this.billing.statusChanges, { initialValue: this.billing.status });
 
   /** Si los puntos cubren todo, no hace falta otro método */
   protected readonly method = computed<PaymentMethod>(() =>
@@ -76,6 +118,9 @@ export class Checkout implements OnInit {
       !this.checking() &&
       this.name().trim().length > 1 &&
       !!this.email().trim() &&
+      this.validPickupDay() &&
+      (!this.billed() || this.billingStatus() === 'VALID') &&
+      (!this.needsTerms() || this.adult()) &&
       this.acceptsTerms()
   );
 
@@ -92,6 +137,7 @@ export class Checkout implements OnInit {
 
   ngOnInit(): void {
     if (this.flow.pending) this.checkAgain();
+    this.loadAccount();
     this.api.options().subscribe({
       next: (options) => this.options.set(options),
       error: (error) => {
@@ -99,6 +145,39 @@ export class Checkout implements OnInit {
         this.problem.set('No pudimos cargar las formas de pago. Revisa tu conexión y recarga la página.');
       }
     });
+  }
+
+  protected chooseBilling(ownData: boolean): void {
+    this.ownData.set(ownData);
+  }
+
+  private loadAccount(): void {
+    this.accounts.get().subscribe({
+      next: (account) => {
+        const first = !this.account();
+        this.account.set(account);
+        if (!first) return;
+        if (account.facturacion) {
+          this.billing.patchValue({ ...account.facturacion, direccion: account.facturacion.direccion ?? '' });
+          this.ownData.set(true);
+        }
+        if (!this.phone() && account.telefono) this.phone.set(account.telefono);
+      },
+      error: (error) => console.error('Error al cargar tus datos guardados:', error)
+    });
+  }
+
+  /** Guarda la aceptación antes de cobrar, con la versión del texto vigente */
+  private async acceptTerms(): Promise<void> {
+    const { version } = await firstValueFrom(this.legal.get());
+    await firstValueFrom(this.accounts.acceptTerms(version));
+    this.account.update((account) => account && { ...account, terminosAceptados: true });
+  }
+
+  /** Si no falta aceptar nada, el pago sale en el mismo momento del clic */
+  private charge(): Promise<Payment> {
+    const pay = () => this.flow.pay(this.request());
+    return this.needsTerms() ? this.acceptTerms().then(pay) : pay();
   }
 
   protected showPointsHelp(): void {
@@ -110,7 +189,7 @@ export class Checkout implements OnInit {
     if (this.method() === 'paypal_demo') {
       this.problem.set('');
       this.demo.set('review');
-    } else this.run(() => this.flow.pay(this.request()));
+    } else this.run(() => this.charge());
   }
 
   /** Se cobra al confirmar en la ventana, no al abrirla */
@@ -118,7 +197,7 @@ export class Checkout implements OnInit {
     if (!this.canPay()) return;
     this.demo.set('paying');
     const approved = await this.run(async () => {
-      const [payment] = await Promise.all([this.flow.pay(this.request()), wait(DEMO_PAYING)]);
+      const [payment] = await Promise.all([this.charge(), wait(DEMO_PAYING)]);
       if (payment.estado === 'aprobado') {
         this.demo.set('approved');
         await wait(DEMO_APPROVED);
@@ -133,7 +212,7 @@ export class Checkout implements OnInit {
   protected readonly createPaypalOrder = async (): Promise<string> => {
     this.start();
     try {
-      return (await this.flow.pay(this.request())).paypalOrdenId!;
+      return (await this.charge()).paypalOrdenId!;
     } catch (error) {
       this.stop(error);
       throw error;
@@ -170,12 +249,24 @@ export class Checkout implements OnInit {
     return !this.paying() && this.flow.pending;
   }
 
+  private choosesPickupDay(): boolean {
+    const quote = this.quote();
+    return !!quote && quote.productos.length > 0 && !quote.funcion;
+  }
+
+  private validPickupDay(): boolean {
+    const day = this.pickupDay();
+    return !this.choosesPickupDay() || (day >= this.today && day <= this.lastPickupDay);
+  }
+
   private request(): Omit<PaymentRequest, 'clave'> {
     const method = this.method();
     return {
       ...this.pricing.purchase(),
+      ...(this.choosesPickupDay() && this.pickupDay() !== this.today && { retiro: this.pickupDay() }),
       metodo: method,
-      ...(method === 'tarjeta' && { tarjeta: this.card() }),
+      ...(method === 'tarjeta' && (this.savedCard() ? { tarjetaId: this.savedCard()! } : { tarjeta: this.card() })),
+      ...(this.billed() && { facturacion: billingOf(this.billing) }),
       totalEsperado: this.quote()!.total,
       cliente: {
         nombre: this.name().trim(),
@@ -214,6 +305,8 @@ export class Checkout implements OnInit {
         ? error.message
         : rejectionReason(error, 'No se pudo completar el pago. Inténtalo otra vez.')
     );
+    // Faltaba aceptar la versión vigente: se vuelve a preguntar qué falta
+    if ((error as { error?: { code?: string } }).error?.code === 'TERMS_REQUIRED') this.loadAccount();
     const hadSeats = this.holds.hold() !== null;
     this.holds.load().subscribe((hold) => {
       // Sin asientos se vuelve al carrito: el motivo tiene que verse también allí

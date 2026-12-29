@@ -26,12 +26,16 @@
                 class="badge fs-6 px-3 py-2"
                 [class.bg-danger]="user.role === 'admin'"
                 [class.bg-primary]="user.role === 'cliente'"
+                [class.bg-success]="user.role === 'empleado'"
               >
                 @if (user.role === 'admin') {
                   <i class="fas fa-crown me-1"></i>
                 }
                 @if (user.role === 'cliente') {
                   <i class="fas fa-user me-1"></i>
+                }
+                @if (user.role === 'empleado') {
+                  <i class="fas fa-id-badge me-1"></i>
                 }
                 {{ user.role }}
               </span>

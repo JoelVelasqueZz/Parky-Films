@@ -1,3 +1,9 @@
+@if (order().estado === 'completada' && order().cambio && !order().cambio?.respuesta) {
+  <app-schedule-change [order]="order()" (answered)="changed.emit()" />
+}
+@if (order().canceladaPorCine) {
+  <p class="sello mal" role="status">La canceló el cine</p>
+}
 @if (order().codigoQr; as qr) {
   <div class="codigo">
     <img [src]="qr" width="180" height="180" alt="Código QR de tu entrada" />
@@ -35,7 +41,18 @@
     <dt>Correo</dt>
     <dd>{{ order().emailCliente }}</dd>
   </div>
+  <div>
+    <dt>Factura a</dt>
+    <dd>
+      @if (order().facturacion; as datos) {
+        {{ datos.nombre }} · {{ datos.documento }}
+      } @else {
+        Consumidor final
+      }
+    </dd>
+  </div>
 </dl>
+<p class="simulado">Comprobante simulado: no es una factura del SRI ni tiene valor tributario.</p>
 @if (order().itemsPeliculas.length) {
   <h3 class="panel-c-titulo">Entradas</h3>
   <ul class="lineas">
@@ -61,6 +78,18 @@
 }
 @if (order().itemsBar.length) {
   <h3 class="panel-c-titulo">Bar</h3>
+  @if (order().pedidoBar; as pedido) {
+    <p class="retiro">
+      Retiro: {{ showtimeDate(pedido.dia) }}
+      <span class="sello" [class]="barStateClass[pedido.estado]">{{ barStateText[pedido.estado] }}</span>
+    </p>
+    @if (pedido.estado === 'pagado') {
+      <p>
+        Ese día, escanea el QR de la pantalla del bar o entra en <a routerLink="/retiro">Retirar en el bar</a>.
+        {{ pickupRule }}
+      </p>
+    }
+  }
   <ul class="lineas">
     @for (item of order().itemsBar; track item.id) {
       <li>

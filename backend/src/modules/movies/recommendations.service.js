@@ -1,5 +1,6 @@
-/** Hasta 8 películas sugeridas según las compras de la persona */
+/** Hasta 8 películas sugeridas, según las compras de la persona si dio permiso */
 const movies = require('./movies.repository');
+const account = require('../account/account.repository');
 
 // Una consulta que falla no deja sin recomendaciones: aporta una lista vacía
 const orNothing = (request) =>
@@ -31,7 +32,9 @@ const basedOnPurchases = async (userId, purchased) => {
 };
 
 const recommendationsFor = async (userId) => {
-  const purchased = await orNothing(movies.purchasedBy(userId));
+  // Las compras solo se miran si la persona lo permitió; si no, salen las más vistas
+  const { aceptaRecomendaciones } = await account.findProfile(userId);
+  const purchased = aceptaRecomendaciones ? await orNothing(movies.purchasedBy(userId)) : [];
   let suggested = purchased.length > 0 ? await basedOnPurchases(userId, purchased) : await orNothing(movies.popular());
   if (suggested.length === 0) suggested = await orNothing(movies.topRated());
   return suggested.slice(0, 8);

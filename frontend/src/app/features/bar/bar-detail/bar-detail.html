@@ -3,9 +3,9 @@
     <a class="volver" routerLink="/bar"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a>
     <div class="detalle">
       <div class="detalle-img" [class.combo]="producto.esCombo" [appTono]="producto.imagen">
-        <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible" />
-        @if (!producto.disponible) {
-          <span class="sello mal etiqueta-agotado">No disponible</span>
+        <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="soldOut(producto)" />
+        @if (soldOut(producto)) {
+          <span class="sello mal etiqueta-agotado">{{ producto.disponible ? 'Agotado' : 'No disponible' }}</span>
         }
       </div>
       <div class="detalle-info">
@@ -44,7 +44,7 @@
             </ul>
           </div>
         }
-        @if (producto.disponible) {
+        @if (!soldOut(producto)) {
           @if (producto.tamanos && producto.tamanos.length > 0) {
             <div class="bloque">
               <h2 class="bloque-t">Tamaño</h2>
@@ -158,7 +158,7 @@
             </p>
           }
         }
-        @if (!producto.disponible) {
+        @if (soldOut(producto)) {
           <div class="alert alert-danger mt-3" role="alert">
             <b>Este producto no está disponible ahora.</b> Elige otro del bar o vuelve más tarde.
           </div>

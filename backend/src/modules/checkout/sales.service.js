@@ -6,6 +6,8 @@ const { newCode } = require('../../shared/ticket-code');
 
 const METHOD_NAMES = { tarjeta: 'Tarjeta de prueba', paypal_demo: 'PayPal (simulado)', paypal: 'PayPal', puntos: 'Puntos' };
 
+const methodName = (method, card) => (card ? `${METHOD_NAMES[method]} ${card.marca} ••${card.ultimos4}` : METHOD_NAMES[method]);
+
 /** Entradas con el mismo tipo, asiento y precio van en una sola línea del pedido */
 const groupTickets = (tickets) => {
   const groups = new Map();
@@ -36,7 +38,8 @@ const register = async (payment, capture, db) => {
       serviceFee: purchase.cargoServicio,
       points: purchase.puntos.usados,
       discount: purchase.puntos.descuento,
-      method: METHOD_NAMES[payment.metodo],
+      method: methodName(payment.metodo, purchase.tarjetaGuardada),
+      billing: purchase.facturacion ?? null,
       email: purchase.cliente.email,
       name: purchase.cliente.nombre,
       phone: purchase.cliente.telefono ?? null,
@@ -53,6 +56,7 @@ const register = async (payment, capture, db) => {
     await history.add(userId, purchase.funcion.peliculaId, 'comprada', db);
   }
   for (const line of purchase.productos) await sales.insertProduct(id, line, db);
+  if (purchase.productos.length > 0) await sales.insertBarOrder(id, purchase.funcion?.fecha ?? purchase.retiro ?? null, db);
 
   // Solo se ganan puntos por lo que se paga con dinero
   await points.rewardPurchase(

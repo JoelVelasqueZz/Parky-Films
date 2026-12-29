@@ -1201,6 +1201,7 @@ img.sin-imagen {
 }
 .panel-c .btn-outline-secondary,
 .panel-pf .btn-outline-secondary,
+.panel-pf .btn-outline-primary,
 .vacio-c .btn-outline-secondary {
   --bs-btn-bg: var(--papel);
 }
@@ -1318,6 +1319,19 @@ img.sin-imagen {
 }
 .monto-c.menos {
   color: var(--tinta);
+}
+
+/* Clasificación por edades */
+.clasif {
+  display: inline-block;
+  padding: 0 0.35rem;
+  margin-right: 0.3rem;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 
 .sello {

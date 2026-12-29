@@ -128,6 +128,14 @@
               <li><hr class="dropdown-divider" /></li>
               <li><a class="dropdown-item" routerLink="/rewards" routerLinkActive="active">Recompensas</a></li>
               <li><a class="dropdown-item" routerLink="/points-history">Historial de puntos</a></li>
+              <li><a class="dropdown-item" routerLink="/retiro">Retirar en el bar</a></li>
+              @if (auth.isStaff()) {
+                <li><hr class="dropdown-divider" /></li>
+                <li class="menu-seccion">Personal</li>
+                <li><a class="dropdown-item" [routerLink]="['/empleado/validar']">Validar entradas</a></li>
+                <li><a class="dropdown-item" [routerLink]="['/empleado']">Funciones de hoy</a></li>
+                <li><a class="dropdown-item" [routerLink]="['/empleado/bar']">Pedidos del bar</a></li>
+              }
               @if (auth.isAdmin()) {
                 <li><hr class="dropdown-divider" /></li>
                 <li class="menu-seccion">Administración</li>
@@ -138,6 +146,7 @@
                 <li><a class="dropdown-item" [routerLink]="['/admin/bar']">Bar</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/users']">Usuarios</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/rewards']">Recompensas</a></li>
+                <li><a class="dropdown-item" [routerLink]="['/admin/support']">Soporte</a></li>
               }
               <li><hr class="dropdown-divider" /></li>
               <li><button type="button" class="dropdown-item" (click)="logout()">Cerrar sesión</button></li>

@@ -1,4 +1,5 @@
-const { campo, esTexto, esFechaHora } = require('../../shared/middleware/validators');
+const { campo, esTexto, esEntero, esFechaHora } = require('../../shared/middleware/validators');
+const { IDS_CLASIFICACION } = require('../showtimes/catalog');
 const validation = require('../../shared/middleware/validation');
 const { badRequest } = require('../../shared/errors');
 
@@ -11,6 +12,8 @@ const validarTipos = [
   texto('director', 255), texto('trailer', 255), texto('duracion', 50),
   campo('fechaEstreno', esFechaHora, 'La fecha de estreno no es válida', { opcional: true }),
   campo('actores', (v) => Array.isArray(v) && v.length <= 50 && v.every((a) => esTexto(a, 255)), 'Los actores deben ser una lista de nombres', { opcional: true }),
+  campo('duracionMinutos', (v) => esEntero(v, 1, 600), 'La duración en minutos debe estar entre 1 y 600', { opcional: true }),
+  campo('clasificacion', (v) => IDS_CLASIFICACION.includes(v), 'La clasificación no existe', { opcional: true }),
   validation
 ];
 

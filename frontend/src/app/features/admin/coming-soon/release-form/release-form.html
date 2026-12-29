@@ -124,6 +124,20 @@
                 placeholder="2h 30min"
               />
             </div>
+            <div class="col-md-6">
+              <label for="release-clasificacion" class="form-label fw-semibold">Clasificación</label>
+              <select
+                id="release-clasificacion"
+                class="form-select"
+                [(ngModel)]="release().clasificacion"
+                name="clasificacion"
+              >
+                <option [ngValue]="null">Sin clasificar</option>
+                @for (item of catalog()?.clasificaciones; track item.id) {
+                  <option [ngValue]="item.id">{{ item.id }} · {{ item.nombre }}</option>
+                }
+              </select>
+            </div>
             <!-- Estudio -->
             <div class="col-md-6">
               <label for="release-estudio" class="form-label fw-semibold">

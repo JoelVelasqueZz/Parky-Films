@@ -226,6 +226,17 @@
                             >
                               <i class="fas fa-edit"></i>
                             </button>
+                            @if (!estreno.peliculaId) {
+                              <button
+                                class="btn btn-outline-success"
+                                (click)="openPresale(estreno)"
+                                [disabled]="busy()"
+                                title="Abrir pre-venta"
+                                aria-label="Abrir pre-venta"
+                              >
+                                <i class="fas fa-ticket"></i>
+                              </button>
+                            }
                             <button
                               class="btn btn-outline-danger"
                               (click)="deleting.set(estreno)"

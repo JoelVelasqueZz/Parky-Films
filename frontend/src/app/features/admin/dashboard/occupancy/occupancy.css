@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.total {
+  color: var(--niebla);
+}
+
+.tabla-scroll {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.mas {
+  margin-top: var(--s-3);
+}

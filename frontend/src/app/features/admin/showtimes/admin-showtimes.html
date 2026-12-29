@@ -196,6 +196,8 @@
                       >
                         {{ funcion.formato }}
                       </span>
+                      <br />
+                      <small class="text-muted">{{ languages[funcion.idioma] }}</small>
                     </td>
                     <td>
                       <strong class="text-success">{{ formatPrice(funcion.precio) }}</strong>
@@ -204,12 +206,40 @@
                       <span class="badge bg-info">{{ funcion.asientosDisponibles }}</span>
                     </td>
                     <td>
-                      <span class="badge" [class.bg-success]="!isPast(funcion)" [class.bg-secondary]="isPast(funcion)">
-                        {{ isPast(funcion) ? 'Finalizada' : 'Activa' }}
-                      </span>
+                      @if (funcion.estado === 'cancelada') {
+                        <span class="badge bg-danger">Cancelada</span>
+                      } @else {
+                        <span
+                          class="badge"
+                          [class.bg-success]="!isPast(funcion)"
+                          [class.bg-secondary]="isPast(funcion)"
+                        >
+                          {{ isPast(funcion) ? 'Finalizada' : 'Activa' }}
+                        </span>
+                      }
                     </td>
                     <td>
                       <div class="btn-group btn-group-sm">
+                        @if (funcion.estado !== 'cancelada' && !isPast(funcion)) {
+                          <button
+                            class="btn btn-outline-secondary"
+                            (click)="change.set({ showtime: funcion, kind: 'reschedule' })"
+                            [disabled]="submitting()"
+                            title="Reprogramar función"
+                            aria-label="Reprogramar función"
+                          >
+                            <i class="fas fa-calendar-day"></i>
+                          </button>
+                          <button
+                            class="btn btn-outline-warning"
+                            (click)="change.set({ showtime: funcion, kind: 'cancel' })"
+                            [disabled]="submitting()"
+                            title="Cancelar función y reembolsar"
+                            aria-label="Cancelar función y reembolsar"
+                          >
+                            <i class="fas fa-ban"></i>
+                          </button>
+                        }
                         <button
                           class="btn btn-outline-primary"
                           (click)="openForm(funcion)"
@@ -238,6 +268,16 @@
     </div>
   }
 </div>
+
+@if (change(); as current) {
+  <app-showtime-change
+    [showtime]="current.showtime"
+    [kind]="current.kind"
+    [submitting]="submitting()"
+    (saved)="applyChange($event)"
+    (cancelled)="change.set(null)"
+  />
+}
 
 @if (draft(); as current) {
   <app-showtime-form

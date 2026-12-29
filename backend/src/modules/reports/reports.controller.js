@@ -17,6 +17,9 @@ const report = (name, build, toPdf) => async (req, res) => {
 const limit = (query) => parseInt(query.limit) || undefined;
 
 module.exports = {
+  async getOccupancy({ query }, res) {
+    res.json({ data: await reports.occupancy(query.fechaInicio, query.fechaFin) });
+  },
   getSales: report(
     'ventas',
     ({ fechaInicio, fechaFin }) => reports.sales(fechaInicio, fechaFin),

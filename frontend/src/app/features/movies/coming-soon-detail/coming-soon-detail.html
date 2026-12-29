@@ -8,6 +8,9 @@
       <p class="fecha-estreno">Estreno: {{ releaseDate(movie.fechaEstreno) }}</p>
       <h1 [class.largo]="movie.titulo.length > 26">{{ movie.titulo }}</h1>
       <p class="ficha-meta">
+        @if (movie.clasificacion) {
+          <span class="clasif">{{ movie.clasificacion }}</span>
+        }
         <span>{{ movie.genero }}</span><span>{{ movie.duracion }}</span
         ><span>Dirige {{ movie.director }}</span>
       </p>
@@ -16,13 +19,21 @@
         <p class="reparto"><b>Con</b> {{ movie.actores.join(', ') }}</p>
       }
       <div class="acciones">
-        <button class="btn btn-primary btn-lg" (click)="remind(movie)">Avisarme del estreno</button>
+        @if (movie.preventa) {
+          <a class="btn btn-primary btn-lg" [routerLink]="['/ticket-purchase', movie.peliculaId]"
+            >Comprar en pre-venta</a
+          >
+        } @else {
+          <button class="btn btn-primary btn-lg" (click)="remind(movie)">Avisarme del estreno</button>
+        }
         <button class="btn btn-outline-light btn-lg" (click)="share(movie)">Compartir</button>
         @if (auth.isAdmin()) {
           <a class="btn btn-outline-light btn-lg" routerLink="/admin/coming-soon">Administrar</a>
         }
       </div>
-      <p class="nota">Las entradas aún no están a la venta. Activa el aviso y te lo recordamos.</p>
+      @if (!movie.preventa) {
+        <p class="nota">Las entradas aún no están a la venta. Activa el aviso y te lo recordamos.</p>
+      }
     </div>
   </section>
   @if (trailerUrl(); as url) {

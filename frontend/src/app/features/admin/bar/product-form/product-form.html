@@ -153,6 +153,20 @@
                 </label>
               </div>
             </div>
+            <div class="col-md-6">
+              <label for="product-existencias" class="form-label fw-semibold">
+                Existencias <small class="text-muted">(vacío: sin límite)</small>
+              </label>
+              <input
+                id="product-existencias"
+                type="number"
+                class="form-control"
+                [(ngModel)]="product().existencias"
+                name="existencias"
+                min="0"
+                step="1"
+              />
+            </div>
           </div>
           @if (product().esCombo) {
             <div class="row g-3 mb-4">

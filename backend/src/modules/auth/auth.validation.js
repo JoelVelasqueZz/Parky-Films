@@ -24,12 +24,14 @@ const requireEmail = (email) => {
 };
 
 // Las comprobaciones siguen este orden para que se muestre primero el motivo más útil
-const assertRegistration = ({ nombre, email, password, confirmarPassword }) => {
+const assertRegistration = ({ nombre, email, password, confirmarPassword, aceptaTerminos, mayorDe15 }) => {
   requireAll({ nombre, email, password, confirmarPassword }, ['nombre', 'email', 'password', 'confirmarPassword']);
   if (password !== confirmarPassword) throw invalid('Las contraseñas no coinciden', 'confirmarPassword');
   requireNewPassword(password, 'password');
   if (!esTexto(nombre, 255)) throw invalid('Escribe un nombre de hasta 255 caracteres', 'nombre');
   requireEmail(email);
+  if (aceptaTerminos !== true) throw invalid('Debes aceptar los términos y la política de privacidad', 'aceptaTerminos');
+  if (mayorDe15 !== true) throw invalid('Debes declarar que tienes 15 años o más', 'mayorDe15');
 };
 
 const assertCredentials = ({ email, password }) => {

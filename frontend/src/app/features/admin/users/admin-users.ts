@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { concat, EMPTY, Observable } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 
-import { AuthSession, User } from '../../../core/auth/auth-session';
+import { AuthSession, Role, ROLE_LABELS, User } from '../../../core/auth/auth-session';
 import { openModal } from '../../../shared/modal';
 import { ImageFallback } from '../../../shared/poster';
 import { Toaster } from '../../../shared/toast/toaster';
@@ -95,6 +95,7 @@ export class AdminUsers {
   );
 
   protected readonly formatDate = formatRegistration;
+  protected readonly roles = Object.entries(ROLE_LABELS) as [Role, string][];
 
   constructor() {
     this.load();
@@ -161,17 +162,21 @@ export class AdminUsers {
     return Math.ceil(Math.abs(Date.now() - new Date(date).getTime()) / (1000 * 60 * 60 * 24));
   }
 
-  protected toggleRole(user: User): void {
-    if (user.id === this.currentUserId) {
-      this.toaster.showWarning('No puedes cambiar tu propio rol');
-      return;
-    }
-    if (this.processing()) return;
+  protected changeRole(user: User, event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const role = select.value as Role;
+    if (role === user.role) return;
+    const name = ROLE_LABELS[role].toLowerCase();
 
-    const role = user.role === 'admin' ? 'cliente' : 'admin';
-    if (confirm(`¿Estás seguro de cambiar el rol de "${user.nombre}" a ${role}?`)) {
-      this.applyChange(this.userApi.update(user.id, { role }), `Rol de ${user.nombre} cambiado a ${role}`);
+    if (
+      user.id !== this.currentUserId &&
+      !this.processing() &&
+      confirm(`¿Estás seguro de cambiar el rol de "${user.nombre}" a ${name}?`)
+    ) {
+      this.applyChange(this.userApi.update(user.id, { role }), `Rol de ${user.nombre} cambiado a ${name}`);
     }
+    // Hasta que el servidor confirme, la lista muestra el rol que tiene
+    select.value = user.role;
   }
 
   protected toggleStatus(user: User): void {

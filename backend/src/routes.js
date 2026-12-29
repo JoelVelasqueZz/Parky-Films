@@ -36,6 +36,15 @@ router.use('/orders', require('./modules/orders/orders.routes'));
 router.use('/points', require('./modules/points/points.routes'));
 router.use('/rewards', require('./modules/rewards/rewards.routes'));
 
+// Personal del cine
+router.use('/tickets', require('./modules/tickets/tickets.routes'));
+router.use('/bar-orders', require('./modules/bar-orders/bar-orders.routes'));
+router.use('/account', require('./modules/account/account.routes'));
+router.use('/support', require('./modules/support/support.routes'));
+
+// Privacidad y términos
+router.use('/legal', require('./modules/legal/legal.routes'));
+
 // Administración
 router.use('/admin', require('./modules/admin/admin.routes'));
 router.use('/logs', require('./modules/admin/logs.routes'));

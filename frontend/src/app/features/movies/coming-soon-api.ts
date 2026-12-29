@@ -18,6 +18,11 @@ export interface ComingSoonMovie {
   trailer: string;
   duracion: string;
   actores: string[];
+  clasificacion?: string | null;
+  /** La película creada para vender antes del estreno */
+  peliculaId?: number | null;
+  /** Ya tiene funciones a la venta */
+  preventa?: boolean;
 }
 
 /** Próximos estrenos. Sin datos de respaldo: si la API falla es mejor no anunciar nada */
@@ -58,6 +63,11 @@ export class ComingSoonApi {
     return this.http.delete(`${this.url}/${id}`);
   }
 
+  /** Crea la película del estreno para poder programar sus funciones */
+  openPresale(id: number): Observable<unknown> {
+    return this.http.post(`${this.url}/${id}/presale`, {});
+  }
+
   validate(movie: Partial<ComingSoonMovie>): { valid: boolean; errors: string[] } {
     const errors: string[] = [];
 
@@ -87,7 +97,9 @@ const withCast = (movie: ComingSoonMovie): ComingSoonMovie => ({ ...movie, actor
 /** Solo los campos que la API admite al guardar */
 const toPayload = (movie: Partial<ComingSoonMovie>): Partial<ComingSoonMovie> => {
   const { titulo, sinopsis, poster, fechaEstreno, estudio, genero, director, trailer, duracion, actores } = movie;
+  const { clasificacion } = movie;
   return {
+    clasificacion,
     titulo,
     sinopsis,
     poster,

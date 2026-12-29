@@ -56,5 +56,6 @@ export const quoteData = (changes: Partial<Quote> = {}): Quote => ({
   totalSinDescuento: 4.54,
   puntos: { disponibles: 0, maximo: 0, usados: 0, descuento: 0, porGanar: 4 },
   total: 4.54,
+  pideFacturacion: false,
   ...changes
 });

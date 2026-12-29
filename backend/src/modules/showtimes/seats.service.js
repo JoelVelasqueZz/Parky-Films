@@ -14,10 +14,14 @@ const SALAS = {
 };
 
 const letra = (i) => String.fromCharCode(65 + i); // A, B, C…
+const DEFAULT_ROOM = { baseFilas: 6, baseAsientosPorFila: 10 };
+
+/** Las butacas vendidas solo se conservan entre salas de la misma forma */
+const sameLayout = (a, b) => JSON.stringify(SALAS[a] ?? DEFAULT_ROOM) === JSON.stringify(SALAS[b] ?? DEFAULT_ROOM);
 
 /** Filas y asientos por fila que mejor se ajustan al total, sin alejarse de la forma de la sala */
 function getSalaConfiguration(nombreSala, totalAsientos) {
-  const configBase = SALAS[nombreSala] || { baseFilas: 6, baseAsientosPorFila: 10 };
+  const configBase = SALAS[nombreSala] || DEFAULT_ROOM;
 
   let mejor = null;
   let menorPuntuacion = Infinity;
@@ -85,4 +89,4 @@ const generateSeats = (funcionId) =>
     return (await showtimes.countSeats(funcionId, db)) > 0 ? null : createSeats(funcion, db);
   });
 
-module.exports = { createSeats, generateSeats, getSalaConfiguration };
+module.exports = { createSeats, generateSeats, getSalaConfiguration, sameLayout };

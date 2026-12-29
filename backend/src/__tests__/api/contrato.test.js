@@ -103,9 +103,10 @@ describe('Contrato de la API', () => {
     // Cuentas
     await acierta('GET /health', '/health');
     await acierta('GET /config/tarifas', '/config/tarifas');
+    await acierta('GET /legal/', '/legal');
     await acierta('GET /auth/providers', '/auth/providers');
     const nueva = { nombre: 'Persona Nueva', email: 'nueva@cine.test', password: 'clave-nueva-1' };
-    await acierta('POST /auth/register', '/auth/register', null, { ...nueva, confirmarPassword: nueva.password });
+    await acierta('POST /auth/register', '/auth/register', null, { ...nueva, confirmarPassword: nueva.password, aceptaTerminos: true, mayorDe15: true });
     await acierta('POST /auth/login', '/auth/login', null, nueva);
     await acierta('GET /auth/verify', '/auth/verify', 'cliente');
     await acierta('POST /auth/forgot-password', '/auth/forgot-password', null, { email: nueva.email });
@@ -151,6 +152,8 @@ describe('Contrato de la API', () => {
       activo: true
     });
     await acierta('GET /functions/', '/functions');
+    await acierta('GET /functions/catalog', '/functions/catalog');
+    await acierta('GET /functions/price', '/functions/price?formato=3D', 'admin');
     await acierta('GET /functions/movie/:peliculaId', `/functions/movie/${ids.pelicula}`);
     await acierta('GET /functions/date/:fecha', `/functions/date/${MANANA}`);
     await acierta('GET /functions/:funcionId', `/functions/${ids.funcion}`);
@@ -169,6 +172,7 @@ describe('Contrato de la API', () => {
     await acierta('GET /coming-soon/', '/coming-soon');
     await acierta('GET /coming-soon/search', '/coming-soon/search?q=Estreno');
     await acierta('GET /coming-soon/:id', `/coming-soon/${anunciado.id}`);
+    await acierta('POST /coming-soon/:id/presale', `/coming-soon/${anunciado.id}/presale`, 'admin');
 
     const producto = { nombre: 'Refresco', descripcion: 'Frío', precio: 2.5, categoria: 'Bebidas' };
     const bebida = await acierta('POST /bar/', '/bar', 'admin', producto);
@@ -232,6 +236,23 @@ describe('Contrato de la API', () => {
     await acierta('GET /orders/:orderId/cancellation', `/orders/${compra.ordenId}/cancellation`, 'cliente');
     await acierta('POST /orders/:orderId/cancel', `/orders/${await e.crearOrden('cliente')}/cancel`, 'cliente');
 
+    // Bar: se compra, se pide con el código de la pantalla y el personal lo entrega
+    const [{ id: pedido }] = (
+      await e.query(
+        `INSERT INTO pedidos_bar (orden_id, dia) VALUES ($1, CURRENT_DATE) RETURNING orden_id AS id`,
+        [await e.crearOrden('cliente', 'completada')]
+      )
+    ).rows;
+    const pantalla = await acierta('GET /bar-orders/screen', '/bar-orders/screen', 'admin');
+    await acierta('GET /bar-orders/mine', '/bar-orders/mine', 'cliente');
+    await acierta('POST /bar-orders/request', '/bar-orders/request', 'cliente', { codigo: pantalla.codigo });
+    await acierta('GET /bar-orders/', '/bar-orders', 'admin');
+    await acierta('PATCH /bar-orders/:ordenId', `/bar-orders/${pedido}`, 'admin', { estado: 'listo' });
+
+    // Puerta
+    await acierta('GET /tickets/today', '/tickets/today', 'admin');
+    await acierta('POST /tickets/validate', '/tickets/validate', 'admin', { codigo: 'ZZZZZZZZZZ' });
+
     // Puntos y recompensas
     await acierta('GET /points/', '/points', 'cliente');
     await acierta('GET /points/history', '/points/history', 'cliente');
@@ -255,7 +276,32 @@ describe('Contrato de la API', () => {
     await acierta('PATCH /rewards/use/:codigo', `/rewards/use/${codigo}`, 'cliente');
     await acierta('GET /rewards/admin/stats', '/rewards/admin/stats', 'admin');
 
+    // Cuenta, privacidad y soporte
+    await acierta('GET /account/', '/account', 'cliente');
+    await acierta('GET /account/level', '/account/level', 'cliente');
+    await acierta('PUT /account/', '/account', 'cliente', { apellido: 'Prueba' });
+    await acierta('PUT /account/preferences', '/account/preferences', 'cliente', { promociones: true });
+    await acierta('PUT /account/billing', '/account/billing', 'cliente', { documentoTipo: 'cedula', documento: '1710034065', nombre: 'Cliente' });
+    const tarjeta = await acierta('POST /account/cards', '/account/cards', 'cliente', { marca: 'Visa', ultimos4: '4242', mes: 12, anio: 2030 });
+    await acierta('DELETE /account/cards/:id', `/account/cards/${tarjeta.id}`, 'cliente');
+    const { version } = (await e.pedir('get', '/legal')).body.data;
+    await acierta('POST /account/acceptances', '/account/acceptances', 'cliente', { version, aceptaTerminos: true, mayorDe15: true });
+    const solicitud = await acierta('POST /support/', '/support', 'cliente', {
+      nombre: 'Cliente',
+      correo: 'cliente@cine.test',
+      motivo: 'consulta',
+      mensaje: 'Una consulta de prueba'
+    });
+    await acierta('GET /support/mine', '/support/mine', 'cliente');
+    await acierta('GET /support/', '/support', 'admin');
+    await acierta('PATCH /support/:id', `/support/${solicitud.id}`, 'admin', { estado: 'atendida' });
+    const baja = { nombre: 'Se Va', email: 'seva@cine.test', password: 'clave-nueva-9', confirmarPassword: 'clave-nueva-9' };
+    const { body } = await e.pedir('post', '/auth/register', null, { ...baja, aceptaTerminos: true, mayorDe15: true });
+    e.usuarios.baja = { id: body.data.user.id, token: body.data.token };
+    await acierta('POST /account/delete', '/account/delete', 'baja', { password: baja.password });
+
     // Reseñas
+    await e.irAlCine('cliente', ids.pelicula);
     const resena = await acierta('POST /comments/', '/comments', 'cliente', {
       tipo: 'pelicula',
       peliculaId: ids.pelicula,
@@ -310,7 +356,7 @@ describe('Contrato de la API', () => {
     for (const ruta of ['activity', 'orders', 'users', 'errors', 'stats']) {
       await acierta(`GET /logs/${ruta}`, `/logs/${ruta}`, 'admin');
     }
-    for (const ruta of ['ventas', 'peliculas', 'bar', 'usuarios', 'combinado', 'ejecutivo']) {
+    for (const ruta of ['ocupacion', 'ventas', 'peliculas', 'bar', 'usuarios', 'combinado', 'ejecutivo']) {
       await acierta(`GET /reports/${ruta}`, `/reports/${ruta}`, 'admin');
     }
 
@@ -320,6 +366,29 @@ describe('Contrato de la API', () => {
     await acierta('DELETE /history/clear', '/history/clear', 'cliente');
     await acierta('DELETE /bar/:id', `/bar/${bebida.id}`, 'admin');
     await acierta('DELETE /coming-soon/:id', `/coming-soon/${anunciado.id}`, 'admin');
+    // Una función vendida se mueve, quien compró acepta y después el cine la cancela
+    const vendida = await e.query(
+      `INSERT INTO funciones_cine (pelicula_id, fecha, hora, sala, precio, asientos_disponibles)
+       VALUES ($1, CURRENT_DATE + 20, '10:00', 'Sala 3', 5, 1) RETURNING id`,
+      [ids.pelicula]
+    );
+    const funcionId = vendida.rows[0].id;
+    const ordenVendida = await e.crearOrden('cliente', 'completada');
+    await e.query(
+      `INSERT INTO orden_items_peliculas (orden_id, funcion_id, cantidad, precio_unitario, subtotal) VALUES ($1, $2, 1, 5, 5)`,
+      [ordenVendida, funcionId]
+    );
+    const [{ dia }] = (await e.query('SELECT (CURRENT_DATE + 21)::text AS dia')).rows;
+    await acierta('POST /functions/:funcionId/reschedule', `/functions/${funcionId}/reschedule`, 'admin', {
+      fecha: dia,
+      hora: '11:00',
+      motivo: 'Prueba'
+    });
+    await acierta('POST /orders/:orderId/change-response', `/orders/${ordenVendida}/change-response`, 'cliente', {
+      respuesta: 'aceptar'
+    });
+    await acierta('POST /functions/:funcionId/cancel', `/functions/${funcionId}/cancel`, 'admin', { motivo: 'Prueba' });
+
     await acierta('DELETE /functions/:funcionId', `/functions/${nuevaFuncion.id}`, 'admin');
     await acierta('DELETE /movies/:id', `/movies/${creada.id}`, 'admin');
     await acierta('DELETE /rewards/:id', `/rewards/${premio.id}`, 'admin');

@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
+import { Billing } from '../account/account-api';
 import { ProductExtra, ProductSize } from '../bar/bar-api';
 import { HeldSeat, HeldShowtime } from './hold-store';
 
@@ -53,6 +54,8 @@ export interface Quote {
   totalSinDescuento: number;
   puntos: { disponibles: number; maximo: number; usados: number; descuento: number; porGanar: number };
   total: number;
+  /** Sobre $50 la factura necesita datos; «Consumidor final» no vale */
+  pideFacturacion: boolean;
 }
 
 export type PaymentMethod = 'tarjeta' | 'paypal_demo' | 'paypal' | 'puntos';
@@ -62,6 +65,12 @@ export interface PaymentRequest extends Purchase {
   clave: string;
   metodo: PaymentMethod;
   tarjeta?: string;
+  /** Una tarjeta guardada en el perfil, en vez de elegir cómo responde el banco */
+  tarjetaId?: number;
+  /** Sin datos, la compra va a «Consumidor final» */
+  facturacion?: Billing;
+  /** El día en que se retira un pedido solo del bar; sin él, es hoy */
+  retiro?: string;
   /** El total que se mostró: si cambió, el servidor avisa en vez de cobrar */
   totalEsperado: number;
   cliente: { nombre: string; email: string; telefono?: string };

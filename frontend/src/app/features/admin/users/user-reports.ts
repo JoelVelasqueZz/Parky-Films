@@ -1,6 +1,6 @@
 import autoTable from 'jspdf-autotable';
 
-import { User } from '../../../core/auth/auth-session';
+import { ROLE_LABELS, User } from '../../../core/auth/auth-session';
 import { addHeading, createReport, ReportTheme, saveListReport, saveReport, shorten } from '../../../shared/pdf-report';
 
 /** Cuántas favoritas e historial tiene cada usuario, por su id */
@@ -51,7 +51,7 @@ export function exportUserList(users: User[], activity: UserActivity, filters: s
       String(index + 1),
       user.nombre,
       shorten(user.email, 30),
-      user.role === 'admin' ? 'Admin' : 'Cliente',
+      ROLE_LABELS[user.role],
       user.isActive ? 'Activo' : 'Inactivo',
       formatRegistration(user.fechaRegistro ?? ''),
       String(activity[user.id]?.favorites ?? 0),

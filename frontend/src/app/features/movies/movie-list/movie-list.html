@@ -16,7 +16,7 @@
         class="chip"
         [class.on]="genre() === 'todos'"
         [attr.aria-pressed]="genre() === 'todos'"
-        (click)="genre.set('todos')"
+        (click)="setFilter('genre', 'todos')"
       >
         Todos
       </button>
@@ -27,11 +27,62 @@
           [class.on]="genre() === option.name"
           [attr.aria-pressed]="genre() === option.name"
           [disabled]="option.count === 0 && genre() !== option.name"
-          (click)="genre.set(option.name)"
+          (click)="setFilter('genre', option.name)"
         >
           {{ option.name }} <small>{{ option.count }}</small>
         </button>
       }
+    </div>
+
+    <div class="por-funcion" role="group" aria-label="Filtrar por función">
+      <label>
+        <span>Fecha</span>
+        <input
+          type="date"
+          class="form-control"
+          [min]="today"
+          [value]="filters().fecha ?? ''"
+          (change)="setFilter('fecha', $any($event.target).value)"
+        />
+      </label>
+      <label>
+        <span>Horario</span>
+        <select class="form-select" (change)="setFilter('horario', $any($event.target).value)">
+          <option value="" [selected]="!filters().horario">Cualquiera</option>
+          <option value="manana" [selected]="filters().horario === 'manana'">Mañana (antes de las 12)</option>
+          <option value="tarde" [selected]="filters().horario === 'tarde'">Tarde (12 a 18)</option>
+          <option value="noche" [selected]="filters().horario === 'noche'">Noche (desde las 18)</option>
+        </select>
+      </label>
+      <label>
+        <span>Formato</span>
+        <select class="form-select" (change)="setFilter('formato', $any($event.target).value)">
+          <option value="" [selected]="!filters().formato">Cualquiera</option>
+          @for (item of catalog()?.formatos; track item.id) {
+            <option [value]="item.id" [selected]="filters().formato === item.id">{{ item.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Idioma</span>
+        <select class="form-select" (change)="setFilter('idioma', $any($event.target).value)">
+          <option value="" [selected]="!filters().idioma">Cualquiera</option>
+          @for (item of catalog()?.idiomas; track item.id) {
+            <option [value]="item.id" [selected]="filters().idioma === item.id">{{ item.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Clasificación</span>
+        <select class="form-select" (change)="setFilter('clasificacion', $any($event.target).value)">
+          <option value="" [selected]="!filters().clasificacion">Cualquiera</option>
+          @for (item of catalog()?.clasificaciones; track item.id) {
+            <option [value]="item.id" [selected]="filters().clasificacion === item.id">
+              {{ item.id }} · {{ item.nombre }}
+            </option>
+          }
+        </select>
+      </label>
     </div>
 
     <div class="orden" role="group" aria-label="Ordenar por">
@@ -82,13 +133,16 @@
             <ng-container *ngTemplateOutlet="favorita; context: { $implicit: pelicula }"></ng-container>
           </div>
           <div class="nueva-cuerpo">
-            <p class="nueva-sello">Recién estrenada</p>
+            <p class="nueva-sello">Estreno</p>
             <h2>{{ pelicula.titulo }}</h2>
             <p class="nueva-datos">
               <span class="valoracion"
                 ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
               >
               <span>{{ pelicula.genero }}</span><span>{{ pelicula.duracion }}</span>
+              @if (pelicula.clasificacion) {
+                <span class="clasif">{{ pelicula.clasificacion }}</span>
+              }
             </p>
             <ng-container
               *ngTemplateOutlet="horas; context: { $implicit: pelicula, max: 6, formato: true }"
@@ -111,11 +165,21 @@
             [attr.aria-label]="'Ver ' + pelicula.titulo"
           >
             <img class="poster" [src]="pelicula.poster" alt="" loading="lazy" />
+            @if (pelicula.etiqueta) {
+              <span class="sello etiqueta" [class.alerta]="pelicula.etiqueta === 'preventa'">{{
+                pelicula.etiqueta === 'preventa' ? 'Pre-venta' : 'Estreno'
+              }}</span>
+            }
           </a>
           <ng-container *ngTemplateOutlet="favorita; context: { $implicit: pelicula }"></ng-container>
           <h2 class="peli-titulo">{{ pelicula.titulo }}</h2>
           <p class="peli-datos">
-            <span>{{ pelicula.genero }}, {{ pelicula.duracion }}</span>
+            <span>
+              @if (pelicula.clasificacion) {
+                <span class="clasif">{{ pelicula.clasificacion }}</span>
+              }
+              {{ pelicula.genero }}, {{ pelicula.duracion }}</span
+            >
             <span class="valoracion"
               ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
             >
@@ -167,7 +231,9 @@
   @if (!loading() && movies().length === 0) {
     <div class="vacio-c">
       <h2>No hay películas con estos filtros</h2>
-      @if (genre() !== 'todos') {
+      @if (hasShowtimeFilters()) {
+        <p>Ninguna función a la venta cumple lo que elegiste. Prueba con otra fecha u otro formato.</p>
+      } @else if (genre() !== 'todos') {
         <p>No encontramos películas del género {{ genre() }}.</p>
       }
       @if (hasFilters()) {

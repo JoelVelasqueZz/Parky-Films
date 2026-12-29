@@ -19,6 +19,8 @@ export interface UpcomingTicket {
   asientos: string[];
   /** Según el reloj del servidor. Negativo si la función ya empezó */
   segundosParaEmpezar: number;
+  /** Cuándo se usó en la puerta */
+  usadaEn?: string | null;
 }
 
 const TICK = 30_000;

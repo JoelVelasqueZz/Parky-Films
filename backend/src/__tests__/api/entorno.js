@@ -31,17 +31,20 @@ async function crearEntorno(variables = {}) {
   const { createApp } = require('../../app');
   const { query, closeDB } = require('../../shared/db');
   const sessions = require('../../modules/auth/sessions.service');
+  const { VERSION } = require('../../modules/legal/legal.texts');
   const app = createApp();
 
   const fila = async (sql, params) => (await query(sql, params)).rows[0];
   const hash = await bcrypt.hash(CLAVE, 4);
   const usuarios = {};
-  for (const [clave, role] of [['admin', 'admin'], ['admin2', 'admin'], ['cliente', 'cliente'], ['otro', 'cliente'], ['temporal', 'cliente']]) {
+  for (const [clave, role] of [['admin', 'admin'], ['admin2', 'admin'], ['cliente', 'cliente'], ['otro', 'cliente'], ['temporal', 'cliente'], ['empleado', 'empleado']]) {
     usuarios[clave] = await fila(
       'INSERT INTO usuarios (nombre, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING *',
       [`Usuario ${clave}`, `${clave}@cine.test`, hash, role]
     );
     usuarios[clave].token = await sessions.open(usuarios[clave].id);
+    // Ya aceptaron los términos vigentes: sin eso no podrían comprar
+    await query('INSERT INTO aceptaciones (usuario_id, version, mayor_de_15) VALUES ($1, $2, true)', [usuarios[clave].id, VERSION]);
   }
 
   const ids = {};
@@ -73,6 +76,16 @@ async function crearEntorno(variables = {}) {
     `INSERT INTO comentarios (usuario_id, tipo, titulo, contenido, estado)
      VALUES ($1, 'sugerencia', 'Un título', 'Un contenido de prueba', $2) RETURNING id`, [usuarios[dueno].id, estado])).id;
 
+  /** Una compra de una función que ya pasó: lo que hace falta para poder reseñar la película */
+  const irAlCine = async (dueno, peliculaId) => {
+    const funcionId = (await fila(
+      `INSERT INTO funciones_cine (pelicula_id, fecha, hora, sala, precio) VALUES ($1, CURRENT_DATE - 1, '20:00', 'Sala 5', 5) RETURNING id`,
+      [peliculaId])).id;
+    await query(
+      'INSERT INTO orden_items_peliculas (orden_id, funcion_id, cantidad, precio_unitario, subtotal) VALUES ($1, $2, 1, 5, 5)',
+      [await crearOrden(dueno, 'completada'), funcionId]);
+  };
+
   // pedir('put', '/movies/1', 'cliente', { ... }): sin usuario, la petición va sin sesión
   const pedir = (metodo, ruta, usuario, cuerpo) => {
     const peticion = request(app)[metodo](`/api${ruta}`);
@@ -85,7 +98,7 @@ async function crearEntorno(variables = {}) {
     await conBase('postgres', (db) => db.query(`DROP DATABASE IF EXISTS ${nombre} WITH (FORCE)`));
   };
 
-  return { app, request, pedir, query, usuarios, ids, crearOrden, crearCanje, crearComentario, cerrar, CLAVE };
+  return { app, request, pedir, query, usuarios, ids, crearOrden, crearCanje, crearComentario, irAlCine, cerrar, CLAVE };
 }
 
 module.exports = { crearEntorno };

@@ -1,0 +1,47 @@
+<div class="pagina-titulo">
+  <h1>Funciones de hoy</h1>
+  <a class="btn btn-primary" routerLink="/empleado/validar">Validar entradas</a>
+</div>
+
+@if (failed()) {
+  <div class="vacio-c">
+    <p>No se pudieron cargar las funciones.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="load()">Reintentar</button>
+  </div>
+} @else if (shows() === null) {
+  <div class="vacio-c">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+  </div>
+} @else {
+  <ul class="funciones">
+    @for (show of shows(); track show.id) {
+      <li [class.apagada]="show.terminada || show.estado === 'cancelada'">
+        <b class="hora">{{ show.hora }}</b>
+        <div class="datos">
+          <b>{{ show.peliculaTitulo }}</b>
+          <small>{{ show.sala }} · {{ show.formato }} · {{ show.clasificacion || 'Sin clasificar' }}</small>
+          @if (show.estado === 'cancelada') {
+            <small class="aviso">Función cancelada</small>
+          } @else if (show.terminada) {
+            <small>Terminada</small>
+          }
+        </div>
+        <span class="cuenta">
+          <b>{{ show.ingresadas }} de {{ show.vendidas }}</b>
+          <small>han entrado</small>
+        </span>
+      </li>
+    } @empty {
+      <li class="vacio-c">Hoy no hay funciones.</li>
+    }
+  </ul>
+}
+
+<form class="canje" (submit)="$event.preventDefault(); redeem()">
+  <h2>Canjear una recompensa</h2>
+  <label for="reward-code">Código de canje del cliente</label>
+  <div class="fila">
+    <input id="reward-code" class="form-control" [formControl]="code" maxlength="50" autocomplete="off" />
+    <button type="submit" class="btn btn-outline-primary" [disabled]="redeeming()">Canjear</button>
+  </div>
+</form>

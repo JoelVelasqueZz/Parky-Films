@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 import { Toaster } from '../../../../shared/toast/toaster';
+import { ShowtimeApi } from '../../../booking/showtime-api';
 import { Movie, MovieApi } from '../../../movies/movie-api';
 import { GENRES } from '../../catalog/genres';
 import { ImageExample, ImageField } from '../../catalog/image-field/image-field';
@@ -37,7 +39,8 @@ function emptyMovie(): Movie {
     duracion: '',
     rating: 0,
     director: '',
-    trailer: ''
+    trailer: '',
+    clasificacion: null
   };
 }
 
@@ -51,6 +54,7 @@ function emptyMovie(): Movie {
 export class MovieForm {
   private readonly movieApi = inject(MovieApi);
   private readonly toaster = inject(Toaster);
+  protected readonly catalog = toSignal(inject(ShowtimeApi).getCatalog());
 
   readonly draft = input.required<MovieDraft>();
   readonly busy = input(false);

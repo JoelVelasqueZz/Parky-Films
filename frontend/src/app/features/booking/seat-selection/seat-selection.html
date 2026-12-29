@@ -88,7 +88,7 @@
                     [ngModel]="choice.type"
                     (ngModelChange)="setType(choice.seat, $event)"
                   >
-                    @for (type of ticketTypes; track type.id) {
+                    @for (type of ticketTypes(); track type.id) {
                       <option [value]="type.id">{{ type.label }}</option>
                     }
                   </select>

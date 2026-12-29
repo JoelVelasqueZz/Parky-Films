@@ -8,6 +8,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env.localdb') });
 const { Client } = require('pg');
+const { completarCodigos } = require('./completar-codigos');
 
 const soloMigraciones = process.argv.includes('--solo-migraciones');
 const sinDemo = process.argv.includes('--sin-demo');
@@ -31,6 +32,14 @@ async function migrar() {
   for (const archivo of archivos) {
     await ejecutarSql(path.join('migrations', archivo));
     console.log(`Migración aplicada: ${archivo}`);
+  }
+  const c = new Client({ ...conf, database: nombre, options: '-c timezone=America/Guayaquil' });
+  await c.connect();
+  try {
+    const nuevos = await completarCodigos(c);
+    if (nuevos) console.log(`Códigos de entrada creados para compras anteriores: ${nuevos}`);
+  } finally {
+    await c.end();
   }
 }
 

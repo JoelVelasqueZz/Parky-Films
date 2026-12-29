@@ -1,0 +1,52 @@
+.tarjetas-g {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s-3);
+}
+
+.tarjetas-g li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.tarjetas-g span {
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjetas-g small,
+.sin {
+  color: var(--niebla);
+}
+
+.nueva {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: var(--s-2);
+  align-items: end;
+}
+
+.nueva button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.factura {
+  margin-top: var(--s-5);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+@media (max-width: 560px) {
+  .nueva {
+    grid-template-columns: 1fr 1fr;
+  }
+}

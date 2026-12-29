@@ -189,6 +189,71 @@ describe('Checkout', () => {
     expect(document.getElementById('paypal')).toBeNull();
   });
 
+  const account = (changes: object = {}) => ({
+    data: { terminosAceptados: true, tarjetas: [], facturacion: null, telefono: null, ...changes }
+  });
+  const answerAccount = async (changes: object) => {
+    expectUrl('/account').flush(account(changes));
+    await fixture.whenStable();
+  };
+  const fill = async (selector: string, value: string) => {
+    const field = page.querySelector<HTMLInputElement>(selector)!;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  };
+
+  it('sobre $50 no vale «Consumidor final» y no deja pagar sin los datos', async () => {
+    await open(quoteData({ total: 60, pideFacturacion: true }));
+    await answerAccount({});
+    await accept();
+    expect(payButton().disabled).toBe(true);
+
+    await fill('#factura-numero', '1710034065');
+    await fill('#factura-nombre', 'Ana Paz');
+    expect(payButton().disabled).toBe(false);
+    payButton().click();
+    await fixture.whenStable();
+    expect(expectUrl('/checkout/payments').request.body.facturacion).toEqual({
+      documentoTipo: 'cedula',
+      documento: '1710034065',
+      nombre: 'Ana Paz',
+      direccion: null
+    });
+  });
+
+  it('con una tarjeta guardada viaja su número de lista, no una tarjeta de prueba', async () => {
+    await open(quoteData());
+    await answerAccount({ tarjetas: [{ id: 7, marca: 'Visa', ultimos4: '4242', mes: 12, anio: 2099 }] });
+    const select = page.querySelector<HTMLSelectElement>('#tarjeta-guardada')!;
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change'));
+    await accept();
+    payButton().click();
+    await fixture.whenStable();
+
+    const { body } = expectUrl('/checkout/payments').request;
+    expect(body.tarjetaId).toBe(7);
+    expect(body.tarjeta).toBeUndefined();
+  });
+
+  it('a quien no ha aceptado los términos le pide la edad y guarda la aceptación antes de cobrar', async () => {
+    await open(quoteData());
+    await answerAccount({ terminosAceptados: false });
+    await accept();
+    expect(payButton().disabled).toBe(true);
+
+    page.querySelector<HTMLInputElement>('input[name="mayorDe15"]')!.click();
+    await fixture.whenStable();
+    payButton().click();
+    expectUrl('/legal').flush({ data: { version: '2026-12-01' } });
+    await vi.waitFor(() => {
+      const { body } = expectUrl('/account/acceptances').request;
+      expect(body).toEqual({ version: '2026-12-01', aceptaTerminos: true, mayorDe15: true });
+    });
+    http.expectNone((req) => req.url.endsWith('/checkout/payments'));
+  });
+
   it('si los puntos cubren todo, no pide otro método de pago', async () => {
     await open(
       quoteData({ total: 0, puntos: { disponibles: 454, maximo: 454, usados: 454, descuento: 4.54, porGanar: 0 } })

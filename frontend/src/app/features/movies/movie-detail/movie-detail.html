@@ -9,6 +9,12 @@
         <span class="valoracion"
           ><i class="fas fa-star" aria-hidden="true"></i>{{ movie.rating | number: '1.1-1' }}</span
         >
+        @if (movie.etiqueta) {
+          <span class="sello alerta">{{ movie.etiqueta === 'preventa' ? 'Pre-venta' : 'Estreno' }}</span>
+        }
+        @if (movie.clasificacion) {
+          <span class="clasif" title="Clasificación por edades">{{ movie.clasificacion }}</span>
+        }
         <span>{{ movie.genero }}</span>
         <span>{{ movie.duracion }}</span>
         <span>{{ movie.anio }}</span>

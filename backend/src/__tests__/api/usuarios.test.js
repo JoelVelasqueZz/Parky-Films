@@ -11,7 +11,7 @@ describe('Usuarios', () => {
   const editar = (quien, datos, como = 'admin') => e.pedir('put', `/users/${id(quien)}`, como, datos);
   const entrar = (email, password = e.CLAVE) => e.pedir('post', '/auth/login', null, { email, password });
   const registrar = (email) => e.pedir('post', '/auth/register', null,
-    { nombre: 'Persona Nueva', email, password: 'clave-nueva', confirmarPassword: 'clave-nueva' });
+    { nombre: 'Persona Nueva', email, password: 'clave-nueva', confirmarPassword: 'clave-nueva', aceptaTerminos: true, mayorDe15: true });
   const admins = async () => (await e.query("SELECT id FROM usuarios WHERE role = 'admin' AND is_active")).rowCount;
 
   test('desactivar cierra las sesiones; reactivar no las revive, pero deja entrar', async () => {

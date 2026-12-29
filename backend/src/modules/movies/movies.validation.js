@@ -1,5 +1,6 @@
 const { campo, esEntero, esDecimal, esTexto, esFechaHora } = require('../../shared/middleware/validators');
 const validation = require('../../shared/middleware/validation');
+const { IDS_CLASIFICACION } = require('../showtimes/catalog');
 
 const validarPelicula = [
   campo('titulo', (v) => esTexto(v, 255), 'El título es obligatorio (máximo 255 caracteres)'),
@@ -13,6 +14,8 @@ const validarPelicula = [
   campo('estudio', (v) => esTexto(v, 500, 0), 'El estudio no puede exceder 500 caracteres', { opcional: true }),
   campo('duracion', (v) => esTexto(v, 50, 0), 'La duración no puede exceder 50 caracteres', { opcional: true }),
   campo('trailer', (v) => esTexto(v, 255, 0), 'El tráiler no puede exceder 255 caracteres', { opcional: true }),
+  campo('duracionMinutos', (v) => esEntero(v, 1, 600), 'La duración en minutos debe estar entre 1 y 600', { opcional: true }),
+  campo('clasificacion', (v) => IDS_CLASIFICACION.includes(v), 'La clasificación no existe', { opcional: true }),
   validation
 ];
 

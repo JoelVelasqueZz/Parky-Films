@@ -49,6 +49,10 @@
 }
 
 /* Paneles */
+.angosto {
+  display: block;
+  max-width: 640px;
+}
 .pf .nav-tabs {
   margin-bottom: 1.75rem;
 }
@@ -275,11 +279,9 @@
   .pf .perfil-quien {
     flex-basis: 60%;
   }
+  /* Con tantas secciones, en una sola fila la elegida queda fuera de la vista: van en varias */
   .pf .nav-tabs {
-    flex-wrap: nowrap;
-    overflow: auto hidden;
-    scrollbar-width: none;
-    gap: var(--s-3);
+    gap: 0 var(--s-3);
   }
   .pf .nav-tabs .nav-link {
     white-space: nowrap;

@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
+import { ShowtimeFilters } from '../booking/showtime-api';
 
 export interface Movie {
   id?: number; // Sin valor mientras no se ha guardado
@@ -19,6 +20,10 @@ export interface Movie {
   rating: number;
   director: string;
   trailer?: string;
+  duracionMinutos?: number | null;
+  clasificacion?: string | null;
+  /** La pone el servidor: se vende antes del estreno o está en sus primeros 7 días */
+  etiqueta?: 'preventa' | 'estreno' | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,8 +31,9 @@ export class MovieApi {
   private http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/movies`;
 
-  getAll(): Observable<Movie[]> {
-    return this.list(this.url, 'Error al obtener películas:');
+  getAll(filters: ShowtimeFilters = {}): Observable<Movie[]> {
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
+    return this.list(query ? `${this.url}?${query}` : this.url, 'Error al obtener películas:');
   }
 
   search(term: string): Observable<Movie[]> {
@@ -109,5 +115,19 @@ const withRating = (movie: Movie): Movie => ({ ...movie, rating: movie.rating ??
 /** Solo los campos que la API admite al guardar */
 const toPayload = (movie: Partial<Movie>): Partial<Movie> => {
   const { titulo, sinopsis, poster, fechaEstreno, estudio, genero, anio, duracion, rating, director, trailer } = movie;
-  return { titulo, sinopsis, poster, fechaEstreno, estudio, genero, anio, duracion, rating, director, trailer };
+  const { clasificacion } = movie;
+  return {
+    titulo,
+    sinopsis,
+    poster,
+    fechaEstreno,
+    estudio,
+    genero,
+    anio,
+    duracion,
+    rating,
+    director,
+    trailer,
+    clasificacion
+  };
 };

@@ -1,0 +1,37 @@
+<h2 class="panel-titulo">Datos personales</h2>
+<p class="nota">Todos son opcionales. La fecha de nacimiento sirve para tu regalo de cumpleaños.</p>
+
+@if (problem()) {
+  <p class="alert alert-danger" role="alert">{{ problem() }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="loading()">
+  <div class="mb-3">
+    <label class="form-label" for="apellido">Apellido</label>
+    <input class="form-control" id="apellido" formControlName="apellido" maxlength="100" autocomplete="family-name" />
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="telefono-perfil">Teléfono</label>
+    <input class="form-control" id="telefono-perfil" type="tel" formControlName="telefono" maxlength="20" />
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="documento-tipo">Tipo de documento</label>
+    <select class="form-select" id="documento-tipo" formControlName="documentoTipo">
+      <option value="">Sin documento</option>
+      <option value="cedula">Cédula</option>
+      <option value="ruc">RUC</option>
+      <option value="pasaporte">Pasaporte</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="documento">Número de documento</label>
+    <input class="form-control" id="documento" formControlName="documento" maxlength="20" autocomplete="off" />
+  </div>
+  <div class="mb-4">
+    <label class="form-label" for="nacimiento">Fecha de nacimiento</label>
+    <input class="form-control" id="nacimiento" type="date" formControlName="fechaNacimiento" [max]="today" />
+  </div>
+  <button type="submit" class="btn btn-primary" [disabled]="loading() || saving()">
+    {{ saving() ? 'Guardando…' : 'Guardar datos' }}
+  </button>
+</form>

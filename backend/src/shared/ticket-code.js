@@ -12,8 +12,14 @@ const newCode = () => Array.from({ length: LENGTH }, () => ALPHABET[randomInt(AL
 
 const qrContent = (code) => PREFIX + code;
 
+/** El código que hay en lo leído o escrito, o null si no tiene la forma de una entrada */
+const readCode = (text) => {
+  const code = String(text).trim().toUpperCase().replace(PREFIX, '').replace(/[\s-]/g, '');
+  return code.length === LENGTH && [...code].every((char) => ALPHABET.includes(char)) ? code : null;
+};
+
 const OPTIONS = { errorCorrectionLevel: 'M', margin: 3, width: 480 };
 const qrPng = (code) => QRCode.toBuffer(qrContent(code), OPTIONS);
 const qrDataUrl = (code) => QRCode.toDataURL(qrContent(code), OPTIONS);
 
-module.exports = { newCode, qrContent, qrPng, qrDataUrl };
+module.exports = { newCode, readCode, qrContent, qrPng, qrDataUrl };

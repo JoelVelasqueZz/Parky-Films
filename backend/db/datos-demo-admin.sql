@@ -91,7 +91,7 @@ BEGIN
 
   -- Alertas: pendientes (varias severidades) y ya revisadas
   INSERT INTO alertas_sistema (tipo, mensaje, severidad, revisada, fecha_creacion, fecha_revision) VALUES
-    ('orden_alto_valor', 'Orden de $112.40 de ' || COALESCE(cli_nombre, 'cliente'), 'media', FALSE, CURRENT_TIMESTAMP - INTERVAL '35 minutes', NULL),
+    ('orden_alto_valor', 'Orden de $112.40', 'media', FALSE, CURRENT_TIMESTAMP - INTERVAL '35 minutes', NULL),
     ('orden_cancelada', 'Una orden de $23.81 fue cancelada por el cliente', 'alta', FALSE, CURRENT_TIMESTAMP - INTERVAL '2 hours', NULL),
     ('pagos_fallidos', 'Tres pagos con tarjeta seguidos fueron rechazados en la última hora', 'critica', FALSE, CURRENT_TIMESTAMP - INTERVAL '3 hours', NULL),
     ('stock_bajo', 'Quedan pocos asientos para la función de las 20:00 en la Sala 2', 'baja', FALSE, CURRENT_TIMESTAMP - INTERVAL '5 hours', NULL),
@@ -128,14 +128,14 @@ END $$;
 -- Se añade aparte para poder cargarla también en bases que ya tenían el resto de la demo.
 INSERT INTO alertas_sistema (tipo, mensaje, severidad, revisada, fecha_creacion)
 SELECT 'cliente_compras_altas',
-       t.nombre || ' acumula $' || to_char(t.total, 'FM999990.00') || ' en compras de los últimos 30 días',
+       'Un cliente acumula $' || to_char(t.total, 'FM999990.00') || ' en compras de los últimos 30 días',
        'media', false, NOW() - INTERVAL '3 hours'
 FROM (
-  SELECT COALESCE(u.nombre, u.email) AS nombre, SUM(o.total) AS total
+  SELECT SUM(o.total) AS total
   FROM ordenes o JOIN usuarios u ON u.id = o.usuario_id
   WHERE o.estado = 'completada' AND o.fecha_creacion >= NOW() - INTERVAL '30 days'
-  GROUP BY u.id, u.nombre, u.email
-  ORDER BY 2 DESC LIMIT 1
+  GROUP BY u.id
+  ORDER BY 1 DESC LIMIT 1
 ) t
 WHERE t.total >= config_numero('alerta_cliente_monto', 100)
   AND NOT EXISTS (SELECT 1 FROM alertas_sistema WHERE tipo = 'cliente_compras_altas');

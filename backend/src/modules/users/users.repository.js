@@ -4,11 +4,11 @@ const { query, one, many } = require('../../shared/db');
 const COLUMNS = `id, nombre, email, role, avatar, is_active, fecha_registro, fecha_actualizacion, oauth_provider,
   password_hash IS NOT NULL AS tiene_password`;
 
-const findAll = () => many(`SELECT ${COLUMNS} FROM usuarios ORDER BY fecha_registro DESC`);
+const findAll = () => many(`SELECT ${COLUMNS} FROM usuarios WHERE eliminada_en IS NULL ORDER BY fecha_registro DESC`);
 
 /** Sin `includeInactive`, una cuenta desactivada es como si no existiera */
 const findById = (id, { includeInactive = false } = {}) =>
-  one(`SELECT ${COLUMNS} FROM usuarios WHERE id = $1 AND (is_active = true OR $2)`, [id, includeInactive]);
+  one(`SELECT ${COLUMNS} FROM usuarios WHERE id = $1 AND eliminada_en IS NULL AND (is_active = true OR $2)`, [id, includeInactive]);
 
 // El correo no distingue mayúsculas. Si hay cuentas antiguas que solo difieren en eso, gana la escrita igual
 const findByEmail = (email) =>
@@ -78,7 +78,7 @@ const lockActiveAdmins = (db) =>
   many("SELECT id FROM usuarios WHERE role = 'admin' AND is_active = true ORDER BY id FOR UPDATE", [], db);
 
 const lockById = (db, id) =>
-  one('SELECT nombre, email, avatar, role, is_active, password_hash FROM usuarios WHERE id = $1 FOR UPDATE', [id], db);
+  one('SELECT nombre, email, avatar, role, is_active, password_hash FROM usuarios WHERE id = $1 AND eliminada_en IS NULL FOR UPDATE', [id], db);
 
 // El vínculo con Google era del correo anterior: si quedara, su dueño seguiría entrando
 const save = (db, id, { nombre, email, avatar, role, isActive }, { unlinkGoogle }) =>

@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthSession } from '../../../core/auth/auth-session';
+import { AuthSession, HOME_BY_ROLE } from '../../../core/auth/auth-session';
 import { Toaster } from '../../../shared/toast/toaster';
 
 @Component({
@@ -67,7 +67,7 @@ export class OAuthCallback implements OnInit {
   }
 
   protected proceed(): void {
-    const destination = localStorage.getItem('redirectUrl') || (this.auth.isAdmin() ? '/admin' : '/home');
+    const destination = localStorage.getItem('redirectUrl') || HOME_BY_ROLE[this.auth.user()?.role ?? 'cliente'];
     localStorage.removeItem('redirectUrl');
     this.router.navigateByUrl(destination);
   }

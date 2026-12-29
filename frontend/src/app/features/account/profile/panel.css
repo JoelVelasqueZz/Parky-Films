@@ -9,3 +9,7 @@
   font-size: 1.2rem;
   margin: 0 0 var(--s-3);
 }
+
+.nota {
+  color: var(--niebla);
+}

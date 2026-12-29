@@ -1,0 +1,55 @@
+<section class="pagina">
+  <div class="pagina-titulo"><h1>Retirar en el bar</h1></div>
+
+  @if (problem()) {
+    <p class="alert alert-danger" role="alert">{{ problem() }}</p>
+  }
+
+  @if (waiting()) {
+    <form class="pedir" (submit)="$event.preventDefault(); send()">
+      <label for="screen-code">Escanea el QR de la pantalla del bar o escribe su código</label>
+      <div class="fila">
+        <input
+          id="screen-code"
+          class="form-control codigo"
+          [formControl]="code"
+          maxlength="6"
+          autocomplete="off"
+          autocapitalize="characters"
+        />
+        <button type="submit" class="btn btn-primary" [disabled]="sending()">
+          {{ sending() ? 'Enviando…' : 'Preparar mi pedido' }}
+        </button>
+      </div>
+      <small>Pídelo cuando estés en el cine. {{ rule }}</small>
+    </form>
+  }
+
+  @if (failed()) {
+    <div class="vacio-c">
+      <p>No pudimos cargar tus pedidos.</p>
+      <button type="button" class="btn btn-outline-secondary" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (orders() === null) {
+    <div class="vacio-c">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+    </div>
+  } @else {
+    <ul class="pedidos" aria-live="polite">
+      @for (order of orders(); track order.ordenId) {
+        <li [class.listo]="order.estado === 'listo'">
+          <div>
+            <b>{{ order.productos }}</b>
+            <small>Compra #{{ order.ordenId.substring(0, 8) }} · {{ day(order.dia) }}</small>
+          </div>
+          <span class="sello" [class]="stateClass[order.estado]">{{ stateText[order.estado] }}</span>
+        </li>
+      } @empty {
+        <li class="vacio-c">
+          <p>No tienes pedidos del bar.</p>
+          <a class="btn btn-primary" routerLink="/bar">Ver el bar</a>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,58 @@
+.funciones {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s-5);
+}
+
+.funciones li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.hora {
+  font-size: var(--t-1);
+  font-stretch: var(--ancho-dato);
+}
+
+.datos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cuenta {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  white-space: nowrap;
+}
+
+small {
+  color: var(--niebla);
+}
+
+.apagada {
+  opacity: 0.6;
+}
+
+.aviso {
+  color: var(--peligro);
+  font-weight: 700;
+}
+
+.canje {
+  max-width: 480px;
+}
+
+.canje h2 {
+  font-size: var(--t-1);
+}
+
+.fila {
+  display: flex;
+  gap: var(--s-2);
+}

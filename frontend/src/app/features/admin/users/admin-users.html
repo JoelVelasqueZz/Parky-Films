@@ -111,6 +111,7 @@
               <select id="users-filter-role" class="form-select" [(ngModel)]="roleFilter">
                 <option value="">Todos</option>
                 <option value="admin">Admin</option>
+                <option value="empleado">Empleado</option>
                 <option value="cliente">Cliente</option>
               </select>
             </div>
@@ -168,6 +169,13 @@
             <div class="btn-group">
               <button class="btn btn-warning btn-sm" (click)="bulkChangeRole('admin')" [disabled]="processing()">
                 <i class="fas fa-crown me-1"></i>Hacer Admin
+              </button>
+              <button
+                class="btn btn-outline-dark btn-sm"
+                (click)="bulkChangeRole('empleado')"
+                [disabled]="processing()"
+              >
+                <i class="fas fa-id-badge me-1"></i>Hacer Empleado
               </button>
               <button class="btn btn-primary btn-sm" (click)="bulkChangeRole('cliente')" [disabled]="processing()">
                 <i class="fas fa-user me-1"></i>Hacer Cliente
@@ -274,24 +282,16 @@
                       <td class="correo d-none d-xl-table-cell">{{ user.email }}</td>
                       <!-- Rol -->
                       <td>
-                        <div class="btn-group btn-group-sm">
-                          <button
-                            class="btn"
-                            [class.btn-dark]="user.role === 'admin'"
-                            [class.btn-outline-secondary]="user.role === 'cliente'"
-                            [class.btn-light]="user.role !== 'admin' && user.role !== 'cliente'"
-                            (click)="toggleRole(user)"
-                            [disabled]="user.id === currentUserId || processing()"
-                          >
-                            @if (user.role === 'admin') {
-                              <i class="fas fa-crown me-1"></i>
-                            }
-                            @if (user.role === 'cliente') {
-                              <i class="fas fa-user me-1"></i>
-                            }
-                            {{ user.role }}
-                          </button>
-                        </div>
+                        <select
+                          class="form-select form-select-sm w-auto"
+                          [attr.aria-label]="'Rol de ' + user.nombre"
+                          (change)="changeRole(user, $event)"
+                          [disabled]="user.id === currentUserId || processing()"
+                        >
+                          @for (role of roles; track role[0]) {
+                            <option [value]="role[0]" [selected]="user.role === role[0]">{{ role[1] }}</option>
+                          }
+                        </select>
                       </td>
                       <!-- Estado -->
                       <td>

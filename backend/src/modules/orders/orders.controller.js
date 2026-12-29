@@ -1,5 +1,7 @@
 const orders = require('./orders.repository');
 const cancellation = require('./cancellation.service');
+const changes = require('./changes.repository');
+const barOrders = require('../bar-orders/bar-orders.repository');
 const { qrDataUrl } = require('../../shared/ticket-code');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
@@ -10,11 +12,11 @@ const orderNotFound = () => notFound('Orden no encontrada', 'ORDER_NOT_FOUND');
 const getUserOrders = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 20;
-  const kind = req.query.tipo;
+  const { tipo: kind, estado: state } = req.query;
   const { cancelacionMinutos } = await getSettings();
   const [data, total] = await Promise.all([
-    orders.findByUser(req.user.id, { kind, limit, offset: (page - 1) * limit, minutes: cancelacionMinutos }),
-    orders.countByUser(req.user.id, kind)
+    orders.findByUser(req.user.id, { kind, state, limit, offset: (page - 1) * limit, minutes: cancelacionMinutos }),
+    orders.countByUser(req.user.id, kind, state)
   ]);
   res.json({ data, pagination: { page, limit, total, hasMore: page * limit < total } });
 });
@@ -37,7 +39,8 @@ const getOrderById = asyncHandler(async (req, res) => {
   }
   // Una compra cancelada ya no tiene con qué entrar
   const code = order.estado === 'completada' ? order.codigoEntrada : null;
-  res.json({ data: { ...order, codigoEntrada: code, codigoQr: code && (await qrDataUrl(code)) } });
+  const [cambio, pedidoBar] = await Promise.all([changes.findForOrder(order.id), barOrders.findDay(order.id)]);
+  res.json({ data: { ...order, codigoEntrada: code, codigoQr: code && (await qrDataUrl(code)), cambio, pedidoBar: pedidoBar ?? null } });
 });
 
 const getCancellation = asyncHandler(async (req, res) => {
@@ -50,7 +53,12 @@ const cancelOrder = asyncHandler(async (req, res) => {
   res.json({ data: await cancellation.cancel(req.params.orderId, req.user, expected == null ? undefined : Number(expected)) });
 });
 
+const answerChange = asyncHandler(async (req, res) => {
+  res.json({ data: await cancellation.respond(req.params.orderId, req.user, req.body.respuesta) });
+});
+
 module.exports = {
+  answerChange,
   getUserOrders,
   getOrderStats,
   getUpcomingTickets,

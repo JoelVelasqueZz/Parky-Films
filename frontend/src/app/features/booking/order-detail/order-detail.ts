@@ -1,9 +1,12 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { dateOnly, formatDateTime } from '../../../shared/dates';
+import { BAR_STATE_CLASS, BAR_STATE_TEXT, PICKUP_RULE } from '../../bar/bar-order-api';
 import { BarOrderItem, OrderDetails } from '../order-api';
 import { STATUS_CLASS, STATUS_TEXT, methodText, refundText } from '../order-labels';
+import { ScheduleChange } from '../schedule-change/schedule-change';
 import { ticketLabel } from '../tickets';
 
 /** Una compra guardada: sirve al terminar de pagar y en Mis compras */
@@ -12,13 +15,18 @@ import { ticketLabel } from '../tickets';
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe]
+  imports: [CurrencyPipe, RouterLink, ScheduleChange]
 })
 export class OrderDetail {
   readonly order = input.required<OrderDetails>();
+  /** La compra cambió desde aquí */
+  readonly changed = output<void>();
 
   protected readonly statusText = STATUS_TEXT;
   protected readonly statusClass = STATUS_CLASS;
+  protected readonly barStateText = BAR_STATE_TEXT;
+  protected readonly barStateClass = BAR_STATE_CLASS;
+  protected readonly pickupRule = PICKUP_RULE;
   protected readonly methodText = methodText;
   protected readonly refundText = refundText;
   protected readonly ticketLabel = ticketLabel;
