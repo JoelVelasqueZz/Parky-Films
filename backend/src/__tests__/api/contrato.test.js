@@ -328,6 +328,29 @@ describe('Contrato de la API', () => {
     await acierta('DELETE /history/clear', '/history/clear', 'cliente');
     await acierta('DELETE /bar/:id', `/bar/${bebida.id}`, 'admin');
     await acierta('DELETE /coming-soon/:id', `/coming-soon/${anunciado.id}`, 'admin');
+    // Una función vendida se mueve, quien compró acepta y después el cine la cancela
+    const vendida = await e.query(
+      `INSERT INTO funciones_cine (pelicula_id, fecha, hora, sala, precio, asientos_disponibles)
+       VALUES ($1, CURRENT_DATE + 20, '10:00', 'Sala 3', 5, 1) RETURNING id`,
+      [ids.pelicula]
+    );
+    const funcionId = vendida.rows[0].id;
+    const ordenVendida = await e.crearOrden('cliente', 'completada');
+    await e.query(
+      `INSERT INTO orden_items_peliculas (orden_id, funcion_id, cantidad, precio_unitario, subtotal) VALUES ($1, $2, 1, 5, 5)`,
+      [ordenVendida, funcionId]
+    );
+    const [{ dia }] = (await e.query('SELECT (CURRENT_DATE + 21)::text AS dia')).rows;
+    await acierta('POST /functions/:funcionId/reschedule', `/functions/${funcionId}/reschedule`, 'admin', {
+      fecha: dia,
+      hora: '11:00',
+      motivo: 'Prueba'
+    });
+    await acierta('POST /orders/:orderId/change-response', `/orders/${ordenVendida}/change-response`, 'cliente', {
+      respuesta: 'aceptar'
+    });
+    await acierta('POST /functions/:funcionId/cancel', `/functions/${funcionId}/cancel`, 'admin', { motivo: 'Prueba' });
+
     await acierta('DELETE /functions/:funcionId', `/functions/${nuevaFuncion.id}`, 'admin');
     await acierta('DELETE /movies/:id', `/movies/${creada.id}`, 'admin');
     await acierta('DELETE /rewards/:id', `/rewards/${premio.id}`, 'admin');

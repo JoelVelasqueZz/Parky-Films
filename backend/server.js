@@ -13,14 +13,15 @@ try {
 const { createApp } = require('./src/app');
 const { connectDB, query } = require('./src/shared/db');
 const { reconcile } = require('./src/modules/checkout/payments.service');
-const { retryRefunds } = require('./src/modules/orders/cancellation.service');
+const { retryRefunds, refundCancelled } = require('./src/modules/orders/cancellation.service');
+const notices = require('./src/modules/orders/notices.service');
 
 const PORT = process.env.PORT || 3100;
 
-/** Termina los cobros y reembolsos que quedaron a medias, al arrancar y cada minuto */
+/** Termina lo que quedó a medias, al arrancar y cada minuto: cobros, reembolsos y correos */
 async function finishPending() {
-  for (const task of [reconcile, retryRefunds]) {
-    await task().catch((error) => console.error('Error al revisar pagos pendientes:', error.message));
+  for (const task of [reconcile, () => refundCancelled(), retryRefunds, notices.sendPending]) {
+    await task().catch((error) => console.error('Error al revisar tareas pendientes:', error.message));
   }
   setTimeout(finishPending, 60 * 1000);
 }

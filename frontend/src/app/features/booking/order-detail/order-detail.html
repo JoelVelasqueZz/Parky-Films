@@ -1,3 +1,9 @@
+@if (order().estado === 'completada' && order().cambio && !order().cambio?.respuesta) {
+  <app-schedule-change [order]="order()" (answered)="changed.emit()" />
+}
+@if (order().canceladaPorCine) {
+  <p class="sello mal" role="status">La canceló el cine</p>
+}
 @if (order().codigoQr; as qr) {
   <div class="codigo">
     <img [src]="qr" width="180" height="180" alt="Código QR de tu entrada" />

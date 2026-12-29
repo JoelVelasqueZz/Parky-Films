@@ -1,9 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { dateOnly, formatDateTime } from '../../../shared/dates';
 import { BarOrderItem, OrderDetails } from '../order-api';
 import { STATUS_CLASS, STATUS_TEXT, methodText, refundText } from '../order-labels';
+import { ScheduleChange } from '../schedule-change/schedule-change';
 import { ticketLabel } from '../tickets';
 
 /** Una compra guardada: sirve al terminar de pagar y en Mis compras */
@@ -12,10 +13,12 @@ import { ticketLabel } from '../tickets';
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe]
+  imports: [CurrencyPipe, ScheduleChange]
 })
 export class OrderDetail {
   readonly order = input.required<OrderDetails>();
+  /** La compra cambió desde aquí */
+  readonly changed = output<void>();
 
   protected readonly statusText = STATUS_TEXT;
   protected readonly statusClass = STATUS_CLASS;

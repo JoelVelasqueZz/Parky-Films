@@ -29,4 +29,18 @@ const validarCambioDeFuncion = [
   validation
 ];
 
-module.exports = { validarNuevaFuncion, validarCambioDeFuncion };
+// El motivo lo leerá quien compró
+const esMotivo = (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 255;
+const motivo = campo('motivo', esMotivo, 'Explica el motivo en menos de 255 caracteres');
+
+const validarCancelacion = [motivo, validation];
+
+const validarReprogramacion = [
+  campo('fecha', esFecha, 'La fecha no es válida'),
+  campo('hora', esHora, 'La hora no es válida'),
+  campo('sala', siLlega((v) => SALAS.includes(v)), 'La sala no existe'),
+  motivo,
+  validation
+];
+
+module.exports = { validarNuevaFuncion, validarCambioDeFuncion, validarCancelacion, validarReprogramacion };

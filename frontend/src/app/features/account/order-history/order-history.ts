@@ -222,6 +222,13 @@ export class OrderHistory implements OnInit {
     this.toaster.showError(rejectionReason(error, 'No se pudo cancelar la compra. Inténtalo otra vez.'));
   }
 
+  /** Respondió a un cambio de horario desde el detalle */
+  protected afterAnswer(): void {
+    this.closeDetails();
+    this.tickets.load().subscribe();
+    this.reload();
+  }
+
   private reload(): void {
     this.load();
     this.loadStats();

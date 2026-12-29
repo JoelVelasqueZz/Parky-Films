@@ -13,6 +13,7 @@ import {
   ShowtimeData
 } from '../../booking/showtime-api';
 import { Movie, MovieApi } from '../../movies/movie-api';
+import { ChangeKind, ShowtimeChange, ShowtimeChangeData } from './showtime-change/showtime-change';
 import { ShowtimeForm } from './showtime-form/showtime-form';
 
 /** Horarios de sala. Se usa en el panel (todas las películas) y en la ficha de una película */
@@ -20,7 +21,7 @@ import { ShowtimeForm } from './showtime-form/showtime-form';
   selector: 'app-admin-showtimes',
   templateUrl: './admin-showtimes.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, ShowtimeForm]
+  imports: [FormsModule, ShowtimeChange, ShowtimeForm]
 })
 export class AdminShowtimes implements OnInit {
   private readonly showtimeApi = inject(ShowtimeApi);
@@ -37,6 +38,8 @@ export class AdminShowtimes implements OnInit {
   protected readonly submitting = signal(false);
   /** Formulario abierto: `showtime` es null al programar una nueva */
   protected readonly draft = signal<{ showtime: Showtime | null } | null>(null);
+  /** La función que se está moviendo o cancelando */
+  protected readonly change = signal<{ showtime: Showtime; kind: ChangeKind } | null>(null);
   protected readonly dateFilter = signal('');
   protected readonly roomFilter = signal('');
 
@@ -118,6 +121,36 @@ export class AdminShowtimes implements OnInit {
         this.toaster.showError(rejectionReason(error, failed));
       }
     });
+  }
+
+  protected applyChange(data: ShowtimeChangeData): void {
+    const current = this.change();
+    if (!current) return;
+    const { id } = current.showtime;
+    const done = (message: string) => {
+      this.submitting.set(false);
+      this.change.set(null);
+      this.toaster.showSuccess(message);
+      this.reload();
+    };
+    const failed = (error: unknown) => {
+      this.submitting.set(false);
+      this.toaster.showError(rejectionReason(error, 'No se pudo cambiar la función'));
+    };
+
+    this.submitting.set(true);
+    if (current.kind === 'cancel') {
+      this.showtimeApi.cancel(id, data.motivo.trim()).subscribe({
+        next: ({ compras, reembolsadas }) =>
+          done(`Función cancelada. Compras reembolsadas: ${reembolsadas} de ${compras}.`),
+        error: failed
+      });
+    } else {
+      this.showtimeApi.reschedule(id, { ...data, motivo: data.motivo.trim() }).subscribe({
+        next: ({ compras }) => done(`Función reprogramada. Compras avisadas: ${compras}.`),
+        error: failed
+      });
+    }
   }
 
   protected remove(showtime: Showtime): void {

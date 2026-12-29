@@ -51,6 +51,14 @@ const deleteShowtime = asyncHandler(async (req, res) => {
   res.json({ data: await service.remove(req.params.funcionId) });
 });
 
+const cancelShowtime = asyncHandler(async (req, res) => {
+  res.json({ data: await service.cancel(req.params.funcionId, req.body.motivo) });
+});
+
+const rescheduleShowtime = asyncHandler(async (req, res) => {
+  res.json({ data: await service.reschedule(req.params.funcionId, req.body, req.user) });
+});
+
 const getSeats = asyncHandler(async (req, res) => {
   const { funcionId } = req.params;
   const showtime = found(await showtimes.findActive(funcionId));
@@ -73,5 +81,7 @@ module.exports = {
   createShowtime,
   updateShowtime,
   deleteShowtime,
+  cancelShowtime,
+  rescheduleShowtime,
   getSeats
 };

@@ -31,6 +31,23 @@ export interface Order {
   cancelable: boolean;
   reembolsoMonto: number | null;
   reembolsoEstado: 'pendiente' | 'completado' | null;
+  canceladaPorCine?: boolean;
+  /** El cine movió la función y falta responder */
+  cambioPendiente?: boolean;
+}
+
+export interface ScheduleSlot {
+  fecha: string;
+  hora: string;
+  sala: string;
+}
+
+/** El último cambio de horario de la función comprada */
+export interface ShowtimeMove {
+  respuesta: 'aceptado' | 'reembolsado' | null;
+  antes: ScheduleSlot;
+  despues: ScheduleSlot;
+  motivo: string;
 }
 
 export interface OrderDetails extends Order {
@@ -43,6 +60,7 @@ export interface OrderDetails extends Order {
   codigoEntrada: string | null;
   /** El QR de ese código, como imagen */
   codigoQr: string | null;
+  cambio?: ShowtimeMove | null;
   emailCliente: string;
   nombreCliente: string;
   telefonoCliente?: string;
@@ -149,6 +167,11 @@ export class OrderApi {
     return this.http
       .get<ApiResponse<Cancellation>>(`${this.url}/${orderId}/cancellation`)
       .pipe(map(({ data }) => data));
+  }
+
+  /** Respuesta a un cambio de horario */
+  answerChange(orderId: string, respuesta: 'aceptar' | 'reembolso'): Observable<unknown> {
+    return this.http.post(`${this.url}/${orderId}/change-response`, { respuesta });
   }
 
   /** `expectedRefund`: el reembolso que se mostró. Si cambió, el servidor no cancela y avisa */

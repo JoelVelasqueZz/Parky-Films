@@ -58,6 +58,8 @@ const START = `(SELECT MIN(f.fecha + f.hora) FROM orden_items_peliculas i JOIN f
 const UPCOMING = 'f.fecha + f.hora + make_interval(mins => COALESCE(p.duracion_minutos, 180)) > LOCALTIMESTAMP';
 
 const USED = 'EXISTS (SELECT 1 FROM entrada_usos WHERE orden_id = o.id)';
+// El cine movió la función y falta la respuesta
+const CHANGED = 'EXISTS (SELECT 1 FROM orden_cambios WHERE orden_id = o.id AND respuesta IS NULL)';
 
 // «Mis compras» separa lo que tiene entradas de lo que tiene productos; una compra con ambos sale en los dos
 const KINDS = {
@@ -70,7 +72,10 @@ const findByUser = (userId, { kind, limit, offset, minutes }) =>
     `SELECT o.id, o.total, o.subtotal, o.estado, o.metodo_pago, o.fecha_creacion, o.reembolso_monto, o.reembolso_estado,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_peliculas WHERE orden_id = o.id), 0) AS total_entradas,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_bar WHERE orden_id = o.id), 0) AS total_productos_bar,
-          COALESCE(o.estado = 'completada' AND NOT ${USED} AND ${START} - make_interval(mins => $4) > LOCALTIMESTAMP, false) AS cancelable,
+          COALESCE(o.estado = 'completada' AND NOT ${USED} AND CASE WHEN ${CHANGED} THEN ${START} > LOCALTIMESTAMP
+            ELSE ${START} - make_interval(mins => $4) > LOCALTIMESTAMP
+              AND NOT EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = o.id AND estado IN ('preparando', 'listo', 'entregado')) END, false) AS cancelable,
+          o.cancelada_por_cine, o.estado = 'completada' AND ${CHANGED} AS cambio_pendiente,
           show.*, COALESCE(o.estado = 'completada' AND show.proxima, false) AS por_asistir,
           (SELECT string_agg(b.cantidad || ' × ' || COALESCE(pb.nombre, 'Producto no disponible'), ', ' ORDER BY b.id)
              FROM orden_items_bar b LEFT JOIN productos_bar pb ON pb.id = b.producto_id WHERE b.orden_id = o.id) AS productos
@@ -113,7 +118,11 @@ const findUpcomingTickets = (userId) =>
 
 const findForCancellation = (orderId, minutes, db) =>
   one(
-    `SELECT o.id, o.usuario_id, o.estado, o.total, o.puntos_usados, o.metodo_pago, ${USED} AS usada,
+    `SELECT o.id, o.usuario_id, o.estado, o.total, o.subtotal, o.puntos_usados, o.metodo_pago, ${USED} AS usada,
+          ${CHANGED} AS cambio_pendiente,
+          COALESCE(${START} <= LOCALTIMESTAMP, false) AS empezada,
+          (SELECT estado FROM pedidos_bar WHERE orden_id = o.id) AS bar_estado,
+          (SELECT COALESCE(SUM(subtotal), 0) FROM orden_items_bar WHERE orden_id = o.id) AS bar_subtotal,
           (${START} - make_interval(mins => $2))::timestamptz AS limite,
           ${START} - make_interval(mins => $2) <= LOCALTIMESTAMP AS vencido,
           ARRAY(SELECT DISTINCT funcion_id::text FROM orden_items_peliculas WHERE orden_id = o.id AND funcion_id IS NOT NULL) AS funciones,
@@ -135,10 +144,18 @@ const freeSeats = (orderId, db) =>
     [orderId]
   );
 
-const markCancelled = (orderId, amount, refundState, db) =>
+const markCancelled = (orderId, amount, refundState, byCinema, db) =>
   db.query(
-    `UPDATE ordenes SET estado = 'cancelada', fecha_cancelacion = now(), reembolso_monto = $2, reembolso_estado = $3 WHERE id = $1`,
-    [orderId, amount, refundState]
+    `UPDATE ordenes SET estado = 'cancelada', fecha_cancelacion = now(), reembolso_monto = $2, reembolso_estado = $3,
+       cancelada_por_cine = $4 WHERE id = $1`,
+    [orderId, amount, refundState, byCinema]
+  );
+
+/** Lo entregado se queda como está */
+const cancelBarOrder = (orderId, db) =>
+  db.query(
+    `UPDATE pedidos_bar SET estado = 'cancelado', cancelado_en = now() WHERE orden_id = $1 AND estado <> 'entregado'`,
+    [orderId]
   );
 
 const setRefundState = (orderId, state) => one('UPDATE ordenes SET reembolso_estado = $2 WHERE id = $1 RETURNING id', [orderId, state]);
@@ -178,6 +195,7 @@ module.exports = {
   lock,
   freeSeats,
   markCancelled,
+  cancelBarOrder,
   setRefundState,
   findRefundState,
   findPendingRefunds,

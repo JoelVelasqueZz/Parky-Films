@@ -1,0 +1,61 @@
+<div class="modal fade show" style="display: block" tabindex="-1" role="dialog" aria-modal="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ moving() ? 'Reprogramar función' : 'Cancelar función' }}</h5>
+        <button type="button" class="btn-close" (click)="cancelled.emit()" aria-label="Cerrar"></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="modal-body">
+          <p>
+            <b>{{ showtime().pelicula?.titulo }}</b>, {{ when() }}
+          </p>
+          <p class="text-muted">
+            @if (moving()) {
+              Quienes compraron reciben un correo y eligen: el nuevo horario o el reembolso total.
+            } @else {
+              Se devuelve el dinero y los puntos a quienes compraron, menos lo que el bar ya entregó. No se puede
+              deshacer.
+            }
+          </p>
+          @if (moving()) {
+            <div class="row">
+              <div class="col-sm-6 mb-3">
+                <label for="change-date" class="form-label">Nueva fecha</label>
+                <input id="change-date" type="date" class="form-control" formControlName="fecha" [min]="minDate" />
+              </div>
+              <div class="col-sm-6 mb-3">
+                <label for="change-time" class="form-label">Nueva hora</label>
+                <input id="change-time" type="time" class="form-control" formControlName="hora" />
+              </div>
+              <div class="col-12 mb-3">
+                <label for="change-room" class="form-label">Sala</label>
+                <select id="change-room" class="form-select" formControlName="sala">
+                  @for (room of rooms; track room) {
+                    <option [value]="room">{{ room }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          }
+          <label for="change-reason" class="form-label">Motivo (lo leerá el cliente)</label>
+          <input
+            id="change-reason"
+            class="form-control"
+            formControlName="motivo"
+            maxlength="255"
+            [class.is-invalid]="form.controls.motivo.touched && !form.controls.motivo.value.trim()"
+          />
+          <div class="invalid-feedback">Escribe el motivo.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="cancelled.emit()">Volver</button>
+          <button type="submit" class="btn" [class]="moving() ? 'btn-primary' : 'btn-danger'" [disabled]="submitting()">
+            {{ moving() ? 'Reprogramar y avisar' : 'Cancelar y reembolsar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>

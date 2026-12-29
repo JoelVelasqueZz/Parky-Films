@@ -113,6 +113,25 @@ const hasSales = async (id, db) =>
     )
   ).hay;
 
+const hasPaymentInProgress = async (id, db) =>
+  (await one(`SELECT EXISTS (SELECT 1 FROM reservas WHERE funcion_id = $1 AND estado = 'en_pago') AS hay`, [id], db)).hay;
+
+const hasFinished = async (id, db) =>
+  (
+    await one(
+      `SELECT f.fecha + f.hora + make_interval(mins => ${MINUTES}) <= LOCALTIMESTAMP AS terminada
+         FROM funciones_cine f JOIN peliculas p ON p.id = f.pelicula_id WHERE f.id = $1`,
+      [id],
+      db
+    )
+  ).terminada;
+
+const markCancelled = (id, reason, db) =>
+  db.query(`UPDATE funciones_cine SET estado = 'cancelada', motivo_cancelacion = $2, cancelada_en = now() WHERE id = $1`, [
+    id,
+    reason
+  ]);
+
 /** La película tiene funciones por venir con entradas vendidas */
 const hasUpcomingSales = async (movieId) =>
   (
@@ -195,6 +214,9 @@ const repriceSeats = (showtimeId, price, vipMultiplier, db) =>
   );
 
 module.exports = {
+  hasPaymentInProgress,
+  hasFinished,
+  markCancelled,
   DEFAULT_MINUTES,
   FIELDS,
   list,

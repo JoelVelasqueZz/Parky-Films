@@ -190,6 +190,22 @@ export class ShowtimeApi {
     return this.save(this.http.put(`${this.url}/${id}`, data), 'Error al actualizar función:');
   }
 
+  /** Devuelve cuántas compras se reembolsaron */
+  cancel(id: string, motivo: string): Observable<{ compras: number; reembolsadas: number }> {
+    return this.http
+      .post<ApiResponse<{ compras: number; reembolsadas: number }>>(`${this.url}/${id}/cancel`, { motivo })
+      .pipe(map(({ data }) => data));
+  }
+
+  reschedule(
+    id: string,
+    change: { fecha: string; hora: string; sala: string; motivo: string }
+  ): Observable<{ compras: number }> {
+    return this.http
+      .post<ApiResponse<{ compras: number }>>(`${this.url}/${id}/reschedule`, change)
+      .pipe(map(({ data }) => data));
+  }
+
   delete(id: string): Observable<boolean> {
     return this.save(this.http.delete(`${this.url}/${id}`), 'Error al eliminar función:');
   }

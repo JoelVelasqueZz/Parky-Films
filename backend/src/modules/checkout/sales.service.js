@@ -53,6 +53,7 @@ const register = async (payment, capture, db) => {
     await history.add(userId, purchase.funcion.peliculaId, 'comprada', db);
   }
   for (const line of purchase.productos) await sales.insertProduct(id, line, db);
+  if (purchase.productos.length > 0) await sales.insertBarOrder(id, purchase.funcion?.fecha ?? purchase.retiro ?? null, db);
 
   // Solo se ganan puntos por lo que se paga con dinero
   await points.rewardPurchase(

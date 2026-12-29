@@ -68,4 +68,8 @@ const insertProduct = (orderId, line, db) =>
     ]
   );
 
-module.exports = { insertOrder, insertTicketGroup, insertTickets, insertProduct };
+/** Lo del bar se prepara cuando la persona llega: nace «pagado» para el día que toca */
+const insertBarOrder = (orderId, day, db) =>
+  db.query('INSERT INTO pedidos_bar (orden_id, dia) VALUES ($1, COALESCE($2::date, CURRENT_DATE))', [orderId, day]);
+
+module.exports = { insertOrder, insertTicketGroup, insertTickets, insertProduct, insertBarOrder };

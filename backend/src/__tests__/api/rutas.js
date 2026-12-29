@@ -32,7 +32,7 @@ const RUTAS = {
   ],
   dueno: [
     'PUT /users/:id',
-    'GET /orders/:orderId', 'GET /orders/:orderId/cancellation', 'POST /orders/:orderId/cancel',
+    'GET /orders/:orderId', 'GET /orders/:orderId/cancellation', 'POST /orders/:orderId/cancel', 'POST /orders/:orderId/change-response',
     'PATCH /rewards/use/:codigo',
     'PUT /comments/:id', 'DELETE /comments/:id', 'DELETE /comments/replies/:reply_id'
   ],
@@ -40,7 +40,7 @@ const RUTAS = {
   admin: [
     'GET /users/', 'PATCH /users/:id/status',
     'POST /movies/', 'PUT /movies/:id', 'DELETE /movies/:id',
-    'GET /functions/price', 'POST /functions/', 'PUT /functions/:funcionId', 'DELETE /functions/:funcionId',
+    'GET /functions/price', 'POST /functions/', 'PUT /functions/:funcionId', 'DELETE /functions/:funcionId', 'POST /functions/:funcionId/cancel', 'POST /functions/:funcionId/reschedule',
     'POST /coming-soon/', 'POST /coming-soon/:id/presale', 'PUT /coming-soon/:id', 'DELETE /coming-soon/:id',
     'POST /bar/', 'PUT /bar/:id', 'PATCH /bar/:id/toggle-disponibilidad', 'DELETE /bar/:id',
     'GET /favorites/:userId',
