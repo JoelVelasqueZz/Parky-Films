@@ -55,6 +55,15 @@ export interface Account extends ProfileData {
   eliminacion: { borrado: string[]; queda: string[] };
 }
 
+export interface Level {
+  nivel: string | null;
+  visitas: number;
+  siguiente: { nivel: string; faltan: number } | null;
+  /** Puntos de cumpleaños recibidos este año */
+  regalo: number | null;
+  niveles: { id: string; nombre: string; desde: number; regalo: number }[];
+}
+
 /** La cuenta de quien inició la sesión */
 @Injectable({ providedIn: 'root' })
 export class AccountApi {
@@ -63,6 +72,11 @@ export class AccountApi {
 
   get(): Observable<Account> {
     return this.http.get<ApiResponse<Account>>(this.url).pipe(map((r) => r.data));
+  }
+
+  /** Al pedirlo en la semana del cumpleaños, el servidor entrega el regalo */
+  level(): Observable<Level> {
+    return this.http.get<ApiResponse<Level>>(`${this.url}/level`).pipe(map((r) => r.data));
   }
 
   update(changes: ProfileData): Observable<Account> {

@@ -278,6 +278,7 @@ describe('Contrato de la API', () => {
 
     // Cuenta, privacidad y soporte
     await acierta('GET /account/', '/account', 'cliente');
+    await acierta('GET /account/level', '/account/level', 'cliente');
     await acierta('PUT /account/', '/account', 'cliente', { apellido: 'Prueba' });
     await acierta('PUT /account/preferences', '/account/preferences', 'cliente', { promociones: true });
     await acierta('PUT /account/billing', '/account/billing', 'cliente', { documentoTipo: 'cedula', documento: '1710034065', nombre: 'Cliente' });

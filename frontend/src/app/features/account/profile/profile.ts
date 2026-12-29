@@ -13,6 +13,7 @@ import { PointsApi, UserPointsResponse } from '../../rewards/points-api';
 import { FavoritesApi } from '../favorites-api';
 import { HistoryApi, UserStats } from '../history-api';
 import { UserApi } from '../user-api';
+import { LevelCard } from './level-card/level-card';
 import { MyComments } from './my-comments/my-comments';
 import { PasswordForm } from './password-form/password-form';
 import { PaymentData } from './payment-data/payment-data';
@@ -38,7 +39,17 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
   templateUrl: './profile.html',
   styleUrls: ['./panel.css', './profile.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, MyComments, MyTickets, PasswordForm, PaymentData, PersonalData, PrivacySettings]
+  imports: [
+    LevelCard,
+    FormsModule,
+    RouterLink,
+    MyComments,
+    MyTickets,
+    PasswordForm,
+    PaymentData,
+    PersonalData,
+    PrivacySettings
+  ]
 })
 export class Profile implements OnInit {
   private userApi = inject(UserApi);
@@ -95,8 +106,12 @@ export class Profile implements OnInit {
 
     this.historyApi.getStats(user.id).subscribe((stats) => this.stats.set(stats));
     this.favoritesApi.getMine().subscribe((favorites) => this.favoritesCount.set(favorites.length));
-    this.pointsApi.getUserPoints().subscribe((balance) => this.balance.set(balance));
+    this.loadBalance();
     this.pointsApi.giveWelcomePoints().subscribe();
+  }
+
+  protected loadBalance(): void {
+    this.pointsApi.getUserPoints().subscribe((balance) => this.balance.set(balance));
   }
 
   protected toggleEdit(): void {
