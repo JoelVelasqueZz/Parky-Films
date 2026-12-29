@@ -50,6 +50,19 @@ describe('AdminUsers', () => {
     expect(rows()[1].textContent).not.toContain('Inactivo');
   });
 
+  it('permite dar el rol empleado y no lo muestra hasta que el servidor confirma', () => {
+    const rol = () => rows()[0].querySelector<HTMLSelectElement>('[aria-label="Rol de Ana"]')!;
+    rol().value = 'empleado';
+    rol().dispatchEvent(new Event('change'));
+    expect(rol().value).toBe('cliente');
+
+    const peticion = servidor.expectOne(`${API}/users/2`);
+    expect(peticion.request.body).toEqual({ role: 'empleado' });
+    peticion.flush({ data: { ...ana, role: 'empleado' } });
+    fixture.detectChanges();
+    expect(rol().value).toBe('empleado');
+  });
+
   it('al editar, muestra el motivo si el servidor lo rechaza', async () => {
     rows()[0].querySelector<HTMLButtonElement>('[aria-label="Editar usuario"]')!.click();
     fixture.detectChanges();

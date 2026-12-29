@@ -27,6 +27,8 @@ const pool = new Pool({
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD,
   max: 20,
+  // El cine está en Ecuador: «hoy» y «ahora» no dependen de cómo esté configurada la base
+  options: '-c timezone=America/Guayaquil',
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000
 });

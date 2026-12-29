@@ -27,7 +27,7 @@ describe('Permisos de la API', () => {
     expect([401, 403]).not.toContain(res.status);
   });
 
-  test.each([...RUTAS.sesion, ...RUTAS.dueno, ...RUTAS.admin])('%s: sin sesión responde 401', async (ruta) => {
+  test.each([...RUTAS.sesion, ...RUTAS.dueno, ...RUTAS.personal, ...RUTAS.admin])('%s: sin sesión responde 401', async (ruta) => {
     const res = await e.pedir(...partes(ruta));
     expect(res.status).toBe(401);
   });
@@ -38,6 +38,18 @@ describe('Permisos de la API', () => {
     const res = await e.pedir(metodo, url, url === '/auth/logout' ? 'temporal' : 'cliente');
     expect([401, 403]).not.toContain(res.status);
   });
+
+  if (RUTAS.personal.length) {
+    test.each(RUTAS.personal)('%s: solo el personal del cine', async (ruta) => {
+      const [metodo, url] = partes(ruta);
+      expect((await e.pedir(metodo, url, 'cliente')).status).toBe(403);
+      for (const usuario of ['empleado', 'admin']) expect([401, 403]).not.toContain((await e.pedir(metodo, url, usuario)).status);
+    });
+
+    test.each(RUTAS.admin)('%s: no entra un empleado', async (ruta) => {
+      expect((await e.pedir(...partes(ruta), 'empleado')).status).toBe(403);
+    });
+  }
 
   test.each(RUTAS.admin)('%s: solo administradores', async (ruta) => {
     const [metodo, url] = partes(ruta);

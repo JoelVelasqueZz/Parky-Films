@@ -31,6 +31,8 @@ export class AuthSession {
   readonly user = this.currentUser.asReadonly();
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
   readonly isAdmin = computed(() => this.currentUser()?.role === 'admin');
+  /** Personal del cine: valida entradas y atiende el bar */
+  readonly isStaff = computed(() => ['admin', 'empleado'].includes(this.currentUser()?.role ?? ''));
   readonly userName = computed(() => this.currentUser()?.nombre || 'Usuario');
 
   constructor() {
@@ -239,11 +241,15 @@ export class AuthSession {
 
 // ==================== INTERFACES ====================
 
+export type Role = 'admin' | 'empleado' | 'cliente';
+
+export const ROLE_LABELS: Record<Role, string> = { admin: 'Administrador', empleado: 'Empleado', cliente: 'Cliente' };
+
 export interface User {
   id: number;
   nombre: string;
   email: string;
-  role: 'admin' | 'cliente';
+  role: Role;
   avatar: string;
   fechaRegistro?: string;
   isActive?: boolean;

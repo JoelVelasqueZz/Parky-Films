@@ -53,9 +53,17 @@ const requireAdmin = (req, res, next) =>
     ? next()
     : next(forbidden('Acceso denegado. Se requieren permisos de administrador', 'INSUFFICIENT_PERMISSIONS'));
 
+/** Personal del cine: valida entradas y atiende el bar */
+const esPersonal = (user) => ['admin', 'empleado'].includes(user?.role);
+
+const requireStaff = (req, res, next) =>
+  esPersonal(req.user)
+    ? next()
+    : next(forbidden('Acceso denegado. Esta sección es del personal del cine', 'INSUFFICIENT_PERMISSIONS'));
+
 const requireAdminOrSelf = (req, res, next) =>
   req.user.role === 'admin' || req.user.id === parseInt(req.params.id)
     ? next()
     : next(forbidden('Solo puedes acceder a tu propia información o ser administrador'));
 
-module.exports = { authenticateToken, identifyUser, requireAdmin, requireAdminOrSelf };
+module.exports = { authenticateToken, identifyUser, requireAdmin, requireStaff, requireAdminOrSelf, esPersonal };

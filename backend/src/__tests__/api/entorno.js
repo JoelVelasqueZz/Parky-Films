@@ -31,17 +31,20 @@ async function crearEntorno(variables = {}) {
   const { createApp } = require('../../app');
   const { query, closeDB } = require('../../shared/db');
   const sessions = require('../../modules/auth/sessions.service');
+  const { VERSION } = require('../../modules/legal/legal.texts');
   const app = createApp();
 
   const fila = async (sql, params) => (await query(sql, params)).rows[0];
   const hash = await bcrypt.hash(CLAVE, 4);
   const usuarios = {};
-  for (const [clave, role] of [['admin', 'admin'], ['admin2', 'admin'], ['cliente', 'cliente'], ['otro', 'cliente'], ['temporal', 'cliente']]) {
+  for (const [clave, role] of [['admin', 'admin'], ['admin2', 'admin'], ['cliente', 'cliente'], ['otro', 'cliente'], ['temporal', 'cliente'], ['empleado', 'empleado']]) {
     usuarios[clave] = await fila(
       'INSERT INTO usuarios (nombre, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING *',
       [`Usuario ${clave}`, `${clave}@cine.test`, hash, role]
     );
     usuarios[clave].token = await sessions.open(usuarios[clave].id);
+    // Ya aceptaron los términos vigentes: sin eso no podrían comprar
+    await query('INSERT INTO aceptaciones (usuario_id, version, mayor_de_15) VALUES ($1, $2, true)', [usuarios[clave].id, VERSION]);
   }
 
   const ids = {};

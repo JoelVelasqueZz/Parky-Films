@@ -36,6 +36,9 @@ router.use('/orders', require('./modules/orders/orders.routes'));
 router.use('/points', require('./modules/points/points.routes'));
 router.use('/rewards', require('./modules/rewards/rewards.routes'));
 
+// Privacidad y términos
+router.use('/legal', require('./modules/legal/legal.routes'));
+
 // Administración
 router.use('/admin', require('./modules/admin/admin.routes'));
 router.use('/logs', require('./modules/admin/logs.routes'));

@@ -103,6 +103,7 @@ describe('Contrato de la API', () => {
     // Cuentas
     await acierta('GET /health', '/health');
     await acierta('GET /config/tarifas', '/config/tarifas');
+    await acierta('GET /legal/', '/legal');
     await acierta('GET /auth/providers', '/auth/providers');
     const nueva = { nombre: 'Persona Nueva', email: 'nueva@cine.test', password: 'clave-nueva-1' };
     await acierta('POST /auth/register', '/auth/register', null, { ...nueva, confirmarPassword: nueva.password });

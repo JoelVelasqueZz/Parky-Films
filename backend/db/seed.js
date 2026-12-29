@@ -7,6 +7,7 @@ const bcrypt = require('bcryptjs');
 const USERS = [
   { nombre: 'Admin Local', email: 'admin@cine.local', password: 'Admin12345!', role: 'admin' },
   { nombre: 'Cliente Demo', email: 'cliente@cine.local', password: 'Cliente12345!', role: 'cliente' },
+  { nombre: 'Empleado Demo', email: 'empleado@cine.local', password: 'Empleado12345!', role: 'empleado' },
 ];
 
 const MOVIES = [

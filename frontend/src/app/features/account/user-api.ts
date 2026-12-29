@@ -4,7 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
-import { User } from '../../core/auth/auth-session';
+import { Role, User } from '../../core/auth/auth-session';
 import { rejectionReason } from '../../core/http/api-error';
 import { ApiResponse } from '../../core/http/api-response';
 
@@ -16,7 +16,7 @@ export interface UpdateProfileData {
 }
 
 export interface UpdateUserData extends UpdateProfileData {
-  role?: 'admin' | 'cliente';
+  role?: Role;
 }
 
 @Injectable({ providedIn: 'root' })

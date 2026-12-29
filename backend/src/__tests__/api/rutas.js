@@ -1,12 +1,12 @@
 /**
  * Quién puede usar cada ruta de la API. Si se agrega una ruta sin declararla aquí, la prueba falla.
- *   publica: cualquiera | sesion: usuario con sesión | dueno: solo su dueño o un administrador | admin: administradores
+ *   publica: cualquiera | sesion: usuario con sesión | dueno: solo su dueño o un administrador | personal: empleados y administradores | admin: administradores
  */
 const UUID = '00000000-0000-4000-8000-000000000000';
 
 const RUTAS = {
   publica: [
-    'GET /health', 'GET /config/tarifas',
+    'GET /health', 'GET /config/tarifas', 'GET /legal/',
     'POST /auth/register', 'POST /auth/login', 'POST /auth/forgot-password', 'POST /auth/reset-password',
     'GET /auth/validate-reset-token/:token', 'GET /auth/google', 'GET /auth/google/callback',
     'GET /auth/providers', 'POST /auth/oauth/complete',
@@ -36,6 +36,7 @@ const RUTAS = {
     'PATCH /rewards/use/:codigo',
     'PUT /comments/:id', 'DELETE /comments/:id', 'DELETE /comments/replies/:reply_id'
   ],
+  personal: [],
   admin: [
     'GET /users/', 'PATCH /users/:id/status',
     'POST /movies/', 'PUT /movies/:id', 'DELETE /movies/:id',

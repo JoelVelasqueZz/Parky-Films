@@ -7,7 +7,7 @@ const userRules = [
   campo('nombre', (v) => esTexto(v, 255), 'Escribe un nombre de hasta 255 caracteres', optional),
   campo('email', esCorreo, 'Escribe un correo válido', optional),
   campo('avatar', (v) => esTexto(v, 500, 0), 'El avatar no es válido', optional),
-  campo('role', (v) => ['admin', 'cliente'].includes(v), 'El rol debe ser admin o cliente', optional),
+  campo('role', (v) => ['admin', 'empleado', 'cliente'].includes(v), 'El rol debe ser admin, empleado o cliente', optional),
   validation
 ];
 

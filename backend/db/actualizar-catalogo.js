@@ -130,7 +130,8 @@ function sentar(f, cuantos, vip) {
   try {
     await c.query('BEGIN');
 
-    const usuarios = await q(`SELECT id, nombre, email, role, fecha_registro FROM usuarios WHERE is_active ORDER BY id`);
+    // El personal no compra entradas de ejemplo
+    const usuarios = await q(`SELECT id, nombre, email, role, fecha_registro FROM usuarios WHERE is_active AND role <> 'empleado' ORDER BY id`);
     if (!usuarios.length) throw new Error('No hay usuarios. Corre primero db/seed.js.');
     const ajustes = Object.fromEntries((await q('SELECT clave, valor FROM configuracion_sistema WHERE tipo = \'number\'')).map(r => [r.clave, +r.valor]));
     const pct = (k, def) => (Number.isFinite(ajustes[k]) ? ajustes[k] : def);
@@ -371,15 +372,15 @@ function sentar(f, cuantos, vip) {
     const dinero = n => `$${n.toFixed(2)}`;
     const alertas = [];
     for (const o of compras) {
-      if (o.estado === 'cancelada') alertas.push(['orden_cancelada', `${o.u.nombre} canceló una orden de ${dinero(o.total)}`, 'alta', o.cambio]);
-      if (o.estado === 'reembolsada') alertas.push(['orden_reembolsada', `Se reembolsó una orden de ${dinero(o.total)} a ${o.u.nombre}`, 'alta', o.cambio]);
-      if (o.total >= pct('alerta_orden_monto', 100)) alertas.push(['orden_alto_valor', `Orden de ${dinero(o.total)} de ${o.u.nombre}`, 'media', o.t]);
+      if (o.estado === 'cancelada') alertas.push(['orden_cancelada', `Un cliente canceló una orden de ${dinero(o.total)}`, 'alta', o.cambio]);
+      if (o.estado === 'reembolsada') alertas.push(['orden_reembolsada', `Se reembolsó una orden de ${dinero(o.total)}`, 'alta', o.cambio]);
+      if (o.total >= pct('alerta_orden_monto', 100)) alertas.push(['orden_alto_valor', `Orden de ${dinero(o.total)}`, 'media', o.t]);
     }
     const ventana = mas(AHORA, -pct('alerta_cliente_dias', 30));
     for (const u of usuarios) {
       const suyas = compras.filter(o => o.u === u && o.estado === 'completada' && o.t >= ventana);
       const total = suyas.reduce((s, o) => s + o.total, 0);
-      if (total >= pct('alerta_cliente_monto', 100) * 2) alertas.push(['cliente_compras_altas', `${u.nombre} acumula ${dinero(total)} en compras de los últimos ${pct('alerta_cliente_dias', 30)} días`, 'media', suyas[suyas.length - 1].t]);
+      if (total >= pct('alerta_cliente_monto', 100) * 2) alertas.push(['cliente_compras_altas', `Un cliente acumula ${dinero(total)} en compras de los últimos ${pct('alerta_cliente_dias', 30)} días`, 'media', suyas[suyas.length - 1].t]);
     }
     const llena = funciones.filter(f => f.inicio > AHORA).map(f => [f, f.sala.filas * f.sala.ancho - f.ocupados.size]).filter(x => x[1] <= 22).sort((a, b) => a[0].inicio - b[0].inicio).slice(0, 2);
     llena.forEach(([f, libres], i) => alertas.push(['pocos_asientos', `Quedan ${libres} asientos para ${f.pelicula.titulo}, ${f.fecha === iso(HOY) ? 'hoy' : 'mañana'} a las ${f.hora} en ${f.sala.nombre}`, 'baja', new Date(+AHORA - (25 + i * 40) * 60000)]));
