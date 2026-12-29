@@ -53,6 +53,10 @@ const marca = d => `${iso(d)} ${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(
 const mas = (d, dias) => { const x = new Date(d); x.setDate(x.getDate() + dias); return x; };
 const minutos = dur => { const m = dur.match(/(\d+)h (\d+)/); return +m[1] * 60 + +m[2]; };
 
+/** Clasificación de ejemplo para la demostración, no la oficial */
+const clasificacion = p =>
+  p.publico === 'familiar' || p.genero === 'Animación' ? 'TP' : p.genero === 'Terror' ? '18+' : p.publico === 'noche' ? '15+' : '12+';
+
 const AHORA = new Date();
 const HOY = new Date(AHORA.getFullYear(), AHORA.getMonth(), AHORA.getDate());
 
@@ -154,13 +158,13 @@ function sentar(f, cuantos, vip) {
     // La web las lista por fecha_creacion descendente: la primera del catálogo queda arriba
     for (const [i, p] of PELICULAS.entries()) {
       const creada = marca(new Date(+mas(new Date(p.estreno + 'T09:00'), -21) - i * 60000));
-      p.id = (await q(`INSERT INTO peliculas (titulo,sinopsis,poster,fecha_estreno,estudio,genero,anio,duracion,rating,director,trailer,fecha_creacion,fecha_actualizacion)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12) RETURNING id`,
-        [p.titulo, p.sinopsis, p.poster, p.estreno, p.estudio, p.genero, p.anio, p.duracion, p.rating, p.director, p.trailer, creada]))[0].id;
+      p.id = (await q(`INSERT INTO peliculas (titulo,sinopsis,poster,fecha_estreno,estudio,genero,anio,duracion,rating,director,trailer,fecha_creacion,fecha_actualizacion,clasificacion)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13) RETURNING id`,
+        [p.titulo, p.sinopsis, p.poster, p.estreno, p.estudio, p.genero, p.anio, p.duracion, p.rating, p.director, p.trailer, creada, clasificacion(p)]))[0].id;
     }
     await insertar(c, 'proximos_estrenos',
-      ['titulo', 'sinopsis', 'poster', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores'],
-      ESTRENOS.filter(e => e.estreno > iso(HOY)).map(e => [e.titulo, e.sinopsis, e.poster, e.estreno, e.estudio, e.genero, e.director, e.trailer, e.duracion, e.actores]));
+      ['titulo', 'sinopsis', 'poster', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores', 'clasificacion'],
+      ESTRENOS.filter(e => e.estreno > iso(HOY)).map(e => [e.titulo, e.sinopsis, e.poster, e.estreno, e.estudio, e.genero, e.director, e.trailer, e.duracion, e.actores, clasificacion(e)]));
 
     // ---------- programación ----------
     const dias = new Map();
@@ -253,8 +257,8 @@ function sentar(f, cuantos, vip) {
     // ---------- funciones y asientos ----------
     // De los días pasados solo se guardan las funciones que tuvieron compras en la web
     const funciones = [...dias].flatMap(([fecha, l]) => (fecha >= iso(HOY) ? l : l.filter(f => usadas.has(f))));
-    await insertar(c, 'funciones_cine', ['id', 'pelicula_id', 'fecha', 'hora', 'sala', 'precio', 'formato', 'asientos_disponibles', 'fecha_creacion'],
-      funciones.map(f => [f.id, f.pelicula.id, f.fecha, f.hora, f.sala.nombre, f.precio, f.sala.formato, f.sala.filas * f.sala.ancho - f.ocupados.size, marca(mas(new Date(f.fecha + 'T09:00'), -10))]));
+    await insertar(c, 'funciones_cine', ['id', 'pelicula_id', 'fecha', 'hora', 'sala', 'precio', 'formato', 'idioma', 'asientos_disponibles', 'fecha_creacion'],
+      funciones.map((f, i) => [f.id, f.pelicula.id, f.fecha, f.hora, f.sala.nombre, f.precio, f.sala.formato, i % 3 === 0 ? 'subtitulada' : 'doblada', f.sala.filas * f.sala.ancho - f.ocupados.size, marca(mas(new Date(f.fecha + 'T09:00'), -10))]));
     await insertar(c, 'asientos', ['funcion_id', 'fila', 'numero', 'es_vip', 'esta_ocupado', 'precio'],
       funciones.flatMap(f => Array.from({ length: f.sala.filas * f.sala.ancho }, (_, k) => {
         const fila = Math.floor(k / f.sala.ancho), numero = (k % f.sala.ancho) + 1, vip = esVip(f.sala, fila);

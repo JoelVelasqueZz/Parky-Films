@@ -1,16 +1,16 @@
 import { DecimalPipe, NgTemplateOutlet, SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../core/auth/auth-session';
-import { daysUntil } from '../../../shared/dates';
+import { daysUntil, today } from '../../../shared/dates';
 import { Hop } from '../../../shared/motion';
 import { ImageFallback, PosterTransition } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { FavoritesApi } from '../../account/favorites-api';
-import { Showtime, ShowtimeApi } from '../../booking/showtime-api';
+import { FILTER_NAMES, Showtime, ShowtimeApi, ShowtimeFilters } from '../../booking/showtime-api';
 import { Movie, MovieApi } from '../movie-api';
 
 type Order = 'ninguno' | 'rating' | 'recientes' | 'alfabetico';
@@ -57,6 +57,7 @@ export class MovieList {
   private showtimeApi = inject(ShowtimeApi);
   private favoritesApi = inject(FavoritesApi);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private toaster = inject(Toaster);
   protected readonly auth = inject(AuthSession);
 
@@ -67,10 +68,19 @@ export class MovieList {
   private readonly favorites = signal<ReadonlySet<number>>(new Set());
   private readonly savingFavorites = signal<ReadonlySet<number>>(new Set());
 
+  /** Filtros de función: viven en la dirección, así se conservan al recargar o compartir el enlace */
+  protected readonly filters = signal<ShowtimeFilters>({});
+  protected readonly catalog = toSignal(this.showtimeApi.getCatalog());
+  protected readonly today = today();
+  private requested: string | null = null;
+
   /** Próximas horas de cada película en su primer día con funciones */
   protected readonly schedules = signal<Record<number, { dia: string; horas: Showtime[] }>>({});
 
-  protected readonly hasFilters = computed(() => this.order() !== 'ninguno' || this.genre() !== 'todos');
+  protected readonly hasShowtimeFilters = computed(() => Object.values(this.filters()).some(Boolean));
+  protected readonly hasFilters = computed(
+    () => this.order() !== 'ninguno' || this.genre() !== 'todos' || this.hasShowtimeFilters()
+  );
 
   protected readonly genres = computed(() => {
     if (this.loading()) return [];
@@ -89,40 +99,50 @@ export class MovieList {
     return sorter ? movies.sort(sorter) : movies;
   });
 
-  /** Llegadas en los últimos 10 días: se destacan arriba mientras no haya filtros */
+  /** Los estrenos de la semana se destacan arriba mientras no haya filtros */
   protected readonly newArrivals = computed(() => {
     if (this.hasFilters()) return [];
     return this.movies()
-      .filter((movie) => {
-        const days = daysUntil(movie.fechaEstreno);
-        return days <= 0 && days > -10;
-      })
+      .filter((movie) => movie.etiqueta === 'estreno')
       .slice(0, 2);
   });
 
   protected readonly rest = computed(() => this.movies().filter((movie) => !this.newArrivals().includes(movie)));
 
   constructor() {
-    this.loadMovies();
-    this.loadSchedules();
-    inject(ActivatedRoute)
-      .queryParams.pipe(takeUntilDestroyed())
-      .subscribe((params) => {
-        if (params['genre']) this.genre.set(params['genre']);
-      });
-  }
-
-  private loadMovies(): void {
-    this.movieApi.getAll().subscribe((movies) => {
-      this.all.set(movies);
-      this.loading.set(false);
-      this.loadFavorites(movies);
-      if (movies.length === 0) this.toaster.showInfo('No hay películas disponibles');
+    this.route.queryParams.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.genre.set(params['genre'] ?? 'todos');
+      const filters: ShowtimeFilters = {};
+      for (const name of FILTER_NAMES) if (params[name]) filters[name] = params[name];
+      // Cambiar solo el género no vuelve a pedir nada
+      const wanted = JSON.stringify(filters);
+      if (wanted === this.requested) return;
+      this.requested = wanted;
+      this.filters.set(filters);
+      this.loadMovies(filters);
+      this.loadSchedules(filters);
     });
   }
 
-  private loadSchedules(): void {
-    this.showtimeApi.getAll().subscribe({
+  private loadMovies(filters: ShowtimeFilters): void {
+    this.movieApi.getAll(filters).subscribe((movies) => {
+      this.all.set(movies);
+      this.loading.set(false);
+      this.loadFavorites(movies);
+      if (movies.length === 0 && !this.hasShowtimeFilters()) this.toaster.showInfo('No hay películas disponibles');
+    });
+  }
+
+  protected setFilter(name: keyof ShowtimeFilters | 'genre', value: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [name]: value && value !== 'todos' ? value : null },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  private loadSchedules(filters: ShowtimeFilters): void {
+    this.showtimeApi.getAll({ filters }).subscribe({
       next: (showtimes) => {
         const now = Date.now();
         const schedules: Record<number, { dia: string; horas: Showtime[] }> = {};
@@ -161,7 +181,7 @@ export class MovieList {
 
   protected clearFilters(): void {
     this.order.set('ninguno');
-    this.genre.set('todos');
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
   }
 
   protected isFavorite(movie: Movie): boolean {

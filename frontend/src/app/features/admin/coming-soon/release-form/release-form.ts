@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 import { Toaster } from '../../../../shared/toast/toaster';
+import { ShowtimeApi } from '../../../booking/showtime-api';
 import { ComingSoonApi, ComingSoonMovie } from '../../../movies/coming-soon-api';
 import { GENRES } from '../../catalog/genres';
 import { ImageExample, ImageField } from '../../catalog/image-field/image-field';
@@ -36,7 +38,8 @@ function emptyRelease(): ComingSoonMovie {
     director: '',
     trailer: '',
     duracion: '',
-    actores: []
+    actores: [],
+    clasificacion: null
   };
 }
 
@@ -56,6 +59,7 @@ function emptyRelease(): ComingSoonMovie {
 export class ReleaseForm {
   private readonly comingSoonApi = inject(ComingSoonApi);
   private readonly toaster = inject(Toaster);
+  protected readonly catalog = toSignal(inject(ShowtimeApi).getCatalog());
 
   readonly draft = input.required<ReleaseDraft>();
   readonly busy = input(false);

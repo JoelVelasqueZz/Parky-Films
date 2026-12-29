@@ -5,6 +5,7 @@ import { rejectionReason } from '../../../core/http/api-error';
 import { Toaster } from '../../../shared/toast/toaster';
 import {
   formatPrice,
+  LANGUAGE_LABELS,
   formatShowtimeDate,
   isPastShowtime,
   Showtime,
@@ -42,6 +43,7 @@ export class AdminShowtimes implements OnInit {
   protected readonly formatDate = formatShowtimeDate;
   protected readonly formatPrice = formatPrice;
   protected readonly isPast = isPastShowtime;
+  protected readonly languages = LANGUAGE_LABELS;
 
   protected readonly dates = computed(() => [...new Set(this.showtimes().map((showtime) => showtime.fecha))].sort());
   protected readonly usedRooms = computed(() => [...new Set(this.showtimes().map((showtime) => showtime.sala))].sort());
@@ -124,13 +126,13 @@ export class AdminShowtimes implements OnInit {
       `el ${formatShowtimeDate(showtime.fecha)} a las ${showtime.hora} en ${showtime.sala}?`;
     if (!confirm(question)) return;
 
-    this.showtimeApi.delete(showtime.id).subscribe((success) => {
-      if (success) {
+    this.showtimeApi.delete(showtime.id).subscribe({
+      next: () => {
         this.toaster.showSuccess('Función eliminada exitosamente');
         this.reload();
-      } else {
-        this.toaster.showError('Error al eliminar la función');
-      }
+      },
+      // Con entradas vendidas, el servidor explica qué hacer
+      error: (error) => this.toaster.showError(rejectionReason(error, 'Error al eliminar la función'))
     });
   }
 

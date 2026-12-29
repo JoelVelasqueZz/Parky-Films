@@ -11,7 +11,15 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { HoldStore } from '../hold-store';
 import { Pricing } from '../pricing';
 import { PurchaseSteps } from '../purchase-steps/purchase-steps';
-import { Seat, Showtime, ShowtimeApi, formatPrice, formatShowtimeDate, isPastShowtime } from '../showtime-api';
+import {
+  Seat,
+  Showtime,
+  ShowtimeApi,
+  formatPrice,
+  formatShowtimeDate,
+  isAdultsOnly,
+  isPastShowtime
+} from '../showtime-api';
 import { SHOW_ID_NOTICE, TICKET_TYPES, TicketType, ticketPrice } from '../tickets';
 
 interface Choice {
@@ -60,7 +68,10 @@ export class SeatSelection implements OnInit {
   protected readonly total = computed(() => this.selected().reduce((total, choice) => total + this.price(choice), 0));
   protected readonly reducedFare = computed(() => this.selected().some(({ type }) => type !== 'adulto'));
 
-  protected readonly ticketTypes = TICKET_TYPES;
+  protected readonly adultsOnly = computed(() => isAdultsOnly(this.showtime()?.clasificacion));
+  protected readonly ticketTypes = computed(() =>
+    TICKET_TYPES.filter((type) => type.id !== 'nino' || !this.adultsOnly())
+  );
   protected readonly idNotice = SHOW_ID_NOTICE;
   protected readonly formatDate = formatShowtimeDate;
 

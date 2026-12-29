@@ -9,7 +9,7 @@ export interface SystemSetting {
 }
 
 export interface SettingGroup {
-  id: 'precios' | 'compra' | 'puntos' | 'alertas';
+  id: 'precios' | 'funciones' | 'compra' | 'puntos' | 'alertas';
   title: string;
   text: string;
   icon: string;
@@ -36,6 +36,12 @@ export const SETTING_GROUPS: SettingGroup[] = [
     title: 'Precios e impuestos',
     text: 'Se aplican a todo lo que se cobra: carrito, pago, asientos y funciones nuevas.',
     icon: 'fa-ticket'
+  },
+  {
+    id: 'funciones',
+    title: 'Funciones y salas',
+    text: 'Limpieza entre funciones y los precios que se proponen al programar.',
+    icon: 'fa-film'
   },
   {
     id: 'compra',
@@ -100,6 +106,81 @@ export const SETTING_META: Record<string, SettingMeta> = {
     fallback: '8',
     critical: true,
     help: 'Se calcula sobre el subtotal más el cargo por servicio.'
+  },
+  limpieza_minutos: {
+    group: 'funciones',
+    label: 'Limpieza entre funciones',
+    unit: 'min',
+    min: 0,
+    max: 240,
+    step: 5,
+    fallback: '20',
+    help: 'Tiempo libre que debe quedar en una sala entre una función y la siguiente.'
+  },
+  precio_2d: {
+    group: 'funciones',
+    label: 'Precio propuesto 2D',
+    unit: 'US$',
+    min: 0.5,
+    step: 0.5,
+    fallback: '5.5',
+    help: 'Precio que se propone al crear una función 2D. No cambia las que ya existen.'
+  },
+  precio_3d: {
+    group: 'funciones',
+    label: 'Precio propuesto 3D',
+    unit: 'US$',
+    min: 0.5,
+    step: 0.5,
+    fallback: '6.5',
+    help: 'Precio que se propone al crear una función 3D. No cambia las que ya existen.'
+  },
+  precio_imax: {
+    group: 'funciones',
+    label: 'Precio propuesto IMAX',
+    unit: 'US$',
+    min: 0.5,
+    step: 0.5,
+    fallback: '8',
+    help: 'Precio que se propone al crear una función IMAX. No cambia las que ya existen.'
+  },
+  precio_4dx: {
+    group: 'funciones',
+    label: 'Precio propuesto 4DX',
+    unit: 'US$',
+    min: 0.5,
+    step: 0.5,
+    fallback: '8.5',
+    help: 'Precio que se propone al crear una función 4DX. No cambia las que ya existen.'
+  },
+  precio_screenx: {
+    group: 'funciones',
+    label: 'Precio propuesto ScreenX',
+    unit: 'US$',
+    min: 0.5,
+    step: 0.5,
+    fallback: '7.5',
+    help: 'Precio que se propone al crear una función ScreenX. No cambia las que ya existen.'
+  },
+  dia_barato: {
+    group: 'funciones',
+    label: 'Día con descuento',
+    unit: '1 lun … 7 dom',
+    min: 0,
+    max: 7,
+    step: 1,
+    fallback: '2',
+    help: 'Día de la semana con precio rebajado: 1 es lunes, 2 martes… 7 domingo. Con 0 no hay descuento.'
+  },
+  dia_barato_descuento: {
+    group: 'funciones',
+    label: 'Descuento de ese día',
+    unit: '%',
+    min: 0,
+    max: 100,
+    step: 5,
+    fallback: '30',
+    help: 'Se resta al precio propuesto para las funciones de ese día.'
   },
   entrada_nino_porcentaje: {
     group: 'compra',

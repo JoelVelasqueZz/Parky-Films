@@ -63,17 +63,27 @@ const REWARDS = [
       await q(`INSERT INTO puntos_usuario (usuario_id,puntos_actuales,total_ganados) VALUES ($1,500,500) ON CONFLICT (usuario_id) DO NOTHING`, [r.rows[0].id]);
     }
     if ((await q('SELECT 1 FROM peliculas LIMIT 1')).rowCount === 0) {
-      for (const [t, f, g, a, d, r, dir, est] of MOVIES) {
-        const m = await q(`INSERT INTO peliculas (titulo,sinopsis,poster,fecha_estreno,estudio,genero,anio,duracion,rating,director,trailer)
-          VALUES ($1,$2,$3,make_date($4,1,1),$5,$6,$4,$7,$8,$9,'') RETURNING id`,
-          [t, `Sinopsis de ${t} (dato de prueba).`, `assets/movies/${f}.png`, a, est, g, d, r, dir]);
-        for (let day = 0; day < 7; day++) for (const [hora, sala, fmt] of [['15:00', 'Sala 1', '2D'], ['18:30', 'Sala 2', '3D'], ['21:00', 'Sala 1', '2D']])
-          await q(`INSERT INTO funciones_cine (pelicula_id,fecha,hora,sala,precio,formato,asientos_disponibles)
-            VALUES ($1, CURRENT_DATE + $2::int, $3, $4, $5, $6, 80)`, [m.rows[0].id, day, hora, sala, fmt === '3D' ? 7 : 5.5, fmt]);
+      // Cuatro horarios en siete salas: ninguna función se cruza, ni con la película más larga
+      const HORAS = ['11:00', '14:40', '18:20', '22:00'];
+      const SALAS = [['Sala 1', '2D', 5.5], ['Sala 2', '3D', 6.5], ['Sala 3', '2D', 5.5], ['Sala 4', '2D', 5.5],
+        ['Sala 5', '2D', 5.5], ['Sala IMAX', 'IMAX', 8], ['Sala Premium', '4DX', 8.5]];
+      // Clasificaciones de ejemplo, no oficiales
+      const CLASIFICACION = ['12+', '15+', '12+', '15+', 'TP', '12+', '12+', 'TP', '18+', '15+', 'TP', 'TP', '12+', '18+'];
+      for (const [i, [t, f, g, a, d, r, dir, est]] of MOVIES.entries()) {
+        // Las dos primeras salen como estreno de la semana
+        const m = await q(`INSERT INTO peliculas (titulo,sinopsis,poster,fecha_estreno,estudio,genero,anio,duracion,rating,director,trailer,clasificacion)
+          VALUES ($1,$2,$3,CASE WHEN $10 THEN CURRENT_DATE - 1 ELSE make_date($4,1,1) END,$5,$6,$4,$7,$8,$9,'',$11) RETURNING id`,
+          [t, `Sinopsis de ${t} (dato de prueba).`, `assets/movies/${f}.png`, a, est, g, d, r, dir, i < 2, CLASIFICACION[i]]);
+        for (let day = 0; day < 7; day++) for (const n of [i, i + MOVIES.length]) {
+          const [sala, formato, precio] = SALAS[n % SALAS.length];
+          await q(`INSERT INTO funciones_cine (pelicula_id,fecha,hora,sala,precio,formato,idioma,asientos_disponibles)
+            VALUES ($1, CURRENT_DATE + $2::int, $3, $4, $5, $6, $7, 80)`,
+            [m.rows[0].id, day, HORAS[Math.floor(n / SALAS.length)], sala, precio, formato, n % 3 === 0 ? 'subtitulada' : 'doblada']);
+        }
       }
       for (const [t, f, g] of SOON)
-        await q(`INSERT INTO proximos_estrenos (titulo,sinopsis,poster,fecha_estreno,estudio,genero,director,trailer,duracion,actores)
-          VALUES ($1,$2,$3,CURRENT_DATE+45,'assets/studios/warner.png',$4,'Por confirmar','','2h 00m',ARRAY['Reparto por confirmar'])`, [t, `Próximamente: ${t}.`, `assets/movies/${f}.png`, g]);
+        await q(`INSERT INTO proximos_estrenos (titulo,sinopsis,poster,fecha_estreno,estudio,genero,director,trailer,duracion,actores,clasificacion)
+          VALUES ($1,$2,$3,CURRENT_DATE+45,'assets/studios/warner.png',$4,'Por confirmar','','2h 00m',ARRAY['Reparto por confirmar'],'12+')`, [t, `Próximamente: ${t}.`, `assets/movies/${f}.png`, g]);
     }
     if ((await q('SELECT 1 FROM productos_bar LIMIT 1')).rowCount === 0)
       for (const [n, f, c, p, combo] of BAR)

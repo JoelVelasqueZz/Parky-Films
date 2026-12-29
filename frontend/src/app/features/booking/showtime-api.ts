@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, shareReplay } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
@@ -15,7 +15,12 @@ export interface Showtime {
   sala: string;
   precio: number;
   asientosDisponibles: number;
-  formato: string; // '2D', '3D', 'IMAX', '4DX'
+  formato: string; // '2D', '3D', 'IMAX', '4DX', 'ScreenX'
+  idioma: Language;
+  /** De la película; sin valor si aún no se clasifica */
+  clasificacion?: string | null;
+  horaFin?: string;
+  estado?: 'programada' | 'cancelada';
   activo: boolean;
   fechaCreacion: string;
   pelicula?: {
@@ -37,7 +42,48 @@ export interface ShowtimeData {
   sala: string;
   precio: number;
   formato?: string;
+  idioma?: Language;
   asientosDisponibles?: number;
+}
+
+export type Language = 'doblada' | 'subtitulada' | 'original';
+
+export const LANGUAGE_LABELS: Record<Language, string> = {
+  doblada: 'Doblada',
+  subtitulada: 'Subtitulada',
+  original: 'Original'
+};
+
+/** Películas 15+ y 18+: no se venden entradas de niño */
+export const isAdultsOnly = (rating: string | null | undefined): boolean => rating === '15+' || rating === '18+';
+
+export interface CatalogItem {
+  id: string;
+  nombre: string;
+  explicacion: string;
+}
+
+export interface Catalog {
+  clasificaciones: CatalogItem[];
+  formatos: CatalogItem[];
+  idiomas: CatalogItem[];
+}
+
+/** Lo que se puede pedir a la cartelera. Un valor vacío no filtra */
+export interface ShowtimeFilters {
+  fecha?: string;
+  formato?: string;
+  idioma?: string;
+  clasificacion?: string;
+  horario?: string;
+}
+
+export const FILTER_NAMES = ['fecha', 'formato', 'idioma', 'clasificacion', 'horario'] as const;
+
+export interface SuggestedPrice {
+  base: number;
+  descuento: number;
+  precio: number;
 }
 
 export interface Seat {
@@ -78,9 +124,36 @@ export class ShowtimeApi {
   private http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/functions`;
 
+  private catalog?: Observable<Catalog>;
+
   /** Las funciones que ya empezaron solo se entregan al panel */
-  getAll({ includeStarted = false } = {}): Observable<Showtime[]> {
-    return this.list(this.url, includeStarted);
+  getAll({
+    includeStarted = false,
+    filters = {}
+  }: { includeStarted?: boolean; filters?: ShowtimeFilters } = {}): Observable<Showtime[]> {
+    return this.list(this.url, includeStarted, filters);
+  }
+
+  /** Clasificaciones, formatos e idiomas con su explicación. Se pide una vez */
+  getCatalog(): Observable<Catalog> {
+    this.catalog ??= this.http.get<ApiResponse<Catalog>>(`${this.url}/catalog`).pipe(
+      map(({ data }) => data),
+      catchError((error) => {
+        console.error('Error al obtener el catálogo:', error);
+        this.catalog = undefined;
+        return of({ clasificaciones: [], formatos: [], idiomas: [] });
+      }),
+      shareReplay(1)
+    );
+    return this.catalog;
+  }
+
+  /** Precio que el servidor propone para un formato en una fecha */
+  getPrice(fecha: string, formato: string): Observable<SuggestedPrice | null> {
+    return this.http.get<ApiResponse<SuggestedPrice>>(`${this.url}/price`, { params: { fecha, formato } }).pipe(
+      map(({ data }) => data),
+      catchError(() => of(null))
+    );
   }
 
   getByMovie(movieId: number, { includeStarted = false } = {}): Observable<Showtime[]> {
@@ -118,13 +191,7 @@ export class ShowtimeApi {
   }
 
   delete(id: string): Observable<boolean> {
-    return this.http.delete(`${this.url}/${id}`).pipe(
-      map(() => true),
-      catchError((error) => {
-        console.error('Error al eliminar función:', error);
-        return of(false);
-      })
-    );
+    return this.save(this.http.delete(`${this.url}/${id}`), 'Error al eliminar función:');
   }
 
   /** El error llega a quien guarda, que muestra el motivo que da la API */
@@ -138,8 +205,9 @@ export class ShowtimeApi {
     );
   }
 
-  private list(url: string, includeStarted: boolean): Observable<Showtime[]> {
-    const params = includeStarted ? { incluirPasadas: true } : undefined;
+  private list(url: string, includeStarted: boolean, filters: ShowtimeFilters = {}): Observable<Showtime[]> {
+    const params: Record<string, string> = includeStarted ? { incluirPasadas: 'true' } : {};
+    for (const [name, value] of Object.entries(filters)) if (value) params[name] = value;
     return this.http.get<ApiResponse<ShowtimeResponse[]>>(url, { params }).pipe(
       map(({ data }) => data.map(toShowtime)),
       catchError((error) => {

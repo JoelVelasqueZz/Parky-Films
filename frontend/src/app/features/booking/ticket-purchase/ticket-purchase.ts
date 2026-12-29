@@ -1,13 +1,22 @@
 import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Movie, MovieApi } from '../../movies/movie-api';
 import { HoldStore } from '../hold-store';
-import { Showtime, ShowtimeApi, formatPrice, formatShowtimeDate, isPastShowtime } from '../showtime-api';
+import {
+  LANGUAGE_LABELS,
+  Showtime,
+  ShowtimeApi,
+  formatPrice,
+  formatShowtimeDate,
+  isAdultsOnly,
+  isPastShowtime
+} from '../showtime-api';
 
 @Component({
   selector: 'app-ticket-purchase',
@@ -48,6 +57,20 @@ export class TicketPurchase implements OnInit {
     return hold && hold.funcion.id === this.selected()?.id ? hold.asientos.length : 0;
   });
 
+  private readonly catalog = toSignal(this.showtimeApi.getCatalog());
+
+  /** Qué es cada formato de sala que tiene esta película */
+  protected readonly formats = computed(() => {
+    const used = new Set(this.showtimes().map((showtime) => showtime.formato));
+    return this.catalog()?.formatos.filter((format) => used.has(format.id)) ?? [];
+  });
+
+  protected readonly rating = computed(() =>
+    this.catalog()?.clasificaciones.find((item) => item.id === this.movie()?.clasificacion)
+  );
+
+  protected readonly adultsOnly = computed(() => isAdultsOnly(this.movie()?.clasificacion));
+  protected readonly languages = LANGUAGE_LABELS;
   protected readonly formatPrice = formatPrice;
   protected readonly formatDate = formatShowtimeDate;
 

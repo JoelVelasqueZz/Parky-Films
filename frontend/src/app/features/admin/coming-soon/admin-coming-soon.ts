@@ -181,6 +181,15 @@ export class AdminComingSoon {
     }
   }
 
+  /** Deja el estreno listo para programar funciones y vender antes de la fecha */
+  protected openPresale(release: ComingSoonMovie): void {
+    this.send(
+      this.comingSoonApi.openPresale(release.id!),
+      `Pre-venta abierta: ya puedes programar funciones de «${release.titulo}» en Funciones`,
+      (error) => rejectionReason(error, 'No se pudo abrir la pre-venta')
+    );
+  }
+
   protected remove(): void {
     const id = this.deleting()?.id;
     if (!id) return;

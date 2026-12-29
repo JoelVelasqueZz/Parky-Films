@@ -106,6 +106,15 @@
                 }
               </select>
             </div>
+            <!-- Idioma -->
+            <div class="col-md-6 mb-3">
+              <label for="showtime-idioma" class="form-label fw-bold">Idioma *</label>
+              <select id="showtime-idioma" class="form-select" formControlName="idioma">
+                @for (idioma of languages; track idioma[0]) {
+                  <option [value]="idioma[0]">{{ idioma[1] }}</option>
+                }
+              </select>
+            </div>
             <!-- Precio -->
             <div class="col-md-6 mb-3">
               <label for="showtime-precio" class="form-label fw-bold">Precio ($) *</label>
@@ -121,6 +130,14 @@
               @if (invalid('precio')) {
                 <div class="invalid-feedback">
                   {{ errorFor('precio') }}
+                </div>
+              }
+              @if (suggested(); as price) {
+                <div class="form-text">
+                  Propuesto: ${{ price.precio }}
+                  @if (price.descuento) {
+                    (día con {{ price.descuento }} % de descuento)
+                  }
                 </div>
               }
             </div>
