@@ -195,4 +195,22 @@ const executive = async () => {
   };
 };
 
-module.exports = { sales, movies, bar, users, combined, executive };
+const percent = (sold, capacity) => rounded(average(sold * 100, capacity), 1);
+
+const occupancy = async (from, to) => {
+  const rows = await reports.occupancy(from, to);
+  const vendidas = sum(rows, 'vendidas');
+  const capacidad = sum(rows, 'capacidad');
+  return {
+    resumen: {
+      funciones: rows.length,
+      vendidas,
+      capacidad,
+      porcentaje: percent(vendidas, capacidad),
+      ingresos: rounded(sum(rows, 'ingresos'), 2)
+    },
+    funciones: rows.map((row) => ({ ...row, porcentaje: percent(row.vendidas, row.capacidad) }))
+  };
+};
+
+module.exports = { occupancy, sales, movies, bar, users, combined, executive };

@@ -1,0 +1,46 @@
+<section class="panel" aria-labelledby="t-ocupacion">
+  <h2 class="h5" id="t-ocupacion">Ocupación de las salas</h2>
+  @if (failed()) {
+    <p class="vacio">No se pudo cargar la ocupación.</p>
+  } @else if (report(); as data) {
+    <p class="total">
+      De hace 7 días a dentro de 7: <b>{{ data.resumen.vendidas }}</b> de {{ data.resumen.capacidad }} butacas vendidas
+      ({{ data.resumen.porcentaje }} %) en {{ data.resumen.funciones }} funciones,
+      {{ data.resumen.ingresos | currency: 'USD' }} en entradas.
+    </p>
+    @if (rows(data).length) {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Función</th>
+              <th class="num">Vendidas</th>
+              <th class="num">Ocupación</th>
+              <th class="num">Entradas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (showtime of rows(data); track showtime.funcionId) {
+              <tr>
+                <td>
+                  {{ showtime.pelicula
+                  }}<small>{{ shortDate(showtime.fecha) }} · {{ showtime.hora }}, {{ showtime.sala }}</small>
+                </td>
+                <td class="num">{{ showtime.vendidas }} / {{ showtime.capacidad }}</td>
+                <td class="num">{{ showtime.porcentaje }} %</td>
+                <td class="num">{{ showtime.ingresos | currency: 'USD' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="vacio">Ninguna de esas funciones tiene entradas vendidas.</p>
+    }
+    <button type="button" class="btn btn-outline-secondary btn-sm mas" (click)="all.set(!all())">
+      {{ all() ? 'Solo con ventas' : 'Ver todas las funciones' }}
+    </button>
+  } @else {
+    <p class="vacio" aria-busy="true">Cargando…</p>
+  }
+</section>

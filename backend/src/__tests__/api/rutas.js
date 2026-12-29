@@ -56,7 +56,7 @@ const RUTAS = {
     'GET /admin/stats', 'GET /admin/bar-stats', 'GET /admin/system/metrics', 'GET /admin/system/alerts',
     'POST /admin/system/alerts/mark-reviewed', 'GET /admin/system/alerts/summary',
     'GET /admin/system/stats', 'GET /admin/config', 'PUT /admin/config/:clave',
-    'GET /reports/ventas', 'GET /reports/peliculas', 'GET /reports/bar', 'GET /reports/usuarios', 'GET /reports/combinado', 'GET /reports/ejecutivo',
+    'GET /reports/ocupacion', 'GET /reports/ventas', 'GET /reports/peliculas', 'GET /reports/bar', 'GET /reports/usuarios', 'GET /reports/combinado', 'GET /reports/ejecutivo',
     'GET /logs/activity', 'GET /logs/orders', 'GET /logs/users', 'GET /logs/errors', 'GET /logs/stats'
   ]
 };

@@ -109,7 +109,7 @@ export class TicketPurchase implements OnInit {
 
   protected seatsLabel(seats: number): string {
     if (seats === 0) return 'Agotado';
-    return seats <= 10 ? `Quedan ${seats}` : `${seats} disponibles`;
+    return seats <= 10 ? `Pocas entradas: ${seats}` : `${seats} disponibles`;
   }
 
   protected seatsClass(seats: number): string {

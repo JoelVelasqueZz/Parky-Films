@@ -134,10 +134,15 @@ export class OrderApi {
   private readonly url = `${environment.apiUrl}/orders`;
 
   /** Sin `kind`, todas. Una compra con entradas y productos sale en los dos tipos */
-  getUserOrders(page = 1, limit = 20, kind?: OrderKind): Observable<{ orders: Order[]; hasMore: boolean }> {
+  getUserOrders(
+    page = 1,
+    limit = 20,
+    kind?: OrderKind,
+    status?: Order['estado']
+  ): Observable<{ orders: Order[]; hasMore: boolean }> {
     return this.http
       .get<ApiResponse<Order[]> & { pagination: { hasMore: boolean } }>(this.url, {
-        params: { page, limit, ...(kind && { tipo: kind }) }
+        params: { page, limit, ...(kind && { tipo: kind }), ...(status && { estado: status }) }
       })
       .pipe(map(({ data, pagination }) => ({ orders: data, hasMore: pagination.hasMore })));
   }

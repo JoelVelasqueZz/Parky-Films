@@ -29,6 +29,7 @@
   @if (formOpen()) {
     <form class="caja" (ngSubmit)="publish()" #commentForm="ngForm">
       @if (kind() === 'pelicula') {
+        <p class="tenue">Solo puede reseñar quien compró entradas y ya fue a la función.</p>
         <div class="mb-3">
           <span class="form-label d-block">Puntuación</span>
           <div class="puntuar" role="radiogroup" aria-label="Puntuación">

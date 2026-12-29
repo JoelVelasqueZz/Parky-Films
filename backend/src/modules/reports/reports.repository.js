@@ -112,7 +112,32 @@ const income = () =>
          (SELECT COUNT(*) FROM ordenes WHERE estado = 'completada') AS ordenes,
          (SELECT COUNT(*) FROM usuarios WHERE is_active = true) AS usuarios_activos`);
 
+/**
+ * Cuánto se llenó cada función: entradas de compras completadas sobre las butacas de la sala.
+ * Las canceladas y las reembolsadas no cuentan. Sin plano de butacas todavía, la sala es la que ofrece la función
+ */
+const occupancy = (from, to) =>
+  many(
+    `SELECT f.id AS funcion_id, p.titulo AS pelicula, f.fecha, f.hora, f.sala,
+       COALESCE(
+         (SELECT NULLIF(COUNT(*) FILTER (WHERE NOT a.esta_deshabilitado), 0) FROM asientos a WHERE a.funcion_id = f.id),
+         f.asientos_disponibles)::int AS capacidad,
+       COUNT(o.id)::int AS vendidas,
+       COALESCE(SUM(e.precio) FILTER (WHERE o.id IS NOT NULL), 0) AS ingresos
+     FROM funciones_cine f
+     JOIN peliculas p ON p.id = f.pelicula_id
+     LEFT JOIN entradas e ON e.funcion_id = f.id AND e.activa
+     LEFT JOIN ordenes o ON o.id = e.orden_id AND o.estado = 'completada'
+     WHERE f.activo AND f.estado = 'programada'
+       AND f.fecha BETWEEN COALESCE($1::date, CURRENT_DATE - 7) AND COALESCE($2::date, CURRENT_DATE + 7)
+     GROUP BY f.id, p.titulo
+     ORDER BY f.fecha, f.hora, f.sala
+     LIMIT 500`,
+    [from || null, to || null]
+  );
+
 module.exports = {
+  occupancy,
   salesByDay,
   movieSales,
   activeMovieCount,

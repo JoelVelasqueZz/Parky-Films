@@ -54,4 +54,24 @@ describe('OrderHistory', () => {
     await fixture.whenStable();
     expect(page.textContent).toContain('Aún no has comprado en el bar');
   });
+
+  it('el filtro por estado lo pide al servidor, para que salgan también las que no estaban cargadas', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const list = (estado: string | null) =>
+      http.expectOne((req) => req.url.endsWith('/orders') && req.params.get('estado') === estado);
+    const empty = { data: [], pagination: { hasMore: false } };
+    list(null).flush(empty);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+
+    [...page.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Filtros')!.click();
+    await fixture.whenStable();
+    const select = page.querySelector<HTMLSelectElement>('#f-estado')!;
+    select.value = 'cancelada';
+    select.dispatchEvent(new Event('change'));
+    list('cancelada').flush(empty);
+    await fixture.whenStable();
+
+    expect(page.textContent).toContain('Ninguna compra coincide con los filtros');
+  });
 });

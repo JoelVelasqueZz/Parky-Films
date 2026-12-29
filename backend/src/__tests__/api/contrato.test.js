@@ -355,7 +355,7 @@ describe('Contrato de la API', () => {
     for (const ruta of ['activity', 'orders', 'users', 'errors', 'stats']) {
       await acierta(`GET /logs/${ruta}`, `/logs/${ruta}`, 'admin');
     }
-    for (const ruta of ['ventas', 'peliculas', 'bar', 'usuarios', 'combinado', 'ejecutivo']) {
+    for (const ruta of ['ocupacion', 'ventas', 'peliculas', 'bar', 'usuarios', 'combinado', 'ejecutivo']) {
       await acierta(`GET /reports/${ruta}`, `/reports/${ruta}`, 'admin');
     }
 
