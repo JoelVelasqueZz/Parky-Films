@@ -172,7 +172,7 @@ export class Profile implements OnInit {
     if (!since) return '0 días';
 
     const days = Math.ceil(Math.abs(Date.now() - new Date(since).getTime()) / (1000 * 60 * 60 * 24));
-    if (days < 30) return `${days} días`;
+    if (days < 30) return `${days} ${days === 1 ? 'día' : 'días'}`;
     if (days < 365) {
       const months = Math.floor(days / 30);
       return `${months} ${months === 1 ? 'mes' : 'meses'}`;

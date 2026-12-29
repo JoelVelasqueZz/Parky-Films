@@ -1201,6 +1201,7 @@ img.sin-imagen {
 }
 .panel-c .btn-outline-secondary,
 .panel-pf .btn-outline-secondary,
+.panel-pf .btn-outline-primary,
 .vacio-c .btn-outline-secondary {
   --bs-btn-bg: var(--papel);
 }

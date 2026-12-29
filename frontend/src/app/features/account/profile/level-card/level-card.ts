@@ -36,6 +36,9 @@ import { AccountApi, Level } from '../../account-api';
   `,
   styleUrl: '../panel.css',
   styles: `
+    :host {
+      display: block;
+    }
     ul {
       list-style: none;
       padding: 0;
