@@ -7,19 +7,29 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 ## Qué incluye
 
 **Para el cliente**
-- Cartelera, estrenos, búsqueda y detalle de película con tráiler y reseñas.
+- Cartelera con filtros por fecha, horario, formato, idioma y clasificación; etiquetas «Pre-venta» y «Estreno»; búsqueda y detalle con tráiler y reseñas de quien ya vio la película.
 - Compra de entradas: función, asientos (con zona VIP) y tipo de entrada (adulto, niño, tercera edad o persona con discapacidad). Los asientos quedan apartados 10 minutos, con un contador a la vista.
 - Pago en modo demo: tarjetas de prueba (aprobada, rechazada y sin respuesta) o una ventana que simula PayPal. Nadie escribe un número de tarjeta ni una contraseña.
 - Bar con combos, tamaños y extras; carrito único para entradas y productos.
 - Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
-- Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar.
+- Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar. Si el cine cancela una función se devuelve todo; si la mueve, el cliente acepta el nuevo horario o pide el reembolso.
 - Perfil, favoritas, historial de actividad, historial de compras y de puntos, sugerencias.
-- Código QR en cada compra con entradas. La próxima función aparece como un boleto en la barra y abre «Tus entradas» en el perfil, donde se puede descargar como imagen.
+- Código QR en cada compra con entradas, que sirve una sola vez. La próxima función aparece como un boleto en la barra y abre «Tus entradas» en el perfil, donde se puede descargar como imagen.
+- Retiro en el bar: se escanea el QR de la pantalla y el pedido entra en preparación.
+- Datos personales, tarjetas de prueba y datos de facturación. El comprobante es simulado: no es una factura del SRI.
+- Privacidad: términos y política con versión, permisos apagados por defecto, soporte y eliminar la cuenta.
+- Niveles por visitas al año, con regalo de puntos en la semana del cumpleaños.
 - Comprobante de compra y recuperación de contraseña por correo.
+
+**Para el empleado** (`/empleado`)
+- Validador de entradas con la cámara o escribiendo el código, con la clasificación para saber cuándo pedir la cédula.
+- Pedidos del bar y pantalla con el QR, que cambia cada 30 segundos.
 
 **Para el administrador** (`/admin`)
 - Resumen con métricas y alertas generadas por triggers de la base de datos (por ejemplo, un cliente que supera cierto monto de compras).
-- Gestión de películas, estrenos, funciones, bar, recompensas y usuarios.
+- Gestión de películas, estrenos, funciones, bar, recompensas y usuarios (con el rol empleado).
+- Funciones sin cruces en la sala, contando la limpieza; tarifas por formato y día; existencias del bar.
+- Ocupación de las salas y solicitudes de soporte.
 - Configuración real: impuesto, cargo por servicio, multiplicador VIP, tipos de entrada, tiempo de reserva, límite para cancelar, puntos y umbrales de alertas. Los cambios se aplican en toda la app.
 - Registros de errores y auditoría.
 
@@ -75,7 +85,7 @@ npm run db:setup    # crea las tablas y los datos de prueba
 
 Cuando se acaben las funciones, renueva la cartelera con `npm run db:cartelera`. **Reemplaza las películas, las funciones, las compras y los puntos**; los usuarios se conservan.
 
-Los usuarios de prueba (administrador y cliente) están en el arreglo `USERS` de `backend/db/seed.js`.
+Los usuarios de prueba (administrador, empleado y cliente) están en el arreglo `USERS` de `backend/db/seed.js`.
 
 ### 4. Arrancar
 
@@ -141,7 +151,9 @@ La integración oficial es opcional y viene apagada, porque quien paga necesita 
   2. Añade `http://localhost:3100/api/auth/google/callback` como URI de redireccionamiento autorizado.
   3. Copia los valores en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` de `backend/.env.localdb` y reinicia el backend.
 - Los pagos no cobran dinero real: las tarjetas y PayPal son simulados, y el PayPal oficial usa su entorno de pruebas.
-- Un pedido solo de bar no se puede cancelar, porque no tiene una función con hora.
+- La cámara del navegador solo funciona en `localhost` o con HTTPS. Desde otro equipo de la red, el código se escribe.
+- La edad se declara, no se comprueba: en la sala se pide la cédula.
+- Los textos legales son de un proyecto académico y no sustituyen a un abogado.
 
 ## Estructura
 
@@ -150,7 +162,7 @@ frontend/                    Aplicación Angular (componentes independientes, si
   src/app/core/              Sesión, interceptor, guards, errores de la API y barra y pie
   src/app/shared/            Avisos, directivas, fechas y exportación a PDF
   src/app/features/          Una carpeta por función: home, movies, booking, bar, rewards,
-                             account, auth, comments y admin
+                             account, auth, comments, staff, legal, support y admin
   src/styles.css             Sistema de diseño (colores, tipografía, piezas compartidas)
 backend/
   server.js                  Arranque de Express
