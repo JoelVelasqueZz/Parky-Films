@@ -38,6 +38,7 @@ router.use('/rewards', require('./modules/rewards/rewards.routes'));
 
 // Personal del cine
 router.use('/tickets', require('./modules/tickets/tickets.routes'));
+router.use('/bar-orders', require('./modules/bar-orders/bar-orders.routes'));
 
 // Privacidad y términos
 router.use('/legal', require('./modules/legal/legal.routes'));

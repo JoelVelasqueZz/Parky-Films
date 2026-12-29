@@ -9,7 +9,7 @@ import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore, MAX_PER_PRODUCT } from '../../booking/cart-store';
-import { BarApi, BarProduct, finalPrice, hasDiscount, hasOptions } from '../bar-api';
+import { BarApi, BarProduct, finalPrice, hasDiscount, hasOptions, isSoldOut } from '../bar-api';
 
 type Order = 'ninguno' | 'precio-menor' | 'precio-mayor' | 'alfabetico' | 'combos';
 
@@ -75,7 +75,7 @@ export class BarList {
     const category = this.category();
     const products = this.all().filter(
       (product) =>
-        (category === ALL || sameCategory(product, category)) && (!this.onlyAvailable() || product.disponible)
+        (category === ALL || sameCategory(product, category)) && (!this.onlyAvailable() || !isSoldOut(product))
     );
     const sorter = SORTERS[this.order()];
     return sorter ? products.sort(sorter) : products;
@@ -101,6 +101,7 @@ export class BarList {
 
   protected readonly hasOptions = hasOptions;
   protected readonly hasDiscount = hasDiscount;
+  protected readonly soldOut = isSoldOut;
   protected readonly finalPrice = finalPrice;
 
   constructor() {

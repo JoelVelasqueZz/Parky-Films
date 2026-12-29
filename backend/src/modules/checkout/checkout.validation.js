@@ -1,5 +1,5 @@
 const { body } = require('express-validator');
-const { campo, esDecimal, esEntero, esTexto, esUUID } = require('../../shared/middleware/validators');
+const { campo, esDecimal, esEntero, esFecha, esTexto, esUUID } = require('../../shared/middleware/validators');
 const validation = require('../../shared/middleware/validation');
 const { TEST_CARDS } = require('./test-cards');
 
@@ -16,7 +16,14 @@ const isProduct = (item) =>
   (item.extrasIds == null || isIdList(item.extrasIds)) &&
   (item.notas == null || esTexto(item.notas, 500, 0));
 
+/** El día en que se retira un pedido solo del bar: hoy o uno de los siete siguientes, en Ecuador */
+const isPickupDay = (value) => {
+  const day = (offset) => new Date(Date.now() + offset * 24 * 60 * 60 * 1000).toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' });
+  return esFecha(value) && value >= day(0) && value <= day(7);
+};
+
 const purchaseRules = [
+  campo('retiro', isPickupDay, 'El día de retiro va de hoy a siete días', { opcional: true }),
   campo('reservaId', esUUID, 'La reserva no es válida', { opcional: true }),
   campo('productos', (v) => Array.isArray(v) && v.length <= 50, 'Los productos deben ser una lista', { opcional: true }),
   campo('productos.*', isProduct, `Cada producto necesita una cantidad de 1 a ${MAX_PER_PRODUCT} y opciones válidas`),
@@ -41,7 +48,8 @@ const paymentRules = [
 ];
 
 /** Solo lo que hace falta para calcular la compra. Cualquier precio que llegue se queda fuera */
-const readPurchase = ({ reservaId, productos, puntos }) => ({
+const readPurchase = ({ reservaId, productos, puntos, retiro }) => ({
+  ...(retiro && { retiro }),
   reservaId: reservaId?.toLowerCase() ?? null,
   productos: (productos ?? []).map((item) => ({
     productoId: Number(item.productoId),

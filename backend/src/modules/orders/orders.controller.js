@@ -1,6 +1,7 @@
 const orders = require('./orders.repository');
 const cancellation = require('./cancellation.service');
 const changes = require('./changes.repository');
+const barOrders = require('../bar-orders/bar-orders.repository');
 const { qrDataUrl } = require('../../shared/ticket-code');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
@@ -38,8 +39,8 @@ const getOrderById = asyncHandler(async (req, res) => {
   }
   // Una compra cancelada ya no tiene con qué entrar
   const code = order.estado === 'completada' ? order.codigoEntrada : null;
-  const cambio = await changes.findForOrder(order.id);
-  res.json({ data: { ...order, codigoEntrada: code, codigoQr: code && (await qrDataUrl(code)), cambio } });
+  const [cambio, pedidoBar] = await Promise.all([changes.findForOrder(order.id), barOrders.findDay(order.id)]);
+  res.json({ data: { ...order, codigoEntrada: code, codigoQr: code && (await qrDataUrl(code)), cambio, pedidoBar: pedidoBar ?? null } });
 });
 
 const getCancellation = asyncHandler(async (req, res) => {

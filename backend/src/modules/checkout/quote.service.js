@@ -65,10 +65,20 @@ const quoteProduct = (product, { cantidad, tamanoId, extrasIds, notas }) => {
   };
 };
 
+/** Los productos con existencias contadas de los que se piden más unidades de las que quedan */
+const shortOfStock = (products, items) =>
+  products.flatMap(({ id, nombre, existencias }) => {
+    const wanted = sum(items.filter((item) => item.productoId === id), (item) => item.cantidad);
+    if (existencias == null || wanted <= existencias) return [];
+    const message = existencias === 0 ? `${nombre} está agotado` : `De ${nombre} solo quedan ${existencias}`;
+    return [{ field: 'productos', message }];
+  });
+
 const quoteProducts = async (items, db) => {
   const products = await bar.findMany([...new Set(items.map((item) => item.productoId))], db);
   const quoted = items.map((item) => quoteProduct(products.find((product) => product.id === item.productoId), item));
   const fields = quoted.flatMap(({ problem }, i) => (problem ? [{ field: `productos[${i}]`, message: problem }] : []));
+  fields.push(...shortOfStock(products, items));
   if (fields.length > 0) throw new ApiError(409, 'PRODUCT_UNAVAILABLE', fields[0].message, fields);
   return quoted.map(({ line }) => line);
 };

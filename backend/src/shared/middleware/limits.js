@@ -30,5 +30,7 @@ module.exports = {
   enlace: limite(15, 30, soloFallos),
   // Por cuenta: cada compra manda un correo a la dirección que se escriba
   compra: limite(15, 30, { keyGenerator: (req) => String(req.user.id) }),
+  // Por cuenta: el código de la pantalla del bar es corto y no se debe poder adivinar a fuerza de intentos
+  retiro: limite(15, 20, { keyGenerator: (req) => String(req.user.id) }),
   cambioDeContrasena: limite(15, 5, { ...soloFallos, keyGenerator: (req) => String(req.user.id) })
 };

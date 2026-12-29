@@ -15,12 +15,13 @@ const { connectDB, query } = require('./src/shared/db');
 const { reconcile } = require('./src/modules/checkout/payments.service');
 const { retryRefunds, refundCancelled } = require('./src/modules/orders/cancellation.service');
 const notices = require('./src/modules/orders/notices.service');
+const barOrders = require('./src/modules/bar-orders/bar-orders.service');
 
 const PORT = process.env.PORT || 3100;
 
 /** Termina lo que quedó a medias, al arrancar y cada minuto: cobros, reembolsos y correos */
 async function finishPending() {
-  for (const task of [reconcile, () => refundCancelled(), retryRefunds, notices.sendPending]) {
+  for (const task of [reconcile, () => refundCancelled(), retryRefunds, notices.sendPending, barOrders.expire]) {
     await task().catch((error) => console.error('Error al revisar tareas pendientes:', error.message));
   }
   setTimeout(finishPending, 60 * 1000);

@@ -236,6 +236,19 @@ describe('Contrato de la API', () => {
     await acierta('GET /orders/:orderId/cancellation', `/orders/${compra.ordenId}/cancellation`, 'cliente');
     await acierta('POST /orders/:orderId/cancel', `/orders/${await e.crearOrden('cliente')}/cancel`, 'cliente');
 
+    // Bar: se compra, se pide con el código de la pantalla y el personal lo entrega
+    const [{ id: pedido }] = (
+      await e.query(
+        `INSERT INTO pedidos_bar (orden_id, dia) VALUES ($1, CURRENT_DATE) RETURNING orden_id AS id`,
+        [await e.crearOrden('cliente', 'completada')]
+      )
+    ).rows;
+    const pantalla = await acierta('GET /bar-orders/screen', '/bar-orders/screen', 'admin');
+    await acierta('GET /bar-orders/mine', '/bar-orders/mine', 'cliente');
+    await acierta('POST /bar-orders/request', '/bar-orders/request', 'cliente', { codigo: pantalla.codigo });
+    await acierta('GET /bar-orders/', '/bar-orders', 'admin');
+    await acierta('PATCH /bar-orders/:ordenId', `/bar-orders/${pedido}`, 'admin', { estado: 'listo' });
+
     // Puerta
     await acierta('GET /tickets/today', '/tickets/today', 'admin');
     await acierta('POST /tickets/validate', '/tickets/validate', 'admin', { codigo: 'ZZZZZZZZZZ' });

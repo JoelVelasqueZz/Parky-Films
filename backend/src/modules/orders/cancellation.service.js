@@ -23,8 +23,12 @@ const reasonToReject = (order, minutes) => {
   if (['preparando', 'listo', 'entregado'].includes(order.barEstado)) {
     return { code: 'BAR_IN_PROGRESS', message: 'El bar ya está con tu pedido: la compra no se puede cancelar' };
   }
+  if (order.barEstado === 'no_retirado') {
+    return { code: 'NOT_PICKED_UP', message: 'El pedido no se retiró: ya no se devuelve' };
+  }
+  // Un pedido solo del bar se cancela mientras nadie lo prepare
   if (!order.limite) {
-    return { code: 'BAR_ONLY', message: 'Las compras solo del bar no se pueden cancelar: no tienen una función de la que contar el tiempo' };
+    return order.barEstado === 'pagado' ? null : { code: 'BAR_ONLY', message: 'Este pedido del bar ya no se puede cancelar' };
   }
   if (order.vencido) {
     return { code: 'TOO_LATE', message: `Solo se puede cancelar hasta ${minutes} minutos antes de la función` };

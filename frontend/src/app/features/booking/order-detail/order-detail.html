@@ -67,6 +67,18 @@
 }
 @if (order().itemsBar.length) {
   <h3 class="panel-c-titulo">Bar</h3>
+  @if (order().pedidoBar; as pedido) {
+    <p class="retiro">
+      Retiro: {{ showtimeDate(pedido.dia) }}
+      <span class="sello" [class]="barStateClass[pedido.estado]">{{ barStateText[pedido.estado] }}</span>
+    </p>
+    @if (pedido.estado === 'pagado') {
+      <p>
+        Ese día, escanea el QR de la pantalla del bar o entra en <a routerLink="/retiro">Retirar en el bar</a>.
+        {{ pickupRule }}
+      </p>
+    }
+  }
   <ul class="lineas">
     @for (item of order().itemsBar; track item.id) {
       <li>

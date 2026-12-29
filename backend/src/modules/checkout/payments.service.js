@@ -16,15 +16,17 @@ const holds = require('../holds/holds.repository');
 const { lockShowtimeOnSale } = require('../holds/holds.service');
 const showtimes = require('../showtimes/showtimes.repository');
 const points = require('../points/points.service');
+const bar = require('../bar/bar.repository');
 const { transaction } = require('../../shared/db');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { ApiError, badRequest, conflict, notFound } = require('../../shared/errors');
 
 const fingerprintOf = (request) => createHash('sha256').update(JSON.stringify(request)).digest('hex');
 
-/** El desglose que se cobra. Lo que cambia solo, como la hora, no forma parte */
-const purchaseOf = (quoted, client) => ({
+/** El desglose que se cobra. Lo que cambia solo, como la hora, no forma parte. `retiro`: el día elegido para el bar */
+const purchaseOf = (quoted, client, retiro) => ({
   cliente: client,
+  ...(retiro && { retiro }),
   funcion: quoted.funcion,
   entradas: quoted.entradas,
   productos: quoted.productos,
@@ -91,14 +93,27 @@ const reject = (userId, key, state, reason, extra = {}) =>
         await points.returnPoints(userId, payment.puntos, 'Puntos devueltos: el pago no se completó', { pago_id: payment.id }, db);
       }
       if (payment.reservaId) await holds.setState(payment.reservaId, 'activa', db);
+      for (const [productId, quantity] of unitsOf(payment.compra.productos)) await bar.returnStock(productId, quantity, db);
     }
     await payments.update(payment.id, { state, reason, ...extra }, db);
   });
 
 // ==================== PASO 1: COMPROBAR Y APARTAR ====================
 
-/** Aparta los puntos y la reserva mientras se cobra */
-const setAside = async (userId, { id, holdId, points: used }, db) => {
+/** Unidades de cada producto, siempre en el mismo orden para que dos cobros no se esperen entre sí */
+const unitsOf = (lines) => {
+  const units = new Map();
+  for (const line of lines) units.set(line.productoId, (units.get(line.productoId) ?? 0) + line.cantidad);
+  return [...units].sort(([a], [b]) => a - b);
+};
+
+/** Aparta los puntos, la reserva y las unidades del bar mientras se cobra */
+const setAside = async (userId, { id, holdId, points: used, products }, db) => {
+  for (const [productId, quantity] of unitsOf(products)) {
+    if (!(await bar.takeStock(productId, quantity, db))) {
+      throw conflict('Un producto del bar se acaba de agotar. Revisa tu carrito', 'PRODUCT_UNAVAILABLE');
+    }
+  }
   if (used > 0) await points.usePoints(userId, used, 'Descuento en una compra', { pago_id: id }, db);
   if (holdId) await holds.setState(holdId, 'en_pago', db);
 };
@@ -143,12 +158,12 @@ const begin = (userId, key, request, expectedTotal) =>
         state: waits ? 'esperando' : 'en_proceso',
         total: quoted.total,
         points: request.puntos,
-        purchase: purchaseOf(quoted, request.cliente)
+        purchase: purchaseOf(quoted, request.cliente, request.retiro)
       },
       db
     );
     // Con PayPal nada se aparta hasta que la persona aprueba el pago
-    if (!waits) await setAside(userId, { id, holdId: request.reservaId, points: request.puntos }, db);
+    if (!waits) await setAside(userId, { id, holdId: request.reservaId, points: request.puntos, products: quoted.productos }, db);
     return { created: true };
   });
 
@@ -245,11 +260,11 @@ const beginCapture = (userId, key) =>
     };
     // Una compra que tenía asientos no se cobra sin su reserva
     if (payment.compra.funcion && !payment.reservaId) throw holdExpired();
-    const now = purchaseOf(await quoteLocked(userId, request, db), payment.compra.cliente);
+    const now = purchaseOf(await quoteLocked(userId, request, db), payment.compra.cliente, payment.compra.retiro);
     if (JSON.stringify(sorted(now)) !== JSON.stringify(sorted(payment.compra))) {
       throw conflict('Tu compra cambió después de abrir PayPal. No se hizo ningún cobro: vuelve a pagar', 'PURCHASE_CHANGED');
     }
-    await setAside(userId, { id: payment.id, holdId: payment.reservaId, points: payment.puntos }, db);
+    await setAside(userId, { id: payment.id, holdId: payment.reservaId, points: payment.puntos, products: payment.compra.productos }, db);
     await payments.update(payment.id, { state: 'en_proceso' }, db);
   });
 

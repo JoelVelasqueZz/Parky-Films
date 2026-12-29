@@ -12,7 +12,7 @@ import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { CartStore, MAX_PER_PRODUCT } from '../../booking/cart-store';
-import { BarApi, BarProduct, ProductExtra, ProductSize, finalPrice, hasDiscount } from '../bar-api';
+import { BarApi, BarProduct, ProductExtra, ProductSize, finalPrice, hasDiscount, isSoldOut } from '../bar-api';
 
 @Component({
   selector: 'app-bar-detail',
@@ -36,6 +36,7 @@ export class BarDetail {
   protected readonly quantity = signal(1);
   protected readonly notes = signal('');
   protected readonly maxQuantity = MAX_PER_PRODUCT;
+  protected readonly soldOut = isSoldOut;
 
   /** Un tamaño elegido tiene su propio precio; sin tamaños, el del producto con su descuento */
   protected readonly basePrice = computed(() => {

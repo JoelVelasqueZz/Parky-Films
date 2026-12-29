@@ -26,6 +26,7 @@ const RUTAS = {
     'GET /checkout/options', 'POST /checkout/quote', 'POST /checkout/payments', 'GET /checkout/payments/:clave',
     'POST /checkout/payments/:clave/capture', 'POST /checkout/payments/:clave/cancel',
     'GET /orders/', 'GET /orders/stats', 'GET /orders/tickets',
+    'GET /bar-orders/mine', 'POST /bar-orders/request',
     'GET /points/', 'GET /points/history', 'GET /points/value/:puntos', 'POST /points/welcome',
     'GET /rewards/', 'GET /rewards/categories', 'GET /rewards/my/redemptions', 'POST /rewards/redeem/:id',
     'GET /comments/user/my-comments-with-reactions', 'POST /comments/', 'POST /comments/:comentario_id/replies', 'POST /comments/:id/reactions'
@@ -36,7 +37,10 @@ const RUTAS = {
     'PATCH /rewards/use/:codigo',
     'PUT /comments/:id', 'DELETE /comments/:id', 'DELETE /comments/replies/:reply_id'
   ],
-  personal: ['GET /tickets/today', 'POST /tickets/validate'],
+  personal: [
+    'GET /tickets/today', 'POST /tickets/validate',
+    'GET /bar-orders/screen', 'GET /bar-orders/', 'PATCH /bar-orders/:ordenId'
+  ],
   admin: [
     'GET /users/', 'PATCH /users/:id/status',
     'POST /movies/', 'PUT /movies/:id', 'DELETE /movies/:id',
@@ -57,7 +61,7 @@ const RUTAS = {
 // Valores que no existen en la base: aquí solo importa si la ruta deja pasar
 const EJEMPLOS = {
   id: '999999', peliculaId: '999999', pelicula_id: '999999', comentario_id: '999999', reply_id: '999999', userId: '999999',
-  funcionId: UUID, orderId: UUID, fecha: '2030-01-01', puntos: '10',
+  funcionId: UUID, orderId: UUID, ordenId: UUID, fecha: '2030-01-01', puntos: '10',
   codigo: 'NOEXISTE1', token: 'no-existe', clave: 'no_existe'
 };
 

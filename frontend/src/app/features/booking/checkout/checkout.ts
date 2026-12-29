@@ -5,8 +5,10 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../core/auth/auth-session';
 import { rejectionReason } from '../../../core/http/api-error';
+import { dayOf, today } from '../../../shared/dates';
 import { openModal } from '../../../shared/modal';
 import { Toaster } from '../../../shared/toast/toaster';
+import { PICKUP_RULE } from '../../bar/bar-order-api';
 import { PointsApi } from '../../rewards/points-api';
 import { CartStore } from '../cart-store';
 import { CheckoutApi, CheckoutOptions, Payment, PaymentMethod, PaymentRequest } from '../checkout-api';
@@ -55,6 +57,11 @@ export class Checkout implements OnInit {
   protected readonly chosenMethod = signal<Exclude<PaymentMethod, 'puntos'>>('tarjeta');
   protected readonly card = signal('aprobada');
   protected readonly acceptsTerms = signal(false);
+  // Solo para compras sin función: con ella, el bar se retira ese día
+  protected readonly today = today();
+  protected readonly lastPickupDay = dayOf(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
+  protected readonly pickupDay = signal(this.today);
+  protected readonly pickupRule = PICKUP_RULE;
 
   /** Si los puntos cubren todo, no hace falta otro método */
   protected readonly method = computed<PaymentMethod>(() =>
@@ -76,6 +83,7 @@ export class Checkout implements OnInit {
       !this.checking() &&
       this.name().trim().length > 1 &&
       !!this.email().trim() &&
+      this.validPickupDay() &&
       this.acceptsTerms()
   );
 
@@ -170,10 +178,21 @@ export class Checkout implements OnInit {
     return !this.paying() && this.flow.pending;
   }
 
+  private choosesPickupDay(): boolean {
+    const quote = this.quote();
+    return !!quote && quote.productos.length > 0 && !quote.funcion;
+  }
+
+  private validPickupDay(): boolean {
+    const day = this.pickupDay();
+    return !this.choosesPickupDay() || (day >= this.today && day <= this.lastPickupDay);
+  }
+
   private request(): Omit<PaymentRequest, 'clave'> {
     const method = this.method();
     return {
       ...this.pricing.purchase(),
+      ...(this.choosesPickupDay() && this.pickupDay() !== this.today && { retiro: this.pickupDay() }),
       metodo: method,
       ...(method === 'tarjeta' && { tarjeta: this.card() }),
       totalEsperado: this.quote()!.total,

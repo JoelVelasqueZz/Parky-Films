@@ -16,6 +16,11 @@
   font-size: 1.4rem;
   margin-bottom: 1.1rem;
 }
+.retiro {
+  max-width: 240px;
+  margin-bottom: var(--s-3);
+}
+
 .t-pago {
   margin-top: 2.5rem;
 }

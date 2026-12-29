@@ -78,6 +78,33 @@
               />
             </div>
           </div>
+          @if (precio.productos.length) {
+            <h2 class="t-pago">Retiro en el bar</h2>
+            @if (precio.funcion) {
+              <p class="aviso">
+                Tus snacks se retiran el día de la función: escanea el QR de la pantalla del bar y los preparamos.
+                {{ pickupRule }}
+              </p>
+            } @else {
+              <div class="retiro">
+                <label class="form-label" for="retiro">¿Qué día los retiras?</label>
+                <input
+                  id="retiro"
+                  type="date"
+                  class="form-control"
+                  [min]="today"
+                  [max]="lastPickupDay"
+                  [ngModel]="pickupDay()"
+                  (ngModelChange)="pickupDay.set($event)"
+                  name="retiro"
+                  required
+                />
+              </div>
+              <p class="aviso">
+                Ese día, en el cine, escanea el QR de la pantalla del bar y lo preparamos. {{ pickupRule }}
+              </p>
+            }
+          }
           <h2 class="t-pago" id="t-pago">Método de pago</h2>
           @if (method() === 'puntos') {
             <p class="aviso">Tus puntos cubren toda la compra. No hace falta otro método de pago.</p>

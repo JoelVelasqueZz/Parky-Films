@@ -1,0 +1,51 @@
+<div class="pagina-titulo">
+  <h1>Pedidos del bar</h1>
+  <a class="btn btn-outline-primary" routerLink="/empleado/pantalla">Pantalla del bar</a>
+</div>
+
+@if (failed()) {
+  <div class="vacio-c">
+    <p>No se pudieron cargar los pedidos.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="load()">Reintentar</button>
+  </div>
+} @else if (orders() === null) {
+  <div class="vacio-c">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+  </div>
+} @else if (orders()!.length === 0) {
+  <div class="vacio-c">Hoy no hay pedidos del bar.</div>
+} @else {
+  @for (group of groups; track group.estado) {
+    @if (inState(group.estado); as list) {
+      @if (list.length) {
+        <section [attr.aria-label]="group.titulo">
+          <h2>{{ group.titulo }} ({{ list.length }})</h2>
+          <ul>
+            @for (order of list; track order.ordenId) {
+              <li>
+                <div class="datos">
+                  <b>#{{ order.ordenId.substring(0, 8) }}</b>
+                  <span>{{ order.productos }}</span>
+                  @if (late(order)) {
+                    <small class="atrasado">Atrasado: era para el {{ order.dia }}</small>
+                  }
+                </div>
+                @if (next[order.estado]; as step) {
+                  <button
+                    type="button"
+                    class="btn"
+                    [class]="order.estado === 'pagado' ? 'btn-outline-secondary' : 'btn-primary'"
+                    [disabled]="busy() === order.ordenId"
+                    (click)="advance(order)"
+                  >
+                    {{ step.texto }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+}

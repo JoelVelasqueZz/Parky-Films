@@ -1,4 +1,4 @@
-const { campo, esDecimal, esTexto } = require('../../shared/middleware/validators');
+const { campo, esDecimal, esEntero, esTexto } = require('../../shared/middleware/validators');
 const validation = require('../../shared/middleware/validation');
 
 const precio = (nombre, mensaje) => campo(nombre, (v) => esDecimal(v), mensaje);
@@ -12,6 +12,7 @@ const validarProducto = [
   precio('precio', 'El precio debe ser mayor a 0'),
   campo('descuento', (v) => esDecimal(v, 0), 'El descuento no puede ser negativo', { opcional: true }),
   campo('imagen', (v) => esTexto(v, 500, 0), 'La imagen no puede exceder 500 caracteres', { opcional: true }),
+  campo('existencias', (v) => esEntero(v, 0, 100000), 'Las existencias son un número entero, o vacío si no hay límite', { opcional: true }),
   interruptor('disponible', 'Disponible debe ser verdadero o falso'),
   interruptor('esCombo', 'Es combo debe ser verdadero o falso'),
   lista('tamanos', 'Los tamaños deben ser una lista'),

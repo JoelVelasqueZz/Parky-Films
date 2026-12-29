@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
 import { ProductExtra, ProductSize } from '../bar/bar-api';
 import { TicketType } from './tickets';
+import { BarOrderState } from '../bar/bar-order-api';
 
 export interface Order {
   id: string;
@@ -61,6 +62,8 @@ export interface OrderDetails extends Order {
   /** El QR de ese código, como imagen */
   codigoQr: string | null;
   cambio?: ShowtimeMove | null;
+  /** Cómo va lo del bar; `null` si no hay nada que retirar */
+  pedidoBar?: { estado: BarOrderState; dia: string } | null;
   emailCliente: string;
   nombreCliente: string;
   telefonoCliente?: string;

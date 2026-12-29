@@ -42,6 +42,11 @@ export const routes: Routes = [
     canDeactivate: [leavePurchase]
   },
   {
+    path: 'retiro',
+    loadComponent: () => import('./features/bar/pickup/pickup').then((m) => m.Pickup),
+    canActivate: [authGuard]
+  },
+  {
     path: 'cart',
     loadComponent: () => import('./features/booking/shopping-cart/shopping-cart').then((m) => m.ShoppingCart),
     canActivate: [authGuard],

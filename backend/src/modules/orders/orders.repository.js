@@ -72,9 +72,11 @@ const findByUser = (userId, { kind, limit, offset, minutes }) =>
     `SELECT o.id, o.total, o.subtotal, o.estado, o.metodo_pago, o.fecha_creacion, o.reembolso_monto, o.reembolso_estado,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_peliculas WHERE orden_id = o.id), 0) AS total_entradas,
           COALESCE((SELECT SUM(cantidad) FROM orden_items_bar WHERE orden_id = o.id), 0) AS total_productos_bar,
-          COALESCE(o.estado = 'completada' AND NOT ${USED} AND CASE WHEN ${CHANGED} THEN ${START} > LOCALTIMESTAMP
+          COALESCE(o.estado = 'completada' AND NOT ${USED} AND CASE
+            WHEN ${START} IS NULL THEN EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = o.id AND estado = 'pagado')
+            WHEN ${CHANGED} THEN ${START} > LOCALTIMESTAMP
             ELSE ${START} - make_interval(mins => $4) > LOCALTIMESTAMP
-              AND NOT EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = o.id AND estado IN ('preparando', 'listo', 'entregado')) END, false) AS cancelable,
+              AND NOT EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = o.id AND estado IN ('preparando', 'listo', 'entregado', 'no_retirado')) END, false) AS cancelable,
           o.cancelada_por_cine, o.estado = 'completada' AND ${CHANGED} AS cambio_pendiente,
           show.*, COALESCE(o.estado = 'completada' AND show.proxima, false) AS por_asistir,
           (SELECT string_agg(b.cantidad || ' × ' || COALESCE(pb.nombre, 'Producto no disponible'), ', ' ORDER BY b.id)
@@ -151,12 +153,21 @@ const markCancelled = (orderId, amount, refundState, byCinema, db) =>
     [orderId, amount, refundState, byCinema]
   );
 
-/** Lo entregado se queda como está */
-const cancelBarOrder = (orderId, db) =>
-  db.query(
+/** Lo entregado se queda como está. Las existencias vuelven solo si nadie lo había empezado a preparar */
+const cancelBarOrder = async (orderId, db) => {
+  await db.query(
+    `UPDATE productos_bar pb SET existencias = pb.existencias + s.cantidad
+       FROM (SELECT producto_id, SUM(cantidad)::int AS cantidad FROM orden_items_bar
+              WHERE orden_id = $1 AND EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = $1 AND estado = 'pagado')
+              GROUP BY producto_id) s
+      WHERE pb.id = s.producto_id AND pb.existencias IS NOT NULL`,
+    [orderId]
+  );
+  await db.query(
     `UPDATE pedidos_bar SET estado = 'cancelado', cancelado_en = now() WHERE orden_id = $1 AND estado <> 'entregado'`,
     [orderId]
   );
+};
 
 const setRefundState = (orderId, state) => one('UPDATE ordenes SET reembolso_estado = $2 WHERE id = $1 RETURNING id', [orderId, state]);
 

@@ -62,6 +62,8 @@ export interface PaymentRequest extends Purchase {
   clave: string;
   metodo: PaymentMethod;
   tarjeta?: string;
+  /** El día en que se retira un pedido solo del bar; sin él, es hoy */
+  retiro?: string;
   /** El total que se mostró: si cambió, el servidor avisa en vez de cobrar */
   totalEsperado: number;
   cliente: { nombre: string; email: string; telefono?: string };

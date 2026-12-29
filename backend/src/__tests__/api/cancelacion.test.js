@@ -135,9 +135,12 @@ describe('Cancelación', () => {
     expect(await saldo()).toBe(100);
   });
 
-  test('una compra solo del bar no se cancela', async () => {
-    const { ordenId } = await comprar({ reservaId: null, productos: [{ productoId: e.ids.producto, cantidad: 1 }] });
-    expect((await cancelar(ordenId)).body.code).toBe('BAR_ONLY');
+  test('una compra solo del bar se cancela mientras nadie la prepare', async () => {
+    const soloBar = () => comprar({ reservaId: null, productos: [{ productoId: e.ids.producto, cantidad: 1 }] });
+    expect((await cancelar((await soloBar()).ordenId)).status).toBe(200);
+    const { ordenId } = await soloBar();
+    await e.query("UPDATE pedidos_bar SET estado = 'preparando' WHERE orden_id = $1", [ordenId]);
+    expect((await cancelar(ordenId)).body.code).toBe('BAR_IN_PROGRESS');
   });
 
   test('nadie cancela ni consulta la compra de otro; el administrador sí', async () => {

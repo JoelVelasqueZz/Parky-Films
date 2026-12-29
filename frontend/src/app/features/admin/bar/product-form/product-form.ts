@@ -24,6 +24,7 @@ function fieldsOf(product: BarProduct | null): ProductFields {
     disponible: product?.disponible ?? true,
     esCombo: product?.esCombo ?? false,
     descuento: product ? product.descuento : 0,
+    existencias: product?.existencias ?? null,
     tamanos: product?.tamanos?.map(({ nombre, precio }) => ({ nombre, precio })) ?? [],
     extras: product?.extras?.map(({ nombre, precio }) => ({ nombre, precio })) ?? [],
     comboItems: product?.comboItems?.map(({ itemNombre }) => ({ itemNombre })) ?? []
@@ -46,6 +47,8 @@ function toData(fields: ProductFields): BarProductData {
     categoria: fields.categoria.trim(),
     disponible: fields.disponible !== false,
     esCombo: Boolean(fields.esCombo),
+    // Vacío: no se cuentan las unidades
+    existencias: fields.existencias == null || String(fields.existencias) === '' ? null : Number(fields.existencias),
     ...(image ? { imagen: image } : {}),
     ...(fields.esCombo && fields.descuento !== undefined && discount >= 0 ? { descuento: discount } : {}),
     tamanos: priced(fields.tamanos),

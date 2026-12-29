@@ -16,6 +16,8 @@ export interface BarProduct {
   disponible: boolean;
   esCombo: boolean;
   descuento?: number;
+  /** Unidades que quedan; `null` si no se cuentan */
+  existencias?: number | null;
   eliminado?: boolean;
   fechaCreacion?: string;
   fechaActualizacion?: string;
@@ -56,6 +58,7 @@ export interface BarProductData {
   disponible?: boolean;
   esCombo?: boolean;
   descuento?: number;
+  existencias?: number | null;
   tamanos?: Omit<ProductSize, 'id'>[];
   extras?: Omit<ProductExtra, 'id'>[];
   comboItems?: Omit<ComboItem, 'id'>[];
@@ -65,6 +68,9 @@ export const hasOptions = (product: BarProduct): boolean => !!(product.tamanos?.
 
 /** Solo los combos llevan descuento */
 export const hasDiscount = (product: BarProduct): boolean => product.esCombo && !!product.descuento;
+
+/** No se puede pedir: se sacó de la venta o no quedan unidades */
+export const isSoldOut = (product: BarProduct): boolean => !product.disponible || product.existencias === 0;
 
 export const finalPrice = (product: BarProduct): number =>
   hasDiscount(product) ? product.precio - product.descuento! : product.precio;
@@ -142,7 +148,7 @@ const toProduct = (product: BarProduct): BarProduct => ({
 
 /** Solo los campos que la API admite al guardar */
 const toPayload = (product: Partial<BarProductData>): Partial<BarProductData> => {
-  const { nombre, descripcion, precio, categoria, imagen, disponible, esCombo, descuento } = product;
+  const { nombre, descripcion, precio, categoria, imagen, disponible, esCombo, descuento, existencias } = product;
   const { tamanos, extras, comboItems } = product;
   return {
     nombre,
@@ -153,6 +159,7 @@ const toPayload = (product: Partial<BarProductData>): Partial<BarProductData> =>
     disponible,
     esCombo,
     descuento,
+    existencias,
     tamanos,
     extras,
     comboItems
