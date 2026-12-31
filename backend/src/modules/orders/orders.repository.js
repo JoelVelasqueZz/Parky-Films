@@ -109,6 +109,7 @@ const findUpcomingTickets = (userId) =>
             f.fecha, to_char(f.hora, 'HH24:MI') AS hora, f.sala, f.formato, f.idioma, (f.fecha + f.hora)::timestamptz AS empieza_en,
             array_agg(a.fila || a.numero ORDER BY a.fila, a.numero) AS asientos,
             EXTRACT(EPOCH FROM f.fecha + f.hora - LOCALTIMESTAMP)::int AS segundos_para_empezar,
+            ${CHANGED} AS cambio_pendiente,
             (SELECT usado_en FROM entrada_usos u WHERE u.orden_id = o.id AND u.funcion_id = f.id) AS usada_en
        FROM ordenes o
        JOIN entradas e ON e.orden_id = o.id AND e.activa

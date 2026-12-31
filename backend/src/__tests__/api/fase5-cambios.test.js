@@ -87,8 +87,11 @@ describe('El cine cambia una función', () => {
     const funcionId = await c.crearFuncion();
     const { ordenId } = await c.comprar('cliente', { funcionId });
     const { codigoEntrada } = await c.detalle('cliente', ordenId);
+    const proxima = async () => (await c.pedir('get', '/orders/tickets', 'cliente')).body.data.find((e) => e.ordenId === ordenId);
+    expect((await proxima()).cambioPendiente).toBe(false);
     const { status, body } = await reprogramar(funcionId);
     expect([status, body.data.compras]).toEqual([200, 1]);
+    expect((await proxima()).cambioPendiente).toBe(true);
     const detalle = await c.detalle('cliente', ordenId);
     expect(detalle.cambio).toMatchObject({ respuesta: null, despues: { hora: '17:00' }, motivo: 'Mantenimiento de la sala' });
     expect(detalle.cambio.antes.hora).not.toBe('17:00');
