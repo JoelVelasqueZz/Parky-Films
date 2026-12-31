@@ -128,6 +128,6 @@ private fun Member(user: User, points: Points?) {
     Column(Modifier.fillMaxWidth().padding(ParkyTheme.margin), Arrangement.spacedBy(4.dp)) {
         Text(user.name, Modifier.padding(top = 12.dp).semantics { heading() }, ParkyTheme.colors.title, style = MaterialTheme.typography.headlineMedium)
         Text(user.email, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-        points?.let { Text(pluralStringResource(R.plurals.points_balance, it.current, it.current, money(it.current / 100.0)), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium) }
+        points?.let { Text(pluralStringResource(R.plurals.points_balance, it.current, it.current, money(it.worth)), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium) }
     }
 }

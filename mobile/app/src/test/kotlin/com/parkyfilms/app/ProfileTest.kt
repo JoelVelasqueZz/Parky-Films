@@ -1,10 +1,12 @@
 package com.parkyfilms.app
 
+import com.parkyfilms.app.common.Load
 import com.parkyfilms.app.common.UiText
 import com.parkyfilms.app.common.value
 import com.parkyfilms.app.info.SupportViewModel
 import com.parkyfilms.app.profile.BillingViewModel
 import com.parkyfilms.app.profile.CardsViewModel
+import com.parkyfilms.app.profile.Choices
 import com.parkyfilms.app.profile.DeleteAccountViewModel
 import com.parkyfilms.app.profile.PasswordViewModel
 import com.parkyfilms.app.profile.PersonalViewModel
@@ -104,13 +106,13 @@ class ProfileTest {
         assertFalse(model.billing.value.saved)
     }
 
-    private fun preferences() = PreferencesViewModel(api, CatalogRepository(api, FakeDocuments()))
+    private fun preferences() = PreferencesViewModel(api, CatalogRepository(api, FakeDocuments())).apply { refresh() }
 
     @Test fun `los gustos guardados se ven aunque hoy no haya películas de ese género`() = runTest {
         api.account = api.account.copy(tastes = Tastes(listOf("Terror"), "3D"), permissions = Permissions(recommendations = true))
         val state = preferences().state.value
         assertEquals(listOf("Animación", "Ciencia Ficción", "Terror"), state.genres)
-        assertEquals(PreferencesUpdate(listOf("Terror"), "3D", promotions = false, recommendations = true), state.chosen)
+        assertEquals(Choices(listOf("Terror"), "3D", promotions = false, recommendations = true), state.chosen)
     }
 
     @Test fun `tocar varios seguidos guarda de uno en uno y manda el último`() = runTest {
@@ -119,7 +121,24 @@ class ProfileTest {
         model.toggle("Animación"); model.toggle("Ciencia Ficción"); model.toggle("Animación"); model.prefer("3D")
         assertEquals(1, api.preferences.size)
         api.gate!!.complete(Unit)
-        assertEquals(listOf(listOf("Animación") to "", listOf("Ciencia Ficción") to "3D"), api.preferences.map { it.genres to it.format })
+        assertEquals(listOf(listOf("Animación") to null, listOf("Ciencia Ficción") to "3D"), api.preferences.map { it.genres to it.format })
+    }
+
+    @Test fun `se envía solo lo que cambió, para no devolver un permiso quitado en la web`() = runTest {
+        api.account = api.account.copy(tastes = Tastes(listOf("Terror"), "3D"), permissions = Permissions(recommendations = true))
+        val model = preferences()
+        model.toggle("Animación"); model.prefer(""); model.promotions(true)
+        assertEquals(listOf(PreferencesUpdate(genres = listOf("Terror", "Animación")), PreferencesUpdate(format = ""), PreferencesUpdate(promotions = true)), api.preferences)
+    }
+
+    @Test fun `al volver a la pantalla se ve lo que cambió en la web, y sin red queda lo que había`() = runTest {
+        val model = preferences()
+        api.account = api.account.copy(permissions = Permissions(recommendations = true))
+        model.refresh()
+        assertTrue(model.state.value.chosen.recommendations)
+        api.offline = true
+        model.refresh()
+        assertTrue(model.state.value.loaded is Load.Ready)
     }
 
     @Test fun `si no se pudo guardar, vuelve a lo guardado y lo dice`() = runTest {

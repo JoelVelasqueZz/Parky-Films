@@ -116,8 +116,12 @@ private fun Stars(rating: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ReviewsScreen(movieId: Int?, onBack: () -> Unit, open: (Route) -> Unit) {
-    val model = hiltViewModel<ReviewsViewModel, ReviewsViewModel.Factory> { it.create(movieId) }
+fun ReviewsScreen(
+    movieId: Int?,
+    onBack: () -> Unit,
+    open: (Route) -> Unit,
+    model: ReviewsViewModel = hiltViewModel<ReviewsViewModel, ReviewsViewModel.Factory> { it.create(movieId) },
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val userId by model.userId.collectAsStateWithLifecycle()
     LifecycleResumeEffect(userId) { model.refresh(); onPauseOrDispose {} }
@@ -209,9 +213,11 @@ private fun ReviewItem(review: Review, state: ReviewsState, userId: Int?, mine: 
                 { if (userId == null && review.replies == 0) open(Login) else model.toggle(review) },
             )
         }
+        val edit = stringResource(R.string.edit_named, review.title)
+        val delete = stringResource(R.string.delete_named, review.title)
         if (review.authorId == userId) FlowRow(Modifier.offset(x = (-12).dp)) {
-            review.movieId?.let { movie -> ParkyTextButton(stringResource(R.string.edit), { open(ReviewForm(movie, review.id, review.rating ?: 0, review.title, review.text)) }, enabled = !busy) }
-            ParkyTextButton(stringResource(R.string.delete), { removing = true }, enabled = !busy)
+            review.movieId?.let { movie -> ParkyTextButton(stringResource(R.string.edit), { open(ReviewForm(movie, review.id, review.rating ?: 0, review.title, review.text)) }, Modifier.semantics { contentDescription = edit }, !busy) }
+            ParkyTextButton(stringResource(R.string.delete), { removing = true }, Modifier.semantics { contentDescription = delete }, !busy)
         }
         state.problem?.takeIf { it.first == review.id }?.let { Notice(it.second.resolve(), kind = NoticeKind.Error) }
         thread?.let { Thread(review, it, userId, busy, model, open) }
@@ -265,7 +271,7 @@ private fun Thread(review: Review, thread: ReviewThread, userId: Int?, busy: Boo
             userId == null -> ParkyTextButton(stringResource(R.string.sign_in_to_reply), { open(Login) }, Modifier.offset(x = (-12).dp))
             else -> {
                 ParkyField(thread.text, { model.write(review, it) }, stringResource(R.string.your_reply), Modifier.fillMaxWidth(), capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Default, singleLine = false, minLines = 2)
-                ParkyButton(stringResource(R.string.send_reply), { model.reply(review) }, kind = ButtonKind.Secondary, busy = thread.busy, busyLabel = stringResource(R.string.working))
+                ParkyButton(stringResource(R.string.send_reply), { model.reply(review) }, kind = ButtonKind.Secondary, enabled = !busy || thread.busy, busy = thread.busy, busyLabel = stringResource(R.string.working))
             }
         }
     }

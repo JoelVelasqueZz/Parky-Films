@@ -28,12 +28,17 @@ class FavoritesRepository @Inject constructor(private val api: ParkyApi, private
     }
 
     suspend fun set(movieId: Int, wanted: Boolean) {
+        val owner = session.current().user?.id ?: return
         try {
             if (wanted) api.addFavorite(FavoriteRequest(movieId)) else api.removeFavorite(movieId)
         } catch (e: ApiException) {
             // Ya estaba así, quizá por un toque anterior o desde la web
             if (e.status != if (wanted) 409 else 404) throw e
         }
-        known.update { it.copy(movies = if (wanted) it.movies + movieId else it.movies - movieId) }
+        // La lista pudo no haber llegado, o ser de otra cuenta
+        known.update { before ->
+            val movies = before.movies.takeIf { before.owner == owner }.orEmpty()
+            Known(owner, if (wanted) movies + movieId else movies - movieId)
+        }
     }
 }

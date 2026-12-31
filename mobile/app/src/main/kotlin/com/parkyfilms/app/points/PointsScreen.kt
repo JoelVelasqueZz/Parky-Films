@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,6 +25,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,6 +67,7 @@ import com.parkyfilms.core.designsystem.component.Notice
 import com.parkyfilms.core.designsystem.component.NoticeKind
 import com.parkyfilms.core.designsystem.component.ParkyButton
 import com.parkyfilms.core.designsystem.component.ParkyIcon
+import com.parkyfilms.core.designsystem.component.ParkyTextButton
 import com.parkyfilms.core.designsystem.component.PurchaseStub
 import com.parkyfilms.core.designsystem.component.SectionTitle
 import com.parkyfilms.core.designsystem.component.Skeleton
@@ -95,7 +98,8 @@ fun PointsScreen(open: (Route) -> Unit, padding: PaddingValues, model: PointsVie
             item { Visitor(open) }
             return@LazyColumn
         }
-        item { Balance(state) }
+        item { Balance(state, model::refresh) }
+        if (state.chosen == null) state.message?.let { item { Notice(it.resolve(), Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), if (state.unsure) NoticeKind.Attention else NoticeKind.Error) } }
         items(codes.filter { it.active(now) }, key = { it.code }) { RedemptionStub(it, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(RedemptionView(it.code)) } }
         state.level?.let { level -> item { LevelCard(level) { levels = true } } }
         item { SectionTitle(stringResource(R.string.rewards_title), Modifier.padding(start = ParkyTheme.margin, end = ParkyTheme.margin, top = 24.dp, bottom = 4.dp)) }
@@ -111,8 +115,8 @@ fun PointsScreen(open: (Route) -> Unit, padding: PaddingValues, model: PointsVie
             LinkRow(stringResource(R.string.points_history), { open(PointsHistory) }, icon = ParkyIcon.Receipt)
         }
     }
-    state.chosen?.let { ModalBottomSheet(model::dismiss, containerColor = MaterialTheme.colorScheme.background) { RewardDetail(it, state, model) } }
-    if (levels) state.level?.let { ModalBottomSheet({ levels = false }, containerColor = MaterialTheme.colorScheme.background) { Levels(it) } }
+    state.chosen?.let { ModalBottomSheet(model::dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.background) { RewardDetail(it, state, model) } }
+    if (levels) state.level?.let { ModalBottomSheet({ levels = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.background) { Levels(it) } }
 }
 
 @Composable
@@ -126,14 +130,20 @@ private fun Visitor(open: (Route) -> Unit) {
 }
 
 @Composable
-private fun Balance(state: PointsState) {
+private fun Balance(state: PointsState, onRetry: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = ParkyTheme.margin, end = ParkyTheme.margin, top = 20.dp, bottom = 14.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp)) {
         Text(stringResource(R.string.your_points), Modifier.semantics { heading() }, ParkyTheme.colors.title, style = MaterialTheme.typography.titleMedium)
         val balance = state.balance
         if (balance != null) {
             Text("$balance", color = ParkyTheme.colors.title, style = dataStyle(56.sp))
-            Text(stringResource(R.string.points_worth, money(balance / 100.0)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-        } else if (state.failure == null) Skeleton(Modifier.padding(top = 8.dp).size(140.dp, 76.dp))
+            Text(stringResource(R.string.points_worth, money(state.worth)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+        } else if (state.balanceFailure != null) {
+            // Si tampoco llegó el catálogo, el fallo y el reintento ya salen abajo
+            if (state.failure == null) {
+                Text(stringResource(R.string.balance_unavailable), style = MaterialTheme.typography.bodyLarge)
+                ParkyTextButton(stringResource(R.string.retry), onRetry, Modifier.offset(x = (-12).dp))
+            }
+        } else Skeleton(Modifier.padding(top = 8.dp).size(140.dp, 76.dp))
     }
 }
 

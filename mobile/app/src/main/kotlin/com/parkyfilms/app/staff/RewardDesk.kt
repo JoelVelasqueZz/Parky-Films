@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.parkyfilms.app.R
 import com.parkyfilms.app.auth.Field
 import com.parkyfilms.app.auth.FormFailure
+import com.parkyfilms.app.common.CinemaClock
 import com.parkyfilms.app.common.UiText
 import com.parkyfilms.app.common.load
 import com.parkyfilms.app.common.problems
@@ -58,12 +59,11 @@ sealed interface DeskResult {
 
 /** Marca como entregadas las recompensas. Solo se entrega con el sí del servidor, que lo da una vez por código */
 @HiltViewModel
-class RewardDeskViewModel @Inject constructor(private val api: ParkyApi, private val session: SessionStore) : ScanViewModel() {
+class RewardDeskViewModel @Inject constructor(private val api: ParkyApi, private val session: SessionStore, private val sent: SentCodes, private val clock: CinemaClock) : ScanViewModel() {
     private val shown = MutableStateFlow<DeskResult?>(null)
     val result = shown.asStateFlow()
 
     private var last = ""
-    private val doubtful = mutableSetOf<String>()
 
     override fun read(text: String) = deliver(text)
     fun send() = deliver(mutable.value[CODE])
@@ -82,27 +82,26 @@ class RewardDeskViewModel @Inject constructor(private val api: ParkyApi, private
         }
     }
 
-    private suspend fun ask(code: String): DeskResult = try {
-        DeskResult.Deliver(api.useReward(code).reward).also { doubtful -= code }
-    } catch (e: ApiException) {
-        when {
-            e.status >= 500 -> doubt(code)
-            e.code == "CODE_USED" -> DeskResult.Used(e.message.orEmpty(), doubtful.remove(code))
-            e.code == "CODE_EXPIRED" -> DeskResult.Refused(R.string.reward_expired_desk)
-            e.code == "CODE_NOT_FOUND" || e.code == "INVALID_DATA" -> {
-                // A quien ya no es del personal también se le responde así
-                load { session.update(api.verify().user) }
-                DeskResult.Refused(R.string.reward_fake)
+    private suspend fun ask(code: String): DeskResult {
+        val tried = sent.sending(code, clock.now()) != null
+        return try {
+            DeskResult.Deliver(api.useReward(code).reward).also { sent.answered(code) }
+        } catch (e: ApiException) {
+            if (e.status >= 500) return DeskResult.Unsure
+            if (!tried || e.code == "CODE_USED") sent.answered(code)
+            when (e.code) {
+                "CODE_USED" -> DeskResult.Used(e.message.orEmpty(), tried)
+                "CODE_EXPIRED" -> DeskResult.Refused(R.string.reward_expired_desk)
+                "CODE_NOT_FOUND", "INVALID_DATA" -> {
+                    // A quien ya no es del personal también se le responde así
+                    load { session.update(api.verify().user) }
+                    DeskResult.Refused(R.string.reward_fake)
+                }
+                else -> throw e
             }
-            else -> throw e
+        } catch (e: IOException) {
+            if (e.neverSent) DeskResult.NotSent.also { if (!tried) sent.answered(code) } else DeskResult.Unsure
         }
-    } catch (e: IOException) {
-        if (e.neverSent) DeskResult.NotSent else doubt(code)
-    }
-
-    private fun doubt(code: String): DeskResult {
-        doubtful += code
-        return DeskResult.Unsure
     }
 
     private companion object {

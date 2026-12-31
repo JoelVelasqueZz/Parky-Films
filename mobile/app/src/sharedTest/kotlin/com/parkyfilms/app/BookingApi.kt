@@ -26,7 +26,8 @@ open class BookingApi : PurchaseApi() {
     )
     override suspend fun rates() = Rates()
     override suspend fun checkoutOptions() = answer(CheckoutOptions(listOf(TestCard("aprobada", "Aprobada", ""), TestCard("rechazada", "Rechazada", ""))))
-    override suspend fun account() = answer(Account(cards = savedCards, billing = savedBilling, termsAccepted = termsAccepted))
+    var accountGate: CompletableDeferred<Unit>? = null
+    override suspend fun account(): Account { accountGate?.await(); return answer(Account(cards = savedCards, billing = savedBilling, termsAccepted = termsAccepted)) }
     override suspend fun legal() = answer(Legal("v2", "", LegalText("", emptyList()), LegalText("", emptyList())))
     override suspend fun acceptTerms(body: TermsAcceptance) { log += "terminos ${body.version}"; termsAccepted = true }
     override suspend fun quote(body: Purchase): Quote {

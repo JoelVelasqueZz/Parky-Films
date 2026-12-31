@@ -254,6 +254,17 @@ class CheckoutTest : BookingTest() {
         assertEquals(api.savedBilling, api.paid.single().billing)
     }
 
+    @Test fun `si la cuenta tarda en llegar, no cambia lo que ya se eligió ni se escribió`() = runTest {
+        api.savedCards = listOf(visa); api.savedBilling = Billing(DocumentType.RUC, "1790011674001", "Cine S.A.", "Quito"); approve()
+        api.accountGate = CompletableDeferred()
+        val model = checkout().apply { choose("aprobada"); bill(own = true); set("facturacion.documento", "1710034065") }
+        api.accountGate!!.complete(Unit)
+        assertEquals(listOf(visa), model.purchase.value.savedCards)
+        model.pay()
+        assertEquals("aprobada" to null, api.paid.single().let { it.card to it.savedCard })
+        assertEquals("1710034065", api.paid.single().billing?.document)
+    }
+
     @Test fun `si el precio cambió, muestra el nuevo antes de cobrar`() = runTest {
         api.payAnswers += { api.available = 0; throw ApiException(409, "PRICE_CHANGED", "El precio cambió") }
         val model = checkout()

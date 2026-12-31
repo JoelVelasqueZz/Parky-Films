@@ -8,7 +8,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 @Serializable
-data class Points(@SerialName("puntosActuales") val current: Int = 0)
+data class Points(
+    @SerialName("puntosActuales") val current: Int = 0,
+    /** Lo que valen al pagar, según el servidor */
+    @SerialName("valorDolares") val worth: Double = 0.0,
+)
 
 @Serializable
 enum class PointsKind(val adds: Boolean) {

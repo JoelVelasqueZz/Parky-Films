@@ -140,6 +140,7 @@ data class Cancellation(
     @SerialName("puntosDevueltos") val pointsReturned: Int = 0,
     @SerialName("puntosRetirados") val pointsRemoved: Int = 0,
     @SerialName("puntosFaltantes") val pointsMissing: Int = 0,
+    @SerialName("valorFaltantes") val missingValue: Double = 0.0,
 )
 
 @Serializable

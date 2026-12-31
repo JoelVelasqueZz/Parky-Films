@@ -2,6 +2,8 @@ package com.parkyfilms.app
 
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.Role
@@ -29,6 +31,21 @@ import com.parkyfilms.app.booking.CheckoutViewModel
 import com.parkyfilms.app.booking.SeatsScreen
 import com.parkyfilms.app.booking.SeatsViewModel
 import com.parkyfilms.app.common.CinemaClock
+import com.parkyfilms.app.navigation.RedemptionView
+import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.points.PointsScreen
+import com.parkyfilms.app.points.PointsViewModel
+import com.parkyfilms.app.profile.PreferencesScreen
+import com.parkyfilms.app.profile.PreferencesViewModel
+import com.parkyfilms.app.reviews.ReviewsScreen
+import com.parkyfilms.app.reviews.ReviewsViewModel
+import com.parkyfilms.app.scan.Scan
+import com.parkyfilms.app.staff.BarQueue
+import com.parkyfilms.app.staff.BarQueueViewModel
+import com.parkyfilms.app.staff.DoorViewModel
+import com.parkyfilms.app.staff.RewardDeskViewModel
+import com.parkyfilms.app.staff.SentCodes
+import com.parkyfilms.app.staff.StaffScreen
 import com.parkyfilms.app.tickets.Reminders
 import com.parkyfilms.app.tickets.TicketScreen
 import com.parkyfilms.app.tickets.TicketViewModel
@@ -38,13 +55,37 @@ import com.parkyfilms.core.data.booking.HoldStore
 import com.parkyfilms.core.data.booking.PaymentFlow
 import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.info.InfoRepository
+import com.parkyfilms.core.data.network.Pagination
+import com.parkyfilms.core.data.network.ReviewPage
 import com.parkyfilms.core.data.orders.TicketsRepository
+import com.parkyfilms.core.data.points.RedemptionsRepository
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
+import com.parkyfilms.core.model.BarAdvance
+import com.parkyfilms.core.model.BarOrder
+import com.parkyfilms.core.model.BarOrderState
 import com.parkyfilms.core.model.Cancellation
+import com.parkyfilms.core.model.CheckResult
+import com.parkyfilms.core.model.CodeRequest
+import com.parkyfilms.core.model.Level
+import com.parkyfilms.core.model.LevelTier
+import com.parkyfilms.core.model.NextLevel
 import com.parkyfilms.core.model.Payment
 import com.parkyfilms.core.model.PaymentState
+import com.parkyfilms.core.model.Points
+import com.parkyfilms.core.model.PreferencesUpdate
+import com.parkyfilms.core.model.Redeemed
+import com.parkyfilms.core.model.Redemption
+import com.parkyfilms.core.model.Review
+import com.parkyfilms.core.model.ReviewList
+import com.parkyfilms.core.model.ReviewPermission
+import com.parkyfilms.core.model.ReviewStats
+import com.parkyfilms.core.model.Reward
 import com.parkyfilms.core.model.Ticket
+import com.parkyfilms.core.model.TicketCheck
+import com.parkyfilms.core.model.TicketType
+import com.parkyfilms.core.model.TodayShow
 import com.parkyfilms.core.model.User
+import java.net.ConnectException
 import java.time.Instant
 import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
@@ -52,11 +93,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Las tres pantallas que no pueden fallar, sin red y con la revisión de accesibilidad de Android en cada toque */
+/** Las pantallas que no pueden fallar, sin red y con la revisión de accesibilidad de Android en cada toque */
 class ScreensTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
@@ -64,6 +106,27 @@ class ScreensTest {
         val ticket = Ticket("o1", "VUVD82DNHU", "Duna", null, TODAY, LocalTime.of(19, 50), "Sala 4", listOf("A1", "A2"), Instant.now().plusSeconds(7200), format = "2D", language = "doblada")
         override suspend fun tickets() = answer(listOf(ticket))
         override suspend fun cancellation(id: String) = answer(Cancellation(false))
+
+        val check = TicketCheck(CheckResult.VALID, people = 3, types = mapOf(TicketType.ADULT to 2, TicketType.CHILD to 1), seats = listOf("A1", "A2", "A3"))
+        val delivered = mutableListOf<String>()
+        val redeemed = mutableListOf<Int>()
+        val preferences = mutableListOf<PreferencesUpdate>()
+        override suspend fun todayShows() = answer(emptyList<TodayShow>())
+        override suspend fun validateTicket(body: CodeRequest) = if (offline) throw ConnectException() else check
+        override suspend fun barQueue() = answer(listOf(BarOrder("0a1b2c3d-x", if (delivered.isEmpty()) BarOrderState.READY else BarOrderState.DELIVERED, TODAY, "1 × Agua")))
+        override suspend fun advanceBarOrder(orderId: String, body: BarAdvance) { delivered += orderId }
+        override suspend fun points() = answer(Points(243, 2.43))
+        override suspend fun level() = answer(Level("extra", 1, NextLevel("reparto", 5), null, listOf(LevelTier("extra", "Extra", 1, 100), LevelTier("reparto", "Reparto", 6, 200))))
+        override suspend fun rewards() = answer(listOf(Reward(2, "Combo de dulces", "Dulces surtidos", 200, stock = 5, validDays = 30), Reward(3, "Acceso VIP", "Una sala mejor", 800, stock = 3, validDays = 30)))
+        override suspend fun redemptions() = answer(emptyList<Redemption>())
+        override suspend fun redeem(id: Int): Redeemed { redeemed += id; return answer(Redeemed("8EWAYP0T", 200, Instant.now().plusSeconds(86_400))) }
+        override suspend fun savePreferences(body: PreferencesUpdate) { preferences += body }
+        override suspend fun reviews(movieId: Int, page: Int, limit: Int) = answer(
+            ReviewPage(
+                ReviewList(listOf(Review(1, 7, movieId = 1, title = "Gran final", text = "Me gustó de principio a fin", rating = 5, createdAt = Instant.now(), author = "Ana V.")), ReviewStats(1, 5.0), ReviewPermission.DONE),
+                Pagination(1, totalPages = 1),
+            ),
+        )
     }
 
     private val api = CinemaApi()
@@ -127,5 +190,68 @@ class ScreensTest {
         val read = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(image.width, image.height, pixels))))
         assertEquals("PF-T1:VUVD82DNHU", read.text)
         rule.onNodeWithText("VUVD82DNHU").assertExists()
+    }
+
+    private fun door() {
+        val sent = SentCodes()
+        val clock = CinemaClock { TODAY.atTime(19, 0) }
+        val door = DoorViewModel(api, session, sent, clock)
+        val desk = RewardDeskViewModel(api, session, sent, clock)
+        show { StaffScreen({}, { Scan.Read("PF-T1:VUVD82DNHU") }, door, desk) }
+        waitForText("Escanear una entrada")
+        rule.onNodeWithText("Escanear una entrada").performClick()
+    }
+
+    @Test fun door_saysHowManyCanEnter() {
+        door()
+        waitFor("Pueden pasar 3 personas")
+        rule.onNodeWithText("Escanear otra").performClick()
+    }
+
+    @Test fun door_neverLooksValidWithoutConnection() {
+        api.offline = true
+        door()
+        waitForText("Sin conexión")
+        assertTrue(rule.onAllNodes(hasContentDescription("pasar", substring = true)).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test fun bar_deliversOnceWithADoubleTap() {
+        val model = BarQueueViewModel(api, session)
+        show { BarQueue(model) }
+        waitFor("Entregar la compra")
+        rule.onNodeWithContentDescription("Entregar la compra", substring = true).performTouchInput { doubleClick() }
+        rule.waitUntil(5_000) { model.state.value.busy == null && api.delivered.isNotEmpty() }
+        assertEquals(1, api.delivered.size)
+    }
+
+    @Test fun points_redeemsOnceAndOpensTheCode() {
+        val opened = mutableListOf<Route>()
+        val model = PointsViewModel(api, RedemptionsRepository(api, documents, session, scope), session)
+        show { PointsScreen(opened::add, PaddingValues(), model) }
+        waitForText("Combo de dulces")
+        rule.onNodeWithText("Combo de dulces").performClick()
+        waitForText("Canjear por 200 puntos")
+        rule.onNodeWithText("Canjear por 200 puntos").performTouchInput { doubleClick() }
+        rule.waitUntil(5_000) { opened.isNotEmpty() }
+        assertEquals(listOf<Route>(RedemptionView("8EWAYP0T", 200)), opened)
+        assertEquals(listOf(2), api.redeemed)
+    }
+
+    @Test fun preferences_saveOnEachTap() {
+        val model = PreferencesViewModel(api, CatalogRepository(api, documents))
+        show { PreferencesScreen({}, model) }
+        waitForText("Promociones")
+        rule.onNodeWithText("Promociones").performScrollTo().performClick().assertIsOn()
+        rule.waitUntil(5_000) { api.preferences.isNotEmpty() }
+        assertEquals(listOf(PreferencesUpdate(promotions = true)), api.preferences)
+    }
+
+    @Test fun reviews_nameTheReviewOnEachButton() {
+        val opened = mutableListOf<Route>()
+        val model = ReviewsViewModel(1, api, CatalogRepository(api, documents), session)
+        show { ReviewsScreen(1, {}, opened::add, model) }
+        waitFor("Editar tu reseña «Gran final»")
+        rule.onNodeWithContentDescription("Editar tu reseña «Gran final»").performScrollTo().performClick()
+        assertEquals(1, opened.size)
     }
 }

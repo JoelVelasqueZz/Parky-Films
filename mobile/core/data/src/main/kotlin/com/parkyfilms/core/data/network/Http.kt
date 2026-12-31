@@ -46,6 +46,8 @@ private class SessionInterceptor(private val session: SessionStore) : Intercepto
         val token = (runBlocking { session.current() } as? SessionState.SignedIn)?.token
         val request = chain.request().newBuilder().header("Accept", "application/json")
         token?.let { request.header("Authorization", "Bearer $it") }
+        // También los que no llevan cuerpo, como canjear una recompensa
+        chain.request().let { if (it.method != "GET") request.method(it.method, SentOnce(it.body ?: ByteArray(0).toRequestBody())) }
 
         val response = chain.proceed(request.build())
         if (response.isSuccessful) return response
@@ -94,7 +96,7 @@ private object ParkyConverter : Converter.Factory() {
         retrofit: Retrofit,
     ): Converter<*, RequestBody> {
         val content = ParkyJson.serializersModule.serializer(type)
-        return Converter<Any, RequestBody> { SentOnce(ParkyJson.encodeToString(content, it).toRequestBody("application/json".toMediaType())) }
+        return Converter<Any, RequestBody> { ParkyJson.encodeToString(content, it).toRequestBody("application/json".toMediaType()) }
     }
 }
 

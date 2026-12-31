@@ -141,10 +141,18 @@ class CheckoutViewModel @Inject constructor(
     private fun purchaseOf(hold: Hold?, lines: List<CartLine>, inputs: Inputs, points: Int) =
         Purchase(hold?.id, lines, points, inputs.pickup.takeIf { hold == null && it != today })
 
+    private var accountLoaded = false
+    private var cardTouched = false
+    private var billingTouched = false
+
     /** Sin estos datos se puede comprar igual: el servidor revisa todo */
     private suspend fun loadAccount() {
         val account = refreshAccount() ?: return
-        shown.update { it.copy(savedCard = it.savedCards.firstOrNull()?.id, ownBilling = account.billing != null, billingSaved = account.billing != null, documentType = account.billing?.documentType ?: it.documentType) }
+        accountLoaded = true
+        // Si tardó en llegar, no cambia lo que la persona ya eligió o escribió
+        if (!cardTouched) shown.update { it.copy(savedCard = it.savedCards.firstOrNull()?.id) }
+        if (billingTouched || mutable.value[DOCUMENT].isNotEmpty() || mutable.value[ADDRESS].isNotEmpty()) return
+        shown.update { it.copy(ownBilling = account.billing != null, billingSaved = account.billing != null, documentType = account.billing?.documentType ?: it.documentType) }
         account.billing?.let { set(DOCUMENT, it.document); set(BILLING_NAME, it.name); set(ADDRESS, it.address.orEmpty()) }
     }
 
@@ -163,27 +171,30 @@ class CheckoutViewModel @Inject constructor(
     fun retry() {
         inputs.update { it.copy(round = it.round + 1) }
         if (shown.value.cards.isEmpty()) viewModelScope.launch { loadCards() }
+        if (!accountLoaded) viewModelScope.launch { loadAccount() }
     }
 
     fun choose(card: String) {
+        cardTouched = true
         shown.update { it.copy(card = card, savedCard = null) }
         mutable.update { it.copy(failure = null) }
     }
 
     fun choose(card: SavedCard) {
+        cardTouched = true
         shown.update { it.copy(savedCard = card.id) }
         mutable.update { it.copy(failure = null) }
     }
 
-    fun editBilling() = shown.update { it.copy(billingSaved = false) }
+    fun editBilling() = shown.update { it.copy(billingSaved = false) }.also { billingTouched = true }
 
-    fun bill(own: Boolean) = shown.update { it.copy(ownBilling = own) }
+    fun bill(own: Boolean) = shown.update { it.copy(ownBilling = own) }.also { billingTouched = true }
 
     fun usePoints(on: Boolean) = inputs.update { it.copy(usePoints = on) }
 
     fun pickUpOn(day: LocalDate) = inputs.update { it.copy(pickup = day) }
 
-    fun choose(type: DocumentType) = shown.update { it.copy(documentType = type) }
+    fun choose(type: DocumentType) = shown.update { it.copy(documentType = type) }.also { billingTouched = true }
 
     fun pay() {
         val now = shown.value

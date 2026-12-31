@@ -2,7 +2,8 @@ const points = require('./points.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
 
 const getBalance = asyncHandler(async (req, res) => {
-  res.json({ data: await points.getBalance(req.user.id) });
+  const balance = await points.getBalance(req.user.id);
+  res.json({ data: { ...balance, valorDolares: points.pointsValue(balance.puntosActuales) } });
 });
 
 const getHistory = asyncHandler(async (req, res) => {

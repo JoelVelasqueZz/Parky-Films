@@ -116,6 +116,8 @@ data class QuotedPoints(
     @SerialName("usados") val used: Int,
     @SerialName("descuento") val discount: Double,
     @SerialName("porGanar") val toEarn: Int,
+    /** Cuánto descuenta usar el máximo */
+    @SerialName("valorMaximo") val maxValue: Double = 0.0,
 )
 
 @Serializable

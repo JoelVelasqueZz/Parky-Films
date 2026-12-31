@@ -55,7 +55,7 @@ La app no guarda ningún identificador: se lo entrega la API.
 ```bash
 ./gradlew test                      # lógica, almacenamiento y API simulada; sin emulador
 ./gradlew lint                      # revisión de Android
-./gradlew connectedDebugAndroidTest # asientos, pago y entrada; necesita un emulador
+./gradlew connectedDebugAndroidTest # pantallas y accesibilidad; necesita un emulador
 ```
 
 Las de pantalla incluyen la revisión de accesibilidad de Android (contraste, tamaño táctil y nombres) y leen el QR dibujado con un lector de verdad. Al terminar, Gradle desinstala la app del emulador.

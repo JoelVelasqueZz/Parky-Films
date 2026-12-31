@@ -193,6 +193,18 @@ class ParkyApiTest {
         assertEquals(2, server.requestCount)
     }
 
+    @Test fun `tampoco se repiten los envíos sin cuerpo, como canjear, entregar o borrar`() = runBlocking {
+        for (send in listOf<suspend () -> Any>({ api.redeem(2) }, { api.useReward("8EWAYP0T") }, { api.removeReview(5) })) {
+            respond("movies")
+            api.movies()
+            val before = server.requestCount
+            // Con una conexión ya usada, que es cuando OkHttp repite
+            server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+            assertEquals(Failure.Offline, failureOf { send() })
+            assertEquals(before + 1, server.requestCount)
+        }
+    }
+
     @Test fun `una respuesta que no se entiende es un fallo del servidor`() = runBlocking {
         server.enqueue(json("""{"data":{"no":"es una lista"}}"""))
         assertEquals(Failure.Server, failureOf { api.movies() })

@@ -13,8 +13,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 /**
  * Una lista de la cuenta que queda en el teléfono para verse sin conexión, y se borra al cerrar la sesión.
@@ -29,8 +31,10 @@ class AccountCache<T>(
     scope: CoroutineScope,
     private val fetch: suspend () -> List<T>,
 ) {
+    /** La primera versión de la app guardaba las entradas como `tickets` */
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
-    private data class Saved<T>(val owner: Int?, val items: List<T>)
+    private data class Saved<T>(val owner: Int?, @JsonNames("tickets") val items: List<T>)
 
     private val format = Saved.serializer(item)
     private val memory = MutableStateFlow<Saved<T>?>(null)

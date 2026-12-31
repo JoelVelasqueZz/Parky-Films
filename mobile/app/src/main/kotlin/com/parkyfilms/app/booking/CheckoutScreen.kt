@@ -227,7 +227,7 @@ private fun Points(state: CheckoutState, quote: Quote, onChange: (Boolean) -> Un
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.use_points, quote.points.max), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.use_points_help, quote.points.available, money(quote.points.max / 100.0)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.use_points_help, quote.points.available, money(quote.points.maxValue)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         Switch(state.usePoints, null)
     }

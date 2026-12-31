@@ -1,6 +1,7 @@
 package com.parkyfilms.app
 
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import com.parkyfilms.app.common.UiText
 import com.parkyfilms.app.navigation.*
@@ -8,6 +9,7 @@ import com.parkyfilms.app.scan.CodeScanner
 import com.parkyfilms.app.scan.Scan
 import com.parkyfilms.app.staff.DoorResult
 import com.parkyfilms.app.staff.DoorViewModel
+import com.parkyfilms.app.staff.SentCodes
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.*
@@ -16,6 +18,7 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.time.LocalTime
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,7 +56,8 @@ class DoorTest {
 
     private val api = DoorApi()
     private val session = testSession()
-    private fun door() = DoorViewModel(api, session) { now }.apply { refresh() }
+    private val sent = SentCodes()
+    private fun door() = DoorViewModel(api, session, sent) { now }.apply { refresh() }
     private fun DoorViewModel.write(code: String) { set("codigo", code); send() }
 
     @Before fun signIn() = runTest { session.signIn(User(3, "Eva", "eva@cine.test", "empleado"), "token") }
@@ -102,6 +106,18 @@ class DoorTest {
         api.answers += { used(LocalTime.of(19, 0)) }
         door.write("VUVD82DNHU")
         assertFalse((door.result.value as DoorResult.Answer).maybeOurs)
+    }
+
+    @Test fun `salir de la pantalla a mitad de una comprobación no olvida la duda`() = runTest {
+        api.gate = CompletableDeferred()
+        val first = door()
+        first.write("VUVD82DNHU")
+        first.viewModelScope.cancel()
+        api.gate = null
+        api.answers += { used(LocalTime.of(19, 0)) }
+        val second = door()
+        second.write("VUVD82DNHU")
+        assertTrue((second.result.value as DoorResult.Answer).maybeOurs)
     }
 
     @Test fun `una entrada usada mucho antes del corte no se disculpa`() = runTest {

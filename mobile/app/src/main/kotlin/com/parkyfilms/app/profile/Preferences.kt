@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.parkyfilms.app.R
@@ -54,10 +55,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+data class Choices(val genres: List<String> = emptyList(), val format: String = "", val promotions: Boolean = false, val recommendations: Boolean = false) {
+    fun since(before: Choices) = PreferencesUpdate(
+        genres.takeIf { it != before.genres }, format.takeIf { it != before.format },
+        promotions.takeIf { it != before.promotions }, recommendations.takeIf { it != before.recommendations },
+    )
+}
+
 data class PreferencesState(
     val genres: List<String> = emptyList(),
     val formats: List<FormatInfo> = emptyList(),
-    val chosen: PreferencesUpdate = PreferencesUpdate(emptyList(), "", promotions = false, recommendations = false),
+    val chosen: Choices = Choices(),
     val loaded: Load<Unit> = Load.Loading,
     val failure: Failure? = null,
 )
@@ -72,22 +80,25 @@ class PreferencesViewModel @Inject constructor(private val api: ParkyApi, privat
     private var saved = mutable.value.chosen
     private var saving: Job? = null
 
-    init { refresh() }
+    /** Cuántos cambios van: una respuesta pedida antes del último ya no vale */
+    private var changes = 0
 
     fun refresh() {
+        if (saving?.isActive == true) return
         viewModelScope.launch {
-            mutable.update { it.copy(loaded = Load.Loading) }
+            val seen = changes
+            mutable.update { if (it.loaded is Load.Ready) it else it.copy(loaded = Load.Loading) }
             val formats = async { load { api.catalogInfo().formats }.value.orEmpty() }
             if (catalog.catalog.first() == null) load { catalog.refresh() }
             val showing = catalog.catalog.first()?.movies.orEmpty().mapNotNull { it.genre }
             when (val account = load { api.account() }) {
-                is Load.Ready -> {
+                is Load.Ready -> if (seen == changes) {
                     val (tastes, permissions) = account.value.tastes to account.value.permissions
-                    saved = PreferencesUpdate(tastes.genres, tastes.format.orEmpty(), permissions.promotions, permissions.recommendations)
+                    saved = Choices(tastes.genres, tastes.format.orEmpty(), permissions.promotions, permissions.recommendations)
                     // Uno elegido que hoy no está en cartelera sigue a la vista: si no, no se podría quitar
                     mutable.value = PreferencesState((showing + tastes.genres).distinct().sorted(), formats.await(), saved, Load.Ready(Unit))
                 }
-                is Load.Failed -> mutable.update { it.copy(loaded = account) }
+                is Load.Failed -> mutable.update { if (it.loaded is Load.Ready) it else it.copy(loaded = account) }
                 Load.Loading -> Unit
             }
         }
@@ -98,7 +109,8 @@ class PreferencesViewModel @Inject constructor(private val api: ParkyApi, privat
     fun recommendations(allowed: Boolean) = change { it.copy(recommendations = allowed) }
     fun promotions(allowed: Boolean) = change { it.copy(promotions = allowed) }
 
-    private fun change(edit: (PreferencesUpdate) -> PreferencesUpdate) {
+    private fun change(edit: (Choices) -> Choices) {
+        changes++
         mutable.update { it.copy(chosen = edit(it.chosen), failure = null) }
         if (saving?.isActive == true) return
         // De una en una, y lo último que se tocó manda. Salir de la pantalla no lo interrumpe
@@ -106,7 +118,7 @@ class PreferencesViewModel @Inject constructor(private val api: ParkyApi, privat
             withContext(NonCancellable) {
                 while (saved != mutable.value.chosen) {
                     val sent = mutable.value.chosen
-                    when (val result = load { api.savePreferences(sent) }) {
+                    when (val result = load { api.savePreferences(sent.since(saved)) }) {
                         is Load.Failed -> mutable.update { it.copy(chosen = saved, failure = result.failure) }
                         else -> saved = sent
                     }
@@ -119,6 +131,7 @@ class PreferencesViewModel @Inject constructor(private val api: ParkyApi, privat
 @Composable
 fun PreferencesScreen(onBack: () -> Unit, model: PreferencesViewModel = hiltViewModel()) = FormPage(stringResource(R.string.preferences), onBack) {
     val state by model.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) { model.refresh(); onPauseOrDispose {} }
     when (val loaded = state.loaded) {
         Load.Loading -> Column(Modifier.loadingRegion(stringResource(R.string.loading)), Arrangement.spacedBy(16.dp)) { repeat(5) { Skeleton(Modifier.fillMaxWidth().height(56.dp)) } }
         is Load.Failed -> FailureState(loaded.failure, model::refresh)

@@ -75,6 +75,16 @@ class TicketsTest {
     private val documents = FakeDocuments()
     private fun repository() = TicketsRepository(api, documents, session, CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(main.dispatcher.scheduler)))
 
+    @Test fun `las entradas que guardó la primera versión se siguen viendo sin conexión`() = runTest {
+        session.signIn(ANA, "token")
+        repository().refresh()
+        val now = documents.find("tickets")!!
+        assertTrue("\"items\":[" in now.json)
+        documents.save(now.copy(json = now.json.replace("\"items\":[", "\"tickets\":[")))
+        api.offline = true
+        assertEquals(listOf("o1"), repository().tickets.first().map { it.orderId })
+    }
+
     @Test fun `la entrada se ve sin conexión, también al volver a abrir la app`() = runTest {
         session.signIn(ANA, "token")
         repository().refresh()

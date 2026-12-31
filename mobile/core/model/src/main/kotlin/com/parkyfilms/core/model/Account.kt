@@ -92,13 +92,13 @@ data class Permissions(
     @SerialName("recomendaciones") val recommendations: Boolean = false,
 )
 
-/** Se envía completo. Un formato vacío quita el elegido */
+/** Solo lleva lo que cambió: lo demás pudo cambiar en la web. Un formato vacío quita el elegido */
 @Serializable
 data class PreferencesUpdate(
-    @SerialName("generos") val genres: List<String>,
-    @SerialName("formato") val format: String,
-    @SerialName("promociones") val promotions: Boolean,
-    @SerialName("recomendaciones") val recommendations: Boolean,
+    @SerialName("generos") val genres: List<String>? = null,
+    @SerialName("formato") val format: String? = null,
+    @SerialName("promociones") val promotions: Boolean? = null,
+    @SerialName("recomendaciones") val recommendations: Boolean? = null,
 )
 
 /** Una tarjeta de prueba. Nunca se pide ni se guarda el número completo */

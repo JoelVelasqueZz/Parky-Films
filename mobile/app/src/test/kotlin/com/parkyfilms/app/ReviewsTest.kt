@@ -56,7 +56,7 @@ private class ReviewsApi : FakeApi() {
         val shown = reviews.drop((page - 1) * limit).take(limit)
         return answer(ReviewPage(ReviewList(shown, ReviewStats(reviews.size, 4.0), permission), Pagination(page, totalPages = (reviews.size + limit - 1) / limit)))
     }
-    override suspend fun myReviews(page: Int, limit: Int) = answer(Page(reviews.filter { it.authorId == ANA.id }.drop((page - 1) * limit).take(limit)))
+    override suspend fun myReviews(page: Int, limit: Int) = reviews.filter { it.authorId == ANA.id }.let { answer(Page(it.drop((page - 1) * limit).take(limit), Pagination(page, totalPages = (it.size + limit - 1) / limit))) }
     override suspend fun publishReview(body: NewReview) {
         if (permission != ReviewPermission.ALLOWED) throw ApiException(400, "ALREADY_REVIEWED", "Ya has comentado esta película.")
         reviews.add(0, review(reviews.size + 1, ANA.id, body.title)); permission = ReviewPermission.DONE
@@ -197,6 +197,37 @@ class ReviewsTest {
     }
 
     private fun favorites() = FavoritesViewModel(FavoritesRepository(api, session), session)
+
+    @Test fun `las sugerencias al cine no cuentan como reseñas ni esconden las que siguen`() = runTest {
+        signIn()
+        repeat(12) { api.reviews += review(it + 20, ANA.id).copy(kind = "sugerencia", movieId = null) }
+        api.reviews += review(50, ANA.id)
+        val model = reviews(null)
+        assertEquals(listOf(50), model.state.value.reviews.map { it.id })
+    }
+
+    @Test fun `responder mientras se hace otra cosa no deja el botón trabado`() = runTest {
+        signIn()
+        val model = reviews()
+        val first = model.state.value.reviews.first()
+        model.toggle(first); model.write(first, "Muy de acuerdo")
+        api.gate = CompletableDeferred()
+        model.react(first, Reaction.LIKE); model.reply(first)
+        api.gate!!.complete(Unit)
+        assertFalse(model.state.value.threads.getValue(1).busy)
+        model.reply(first)
+        assertEquals(listOf("Muy de acuerdo"), api.replies.map { it.text })
+    }
+
+    @Test fun `una favorita se marca aunque la lista no haya podido cargar`() = runTest {
+        signIn()
+        api.offline = true
+        val model = favorites().apply { refresh() }
+        api.offline = false
+        model.toggle(3)
+        assertEquals(setOf(3), model.state.value.movies)
+        assertEquals(listOf(3), api.saved)
+    }
 
     @Test fun `guardar y quitar favoritas, y una que ya estaba no es un error`() = runTest {
         signIn()

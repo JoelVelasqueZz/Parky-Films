@@ -20,7 +20,6 @@ import com.parkyfilms.core.model.atCinema
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
 import java.time.Duration
-import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,7 +42,7 @@ data class DoorShows(val shows: List<TodayShow>? = null, val failure: Failure? =
 
 /** Valida entradas. Quién puede pasar lo decide el servidor: sin su respuesta, la app nunca dice que sí */
 @HiltViewModel
-class DoorViewModel @Inject constructor(private val api: ParkyApi, private val session: SessionStore, private val clock: CinemaClock) : ScanViewModel() {
+class DoorViewModel @Inject constructor(private val api: ParkyApi, private val session: SessionStore, private val sent: SentCodes, private val clock: CinemaClock) : ScanViewModel() {
     private val shown = MutableStateFlow<DoorResult?>(null)
     val result = shown.asStateFlow()
 
@@ -51,8 +50,6 @@ class DoorViewModel @Inject constructor(private val api: ParkyApi, private val s
     val shows = today.asStateFlow()
 
     private var last = ""
-    /** Los códigos que se quedaron sin respuesta, y cuándo se enviaron */
-    private val doubtful = mutableMapOf<String, LocalDateTime>()
 
     fun refresh() { viewModelScope.launch { count() } }
 
@@ -83,26 +80,22 @@ class DoorViewModel @Inject constructor(private val api: ParkyApi, private val s
 
     private suspend fun ask(code: String): DoorResult {
         val key = code.uppercase().removePrefix("PF-T1:").filter(Char::isLetterOrDigit)
-        val sentAt = clock.now()
+        val tried = sent.sending(key, clock.now())
         return try {
             val check = api.validateTicket(CodeRequest(code))
-            val tried = doubtful.remove(key)
+            sent.answered(key)
             // El reloj del teléfono puede ir algo adelantado
             DoorResult.Answer(check, tried != null && check.usedAt != null && check.usedAt!!.atCinema() >= tried.minus(CLOCK_MARGIN))
         } catch (e: ApiException) {
             if (e.status < 500) {
+                if (tried == null) sent.answered(key)
                 session.closeStaffIfLost(e, api)
                 throw e
             }
-            doubt(key, sentAt)
+            DoorResult.Unsure
         } catch (e: IOException) {
-            if (e.neverSent) DoorResult.NotSent else doubt(key, sentAt)
+            if (e.neverSent) DoorResult.NotSent.also { if (tried == null) sent.answered(key) } else DoorResult.Unsure
         }
-    }
-
-    private fun doubt(key: String, sentAt: LocalDateTime): DoorResult {
-        doubtful.putIfAbsent(key, sentAt)
-        return DoorResult.Unsure
     }
 
     private companion object {

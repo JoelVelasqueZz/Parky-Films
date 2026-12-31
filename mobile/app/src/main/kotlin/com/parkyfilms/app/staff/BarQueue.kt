@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,6 +65,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
 import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -103,6 +105,7 @@ class BarQueueViewModel @Inject constructor(private val api: ParkyApi, private v
         val mine = ++turn
         val result = load { guarded { api.barQueue() } }
         if (mine != turn) return
+        val before = mutable.value.orders?.map(::place)
         mutable.update {
             when (result) {
                 is Load.Ready -> it.copy(orders = result.value, failure = null, problem = it.problem.takeIf { problem -> problem !in NETWORK })
@@ -110,7 +113,17 @@ class BarQueueViewModel @Inject constructor(private val api: ParkyApi, private v
                 Load.Loading -> it
             }
         }
+        if (before != null && before != mutable.value.orders?.map(::place)) calm()
     }
+
+    /** La lista acaba de moverse: el pedido bajo el dedo puede ser otro */
+    private var calming: Job? = null
+    private fun calm() {
+        calming?.cancel()
+        calming = viewModelScope.launch { delay(SETTLE) }
+    }
+
+    private fun place(order: BarOrder) = order.orderId to order.state
 
     private suspend fun <T> guarded(call: suspend () -> T): T = try { call() } catch (e: ApiException) {
         session.closeStaffIfLost(e, api)
@@ -119,7 +132,7 @@ class BarQueueViewModel @Inject constructor(private val api: ParkyApi, private v
 
     fun advance(order: BarOrder) {
         val next = order.state.next ?: return
-        if (mutable.value.busy != null) return
+        if (mutable.value.busy != null || calming?.isActive == true) return
         turn++
         mutable.update { it.copy(busy = order.orderId, problem = null) }
         viewModelScope.launch {
@@ -209,7 +222,8 @@ private fun QueueRow(order: BarOrder, busy: String?, onAdvance: () -> Unit) {
             BarOrderState.READY -> R.string.queue_deliver to ButtonKind.Primary
             else -> return@Column
         }
-        ParkyButton(stringResource(label), onAdvance, Modifier.fillMaxWidth(), kind, enabled = busy == null || busy == order.orderId, busy = busy == order.orderId, busyLabel = stringResource(R.string.working))
+        val said = stringResource(R.string.queue_action, stringResource(label), order.number.toList().joinToString(" "))
+        ParkyButton(stringResource(label), onAdvance, Modifier.fillMaxWidth().semantics { contentDescription = said }, kind, enabled = busy == null || busy == order.orderId, busy = busy == order.orderId, busyLabel = stringResource(R.string.working))
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }

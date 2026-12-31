@@ -4,6 +4,7 @@ import com.parkyfilms.app.scan.CodeScanner
 import com.parkyfilms.app.scan.Scan
 import com.parkyfilms.app.staff.DeskResult
 import com.parkyfilms.app.staff.RewardDeskViewModel
+import com.parkyfilms.app.staff.SentCodes
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.Delivery
@@ -34,7 +35,8 @@ class RewardDeskTest {
 
     private val api = DeskApi()
     private val session = testSession()
-    private fun desk() = RewardDeskViewModel(api, session)
+    private val sent = SentCodes()
+    private fun desk() = RewardDeskViewModel(api, session, sent) { TODAY.atTime(19, 0) }
     private fun RewardDeskViewModel.write(code: String) { set("codigo", code); send() }
     private val used = { throw ApiException(400, "CODE_USED", "«Combo» ya se entregó el 31 de diciembre a las 11:30") }
 
@@ -94,6 +96,15 @@ class RewardDeskTest {
         api.answers += used
         desk.again()
         assertFalse((desk.result.value as DeskResult.Used).maybeOurs)
+    }
+
+    @Test fun `al volver a la pantalla se recuerda el código sin respuesta`() = runTest {
+        api.answers += { throw SocketTimeoutException() }
+        desk().write("8EWAYP0T")
+        api.answers += used
+        val again = desk()
+        again.write("8EWAYP0T")
+        assertTrue((again.result.value as DeskResult.Used).maybeOurs)
     }
 
     @Test fun `quien ya no es del personal sale del modo empleado`() = runTest {

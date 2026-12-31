@@ -12,6 +12,7 @@ import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.data.network.neverSent
 import com.parkyfilms.core.data.network.toFailure
+import com.parkyfilms.core.data.points.PendingRedemption
 import com.parkyfilms.core.data.points.RedemptionsRepository
 import com.parkyfilms.core.data.session.SessionStore
 import com.parkyfilms.core.data.session.user
@@ -39,6 +40,8 @@ import kotlinx.coroutines.launch
 
 data class PointsState(
     val balance: Int? = null,
+    val worth: Double = 0.0,
+    val balanceFailure: Failure? = null,
     val level: Level? = null,
     /** De menos a más puntos. `null` hasta la primera respuesta */
     val rewards: List<Reward>? = null,
@@ -63,15 +66,14 @@ class PointsViewModel @Inject constructor(private val api: ParkyApi, private val
     val signedIn = session.state.map { it.user != null }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val codes = redemptions.items.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** Un canje sin respuesta: de qué recompensa, y los códigos que ya había antes de pedirlo */
-    private class Doubt(val reward: Reward, val before: Set<String>)
-    private var doubt: Doubt? = null
-
     fun refresh() {
         viewModelScope.launch {
             if (session.current().user == null) {
                 mutable.value = PointsState()
                 return@launch
+            }
+            if (!mutable.value.busy) redemptions.pending().let { open ->
+                mutable.update { it.copy(unsure = open != null, message = if (open != null) UiText.Res(R.string.redeem_unsure) else it.message.takeUnless { _ -> it.unsure }) }
             }
             launch { load { redemptions.refresh() } }
             launch {
@@ -86,24 +88,27 @@ class PointsViewModel @Inject constructor(private val api: ParkyApi, private val
 
     /** Sin conexión no se muestra: un saldo viejo confunde más de lo que ayuda */
     private suspend fun count() {
-        val balance = load { api.points().current }.value
-        mutable.update { it.copy(balance = balance) }
+        val result = load { api.points() }
+        mutable.update { it.copy(balance = result.value?.current, worth = result.value?.worth ?: 0.0, balanceFailure = (result as? Load.Failed)?.failure) }
     }
 
     fun choose(reward: Reward) = mutable.update { it.copy(chosen = reward, message = if (it.unsure) UiText.Res(R.string.redeem_unsure) else null) }
 
-    fun dismiss() = mutable.update { if (it.busy) it else it.copy(chosen = null, message = null) }
+    /** Cerrarla no detiene un canje en marcha: su resultado se ve en la pantalla */
+    fun dismiss() = mutable.update { it.copy(chosen = null, message = if (it.unsure) UiText.Res(R.string.redeem_unsure) else null) }
 
     fun opened() = mutable.update { it.copy(redeemed = null, chosen = null) }
 
     /** Mientras no se sepa qué pasó con el anterior, solo comprueba */
     fun redeem() {
         val reward = mutable.value.chosen ?: return
-        if (mutable.value.busy) return
+        if (mutable.value.busy || mutable.value.redeemed != null) return
         mutable.update { it.copy(busy = true, message = null) }
         viewModelScope.launch {
-            val problem = doubt?.let { check(it) } ?: if (mutable.value.redeemed == null && doubt == null && !mutable.value.unsure) send(reward) else null
-            mutable.update { it.copy(busy = false, message = problem, unsure = doubt != null) }
+            val problem = redemptions.pending()?.let { check(it) } ?: if (mutable.value.redeemed == null && !mutable.value.unsure) send(reward) else null
+            val open = redemptions.pending() != null
+            // Si entretanto se abrió otra, el resultado no es de esa: se dice en la pantalla
+            mutable.update { it.copy(busy = false, message = problem, unsure = open, chosen = it.chosen?.takeIf { now -> it.redeemed != null || now.id == reward.id }) }
             count()
         }
     }
@@ -112,37 +117,44 @@ class PointsViewModel @Inject constructor(private val api: ParkyApi, private val
     private suspend fun send(reward: Reward): UiText? {
         // Con la lista al día se distingue un canje nuevo de uno anterior si se pierde la respuesta
         (load { redemptions.refresh() } as? Load.Failed)?.let { return it.failure.toUiText() }
-        val before = redemptions.items.first().map { it.code }.toSet()
+        // Se anota antes de enviar: si la app se cierra a mitad, al volver se comprueba
+        redemptions.expect(reward.id, codesOf(reward.id).size)
         return try {
             val done = api.redeem(reward.id)
             redemptions.add(Redemption(done.code, RewardInfo(reward.id, reward.name, reward.image), Instant.now(), done.expiresAt))
-            finish(done.code)
+            finish(reward.id, done.code)
         } catch (e: IOException) {
             val failure = e.toFailure()
-            if (failure is Failure.Rejected || e.neverSent) return failure.toUiText()
-            check(Doubt(reward, before).also { doubt = it })
+            if (failure is Failure.Rejected || e.neverSent) {
+                redemptions.settled()
+                return failure.toUiText()
+            }
+            redemptions.pending()?.let { check(it) }
         }
     }
 
     /** Busca el código que pudo quedar hecho */
-    private suspend fun check(open: Doubt): UiText? {
+    private suspend fun check(open: PendingRedemption): UiText? {
         var answers = 0
         repeat(CHECKS) { i ->
             if (load { redemptions.refresh() } is Load.Ready) {
                 answers++
-                redemptions.items.first().find { it.reward.id == open.reward.id && it.code !in open.before }?.let { return finish(it.code) }
+                codesOf(open.rewardId).takeIf { it.size > open.before }?.let { found -> return finish(open.rewardId, found.maxBy(Redemption::redeemedAt).code) }
             }
             // Se mira una vez más: la petición podía seguir en camino
             if (i < CHECKS - 1) delay(WAIT)
         }
         if (answers < 2) return UiText.Res(R.string.redeem_unsure)
-        doubt = null
+        redemptions.settled()
         return UiText.Res(R.string.redeem_not_done)
     }
 
-    private fun finish(code: String): UiText? {
-        doubt = null
-        mutable.update { it.copy(redeemed = code) }
+    private suspend fun codesOf(rewardId: Int) = redemptions.items.first().filter { it.reward.id == rewardId }
+
+    private suspend fun finish(rewardId: Int, code: String): UiText? {
+        redemptions.settled()
+        // Lo que se comprobó pudo ser otra que la que se está viendo
+        mutable.update { state -> state.copy(redeemed = code, chosen = state.rewards?.find { it.id == rewardId }) }
         return null
     }
 

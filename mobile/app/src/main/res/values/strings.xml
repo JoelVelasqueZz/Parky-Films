@@ -237,6 +237,7 @@
     <string name="queue_prepare">Preparar</string>
     <string name="queue_mark_ready">Marcar listo</string>
     <string name="queue_deliver">Entregar</string>
+    <string name="queue_action">%1$s la compra %2$s</string>
     <string name="queue_late">Atrasado: era para ayer o antes</string>
     <string name="queue_empty">Hoy no hay pedidos del bar</string>
     <string name="queue_empty_help">Los que se paguen aparecerán aquí solos.</string>
@@ -610,6 +611,8 @@
     <string name="your_reply">Tu respuesta</string>
     <string name="send_reply">Enviar respuesta</string>
     <string name="edit">Editar</string>
+    <string name="edit_named">Editar tu reseña «%1$s»</string>
+    <string name="delete_named">Eliminar tu reseña «%1$s»</string>
     <string name="delete">Eliminar</string>
     <string name="delete_reply">Eliminar mi respuesta</string>
     <string name="remove_review_title">¿Eliminar tu reseña?</string>
@@ -633,6 +636,7 @@
 
     <!-- Puntos -->
     <string name="your_points">Tus puntos</string>
+    <string name="balance_unavailable">No pudimos leer tu saldo.</string>
     <string name="points_worth">Valen %1$s al pagar</string>
     <string name="points_visitor_title">Suma puntos en cada visita</string>
     <string name="points_visitor_text">Cada compra te da puntos. Úsalos para pagar menos o cámbialos por recompensas.</string>

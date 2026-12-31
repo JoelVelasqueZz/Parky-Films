@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -232,7 +233,7 @@ fun ParkyTabs(labels: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
     PrimaryTabRow(selected, Modifier.padding(top = 8.dp), containerColor = Color.Transparent, divider = {}) {
         labels.forEachIndexed { i, label ->
             Tab(
-                i == selected, { onSelect(i) },
+                i == selected, { onSelect(i) }, Modifier.heightIn(min = 48.dp),
                 selectedContentColor = ParkyTheme.colors.title, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ) { Text(stringResource(label), Modifier.padding(horizontal = 8.dp, vertical = 14.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium) }
         }

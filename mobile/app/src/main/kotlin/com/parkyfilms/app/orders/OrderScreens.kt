@@ -303,7 +303,7 @@ private fun CancelDialog(terms: Cancellation, state: OrderUi, model: OrderViewMo
                 if (terms.refund > 0) Text(stringResource(R.string.cancel_refund, money(terms.refund)), style = MaterialTheme.typography.titleMedium)
                 if (terms.pointsReturned > 0) Text(pluralStringResource(R.plurals.cancel_points_back, terms.pointsReturned, terms.pointsReturned))
                 if (terms.pointsRemoved > 0) Text(pluralStringResource(R.plurals.cancel_points_lost, terms.pointsRemoved, terms.pointsRemoved))
-                if (terms.pointsMissing > 0) Text(stringResource(R.string.cancel_points_missing, terms.pointsMissing, money(terms.pointsMissing / 100.0)))
+                if (terms.pointsMissing > 0) Text(stringResource(R.string.cancel_points_missing, terms.pointsMissing, money(terms.missingValue)))
                 if (state.order?.tickets?.isNotEmpty() == true) Text(stringResource(R.string.cancel_seats))
             }
         },

@@ -106,6 +106,7 @@ class ReviewsViewModel @AssistedInject constructor(
                 val (data, pagination) = result.value
                 seen = data.reviews.size
                 mutable.update { it.copy(loading = false, failure = null, reviews = data.reviews.shown(), hasMore = pagination.more, stats = data.stats, permission = data.permission) }
+                skipHidden()
             }
             is Load.Failed -> mutable.update { it.copy(loading = false, failure = result.failure) }
             Load.Loading -> Unit
@@ -127,12 +128,16 @@ class ReviewsViewModel @AssistedInject constructor(
                     seen += data.reviews.size
                     // Una reseña nueva corre las páginas: sin esto, otra saldría dos veces
                     mutable.update { it.copy(loading = false, failure = null, reviews = (it.reviews + data.reviews.shown()).distinctBy(Review::id), hasMore = pagination.more) }
+                    skipHidden()
                 }
                 is Load.Failed -> mutable.update { it.copy(loading = false, failure = result.failure) }
                 Load.Loading -> Unit
             }
         }
     }
+
+    /** Entre las propias llegan sugerencias al cine, que no se muestran: una página de ellas no significa que no haya reseñas */
+    private fun skipHidden() { if (mutable.value.reviews.isEmpty()) more() }
 
     /** Una acción a la vez. Si falla, se vuelve a mirar cómo quedó en el servidor */
     private fun act(review: Review, action: suspend () -> UiText?) {
@@ -193,7 +198,7 @@ class ReviewsViewModel @AssistedInject constructor(
     fun reply(review: Review) {
         val open = mutable.value.threads[review.id] ?: return
         val text = open.text.trim()
-        if (open.busy || !open.loaded) return
+        if (open.busy || !open.loaded || mutable.value.busy != null) return
         if (text.length < REPLY_MIN) {
             mutable.update { it.copy(problem = review.id to UiText.Res(R.string.check_reply)) }
             return

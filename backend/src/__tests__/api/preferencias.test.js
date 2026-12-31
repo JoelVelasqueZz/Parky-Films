@@ -36,6 +36,10 @@ describe('Preferencias', () => {
     expect(await preferencias()).toEqual({ generos: [], formato: null });
   });
 
+  test('unos géneros que no son una lista se rechazan', async () => {
+    for (const generos of [null, 'Terror', [1]]) expect((await guardar({ generos })).status).toBe(400);
+  });
+
   test('cada dato va por su cuenta: un permiso no borra los géneros', async () => {
     await guardar({ generos: ['Terror'], formato: '3D' });
     await guardar({ promociones: true });
@@ -75,9 +79,14 @@ describe('Preferencias', () => {
     const funcionId = await c.crearFuncion({ pelicula: peliculas.beso, formato: '4DX' });
     await guardar({ generos: [], formato: '4DX' });
     expect((await elegidas())[0]).toBe(peliculas.beso);
-    await c.query("UPDATE funciones_cine SET estado = 'cancelada' WHERE id = $1", [funcionId]);
     await guardar({ generos: ['Terror', 'Romance'] });
     await c.crearFuncion({ pelicula: peliculas.susto, formato: '4DX' });
+    expect((await elegidas())[0]).toBe(peliculas.beso);
+    await c.mover(funcionId, -10);
+    expect((await elegidas())[0]).toBe(peliculas.susto);
+    await c.mover(funcionId, 24 * 60);
+    expect((await elegidas())[0]).toBe(peliculas.beso);
+    await c.query("UPDATE funciones_cine SET estado = 'cancelada' WHERE id = $1", [funcionId]);
     expect((await elegidas())[0]).toBe(peliculas.susto);
   });
 

@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -71,6 +72,20 @@ class BarQueueTest {
         assertEquals(listOf("b" to BarOrderState.DELIVERED), api.sent)
         bar.advance(bar.order("a")); advanceUntilIdle()
         assertEquals(2, api.sent.size)
+    }
+
+    @Test fun `si la lista se mueve sola, el toque que venía en camino no cuenta`() = runTest(main.dispatcher) {
+        val bar = bar()
+        advanceUntilIdle()
+        api.orders.remove("a")
+        bar.refresh()
+        bar.advance(bar.order("b"))
+        assertTrue(api.sent.isEmpty())
+        advanceUntilIdle()
+        bar.refresh()
+        // Sin cambios, no hay que esperar
+        bar.advance(bar.order("b")); advanceUntilIdle()
+        assertEquals(listOf("b" to BarOrderState.DELIVERED), api.sent)
     }
 
     @Test fun `si otra persona ya lo entregó, se dice y se ve como está`() = runTest(main.dispatcher) {
