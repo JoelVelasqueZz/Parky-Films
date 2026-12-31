@@ -1,6 +1,8 @@
 package com.parkyfilms.core.data.network
 
 import java.io.IOException
+import java.net.ConnectException
+import java.net.UnknownHostException
 
 /** El servidor respondió, pero no con lo pedido */
 class ApiException(
@@ -34,6 +36,9 @@ sealed interface Failure {
         val sessionClosed: Boolean = false,
     ) : Failure
 }
+
+/** Seguro que el envío no salió del teléfono. En cualquier otro corte pudo llegar */
+val Throwable.neverSent: Boolean get() = this is ConnectException || this is UnknownHostException
 
 fun Throwable.toFailure(): Failure = when (this) {
     is ApiException -> {

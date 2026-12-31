@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "d9c335af-780e-4c2c-92b7-6534836e74a0",
+      "peliculaTitulo": "El gato con sombrero",
+      "clasificacion": "TP",
+      "fecha": "2026-12-31",
+      "hora": "06:00",
+      "sala": "Sala 3",
+      "formato": "2D",
+      "idioma": "subtitulada",
+      "estado": "programada",
+      "terminada": true,
+      "vendidas": 1,
+      "ingresadas": 0
+    },
+    {
+      "id": "af4e920a-4f59-4b7e-ba44-12db2f56131f",
+      "peliculaTitulo": "El gato con sombrero",
+      "clasificacion": "TP",
+      "fecha": "2026-12-31",
+      "hora": "11:00",
+      "sala": "Sala 4",
+      "formato": "2D",
+      "idioma": "doblada",
+      "estado": "programada",
+      "terminada": false,
+      "vendidas": 1,
+      "ingresadas": 1
+    }
+  ]
+}

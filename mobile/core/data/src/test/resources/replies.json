@@ -1,0 +1,1 @@
+{"data": [{"id": 1, "comentarioId": 1, "usuarioId": 1, "contenido": "Lo mejor fue el silencio de la sala al final.", "estado": "activo", "fechaCreacion": "2026-12-31T14:51:05.000Z", "fechaActualizacion": "2026-12-31T14:51:05.000Z", "usuarioNombre": "Admin Local", "usuarioAvatar": null}], "pagination": {"page": 1, "limit": 10, "total": 1, "totalPages": 1}}

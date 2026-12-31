@@ -2,7 +2,7 @@ const { body } = require('express-validator');
 const { DOCUMENT_TYPES, isDocument } = require('./documents');
 const { CARD_BRANDS } = require('./account.service');
 const { VERSION } = require('../legal/legal.texts');
-const { campo, esEntero, esFecha, esTexto } = require('../../shared/middleware/validators');
+const { campo, esEntero, esFecha, esTexto, FORMATOS } = require('../../shared/middleware/validators');
 const validation = require('../../shared/middleware/validation');
 
 const isEmpty = (value) => value === null || value === '';
@@ -22,6 +22,9 @@ const profileRules = [
 const preferenceRules = [
   campo('promociones', (v) => typeof v === 'boolean', 'Indica sí o no', { opcional: true }),
   campo('recomendaciones', (v) => typeof v === 'boolean', 'Indica sí o no', { opcional: true }),
+  // Un género puede salir de la cartelera y volver: solo se comprueba que sea un texto
+  campo('generos', (v) => v === undefined || (Array.isArray(v) && v.length <= 20 && v.every((g) => esTexto(g, 100))), 'Los géneros no son válidos'),
+  optional('formato', (v) => FORMATOS.includes(v), 'El formato no existe'),
   validation
 ];
 

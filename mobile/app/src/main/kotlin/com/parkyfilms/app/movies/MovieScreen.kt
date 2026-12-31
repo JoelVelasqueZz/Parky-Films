@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -60,7 +61,13 @@ import com.parkyfilms.app.common.languageName
 import com.parkyfilms.app.common.sharedPoster
 import com.parkyfilms.app.common.text
 import com.parkyfilms.app.common.value
+import com.parkyfilms.app.navigation.Login
+import com.parkyfilms.app.navigation.Reviews
+import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.reviews.average
+import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.designsystem.component.ButtonKind
+import com.parkyfilms.core.designsystem.component.LinkRow
 import com.parkyfilms.core.designsystem.component.MessageState
 import com.parkyfilms.core.designsystem.component.Notice
 import com.parkyfilms.core.designsystem.component.NoticeKind
@@ -84,13 +91,18 @@ import com.parkyfilms.core.model.shortWeekday
 import java.time.LocalDate
 
 @Composable
-fun MovieScreen(movieId: Int, onBack: () -> Unit, onShowtime: (Showtime) -> Unit) {
+fun MovieScreen(movieId: Int, onBack: () -> Unit, onShowtime: (Showtime) -> Unit, open: (Route) -> Unit, favorites: FavoritesViewModel = hiltViewModel()) {
     val model = hiltViewModel<MovieViewModel, MovieViewModel.Factory> { it.create(movieId) }
     val state by model.state.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(Unit) { model.refresh(); onPauseOrDispose {} }
+    val saved by favorites.state.collectAsStateWithLifecycle()
+    val signedIn by favorites.signedIn.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(signedIn) { model.refresh(); favorites.refresh(); onPauseOrDispose {} }
     val movie = state.movie ?: return
     val facts = listOfNotNull(movie.genre, movie.minutes?.let(::duration), state.ageRating?.name ?: movie.ageRating)
-    MoviePage("movie-$movieId", movie.title, movie.poster, facts, movie.trailer, onBack) {
+    MoviePage("movie-$movieId", movie.title, movie.poster, facts, movie.trailer, onBack, {
+        FavoriteButton(movie.title, movieId in saved.movies, movieId in saved.busy, { if (signedIn) favorites.toggle(movieId) else open(Login) }, Color.White)
+    }) {
+        saved.failure?.let { Notice(it.text(), Modifier.padding(horizontal = ParkyTheme.margin), if (it == Failure.Offline) NoticeKind.Offline else NoticeKind.Error) }
         About(movie.synopsis, movie.director, state.ageRating)
         state.failure?.let { Notice(it.text(), Modifier.padding(horizontal = ParkyTheme.margin), NoticeKind.Offline) }
         when {
@@ -101,6 +113,10 @@ fun MovieScreen(movieId: Int, onBack: () -> Unit, onShowtime: (Showtime) -> Unit
             state.loading -> Skeleton(Modifier.padding(horizontal = ParkyTheme.margin).fillMaxWidth().height(120.dp).loadingRegion(stringResource(R.string.loading)))
             else -> MessageState(ParkyIcon.Clock, stringResource(R.string.no_showtimes), stringResource(R.string.no_showtimes_help))
         }
+        LinkRow(
+            stringResource(R.string.reviews), { open(Reviews(movieId)) }, icon = ParkyIcon.Star,
+            text = state.rating?.takeIf { it.count > 0 }?.let { stringResource(R.string.reviews_summary, average(it.average), pluralStringResource(R.plurals.review_count, it.count, it.count)) },
+        )
     }
 }
 
@@ -118,13 +134,14 @@ fun UpcomingScreen(id: Int, onBack: () -> Unit, model: BillboardViewModel = hilt
 
 /** Cabecera de sala con el póster y, debajo, el vestíbulo */
 @Composable
-private fun MoviePage(key: String, title: String, poster: String?, facts: List<String>, trailer: String?, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun MoviePage(key: String, title: String, poster: String?, facts: List<String>, trailer: String?, onBack: () -> Unit, action: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val context = LocalContext.current
     val tint = rememberTint(assetUrl(poster))
     Column(Modifier.fillMaxSize()) {
         RoomTheme(tint) {
-            Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding().padding(start = 6.dp, top = 4.dp, bottom = 4.dp)) {
+            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding().padding(horizontal = 6.dp, vertical = 4.dp), Arrangement.SpaceBetween) {
                 IconButton(onBack) { ParkyIcon(ParkyIcon.Back, label = stringResource(R.string.back), tint = Color.White) }
+                action()
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp), Arrangement.spacedBy(20.dp)) {

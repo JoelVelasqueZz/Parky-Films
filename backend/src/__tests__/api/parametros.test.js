@@ -50,5 +50,5 @@ describe('Parámetros y consultas inválidos', () => {
       });
     });
     expect(await enParalelo(tareas)).toEqual([]);
-  }, 60000);
+  }, 120000); // Son casi 3000 peticiones: con el equipo cargado pasa del minuto
 });

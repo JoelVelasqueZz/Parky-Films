@@ -45,6 +45,16 @@ router.get(
   })
 );
 
+router.post(
+  '/scan',
+  requireStaff,
+  body('codigo').isString().trim().isLength({ min: 1, max: 200 }).withMessage('Escribe o escanea el código de la compra'),
+  validation,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await service.scan(req.body.codigo) });
+  })
+);
+
 router.patch(
   '/:ordenId',
   requireStaff,

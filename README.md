@@ -14,15 +14,15 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 - Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
 - Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar. Si el cine cancela una función se devuelve todo; si la mueve, el cliente acepta el nuevo horario o pide el reembolso.
 - Perfil, favoritas, historial de actividad, historial de compras y de puntos, sugerencias.
-- Código QR en cada compra con entradas, que sirve una sola vez. La próxima función aparece como un boleto en la barra y abre «Tus entradas» en el perfil, donde se puede descargar como imagen.
-- Retiro en el bar: se escanea el QR de la pantalla y el pedido entra en preparación.
+- Código QR en cada compra: con entradas, vale una sola vez en la puerta y también retira los snacks de esa compra. La próxima función aparece como un boleto en la barra y abre «Tus entradas» en el perfil, donde se puede descargar como imagen.
+- Retiro en el bar: el personal lee el QR de la compra desde la app, o cada quien escanea el QR de la pantalla, y el pedido entra en preparación.
 - Datos personales, tarjetas de prueba y datos de facturación. El comprobante es simulado: no es una factura del SRI.
 - Privacidad: términos y política con versión, permisos apagados por defecto, soporte y eliminar la cuenta.
 - Niveles por visitas al año, con regalo de puntos en la semana del cumpleaños.
 - Comprobante de compra y recuperación de contraseña por correo.
 
 **En el teléfono** ([`mobile/`](mobile/README.md))
-- App nativa para Android con la misma cuenta y las mismas compras: cartelera, asientos, snacks, pago de prueba, entrada con QR sin conexión, recordatorio e historial.
+- App nativa para Android con la misma cuenta y las mismas compras: cartelera, asientos, snacks, pago de prueba, entrada con QR sin conexión, retiro en el bar, puntos, reseñas y un modo empleado para la puerta, el bar y las recompensas.
 
 **Para el empleado** (`/empleado`)
 - Validador de entradas con la cámara o escribiendo el código, con la clasificación para saber cuándo pedir la cédula.

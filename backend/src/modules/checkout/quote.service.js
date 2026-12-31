@@ -120,6 +120,7 @@ const quote = async (userId, { reservaId, productos, puntos }, db) => {
     puntos: {
       disponibles: puntosActuales,
       maximo: maximum,
+      valorMaximo: points.pointsValue(maximum),
       usados: puntos,
       descuento: dollars(puntos),
       porGanar: points.pointsFor(dollars(total), settings)

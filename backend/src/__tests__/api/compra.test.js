@@ -395,6 +395,8 @@ describe('Compra', () => {
     test('los de bienvenida se dan una vez aunque se pidan juntos', async () => {
       await Promise.all(Array.from({ length: 5 }, () => e.pedir('post', '/points/welcome', 'cliente')));
       expect(await saldo('cliente')).toBe(50);
+      // Cuánto valen lo dice el servidor
+      expect((await e.pedir('get', '/points', 'cliente')).body.data.valorDolares).toBe(0.5);
     });
   });
 

@@ -1,0 +1,70 @@
+{
+  "data": [
+    {
+      "id": 22,
+      "tipo": "uso",
+      "puntos": 200,
+      "concepto": "Canje de recompensa: Combo de dulces",
+      "puntosAnteriores": 636,
+      "puntosNuevos": 436,
+      "metadata": {
+        "rewardId": 2,
+        "codigoCanje": "8EWAYP0T",
+        "redemptionId": "000051b5-5948-43a5-b930-4c5e2f84061b"
+      },
+      "fecha": "2026-12-31T15:36:25.590Z"
+    },
+    {
+      "id": 21,
+      "tipo": "ganancia",
+      "puntos": 1,
+      "concepto": "Compra - Orden 0ee5eba4-cd06-403d-8670-8197f307b535 ($1.71)",
+      "puntosAnteriores": 635,
+      "puntosNuevos": 636,
+      "metadata": {
+        "items": [
+          {
+            "tipo": "bar",
+            "nombre": "Agua",
+            "cantidad": 1
+          }
+        ],
+        "ordenId": "0ee5eba4-cd06-403d-8670-8197f307b535",
+        "metodoPago": "tarjeta",
+        "fechaCompra": "2026-12-31T15:32:03.204Z",
+        "totalCompra": 1.71,
+        "puntosPorDolar": 1
+      },
+      "fecha": "2026-12-31T15:32:03.190Z"
+    },
+    {
+      "id": 20,
+      "tipo": "ganancia",
+      "puntos": 10,
+      "concepto": "Compra - Orden b9d89bba-d882-4f63-adbe-47d4d5d6baae ($10.92)",
+      "puntosAnteriores": 625,
+      "puntosNuevos": 635,
+      "metadata": {
+        "items": [
+          {
+            "tipo": "pelicula",
+            "nombre": "Hechizo: Bienvenidos a Hexe",
+            "cantidad": 2
+          }
+        ],
+        "ordenId": "b9d89bba-d882-4f63-adbe-47d4d5d6baae",
+        "metodoPago": "tarjeta",
+        "fechaCompra": "2026-12-31T15:20:46.843Z",
+        "totalCompra": 10.92,
+        "puntosPorDolar": 1
+      },
+      "fecha": "2026-12-31T15:20:46.831Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 3,
+    "total": 3,
+    "hasMore": true
+  }
+}

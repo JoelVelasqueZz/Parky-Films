@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -28,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
@@ -44,6 +47,7 @@ import com.parkyfilms.app.common.FailureState
 import com.parkyfilms.app.common.assetUrl
 import com.parkyfilms.app.common.resolve
 import com.parkyfilms.app.common.text
+import com.parkyfilms.app.navigation.Snacks
 import com.parkyfilms.core.designsystem.component.AmountRow
 import com.parkyfilms.core.designsystem.component.ButtonKind
 import com.parkyfilms.core.designsystem.component.MessageState
@@ -65,14 +69,19 @@ import com.parkyfilms.core.model.OrderKind
 import com.parkyfilms.core.model.OrderState
 import com.parkyfilms.core.model.OrderSummary
 import com.parkyfilms.core.model.ScheduleSlot
+import com.parkyfilms.core.model.Ticket
 import com.parkyfilms.core.model.atCinema
 import com.parkyfilms.core.model.clock
 import com.parkyfilms.core.model.dayInText
+import com.parkyfilms.core.model.dayName
 import com.parkyfilms.core.model.longDay
 import com.parkyfilms.core.model.money
+import com.parkyfilms.core.model.orderNumber
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.flow.first
+import retrofit2.create
 
 @Composable
 fun HistoryScreen(onBack: () -> Unit, onOrder: (String) -> Unit, onTicket: (String) -> Unit, onStart: (OrderKind) -> Unit, model: HistoryViewModel = hiltViewModel()) {
@@ -99,7 +108,12 @@ fun HistoryScreen(onBack: () -> Unit, onOrder: (String) -> Unit, onTicket: (Stri
                     if (upcoming.isNotEmpty()) item { SectionTitle(stringResource(R.string.upcoming_section), Modifier.padding(start = ParkyTheme.margin, top = 20.dp, bottom = 4.dp)) }
                     items(upcoming, key = { it.id }) { OrderCard(it, state) { if (it.changePending) onOrder(it.id) else onTicket(it.id) } }
                     if (upcoming.isNotEmpty() && past.isNotEmpty()) item { SectionTitle(stringResource(R.string.past_section), Modifier.padding(start = ParkyTheme.margin, top = 24.dp, bottom = 4.dp)) }
-                    items(past, key = { it.id }) { OrderCard(it, state) { onOrder(it.id) } }
+                    if (state.kind == OrderKind.TICKETS) items(past, key = { it.id }) { OrderCard(it, state) { onOrder(it.id) } }
+                    // Los snacks se buscan por el día en que se compraron
+                    else for ((day, bought) in past.groupBy { it.createdAt.atCinema().toLocalDate() }) {
+                        item(key = day.toString()) { SectionTitle(dayName(day, Instant.now().atCinema().toLocalDate()), Modifier.padding(start = ParkyTheme.margin, top = 20.dp, bottom = 4.dp)) }
+                        items(bought, key = { it.id }) { OrderCard(it, state) { onOrder(it.id) } }
+                    }
                     item {
                         failure?.let { Notice(it.text(), Modifier.padding(ParkyTheme.margin), NoticeKind.Error) }
                         if (state.hasMore) ParkyButton(stringResource(R.string.load_more), model::more, Modifier.fillMaxWidth().padding(ParkyTheme.margin), ButtonKind.Secondary, busy = state.loading)
@@ -127,14 +141,14 @@ private fun OrderCard(order: OrderSummary, history: HistoryState, onClick: () ->
     val snacks = history.kind == OrderKind.SNACKS
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {}.padding(horizontal = ParkyTheme.margin)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), Arrangement.spacedBy(14.dp)) {
-            if (!snacks) Poster(assetUrl(order.poster), Modifier.width(64.dp))
+            if (snacks) ProductImages(order.images) else Poster(assetUrl(order.poster), Modifier.width(64.dp))
             Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
                 val title = if (snacks) order.products else order.movieTitle
                 Text(title.orEmpty().replace(" × ", " "), color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleMedium)
                 val date = order.date
                 val time = order.time
                 if (!snacks && date != null && time != null) Text(stringResource(R.string.day_time_room, longDay(date).replaceFirstChar(Char::titlecase), clock(time), order.room.orEmpty()), color = muted, style = small)
-                else Text(order.createdAt.day(), color = muted, style = small)
+                else if (!snacks) Text(order.createdAt.day(), color = muted, style = small)
                 Text(money(order.total), color = muted, style = small)
                 if (order.changePending) StateText(R.string.showtime_moved, NoticeKind.Attention)
                 val bar = history.barStates[order.id].takeIf { snacks && order.state == OrderState.COMPLETED }
@@ -150,7 +164,7 @@ private fun OrderCard(order: OrderSummary, history: HistoryState, onClick: () ->
 
 /** Una etiqueta de estado. El texto lo dice todo; el color ayuda a encontrarla */
 @Composable
-private fun StateText(text: Int, kind: NoticeKind) {
+fun StateText(text: Int, kind: NoticeKind) {
     val scheme = MaterialTheme.colorScheme
     val (container, content) = when (kind) {
         NoticeKind.Error -> scheme.errorContainer to scheme.onErrorContainer
@@ -168,7 +182,7 @@ private val OrderState.text: Int
         OrderState.REFUNDED -> R.string.state_refunded
     }
 
-private val BarOrderState.text: Int
+val BarOrderState.text: Int
     get() = when (this) {
         BarOrderState.PAID -> R.string.bar_paid
         BarOrderState.PREPARING -> R.string.bar_preparing
@@ -177,6 +191,9 @@ private val BarOrderState.text: Int
         BarOrderState.NOT_COLLECTED -> R.string.bar_not_collected
         BarOrderState.CANCELLED -> R.string.bar_cancelled
     }
+
+/** Los que todavía no terminan */
+val ACTIVE = setOf(BarOrderState.PAID, BarOrderState.PREPARING, BarOrderState.READY)
 
 private fun Instant.day(): String = longDay(atCinema().toLocalDate()).replaceFirstChar(Char::titlecase)
 
@@ -188,7 +205,7 @@ private fun LocalDate.name(): String = longDay(this).replaceFirstChar(Char::titl
  * @param pointsEarned si se acaba de pagar, los puntos que dejó
  */
 @Composable
-fun OrderScreen(orderId: String, pointsEarned: Int?, onBack: () -> Unit, onTicket: () -> Unit) {
+fun OrderScreen(orderId: String, pointsEarned: Int?, onBack: () -> Unit, onPickup: () -> Unit, onTicket: () -> Unit) {
     val model = hiltViewModel<OrderViewModel, OrderViewModel.Factory> { it.create(orderId) }
     val state by model.state.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
@@ -201,7 +218,7 @@ fun OrderScreen(orderId: String, pointsEarned: Int?, onBack: () -> Unit, onTicke
             when {
                 order != null -> {
                     pointsEarned?.let { Notice(if (it > 0) pluralStringResource(R.plurals.points_earned, it, it) else stringResource(R.string.purchase_ready)) }
-                    Order(order, state, model, onTicket)
+                    Order(order, state, model, onPickup, onTicket)
                 }
                 state.failure != null -> FailureState(state.failure!!, model::refresh)
                 else -> Column(Modifier.loadingRegion(stringResource(R.string.loading)), Arrangement.spacedBy(14.dp)) { repeat(3) { Skeleton(Modifier.fillMaxWidth().height(120.dp)) } }
@@ -212,7 +229,7 @@ fun OrderScreen(orderId: String, pointsEarned: Int?, onBack: () -> Unit, onTicke
 }
 
 @Composable
-private fun Order(order: OrderDetail, state: OrderUi, model: OrderViewModel, onTicket: () -> Unit) {
+private fun Order(order: OrderDetail, state: OrderUi, model: OrderViewModel, onPickup: () -> Unit, onTicket: () -> Unit) {
     val hasTicket by model.hasTicket.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
     val muted = scheme.onSurfaceVariant
@@ -246,9 +263,14 @@ private fun Order(order: OrderDetail, state: OrderUi, model: OrderViewModel, onT
     order.barOrder?.takeIf { order.state == OrderState.COMPLETED }?.let { bar ->
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SectionTitle(stringResource(R.string.pickup))
+            for (item in order.products) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                ProductImages(listOfNotNull(item.image))
+                Text(stringResource(R.string.product_line, item.quantity, item.name), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            }
             Text(bar.day.name(), style = MaterialTheme.typography.bodyLarge)
             StateText(bar.state.text, if (bar.state == BarOrderState.READY) NoticeKind.Attention else NoticeKind.Info)
             if (bar.state == BarOrderState.PAID) Text(stringResource(R.string.pickup_day), color = muted, style = MaterialTheme.typography.bodyMedium)
+            if (bar.state in ACTIVE) ParkyButton(stringResource(R.string.pickup_title), onPickup, Modifier.fillMaxWidth(), ButtonKind.Secondary)
         }
     }
 
@@ -266,7 +288,7 @@ private fun Order(order: OrderDetail, state: OrderUi, model: OrderViewModel, onT
     }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         val small = MaterialTheme.typography.bodySmall
-        Text(stringResource(R.string.order_number, order.id.take(8)), color = muted, style = small)
+        Text(stringResource(R.string.order_number, orderNumber(order.id)), color = muted, style = small)
         Text(stringResource(R.string.day_at, order.createdAt.day(), clock(order.createdAt.atCinema().toLocalTime())), color = muted, style = small)
         Text(stringResource(R.string.paid_with, order.method.replaceFirstChar { it.lowercase(Locale.ROOT) }), color = muted, style = small)
         Text(stringResource(R.string.receipt_note), color = muted, style = small)
@@ -292,7 +314,7 @@ private fun CancelDialog(terms: Cancellation, state: OrderUi, model: OrderViewMo
                 if (terms.refund > 0) Text(stringResource(R.string.cancel_refund, money(terms.refund)), style = MaterialTheme.typography.titleMedium)
                 if (terms.pointsReturned > 0) Text(pluralStringResource(R.plurals.cancel_points_back, terms.pointsReturned, terms.pointsReturned))
                 if (terms.pointsRemoved > 0) Text(pluralStringResource(R.plurals.cancel_points_lost, terms.pointsRemoved, terms.pointsRemoved))
-                if (terms.pointsMissing > 0) Text(stringResource(R.string.cancel_points_missing, terms.pointsMissing, money(terms.pointsMissing / 100.0)))
+                if (terms.pointsMissing > 0) Text(stringResource(R.string.cancel_points_missing, terms.pointsMissing, money(terms.missingValue)))
                 if (state.order?.tickets?.isNotEmpty() == true) Text(stringResource(R.string.cancel_seats))
             }
         },

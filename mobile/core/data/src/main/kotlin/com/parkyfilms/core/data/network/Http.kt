@@ -46,6 +46,8 @@ private class SessionInterceptor(private val session: SessionStore) : Intercepto
         val token = (runBlocking { session.current() } as? SessionState.SignedIn)?.token
         val request = chain.request().newBuilder().header("Accept", "application/json")
         token?.let { request.header("Authorization", "Bearer $it") }
+        // También los que no llevan cuerpo, como canjear una recompensa
+        chain.request().let { if (it.method != "GET") request.method(it.method, SentOnce(it.body ?: ByteArray(0).toRequestBody())) }
 
         val response = chain.proceed(request.build())
         if (response.isSuccessful) return response
@@ -73,7 +75,7 @@ private data class ErrorField(val field: String, val message: String)
 
 /** La API envuelve todo en `{ data }`: aquí se quita, salvo en los tipos que lo necesitan entero */
 private object ParkyConverter : Converter.Factory() {
-    private val whole = setOf(Envelope::class.java, Page::class.java)
+    private val whole = setOf(Envelope::class.java, Page::class.java, ReviewPage::class.java)
 
     override fun responseBodyConverter(type: Type, annotations: Array<out Annotation>, retrofit: Retrofit): Converter<ResponseBody, *> {
         val content = ParkyJson.serializersModule.serializer(type)
@@ -94,7 +96,7 @@ private object ParkyConverter : Converter.Factory() {
         retrofit: Retrofit,
     ): Converter<*, RequestBody> {
         val content = ParkyJson.serializersModule.serializer(type)
-        return Converter<Any, RequestBody> { SentOnce(ParkyJson.encodeToString(content, it).toRequestBody("application/json".toMediaType())) }
+        return Converter<Any, RequestBody> { ParkyJson.encodeToString(content, it).toRequestBody("application/json".toMediaType()) }
     }
 }
 

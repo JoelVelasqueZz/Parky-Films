@@ -11,6 +11,7 @@ import androidx.room3.RoomDatabase
 import androidx.room3.Upsert
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.parkyfilms.core.data.network.ParkyJson
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.serializer
 
 /** La última respuesta buena del servidor, para mostrarla sin conexión */
@@ -43,8 +44,12 @@ abstract class ParkyDatabase : RoomDatabase() {
 }
 
 /** Lo guardado con ese nombre, o `null` si no hay o lo escribió una versión que ya no se entiende */
-internal suspend inline fun <reified T> DocumentDao.read(name: String): T? =
-    find(name)?.let { runCatching { ParkyJson.decodeFromString(serializer<T>(), it.json) }.getOrNull() }
+internal suspend inline fun <reified T> DocumentDao.read(name: String): T? = read(name, serializer<T>())
 
-internal suspend inline fun <reified T> DocumentDao.write(name: String, value: T) =
-    save(Document(name, ParkyJson.encodeToString(serializer<T>(), value), System.currentTimeMillis()))
+internal suspend fun <T> DocumentDao.read(name: String, format: KSerializer<T>): T? =
+    find(name)?.let { runCatching { ParkyJson.decodeFromString(format, it.json) }.getOrNull() }
+
+internal suspend inline fun <reified T> DocumentDao.write(name: String, value: T) = write(name, serializer<T>(), value)
+
+internal suspend fun <T> DocumentDao.write(name: String, format: KSerializer<T>, value: T) =
+    save(Document(name, ParkyJson.encodeToString(format, value), System.currentTimeMillis()))

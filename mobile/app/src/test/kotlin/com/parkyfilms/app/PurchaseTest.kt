@@ -32,8 +32,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-private val ANA = User(7, "Ana Vera", "ana@cine.test")
-
 /** Los asientos apartados y su tiempo */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HoldStoreTest {

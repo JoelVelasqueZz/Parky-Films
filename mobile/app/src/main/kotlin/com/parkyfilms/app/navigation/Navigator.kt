@@ -1,5 +1,6 @@
 package com.parkyfilms.app.navigation
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -11,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import kotlinx.coroutines.flow.map
 
 /** Cada pestaña guarda su propio recorrido. Atrás en una pestaña vuelve a la cartelera */
 @Stable
@@ -46,6 +48,9 @@ class Navigator(private val stacks: List<MutableList<NavKey>>, tab: MutableState
 
     /** Sin sesión, lo de una cuenta no puede quedar a la vista en ninguna pestaña */
     fun closePrivate() { for (stack in stacks) stack.removeAll(NavKey::isPrivate) }
+
+    /** Sin el rol, tampoco lo del personal */
+    fun closeStaff() { for (stack in stacks) stack.removeAll(NavKey::isStaff) }
 
     /** Cierra lo que haya hasta la última pantalla que cumpla [keep], y abre [route] */
     fun replace(route: Route, keep: (NavKey) -> Boolean = { it != current }) {

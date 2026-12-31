@@ -80,7 +80,9 @@ const findByUser = (userId, { kind, state, limit, offset, minutes }) =>
           o.cancelada_por_cine, o.estado = 'completada' AND ${CHANGED} AS cambio_pendiente,
           show.*, COALESCE(o.estado = 'completada' AND show.proxima, false) AS por_asistir,
           (SELECT string_agg(b.cantidad || ' × ' || COALESCE(pb.nombre, 'Producto no disponible'), ', ' ORDER BY b.id)
-             FROM orden_items_bar b LEFT JOIN productos_bar pb ON pb.id = b.producto_id WHERE b.orden_id = o.id) AS productos
+             FROM orden_items_bar b LEFT JOIN productos_bar pb ON pb.id = b.producto_id WHERE b.orden_id = o.id) AS productos,
+          ARRAY(SELECT pb.imagen FROM orden_items_bar b JOIN productos_bar pb ON pb.id = b.producto_id
+                 WHERE b.orden_id = o.id AND pb.imagen IS NOT NULL ORDER BY b.id) AS imagenes
    FROM ordenes o
    LEFT JOIN LATERAL (
      SELECT p.titulo AS pelicula_titulo, p.poster AS pelicula_poster, f.fecha AS funcion_fecha,
@@ -110,6 +112,7 @@ const findUpcomingTickets = (userId) =>
             array_agg(a.fila || a.numero ORDER BY a.fila, a.numero) AS asientos,
             EXTRACT(EPOCH FROM f.fecha + f.hora - LOCALTIMESTAMP)::int AS segundos_para_empezar,
             ${CHANGED} AS cambio_pendiente,
+            EXISTS (SELECT 1 FROM pedidos_bar WHERE orden_id = o.id AND estado IN ('pagado', 'preparando', 'listo')) AS snacks_por_retirar,
             (SELECT usado_en FROM entrada_usos u WHERE u.orden_id = o.id AND u.funcion_id = f.id) AS usada_en
        FROM ordenes o
        JOIN entradas e ON e.orden_id = o.id AND e.activa

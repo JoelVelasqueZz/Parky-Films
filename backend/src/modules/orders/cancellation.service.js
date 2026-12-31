@@ -48,7 +48,7 @@ const refundedShare = (order, byCinema) =>
  */
 const calculate = (order, balance, byCinema) => {
   // Una orden pendiente nunca se cobró
-  if (order.estado === 'pendiente') return { pagado: 0, reembolso: 0, puntosDevueltos: 0, puntosRetirados: 0, puntosFaltantes: 0 };
+  if (order.estado === 'pendiente') return { pagado: 0, reembolso: 0, puntosDevueltos: 0, puntosRetirados: 0, puntosFaltantes: 0, valorFaltantes: 0 };
   const share = refundedShare(order, byCinema);
   const returned = Math.ceil(order.puntosUsados * share);
   const earned = Math.floor(order.puntosGanados * share);
@@ -59,7 +59,8 @@ const calculate = (order, balance, byCinema) => {
     reembolso: Math.max(0, Math.round(order.total * 100 * share) - missing) / 100,
     puntosDevueltos: returned,
     puntosRetirados: revoked,
-    puntosFaltantes: missing
+    puntosFaltantes: missing,
+    valorFaltantes: points.pointsValue(missing)
   };
 };
 

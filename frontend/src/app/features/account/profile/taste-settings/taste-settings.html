@@ -1,0 +1,51 @@
+<h2 class="panel-titulo">Tus gustos</h2>
+<p class="nota">Lo que elijas sale primero en «Elegidas para ti», aquí y en la app.</p>
+
+@if (problem()) {
+  <p class="alert alert-danger" role="alert">{{ problem() }}</p>
+}
+
+@if (genres().length) {
+  <h3 id="gustos-generos">Géneros</h3>
+  <div class="chips" role="group" aria-labelledby="gustos-generos">
+    @for (genre of genres(); track genre) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="chosen().includes(genre)"
+        [attr.aria-pressed]="chosen().includes(genre)"
+        (click)="toggle(genre)"
+      >
+        {{ genre }}
+      </button>
+    }
+  </div>
+
+  <h3 id="gustos-formato">Formato</h3>
+  <div class="chips" role="group" aria-labelledby="gustos-formato">
+    <button
+      type="button"
+      class="chip"
+      [class.on]="!format()"
+      [attr.aria-pressed]="!format()"
+      (click)="format.set(null)"
+    >
+      Cualquiera
+    </button>
+    @for (option of formats(); track option.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="format() === option.id"
+        [attr.aria-pressed]="format() === option.id"
+        (click)="format.set(option.id)"
+      >
+        {{ option.nombre }}
+      </button>
+    }
+  </div>
+
+  <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">
+    {{ saving() ? 'Guardando…' : 'Guardar gustos' }}
+  </button>
+}

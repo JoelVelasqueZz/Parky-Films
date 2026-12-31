@@ -42,7 +42,7 @@ const RUTAS = {
   ],
   personal: [
     'GET /tickets/today', 'POST /tickets/validate',
-    'GET /bar-orders/screen', 'GET /bar-orders/', 'PATCH /bar-orders/:ordenId'
+    'GET /bar-orders/screen', 'GET /bar-orders/', 'POST /bar-orders/scan', 'PATCH /bar-orders/:ordenId'
   ],
   admin: [
     'GET /users/', 'PATCH /users/:id/status', 'GET /support/', 'PATCH /support/:id',

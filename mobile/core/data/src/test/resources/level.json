@@ -1,0 +1,31 @@
+{
+  "data": {
+    "nivel": "extra",
+    "visitas": 1,
+    "siguiente": {
+      "nivel": "reparto",
+      "faltan": 5
+    },
+    "regalo": null,
+    "niveles": [
+      {
+        "id": "extra",
+        "nombre": "Extra",
+        "desde": 1,
+        "regalo": 100
+      },
+      {
+        "id": "reparto",
+        "nombre": "Reparto",
+        "desde": 6,
+        "regalo": 200
+      },
+      {
+        "id": "protagonista",
+        "nombre": "Protagonista",
+        "desde": 15,
+        "regalo": 300
+      }
+    ]
+  }
+}

@@ -37,7 +37,6 @@ import org.junit.Rule
 import org.junit.Test
 
 private val NOW: Instant = Instant.parse("2026-12-31T20:00:00Z")
-private val ANA = User(7, "Ana Vera", "ana@cine.test")
 
 private fun ticket(id: String, startsIn: Duration, usedAt: Instant? = null) =
     Ticket(id, "CODIGO$id", "Duna", null, TODAY, LocalTime.of(19, 50), "Sala 4", listOf("C1", "C2"), NOW.plus(startsIn), usedAt)
@@ -76,6 +75,16 @@ class TicketsTest {
     private val documents = FakeDocuments()
     private fun repository() = TicketsRepository(api, documents, session, CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(main.dispatcher.scheduler)))
 
+    @Test fun `las entradas que guardó la primera versión se siguen viendo sin conexión`() = runTest {
+        session.signIn(ANA, "token")
+        repository().refresh()
+        val now = documents.find("tickets")!!
+        assertTrue("\"items\":[" in now.json)
+        documents.save(now.copy(json = now.json.replace("\"items\":[", "\"tickets\":[")))
+        api.offline = true
+        assertEquals(listOf("o1"), repository().tickets.first().map { it.orderId })
+    }
+
     @Test fun `la entrada se ve sin conexión, también al volver a abrir la app`() = runTest {
         session.signIn(ANA, "token")
         repository().refresh()
@@ -94,11 +103,12 @@ class TicketsTest {
         assertFalse(documents.everything().contains("CODIGOo1"))
     }
 
-    @Test fun `el acceso rápido muestra la entrada más próxima de las siguientes 24 horas`() {
+    @Test fun `la próxima entrada es la primera sin usar, aunque ya esté empezando`() {
         val soon = ticket("a", Duration.ofHours(5))
         val sooner = ticket("b", Duration.ofMinutes(40))
         assertEquals(sooner, nextTicket(listOf(soon, sooner), NOW))
-        assertNull(nextTicket(listOf(ticket("c", Duration.ofHours(30))), NOW))
+        assertNull(nextTicket(listOf(ticket("c", Duration.ofHours(-4))), NOW))
+        assertEquals("e", nextTicket(listOf(ticket("e", Duration.ofDays(9))), NOW)?.orderId)
         // La que ya se usó deja de estorbar; la que está empezando, no
         assertEquals(soon, nextTicket(listOf(sooner.copy(usedAt = NOW), soon), NOW))
         assertEquals("d", nextTicket(listOf(ticket("d", Duration.ofMinutes(-10))), NOW)?.orderId)

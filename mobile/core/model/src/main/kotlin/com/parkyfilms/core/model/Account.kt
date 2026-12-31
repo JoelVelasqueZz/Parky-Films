@@ -3,6 +3,7 @@
 package com.parkyfilms.core.model
 
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -15,7 +16,10 @@ data class User(
     val role: String = "cliente",
     @SerialName("tienePassword") val hasPassword: Boolean = true,
     val oauthProvider: String? = null,
-)
+) {
+    /** Muestra el modo empleado. El permiso lo comprueba el servidor en cada acción */
+    val staff: Boolean get() = role == "empleado" || role == "admin"
+}
 
 @Serializable
 data class SessionResponse(
@@ -67,9 +71,64 @@ data class Account(
     @SerialName("documentoTipo") val documentType: DocumentType? = null,
     @SerialName("documento") val document: String? = null,
     @SerialName("fechaNacimiento") val birthDate: LocalDate? = null,
+    @SerialName("preferencias") val tastes: Tastes = Tastes(),
+    @SerialName("permisos") val permissions: Permissions = Permissions(),
+    @SerialName("tarjetas") val cards: List<SavedCard> = emptyList(),
     @SerialName("facturacion") val billing: Billing? = null,
     @SerialName("terminosAceptados") val termsAccepted: Boolean = false,
     @SerialName("eliminacion") val deletion: Deletion = Deletion(),
+)
+
+/** Lo que la persona dijo que le gusta. El servidor lo usa para «Elegidas para ti» */
+@Serializable
+data class Tastes(
+    @SerialName("generos") val genres: List<String> = emptyList(),
+    @SerialName("formato") val format: String? = null,
+)
+
+@Serializable
+data class Permissions(
+    @SerialName("promociones") val promotions: Boolean = false,
+    @SerialName("recomendaciones") val recommendations: Boolean = false,
+)
+
+/** Solo lleva lo que cambió: lo demás pudo cambiar en la web. Un formato vacío quita el elegido */
+@Serializable
+data class PreferencesUpdate(
+    @SerialName("generos") val genres: List<String>? = null,
+    @SerialName("formato") val format: String? = null,
+    @SerialName("promociones") val promotions: Boolean? = null,
+    @SerialName("recomendaciones") val recommendations: Boolean? = null,
+)
+
+/** Una tarjeta de prueba. Nunca se pide ni se guarda el número completo */
+@Serializable
+data class SavedCard(
+    val id: Int,
+    @SerialName("marca") val brand: String,
+    @SerialName("ultimos4") val last4: String,
+    @SerialName("mes") val month: Int,
+    @SerialName("anio") val year: Int,
+) {
+    /** Sirve hasta el último día del mes que dice */
+    fun expired(today: LocalDate): Boolean = YearMonth.of(year, month) < YearMonth.from(today)
+}
+
+@Serializable
+data class NewCard(
+    @SerialName("marca") val brand: String,
+    @SerialName("ultimos4") val last4: String,
+    @SerialName("mes") val month: Int,
+    @SerialName("anio") val year: Int,
+)
+
+/** Sin datos, las facturas vuelven a «Consumidor final» */
+@Serializable
+data class BillingUpdate(
+    @SerialName("documentoTipo") val documentType: DocumentType? = null,
+    @SerialName("documento") val document: String? = null,
+    @SerialName("nombre") val name: String? = null,
+    @SerialName("direccion") val address: String? = null,
 )
 
 /** Un texto vacío borra el dato */
@@ -106,9 +165,6 @@ data class TermsAcceptance(
 
 @Serializable
 data class DeleteAccountRequest(val password: String? = null, @SerialName("confirmacion") val confirmation: String? = null)
-
-@Serializable
-data class Points(@SerialName("puntosActuales") val current: Int = 0)
 
 @Serializable
 data class LegalSection(

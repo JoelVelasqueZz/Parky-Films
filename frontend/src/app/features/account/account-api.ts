@@ -37,6 +37,12 @@ export interface Permissions {
   recomendaciones: boolean;
 }
 
+/** Lo que la persona dijo que le gusta: ordena «Elegidas para ti» en la web y en la app */
+export interface Tastes {
+  generos: string[];
+  formato: string | null;
+}
+
 export interface ProfileData {
   apellido: string | null;
   telefono: string | null;
@@ -47,6 +53,7 @@ export interface ProfileData {
 
 export interface Account extends ProfileData {
   permisos: Permissions;
+  preferencias: Tastes;
   tarjetas: SavedCard[];
   facturacion: Billing | null;
   /** Aceptó la versión vigente de los términos y declaró su edad */
@@ -85,6 +92,10 @@ export class AccountApi {
 
   setPermissions(changes: Partial<Permissions>): Observable<Account> {
     return this.http.put<ApiResponse<Account>>(`${this.url}/preferences`, changes).pipe(map((r) => r.data));
+  }
+
+  setTastes(tastes: Tastes): Observable<Account> {
+    return this.http.put<ApiResponse<Account>>(`${this.url}/preferences`, tastes).pipe(map((r) => r.data));
   }
 
   /** Sin datos, vuelve a «Consumidor final» */

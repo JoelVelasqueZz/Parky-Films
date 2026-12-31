@@ -3,8 +3,10 @@ package com.parkyfilms.app.booking
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,12 +37,16 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,7 +76,7 @@ private enum class SeatLook { Free, Vip, Taken, Mine }
 @Composable
 fun SeatMap(rows: List<SeatRow>, columns: Int, chosen: Set<Int>, onToggle: (Seat) -> Unit, modifier: Modifier = Modifier) {
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
-    val pinch = rememberTransformableState { _: Offset, change: Float, _: Offset, _: Float -> zoom = (zoom * change).coerceIn(1f, MAX_ZOOM) }
+    val side = rememberScrollState()
     // Pasillos tras el tercer asiento y antes de los dos últimos, como en una sala de verdad
     val aisles = if (columns >= 8) setOf(3, columns - 2) else emptySet()
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -78,7 +84,12 @@ fun SeatMap(rows: List<SeatRow>, columns: Int, chosen: Set<Int>, onToggle: (Seat
         val seat = ((maxWidth - ParkyTheme.margin - fixed) / columns).coerceIn(20.dp, 48.dp - Gap) * zoom
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
-                Modifier.transformable(pinch, canPan = { false }).horizontalScroll(rememberScrollState()).padding(horizontal = ParkyTheme.margin / 2),
+                Modifier.twoFingers { change, move, center ->
+                    val before = zoom
+                    zoom = (zoom * change).coerceIn(1f, MAX_ZOOM)
+                    // Lo que está entre los dedos se queda entre los dedos
+                    side.dispatchRawDelta((side.value + center) * (zoom / before - 1) - move)
+                }.horizontalScroll(side).padding(horizontal = ParkyTheme.margin / 2),
                 Arrangement.spacedBy(Gap),
                 Alignment.CenterHorizontally,
             ) {
@@ -96,6 +107,20 @@ fun SeatMap(rows: List<SeatRow>, columns: Int, chosen: Set<Int>, onToggle: (Seat
             ParkyTextButton(stringResource(if (zoom > 1f) R.string.zoom_out else R.string.zoom_in), { zoom = if (zoom > 1f) 1f else CLOSE_ZOOM }, Modifier.padding(top = Gap))
             Legend()
         }
+    }
+}
+
+/** Antes que los asientos y el desplazamiento: si no, se quedan con el gesto y nunca llega a acercar */
+private fun Modifier.twoFingers(onMove: (zoom: Float, move: Float, center: Float) -> Unit) = pointerInput(Unit) {
+    awaitEachGesture {
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.changes.count { it.pressed } > 1) {
+                // No hay centro si los dos dedos acaban de tocar a la vez
+                event.calculateCentroid().takeIf { it.isSpecified }?.let { onMove(event.calculateZoom(), event.calculatePan().x, it.x) }
+                event.changes.forEach(PointerInputChange::consume)
+            }
+        } while (event.changes.any { it.pressed })
     }
 }
 

@@ -117,7 +117,7 @@ describe('Cancelación', () => {
     const { ordenId } = await comprar();
     await e.query('UPDATE puntos_usuario SET puntos_actuales = 4');
     // Ganó 11 y le quedan 4: faltan 7 puntos, que son $0.07
-    expect((await ver(ordenId)).body.data).toMatchObject({ pagado: 11.34, reembolso: 11.27, puntosFaltantes: 7 });
+    expect((await ver(ordenId)).body.data).toMatchObject({ pagado: 11.34, reembolso: 11.27, puntosFaltantes: 7, valorFaltantes: 0.07 });
     expect((await cancelar(ordenId)).body.data.reembolso).toBe(11.27);
     expect(await saldo()).toBe(0);
   });

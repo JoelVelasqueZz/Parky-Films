@@ -49,5 +49,16 @@ enum class BarOrderState {
     @SerialName("listo") READY,
     @SerialName("entregado") DELIVERED,
     @SerialName("no_retirado") NOT_COLLECTED,
-    @SerialName("cancelado") CANCELLED,
+    @SerialName("cancelado") CANCELLED;
+
+    /** El paso que da el personal. `null` si ya no queda ninguno */
+    val next: BarOrderState? get() = when (this) {
+        PAID -> PREPARING
+        PREPARING -> READY
+        READY -> DELIVERED
+        else -> null
+    }
 }
+
+@Serializable
+data class BarAdvance(@SerialName("estado") val state: BarOrderState)

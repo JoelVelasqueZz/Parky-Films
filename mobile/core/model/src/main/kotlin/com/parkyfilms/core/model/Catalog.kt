@@ -92,7 +92,17 @@ data class AgeRating(
 )
 
 @Serializable
-data class CatalogInfo(@SerialName("clasificaciones") val ageRatings: List<AgeRating> = emptyList())
+data class CatalogInfo(
+    @SerialName("clasificaciones") val ageRatings: List<AgeRating> = emptyList(),
+    @SerialName("formatos") val formats: List<FormatInfo> = emptyList(),
+)
+
+@Serializable
+data class FormatInfo(
+    val id: String,
+    @SerialName("nombre") val name: String,
+    @SerialName("explicacion") val explanation: String,
+)
 
 @Serializable
 data class Seat(

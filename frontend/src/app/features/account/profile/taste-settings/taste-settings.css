@@ -1,0 +1,11 @@
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.chips {
+  margin-bottom: var(--s-4);
+}
+.chip:not(.on) {
+  background: var(--lobby-2);
+}

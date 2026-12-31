@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -31,20 +32,28 @@ import com.parkyfilms.app.BuildConfig
 import com.parkyfilms.app.R
 import com.parkyfilms.app.navigation.ChangePassword
 import com.parkyfilms.app.navigation.DeleteAccount
+import com.parkyfilms.app.navigation.Favorites
 import com.parkyfilms.app.navigation.History
 import com.parkyfilms.app.navigation.LegalText
 import com.parkyfilms.app.navigation.Login
+import com.parkyfilms.app.navigation.MyReviews
 import com.parkyfilms.app.navigation.OrderView
+import com.parkyfilms.app.navigation.PaymentData
 import com.parkyfilms.app.navigation.Personal
+import com.parkyfilms.app.navigation.Pickup
+import com.parkyfilms.app.navigation.PreferenceSettings
 import com.parkyfilms.app.navigation.Questions
 import com.parkyfilms.app.navigation.Register
 import com.parkyfilms.app.navigation.ReminderSettings
 import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.navigation.Snacks
+import com.parkyfilms.app.navigation.Staff
 import com.parkyfilms.app.navigation.Support
 import com.parkyfilms.app.navigation.TicketView
 import com.parkyfilms.app.tickets.TicketStub
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
+import com.parkyfilms.core.data.storage.Document
 import com.parkyfilms.core.designsystem.component.ButtonKind
 import com.parkyfilms.core.designsystem.component.LinkRow
 import com.parkyfilms.core.designsystem.component.ParkyButton
@@ -54,6 +63,7 @@ import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.model.Points
 import com.parkyfilms.core.model.User
 import com.parkyfilms.core.model.money
+import kotlinx.coroutines.cancel
 
 @Composable
 fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileViewModel = hiltViewModel()) {
@@ -67,12 +77,21 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             val points by model.points.collectAsStateWithLifecycle()
             LifecycleResumeEffect(user.id) { model.refresh(); onPauseOrDispose {} }
             Member(user, points)
-            // Las tres primeras, y al final la que ya se usó. Todas están en «Mis compras»
-            for (ticket in tickets.sortedBy { it.usedAt != null }.take(3)) TicketStub(ticket, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
+            // Las tres más cercanas, y al final la que ya se usó. Todas están en «Mis compras»
+            for (ticket in tickets.sortedWith(compareBy({ it.usedAt != null }, { it.startsAt })).take(3)) TicketStub(ticket, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
             LinkRow(stringResource(R.string.my_orders), { open(History) }, icon = ParkyIcon.Receipt)
             LinkRow(stringResource(R.string.personal_data), { open(Personal) }, icon = ParkyIcon.Person)
+            LinkRow(stringResource(R.string.pickup_title), { open(Pickup()) }, icon = ParkyIcon.Snacks)
+            LinkRow(stringResource(R.string.payment_data), { open(PaymentData) }, icon = ParkyIcon.Card)
+            LinkRow(stringResource(R.string.favorites), { open(Favorites) }, icon = ParkyIcon.Heart)
+            LinkRow(stringResource(R.string.my_reviews), { open(MyReviews) }, icon = ParkyIcon.Star)
+            LinkRow(stringResource(R.string.preferences), { open(PreferenceSettings) }, icon = ParkyIcon.Sliders)
             if (user.hasPassword) LinkRow(stringResource(R.string.change_password), { open(ChangePassword) }, icon = ParkyIcon.Lock)
             LinkRow(stringResource(R.string.reminders), { open(ReminderSettings) }, icon = ParkyIcon.Bell)
+            if (user.staff) {
+                HorizontalDivider(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                LinkRow(stringResource(R.string.staff_mode), { open(Staff) }, icon = ParkyIcon.Badge)
+            }
         }
         HorizontalDivider(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         LinkRow(stringResource(R.string.questions), { open(Questions) }, icon = ParkyIcon.Help)
@@ -109,6 +128,6 @@ private fun Member(user: User, points: Points?) {
     Column(Modifier.fillMaxWidth().padding(ParkyTheme.margin), Arrangement.spacedBy(4.dp)) {
         Text(user.name, Modifier.padding(top = 12.dp).semantics { heading() }, ParkyTheme.colors.title, style = MaterialTheme.typography.headlineMedium)
         Text(user.email, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-        points?.let { Text(pluralStringResource(R.plurals.points_balance, it.current, it.current, money(it.current / 100.0)), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium) }
+        points?.let { Text(pluralStringResource(R.plurals.points_balance, it.current, it.current, money(it.worth)), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium) }
     }
 }

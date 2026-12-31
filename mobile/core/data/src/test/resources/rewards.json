@@ -1,0 +1,52 @@
+{
+  "data": [
+    {
+      "id": 2,
+      "nombre": "Combo de dulces",
+      "descripcion": "Combo de dulces (dato de prueba)",
+      "categoria": "bar",
+      "puntosRequeridos": 200,
+      "imagenUrl": "assets/recompensas/combodulces.png",
+      "disponible": true,
+      "stock": 49,
+      "tipo": "producto",
+      "valor": 10,
+      "limitePorUsuario": 1,
+      "validezDias": 30,
+      "terminos": null,
+      "fechaCreacion": "2026-12-31T14:51:05.083Z"
+    },
+    {
+      "id": 1,
+      "nombre": "Combo de palomitas",
+      "descripcion": "Combo de palomitas (dato de prueba)",
+      "categoria": "bar",
+      "puntosRequeridos": 300,
+      "imagenUrl": "assets/recompensas/combopalomitas.png",
+      "disponible": true,
+      "stock": 50,
+      "tipo": "producto",
+      "valor": 10,
+      "limitePorUsuario": 1,
+      "validezDias": 30,
+      "terminos": null,
+      "fechaCreacion": "2026-12-31T14:51:05.080Z"
+    },
+    {
+      "id": 3,
+      "nombre": "Acceso VIP",
+      "descripcion": "Acceso VIP (dato de prueba)",
+      "categoria": "especial",
+      "puntosRequeridos": 800,
+      "imagenUrl": "assets/recompensas/vip.png",
+      "disponible": true,
+      "stock": 50,
+      "tipo": "experiencia",
+      "valor": 10,
+      "limitePorUsuario": 1,
+      "validezDias": 30,
+      "terminos": null,
+      "fechaCreacion": "2026-12-31T14:51:05.084Z"
+    }
+  ]
+}

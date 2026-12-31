@@ -5,6 +5,8 @@
     <!-- Navegación -->
     <string name="tab_billboard">Cartelera</string>
     <string name="tab_snacks">Snacks</string>
+    <string name="tab_points">Puntos</string>
+    <string name="ticket_waiting">Perfil. Tu próxima entrada es %1$s a las %2$s</string>
     <string name="tab_profile">Perfil</string>
     <string name="back">Volver</string>
     <string name="close">Cerrar</string>
@@ -119,6 +121,28 @@
     <string name="password_for_email">Contraseña actual, para cambiar el correo</string>
     <string name="save">Guardar</string>
     <string name="saved">Guardado</string>
+    <string name="payment_data">Tarjetas y facturación</string>
+    <string name="test_cards">Tarjetas de prueba</string>
+    <string name="cards_help">Solo se guardan la marca, los 4 últimos números y el vencimiento. No escribas el número completo ni el código de seguridad.</string>
+    <string name="no_cards">No tienes tarjetas guardadas.</string>
+    <string name="card_title">%1$s terminada en %2$s</string>
+    <string name="card_expiry">Vence en %1$s</string>
+    <string name="add_card">Agregar tarjeta</string>
+    <string name="save_card">Guardar tarjeta</string>
+    <string name="last_four">4 últimos números</string>
+    <string name="expiry">Vencimiento</string>
+    <string name="expiry_help">Mes y año. Agosto de 2029 es 0829</string>
+    <string name="check_last_four">Escribe los 4 últimos números</string>
+    <string name="check_expiry">Escribe el mes y el año, como 0829</string>
+    <string name="check_card_expired">Esa tarjeta ya venció</string>
+    <string name="remove">Quitar</string>
+    <string name="remove_card">Quitar %1$s</string>
+    <string name="remove_card_title">¿Quitar esta tarjeta?</string>
+    <string name="billing_title">Facturación</string>
+    <string name="billing_saved_help">Estos datos se proponen al pagar.</string>
+    <string name="billing_none_help">Por ahora tus compras van a «Consumidor final». Las de más de $50 necesitan tus datos.</string>
+    <string name="save_billing">Guardar facturación</string>
+    <string name="use_final_consumer">Usar «Consumidor final»</string>
     <string name="change_password">Cambiar contraseña</string>
     <string name="current_password">Contraseña actual</string>
     <string name="new_password">Contraseña nueva</string>
@@ -182,7 +206,7 @@
         <item>Sí. Se guarda en el teléfono cuando la app la carga con conexión. Si el lector falla, dicta el código escrito debajo del QR.</item>
         <item>Sí, hasta la hora que aparece en tu compra, si no has usado la entrada y el bar no ha empezado tu pedido. El dinero vuelve al mismo medio de pago. Si ya gastaste los puntos que ganaste, su valor se descuenta.</item>
         <item>Si cambia el horario, tu entrada sigue valiendo: puedes aceptarlo o pedir el reembolso total hasta que empiece. Si se cancela, te devolvemos lo pagado y los puntos usados, menos los snacks que ya te entregaron.</item>
-        <item>El día de tu función, en el cine, escanea con tu teléfono el QR de la pantalla del bar. Se abre la web de Parky Films, eliges tu pedido y lo preparamos.</item>
+        <item>El día de tu función, muestra en el bar el QR de tu entrada. Si compraste los snacks aparte, el suyo está en «Retirar en el bar», en tu perfil.</item>
         <item>Al terminar ese día, o tu función, el pedido pasa a «No retirado» y no se devuelve el dinero.</item>
         <item>Ganas puntos con cada compra y 100 puntos descuentan $1 al pagar. No se cambian por dinero.</item>
         <item>Niños de hasta 12 años, personas desde 65 años y personas con discapacidad. En la entrada del cine se pide un documento.</item>
@@ -190,6 +214,108 @@
         <item>No. Parky Films es un proyecto académico: las tarjetas son de prueba y la app nunca pide el número de una tarjeta.</item>
         <item>No. Abre la app y toca «Comprobar»: le pregunta al servidor si se cobró. Si no, te lo dice y puedes pagar otra vez.</item>
     </string-array>
+
+    <!-- Modo empleado -->
+    <string name="staff_mode">Modo empleado</string>
+    <string name="staff_door">Puerta</string>
+    <string name="staff_bar">Bar</string>
+    <string name="staff_rewards">Canjes</string>
+    <string name="desk_help">Lee el código de la recompensa y entrégala cuando aparezca en verde. Cada código sirve una vez.</string>
+    <string name="scan_reward">Escanear una recompensa</string>
+    <string name="reward_code">Código de la recompensa</string>
+    <string name="check_reward_code">Escribe el código que está debajo del QR</string>
+    <string name="deliver_it">Entrega</string>
+    <string name="reward_unknown">Una recompensa que ya no está en el catálogo</string>
+    <string name="reward_expired_desk">El código venció.</string>
+    <string name="reward_fake">No es una recompensa de Parky Films.</string>
+    <string name="not_checked_reward">Este código no se ha comprobado. Para entregar hace falta conexión.</string>
+    <string name="not_sure_reward">Se cortó la conexión. Compruébalo otra vez antes de entregar.</string>
+    <string name="maybe_ours_reward">Pudo ser el intento que se cortó hace un momento. Si todavía no la has dado, puedes entregarla.</string>
+    <string name="queue_preparing">Por preparar (%1$d)</string>
+    <string name="queue_ready">Listos para entregar (%1$d)</string>
+    <string name="queue_paid">Pagados, sin pedir todavía (%1$d)</string>
+    <string name="queue_delivered">Entregados hoy (%1$d)</string>
+    <string name="queue_prepare">Preparar</string>
+    <string name="queue_mark_ready">Marcar listo</string>
+    <string name="queue_deliver">Entregar</string>
+    <string name="queue_action">%1$s la compra %2$s</string>
+    <string name="queue_late">Atrasado: era para ayer o antes</string>
+    <string name="queue_empty">Hoy no hay pedidos del bar</string>
+    <string name="queue_empty_help">Los que se paguen aparecerán aquí solos.</string>
+    <string name="order_moved">Otra persona ya cambió ese pedido. Abajo se ve cómo está ahora.</string>
+    <string name="order_not_changed">El pedido no cambió. Inténtalo otra vez.</string>
+    <string name="order_unsure">No sabemos si quedó registrado. Espera a tener conexión y mira la lista antes de entregar.</string>
+    <string name="ticket_only_bar">Es una compra solo de snacks: se retira en el bar.</string>
+    <string name="ticket_for_snacks">Con este mismo código retiras tus snacks en el bar.</string>
+    <string name="scan_purchase">Escanear una compra</string>
+    <string name="purchase_code">Código de la compra</string>
+    <string name="find_purchase">Buscar la compra</string>
+    <string name="write_code">Escribir el código</string>
+    <string name="bar_scan_started">A preparar</string>
+    <string name="bar_scan_preparing">Ya se está preparando</string>
+    <string name="bar_scan_ready">Listo para entregar</string>
+    <string name="bar_scan_delivered">Ya se entregó</string>
+    <string name="bar_scan_delivered_at">Se entregó %1$s a las %2$s.</string>
+    <string name="bar_scan_other_day">No es para hoy</string>
+    <string name="bar_scan_for_day">Es para %1$s.</string>
+    <string name="bar_scan_expired">Nadie lo retiró a tiempo</string>
+    <string name="bar_scan_cancelled">Compra cancelada</string>
+    <string name="bar_scan_no_snacks">No tiene snacks</string>
+    <string name="bar_scan_no_snacks_help">Esta compra es solo de entradas. Si compró snacks aparte, pide el QR de esa compra.</string>
+    <string name="bar_scan_fake">No es una compra de Parky Films.</string>
+    <string name="bar_scan_not_sent_help">No se ha comprobado. Para empezar el pedido hace falta conexión.</string>
+    <string name="bar_scan_unsure">No sabemos si empezó</string>
+    <string name="bar_scan_unsure_help">Se cortó la conexión. Compruébalo otra vez: no se prepara dos veces.</string>
+    <string name="scan_ticket">Escanear una entrada</string>
+    <string name="ticket_code">Código de la entrada</string>
+    <string name="ticket_code_help">Está debajo del QR</string>
+    <string name="check_ticket">Comprobar entrada</string>
+    <string name="check_ticket_code">Escribe el código que está debajo del QR</string>
+    <string name="shows_today">Funciones de hoy</string>
+    <string name="no_shows_today">Hoy no hay funciones.</string>
+    <string name="entered_count">%1$d de %2$d</string>
+    <string name="have_entered">han entrado</string>
+    <string name="show_finished">Terminada</string>
+    <string name="show_cancelled">Función cancelada</string>
+    <plurals name="can_enter">
+        <item quantity="one">Puede pasar</item>
+        <item quantity="many">Pueden pasar</item>
+        <item quantity="other">Pueden pasar</item>
+    </plurals>
+    <plurals name="can_enter_people">
+        <item quantity="one">Puede pasar %1$d persona</item>
+        <item quantity="many">Pueden pasar %1$d personas</item>
+        <item quantity="other">Pueden pasar %1$d personas</item>
+    </plurals>
+    <plurals name="count_adult">
+        <item quantity="one">%1$d adulto</item>
+        <item quantity="many">%1$d adultos</item>
+        <item quantity="other">%1$d adultos</item>
+    </plurals>
+    <plurals name="count_child">
+        <item quantity="one">%1$d niño</item>
+        <item quantity="many">%1$d niños</item>
+        <item quantity="other">%1$d niños</item>
+    </plurals>
+    <string name="count_senior">%1$d de tercera edad</string>
+    <string name="count_disability">%1$d con discapacidad</string>
+    <string name="already_used">Ya se usó</string>
+    <string name="used_at">Entró %1$s a las %2$s.</string>
+    <string name="maybe_ours">Pudo ser el intento que se cortó hace un momento. Si acabas de leerla, puede pasar.</string>
+    <string name="not_valid">No es válida</string>
+    <string name="not_open_yet">Todavía es temprano: se entra desde 60 minutos antes de la función.</string>
+    <string name="show_is_over">La función ya terminó.</string>
+    <string name="ticket_cancelled">La compra o la función está cancelada.</string>
+    <string name="ticket_fake">No es una entrada de Parky Films.</string>
+    <string name="not_checked">Sin conexión</string>
+    <string name="not_checked_help">Esta entrada no se ha comprobado. Para validarla hace falta conexión.</string>
+    <string name="not_sure">No sabemos si quedó registrada</string>
+    <string name="not_sure_help">Se cortó la conexión. Compruébala otra vez antes de dejar pasar.</string>
+    <string name="ask_age">Pide un documento: desde %1$d años.</string>
+    <string name="ask_fares">Hay tarifas reducidas: pide el documento.</string>
+    <string name="check_again">Comprobar otra vez</string>
+    <string name="scan_next">Escanear otra</string>
+    <string name="done">Listo</string>
 
     <!-- Compra -->
     <string name="choose_seats">Elige tus asientos</string>
@@ -282,8 +408,25 @@
     <string name="use_points">Usar %1$d puntos</string>
     <string name="use_points_help">Tienes %1$d. Descuentan %2$s.</string>
     <string name="pickup">Retiro en el bar</string>
-    <string name="pickup_showtime">Tus snacks se retiran el día de la función: escanea el QR de la pantalla del bar y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
-    <string name="pickup_day">Ese día, en el cine, escanea el QR de la pantalla del bar y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
+    <string name="pickup_showtime">Tus snacks se retiran el día de la función: muestra en el bar el QR de tu entrada y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
+    <string name="pickup_day">Ese día, muestra en el bar el QR de esta compra y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
+    <string name="pickup_title">Retirar en el bar</string>
+    <string name="pickup_preparing">Ya lo estamos preparando. Deja esta pantalla abierta y verás aquí cuándo acercarte.</string>
+    <string name="show_at_bar">Muéstralo en el bar</string>
+    <string name="show_its_code">Mostrar su código</string>
+    <string name="pickup_yourself">También puedes pedirlo tú</string>
+    <string name="pickup_help">Cuando estés en el cine, escanea el QR de la pantalla del bar y empezamos a preparar lo que tengas para hoy.</string>
+    <string name="scan_bar">Escanear el QR del bar</string>
+    <string name="or_write_code">Si no se puede leer, escribe el código que aparece debajo.</string>
+    <string name="bar_code">Código de la pantalla</string>
+    <string name="prepare_order">Preparar mi pedido</string>
+    <string name="check_bar_code">Escribe el código que se ve en la pantalla del bar</string>
+    <string name="not_the_bar_screen">Ese QR no es el de la pantalla del bar. Búscalo en la pantalla que está junto al mostrador.</string>
+    <string name="scanner_unavailable">No pudimos abrir la cámara. Escribe el código.</string>
+    <string name="show_at_counter">Dilo en el mostrador</string>
+    <string name="order_for_day">Compra %1$s, para %2$s</string>
+    <string name="no_bar_orders">No tienes nada por retirar</string>
+    <string name="no_bar_orders_help">Cuando compres snacks, aquí sale el QR para retirarlos. Lo que ya te entregaron está en Mis compras.</string>
     <string name="billing">Factura</string>
     <string name="billing_help">Las compras de más de $50 necesitan tus datos.</string>
     <string name="cedula">Cédula</string>
@@ -292,6 +435,9 @@
     <string name="document_number">Número de documento</string>
     <string name="billing_name">Nombre o razón social</string>
     <string name="address_optional">Dirección (opcional)</string>
+    <string name="change">Cambiar</string>
+    <string name="final_consumer">Consumidor final</string>
+    <string name="with_my_data">Con mis datos</string>
     <string name="receipt_note">El comprobante es simulado: no es una factura del SRI.</string>
     <string name="payment_method">Tarjeta de prueba</string>
     <string name="test_card_help">Esta compra es una prueba: no se cobra dinero real ni se pide una tarjeta. Elige cómo responderá el banco.</string>
@@ -333,7 +479,7 @@
         <item quantity="many">Asientos</item>
         <item quantity="other">Asientos</item>
     </plurals>
-    <string name="qr_label">Código QR de tu entrada. Si no se puede leer, dicta el código %1$s</string>
+    <string name="qr_label">Código QR. Si no se puede leer, dicta el código %1$s</string>
     <plurals name="show_at_door">
         <item quantity="one">Muéstrala en la puerta de la sala.</item>
         <item quantity="many">Muéstrala una sola vez en la puerta: vale para las %1$d personas.</item>
@@ -424,4 +570,177 @@
     <string name="cancelled">Compra cancelada.</string>
     <string name="cancelled_refund">Compra cancelada. Te devolvemos %1$s.</string>
     <string name="cannot_cancel">Esta compra ya no se puede cancelar.</string>
+
+    <!-- Favoritas y reseñas -->
+    <string name="favorites">Películas favoritas</string>
+    <string name="favorite_add">Guardar %1$s en favoritas</string>
+    <string name="favorite_remove">Quitar %1$s de favoritas</string>
+    <string name="no_favorites">Aún no guardas ninguna</string>
+    <string name="no_favorites_help">Toca el corazón de una película y la encontrarás aquí y en la web.</string>
+    <string name="reviews">Reseñas</string>
+    <string name="my_reviews">Mis reseñas</string>
+    <string name="reviews_summary">%1$s de 5, %2$s</string>
+    <plurals name="review_count">
+        <item quantity="one">%1$d reseña</item>
+        <item quantity="many">%1$d reseñas</item>
+        <item quantity="other">%1$d reseñas</item>
+    </plurals>
+    <string name="stars_of_five">%1$s de 5 estrellas</string>
+    <plurals name="star_row">
+        <item quantity="one">%1$d estrella: %2$d</item>
+        <item quantity="many">%1$d estrellas: %2$d</item>
+        <item quantity="other">%1$d estrellas: %2$d</item>
+    </plurals>
+    <plurals name="pick_stars">
+        <item quantity="one">%1$d estrella</item>
+        <item quantity="many">%1$d estrellas</item>
+        <item quantity="other">%1$d estrellas</item>
+    </plurals>
+    <string name="no_reviews">Todavía no tiene reseñas.</string>
+    <string name="no_my_reviews">Aún no has reseñado nada</string>
+    <string name="no_my_reviews_help">Después de ir a una función podrás reseñarla desde la ficha de la película.</string>
+    <string name="write_review">Escribir reseña</string>
+    <string name="edit_review">Cambiar mi reseña</string>
+    <string name="sign_in_to_review">Entrar para reseñar</string>
+    <string name="sign_in_to_reply">Entrar para responder</string>
+    <string name="review_not_seen">Podrás reseñarla cuando hayas ido a una función.</string>
+    <string name="review_done">Ya escribiste tu reseña de esta película.</string>
+    <string name="your_rating">Tu puntuación</string>
+    <string name="review_title">Título</string>
+    <string name="review_text">Tu reseña</string>
+    <string name="review_text_help">Entre 10 y 2000 caracteres</string>
+    <string name="publish">Publicar</string>
+    <string name="save_changes">Guardar cambios</string>
+    <string name="check_stars">Elige de 1 a 5 estrellas</string>
+    <string name="check_review_title">Escribe un título de al menos 3 letras</string>
+    <string name="check_review_text">Escribe al menos 10 caracteres</string>
+    <string name="check_reply">La respuesta necesita al menos 5 caracteres</string>
+    <string name="edited">%1$s, editada</string>
+    <string name="someone">Alguien</string>
+    <plurals name="like_count">
+        <item quantity="one">Me gusta, %1$d persona</item>
+        <item quantity="many">Me gusta, %1$d personas</item>
+        <item quantity="other">Me gusta, %1$d personas</item>
+    </plurals>
+    <plurals name="dislike_count">
+        <item quantity="one">No me gusta, %1$d persona</item>
+        <item quantity="many">No me gusta, %1$d personas</item>
+        <item quantity="other">No me gusta, %1$d personas</item>
+    </plurals>
+    <plurals name="reply_count">
+        <item quantity="one">Ver %1$d respuesta</item>
+        <item quantity="many">Ver %1$d respuestas</item>
+        <item quantity="other">Ver %1$d respuestas</item>
+    </plurals>
+    <string name="reply">Responder</string>
+    <string name="hide_replies">Ocultar respuestas</string>
+    <string name="your_reply">Tu respuesta</string>
+    <string name="send_reply">Enviar respuesta</string>
+    <string name="edit">Editar</string>
+    <string name="edit_named">Editar tu reseña «%1$s»</string>
+    <string name="delete_named">Eliminar tu reseña «%1$s»</string>
+    <string name="delete">Eliminar</string>
+    <string name="delete_reply">Eliminar mi respuesta</string>
+    <string name="remove_review_title">¿Eliminar tu reseña?</string>
+    <string name="remove_review_text">También se borran sus respuestas y me gusta. No se puede deshacer.</string>
+    <string name="remove_reply_title">¿Eliminar tu respuesta?</string>
+    <string name="unsure_saved">No sabemos si quedó registrada. Comprueba tu conexión y mira la lista antes de repetir.</string>
+
+    <!-- Preferencias -->
+    <string name="preferences">Preferencias</string>
+    <string name="tastes_genres">¿Qué te gusta ver?</string>
+    <string name="tastes_help">Las películas de estos géneros salen primero en «Elegidas para ti», aquí y en la web. Se guarda al tocar.</string>
+    <string name="tastes_format">¿En qué formato?</string>
+    <string name="any_format">Cualquiera</string>
+    <string name="permissions">Permisos</string>
+    <string name="permission_recommendations">Recomendaciones</string>
+    <string name="permission_recommendations_help">Usar tus compras para sugerirte películas.</string>
+    <string name="permission_promotions">Promociones</string>
+    <string name="permission_promotions_help">Avisos comerciales de Parky Films.</string>
+    <string name="picks">Elegidas para ti</string>
+    <string name="picks_change">Cambiar mis gustos</string>
+
+    <!-- Puntos -->
+    <string name="your_points">Tus puntos</string>
+    <string name="balance_unavailable">No pudimos leer tu saldo.</string>
+    <string name="points_worth">Valen %1$s al pagar</string>
+    <string name="points_visitor_title">Suma puntos en cada visita</string>
+    <string name="points_visitor_text">Cada compra te da puntos. Úsalos para pagar menos o cámbialos por recompensas.</string>
+    <string name="points_count">%1$d puntos</string>
+    <plurals name="points_missing">
+        <item quantity="one">Te falta %1$d.</item>
+        <item quantity="many">Te faltan %1$d.</item>
+        <item quantity="other">Te faltan %1$d.</item>
+    </plurals>
+    <string name="two_sentences">%1$s. %2$s</string>
+    <string name="level_name">Nivel %1$s</string>
+    <string name="no_level">Todavía sin nivel</string>
+    <plurals name="visits_this_year">
+        <item quantity="one">%1$d visita en 12 meses</item>
+        <item quantity="many">%1$d visitas en 12 meses</item>
+        <item quantity="other">%1$d visitas en 12 meses</item>
+    </plurals>
+    <plurals name="visits_to_level">
+        <item quantity="one">Te falta %1$d para %2$s.</item>
+        <item quantity="many">Te faltan %1$d para %2$s.</item>
+        <item quantity="other">Te faltan %1$d para %2$s.</item>
+    </plurals>
+    <string name="levels_title">Niveles</string>
+    <string name="levels_help">Cuentan los días que viniste al cine en los últimos 12 meses.</string>
+    <string name="level_yours">%1$s, el tuyo</string>
+    <string name="level_terms">Desde %1$s. %2$d puntos en tu cumpleaños.</string>
+    <plurals name="visits">
+        <item quantity="one">%1$d visita</item>
+        <item quantity="many">%1$d visitas</item>
+        <item quantity="other">%1$d visitas</item>
+    </plurals>
+    <string name="birthday_gift_received">Este año ya recibiste %1$d puntos por tu cumpleaños.</string>
+    <string name="birthday_help">Para el regalo, guarda tu fecha de nacimiento al menos 30 días antes y abre esta pestaña el día de tu cumpleaños o los 6 siguientes.</string>
+    <string name="rewards_title">Cambia tus puntos</string>
+    <string name="no_rewards">No hay recompensas por ahora.</string>
+    <plurals name="rewards_left">
+        <item quantity="one">Queda %1$d</item>
+        <item quantity="many">Quedan %1$d</item>
+        <item quantity="other">Quedan %1$d</item>
+    </plurals>
+    <string name="points_have">Tienes</string>
+    <string name="points_cost">Cuesta</string>
+    <string name="points_after">Te quedan</string>
+    <string name="points_need">Te faltan</string>
+    <plurals name="reward_days">
+        <item quantity="one">Tendrás %1$d día para usarla.</item>
+        <item quantity="many">Tendrás %1$d días para usarla.</item>
+        <item quantity="other">Tendrás %1$d días para usarla.</item>
+    </plurals>
+    <plurals name="redeem_for">
+        <item quantity="one">Canjear por %1$d punto</item>
+        <item quantity="many">Canjear por %1$d puntos</item>
+        <item quantity="other">Canjear por %1$d puntos</item>
+    </plurals>
+    <string name="redeem_unsure">No sabemos si quedó canjeada. Comprueba tu conexión antes de seguir.</string>
+    <string name="redeem_not_done">No se canjeó y conservas tus puntos. Puedes intentarlo otra vez.</string>
+    <string name="my_redemptions">Mis canjes</string>
+    <string name="points_history">Movimientos de puntos</string>
+    <string name="see_code">Ver código</string>
+    <string name="see_code_description">Ver el código de %1$s. %2$s</string>
+    <string name="valid_until">Vence el %1$s</string>
+    <string name="expired_on">Venció el %1$s</string>
+    <string name="your_reward">Tu recompensa</string>
+    <plurals name="redeemed_with">
+        <item quantity="one">Listo. Usaste %1$d punto.</item>
+        <item quantity="many">Listo. Usaste %1$d puntos.</item>
+        <item quantity="other">Listo. Usaste %1$d puntos.</item>
+    </plurals>
+    <string name="reward_show">Enséñalo en el cine para usarla</string>
+    <string name="reward_enjoy">Ya te la entregamos. ¡Que la disfrutes!</string>
+    <string name="reward_expired_help">Este código ya no se puede usar.</string>
+    <string name="reward_used">Entregada</string>
+    <string name="reward_used_at">Entregada el %1$s a las %2$s</string>
+    <string name="reward_to_use">Por usar</string>
+    <string name="no_redemptions">Aún no has canjeado nada</string>
+    <string name="no_redemptions_help">Elige una recompensa y aquí verás su código.</string>
+    <string name="see_rewards">Ver recompensas</string>
+    <string name="no_moves">Todavía no hay movimientos</string>
+    <string name="no_moves_help">Cuando compres o canjees una recompensa, lo verás aquí.</string>
+    <string name="balance_after">Saldo %1$d</string>
 </resources>

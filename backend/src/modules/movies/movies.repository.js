@@ -141,6 +141,21 @@ const byGenres = (favoriteGenres, userId) =>
   LIMIT 4
   `, [favoriteGenres, userId]);
 
+/** Las de los géneros elegidos; primero, las que tienen funciones por venir en el formato elegido. Sin géneros, solo esas */
+const byPreferences = (genres, format) =>
+  many(
+    `SELECT p.*
+       FROM peliculas p
+       CROSS JOIN LATERAL (SELECT EXISTS (
+         SELECT 1 FROM funciones_cine f
+          WHERE f.pelicula_id = p.id AND f.formato = $2 AND f.estado = 'programada' AND f.fecha + f.hora > LOCALTIMESTAMP
+       ) AS hay) formato
+      WHERE p.activo = true AND (p.genero = ANY($1) OR (cardinality($1::text[]) = 0 AND formato.hay))
+      ORDER BY formato.hay DESC, p.rating DESC NULLS LAST, p.id
+      LIMIT 8`,
+    [genres, format]
+  );
+
 const fromSimilarUsers = (movieIds, userId) =>
   many(`
   WITH usuarios_similares AS (
@@ -241,6 +256,7 @@ module.exports = {
   topRated,
   purchasedBy,
   byGenres,
+  byPreferences,
   fromSimilarUsers,
   highRated,
   popular

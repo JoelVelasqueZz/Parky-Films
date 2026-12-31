@@ -30,11 +30,12 @@ const findByUser = (userId, includeUsed) =>
 
 /** El canje con ese código, si es del usuario (el personal del cine ve cualquiera) */
 const findByCode = (code, userId, isAdmin) =>
-  one(`SELECT usado, fecha_expiracion FROM canjes_recompensas WHERE codigo_canje = $1 AND (usuario_id = $2 OR $3)`, [
-    code,
-    userId,
-    isAdmin
-  ]);
+  one(
+    `SELECT cr.usado, cr.fecha_expiracion, cr.fecha_uso, r.nombre
+       FROM canjes_recompensas cr LEFT JOIN recompensas r ON r.id = cr.recompensa_id
+      WHERE cr.codigo_canje = $1 AND (cr.usuario_id = $2 OR $3)`,
+    [code, userId, isAdmin]
+  );
 
 const markUsed = (code) =>
   one(

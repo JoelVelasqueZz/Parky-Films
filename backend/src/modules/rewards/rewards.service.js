@@ -96,17 +96,24 @@ const getRedemptions = async (userId, includeUsed) => (await redemptions.findByU
   fechaUso: row.fechaUso
 }));
 
-const useCode = async (code, user) => {
-  const used = () => badRequest('Este código ya fue utilizado', 'CODE_USED');
+/** Quien entrega necesita saber qué era y cuándo se entregó, para no darlo dos veces */
+const used = ({ nombre, fechaUso }, user) => {
+  if (!esPersonal(user) || !nombre || !fechaUso) return badRequest('Este código ya fue utilizado', 'CODE_USED');
+  const format = (options) => new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', ...options }).format(fechaUso);
+  const time = format({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return badRequest(`«${nombre}» ya se entregó el ${format({ day: 'numeric', month: 'long' })} a las ${time}`, 'CODE_USED');
+};
 
-  const redemption = await redemptions.findByCode(code, user.id, esPersonal(user));
+const useCode = async (code, user) => {
+  const find = () => redemptions.findByCode(code, user.id, esPersonal(user));
+  const redemption = await find();
   if (!redemption) throw notFound('Código de canje no encontrado', 'CODE_NOT_FOUND');
-  if (redemption.usado) throw used();
+  if (redemption.usado) throw used(redemption, user);
   if (new Date() > redemption.fechaExpiracion) throw badRequest('Este código ha expirado', 'CODE_EXPIRED');
 
   const updated = await redemptions.markUsed(code);
-  if (!updated) throw used();
-  return updated;
+  if (!updated) throw used(await find(), user);
+  return { ...updated, recompensa: redemption.nombre };
 };
 
 const requireValue = (tipo, valor) => {

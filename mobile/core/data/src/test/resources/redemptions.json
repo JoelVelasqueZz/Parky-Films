@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "id": "000051b5-5948-43a5-b930-4c5e2f84061b",
+      "codigo": "8EWAYP0T",
+      "recompensa": {
+        "id": 2,
+        "nombre": "Combo de dulces",
+        "descripcion": "Combo de dulces (dato de prueba)",
+        "categoria": "bar",
+        "tipo": "producto",
+        "valor": 10,
+        "imagenUrl": "assets/recompensas/combodulces.png"
+      },
+      "usuarioId": 2,
+      "fechaCanje": "2026-12-31T15:36:25.590Z",
+      "fechaVencimiento": "2027-01-30T15:36:25.603Z",
+      "usado": false,
+      "fechaUso": null
+    }
+  ]
+}

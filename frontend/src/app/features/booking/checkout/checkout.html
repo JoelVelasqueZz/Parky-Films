@@ -82,7 +82,7 @@
             <h2 class="t-pago">Retiro en el bar</h2>
             @if (precio.funcion) {
               <p class="aviso">
-                Tus snacks se retiran el día de la función: escanea el QR de la pantalla del bar y los preparamos.
+                Tus snacks se retiran el día de la función: muestra en el bar el QR de tu entrada y los preparamos.
                 {{ pickupRule }}
               </p>
             } @else {
@@ -100,9 +100,7 @@
                   required
                 />
               </div>
-              <p class="aviso">
-                Ese día, en el cine, escanea el QR de la pantalla del bar y lo preparamos. {{ pickupRule }}
-              </p>
+              <p class="aviso">Ese día, muestra en el bar el QR de esta compra y lo preparamos. {{ pickupRule }}</p>
             }
           }
           <h2 class="t-pago" id="t-factura">Factura</h2>

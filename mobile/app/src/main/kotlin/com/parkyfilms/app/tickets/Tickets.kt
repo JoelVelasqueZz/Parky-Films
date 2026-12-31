@@ -28,13 +28,12 @@ fun countdown(startsAt: Instant, now: Instant): Countdown {
     }
 }
 
-private val DAY = Duration.ofDays(1)
 /** Sin conexión no se sabe cuándo termina: es lo mismo que supone el servidor */
 private val LONGEST = Duration.ofHours(3)
 
-/** La que conviene tener a mano: la primera sin usar de las próximas 24 horas */
+/** La primera sin usar que está por empezar o ya empezó */
 fun nextTicket(tickets: List<Ticket>, now: Instant): Ticket? = tickets
-    .filter { it.usedAt == null && it.startsAt < now.plus(DAY) && it.startsAt.plus(LONGEST) > now }
+    .filter { it.usedAt == null && it.startsAt.plus(LONGEST) > now }
     .minByOrNull { it.startsAt }
 
 data class Reminder(val orderId: String, val at: Instant)
