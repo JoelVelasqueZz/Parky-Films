@@ -22,7 +22,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 - Comprobante de compra y recuperación de contraseña por correo.
 
 **En el teléfono** ([`mobile/`](mobile/README.md))
-- App nativa para Android con la misma cuenta y las mismas compras: cartelera, asientos, snacks, pago de prueba, entrada con QR sin conexión, recordatorio e historial.
+- App nativa para Android con la misma cuenta y las mismas compras: cartelera, asientos, snacks, pago de prueba, entrada con QR sin conexión, retiro en el bar, puntos, reseñas y un modo empleado para la puerta, el bar y las recompensas.
 
 **Para el empleado** (`/empleado`)
 - Validador de entradas con la cámara o escribiendo el código, con la clasificación para saber cuándo pedir la cédula.
