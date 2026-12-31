@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class PickupState(
-    /** Lo que ya se puede recoger va primero. `null` hasta la primera respuesta */
+    /** Lo que ya se puede recoger va primero, y lo entregado al final. `null` hasta la primera respuesta */
     val orders: List<BarOrder>? = null,
     /** Hay algo pagado que ya toca y nadie prepara todavía */
     val waiting: Boolean = false,
@@ -63,7 +63,7 @@ class PickupViewModel @Inject constructor(private val api: ParkyApi, private val
         shown.update {
             when (result) {
                 // El servidor decide si aún se puede: pasada la medianoche, la función de anoche puede seguir
-                is Load.Ready -> PickupState(result.value.sortedBy { order -> order.state != BarOrderState.READY }, result.value.any { order -> order.state == BarOrderState.PAID && order.day <= clock.today })
+                is Load.Ready -> PickupState(result.value.sortedWith(compareBy({ order -> TURN.indexOf(order.state).takeIf { it >= 0 } ?: TURN.size }, { order -> order.day })), result.value.any { order -> order.state == BarOrderState.PAID && order.day <= clock.today })
                 is Load.Failed -> it.copy(failure = result.failure)
                 Load.Loading -> it
             }
@@ -89,5 +89,6 @@ class PickupViewModel @Inject constructor(private val api: ParkyApi, private val
 
     private companion object {
         const val EVERY = 10_000L
+        val TURN = listOf(BarOrderState.READY, BarOrderState.PREPARING, BarOrderState.PAID)
     }
 }

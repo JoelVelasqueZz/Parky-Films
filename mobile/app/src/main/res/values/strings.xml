@@ -390,6 +390,7 @@
     <string name="pickup_showtime">Tus snacks se retiran el día de la función: escanea el QR de la pantalla del bar y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
     <string name="pickup_day">Ese día, en el cine, escanea el QR de la pantalla del bar y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
     <string name="pickup_title">Retirar en el bar</string>
+    <string name="pickup_preparing">Ya lo estamos preparando. Deja esta pantalla abierta y verás aquí cuándo acercarte.</string>
     <string name="pickup_help">Hazlo cuando estés en el cine: al escanear el QR de la pantalla del bar empezamos a preparar lo que tengas para hoy.</string>
     <string name="scan_bar">Escanear el QR del bar</string>
     <string name="or_write_code">Si no se puede leer, escribe el código que aparece debajo.</string>

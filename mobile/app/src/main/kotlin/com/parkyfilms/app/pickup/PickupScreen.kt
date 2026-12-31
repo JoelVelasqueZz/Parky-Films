@@ -78,6 +78,7 @@ fun PickupScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner(
             else -> {
                 failure?.let { Notice(it.text(), kind = NoticeKind.Offline) }
                 if (state.waiting) Ask(form, model, scanner)
+                else if (orders.any { it.state == BarOrderState.PREPARING }) Notice(stringResource(R.string.pickup_preparing))
                 Column { for (order in orders) if (order.state == BarOrderState.READY) ReadyTicket(order) else OrderRow(order) }
             }
         }

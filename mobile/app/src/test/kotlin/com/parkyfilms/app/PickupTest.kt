@@ -112,9 +112,10 @@ class PickupTest {
         assertTrue(pickup().pickup.value.waiting)
     }
 
-    @Test fun `lo que está listo va primero`() = runTest {
-        api.orders = listOf(BarOrder("o1", BarOrderState.PAID, TODAY.plusDays(1), "Combo"), BarOrder("o2", BarOrderState.READY, TODAY, "Agua"))
-        assertEquals(listOf("o2", "o1"), pickup().pickup.value.orders!!.map { it.orderId })
+    @Test fun `lo que está listo va primero, después lo que se prepara, y lo entregado al final`() = runTest {
+        api.orders = listOf(BarOrder("o5", BarOrderState.DELIVERED, TODAY, "Agua"), BarOrder("o4", BarOrderState.PAID, TODAY.plusDays(2), "Combo"),
+            BarOrder("o3", BarOrderState.PAID, TODAY.plusDays(1), "Combo"), BarOrder("o2", BarOrderState.PREPARING, TODAY, "Agua"), BarOrder("o1", BarOrderState.READY, TODAY, "Agua"))
+        assertEquals(listOf("o1", "o2", "o3", "o4", "o5"), pickup().pickup.value.orders!!.map { it.orderId })
     }
 
     @Test fun `un corte al actualizar conserva lo que ya se veía`() = runTest {
