@@ -77,8 +77,8 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             val points by model.points.collectAsStateWithLifecycle()
             LifecycleResumeEffect(user.id) { model.refresh(); onPauseOrDispose {} }
             Member(user, points)
-            // Las tres primeras, y al final la que ya se usó. Todas están en «Mis compras»
-            for (ticket in tickets.sortedBy { it.usedAt != null }.take(3)) TicketStub(ticket, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
+            // Las tres más cercanas, y al final la que ya se usó. Todas están en «Mis compras»
+            for (ticket in tickets.sortedWith(compareBy({ it.usedAt != null }, { it.startsAt })).take(3)) TicketStub(ticket, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
             LinkRow(stringResource(R.string.my_orders), { open(History) }, icon = ParkyIcon.Receipt)
             LinkRow(stringResource(R.string.personal_data), { open(Personal) }, icon = ParkyIcon.Person)
             LinkRow(stringResource(R.string.pickup_title), { open(Pickup) }, icon = ParkyIcon.Snacks)

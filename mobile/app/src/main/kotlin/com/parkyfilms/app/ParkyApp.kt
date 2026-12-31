@@ -9,12 +9,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -30,8 +35,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -122,11 +130,13 @@ import com.parkyfilms.app.tickets.TicketScreen
 import com.parkyfilms.app.tickets.TicketStub
 import com.parkyfilms.app.tickets.nextTicket
 import com.parkyfilms.app.tickets.rememberNow
+import com.parkyfilms.app.tickets.ticketAtHand
 import com.parkyfilms.core.data.booking.HoldEvent
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.designsystem.component.ParkyIcon
 import com.parkyfilms.core.designsystem.component.PurchaseStub
+import com.parkyfilms.core.designsystem.theme.Brand
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.designsystem.theme.SystemBarIcons
 import com.parkyfilms.core.model.OrderKind
@@ -186,7 +196,9 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                     onPayment = { navigator.open(Checkout) }, onHold = { navigator.open(Seats(it)); navigator.open(SnackStep) },
                     onTicket = { navigator.open(if (it.changePending) OrderView(it.orderId) else TicketView(it.orderId)) },
                 )
-                TabBar(navigator.tab, navigator::openTab)
+                val tickets by app.savedTickets.collectAsStateWithLifecycle()
+                val now by rememberNow()
+                TabBar(navigator.tab, nextTicket(tickets, now) != null, navigator::openTab)
             }
         },
         snackbarHost = { SnackbarHost(snackbar, Modifier.navigationBarsPadding()) },
@@ -267,8 +279,7 @@ private fun AtHand(app: AppViewModel, showTicket: Boolean, onPayment: () -> Unit
         val text = stringResource(R.string.payment_pending)
         PurchaseStub(text, stringResource(R.string.unconfirmed_title), stringResource(R.string.check_short), null, stringResource(R.string.unconfirmed_title), onPayment, margins)
     } else if (hold == null) {
-        // Un cambio del cine se avisa aunque falten días
-        val ticket = (tickets.find { it.changePending } ?: nextTicket(tickets, now))?.takeIf { showTicket } ?: return
+        val ticket = ticketAtHand(tickets, now)?.takeIf { showTicket } ?: return
         TicketStub(ticket, margins) { onTicket(ticket) }
     } else hold?.let {
         val total = money(it.seats.sumOf { seat -> seat.price })
@@ -280,9 +291,16 @@ private fun AtHand(app: AppViewModel, showTicket: Boolean, onPayment: () -> Unit
     }
 }
 
+/** En el perfil hay una entrada por usar */
 @Composable
-private fun TabBar(selected: Route, onSelect: (Route) -> Unit) {
+private fun TicketMark() {
+    Box(Modifier.offset(x = 4.dp).size(20.dp).background(Brand.Yellow, CircleShape), Alignment.Center) { ParkyIcon(ParkyIcon.Ticket, Modifier.size(14.dp), tint = Brand.Ink) }
+}
+
+@Composable
+private fun TabBar(selected: Route, hasTicket: Boolean, onSelect: (Route) -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val waiting = stringResource(R.string.ticket_waiting)
     NavigationBar(containerColor = scheme.surfaceContainer) {
         for ((route, icon, label) in listOf(
             Triple(Billboard, ParkyIcon.Billboard, R.string.tab_billboard),
@@ -293,9 +311,9 @@ private fun TabBar(selected: Route, onSelect: (Route) -> Unit) {
             NavigationBarItem(
                 selected = route == selected,
                 onClick = { onSelect(route) },
-                icon = { ParkyIcon(icon) },
+                icon = { if (route == Profile && hasTicket) BadgedBox({ TicketMark() }) { ParkyIcon(icon) } else ParkyIcon(icon) },
                 // Con la letra muy grande baja lo justo para que el nombre no se parta
-                label = { Text(stringResource(label), softWrap = false, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, MaterialTheme.typography.labelMedium.fontSize), style = MaterialTheme.typography.labelMedium) },
+                label = { Text(stringResource(label), if (route == Profile && hasTicket) Modifier.semantics { contentDescription = waiting } else Modifier, softWrap = false, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, MaterialTheme.typography.labelMedium.fontSize), style = MaterialTheme.typography.labelMedium) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = scheme.onPrimary, indicatorColor = scheme.primary, selectedTextColor = scheme.onSurface,
                     unselectedIconColor = scheme.onSurfaceVariant, unselectedTextColor = scheme.onSurfaceVariant,

@@ -6,6 +6,7 @@
     <string name="tab_billboard">Cartelera</string>
     <string name="tab_snacks">Snacks</string>
     <string name="tab_points">Puntos</string>
+    <string name="ticket_waiting">Perfil. Tienes una entrada por usar</string>
     <string name="tab_profile">Perfil</string>
     <string name="back">Volver</string>
     <string name="close">Cerrar</string>

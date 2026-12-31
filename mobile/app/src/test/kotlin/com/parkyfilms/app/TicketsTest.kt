@@ -14,6 +14,7 @@ import com.parkyfilms.app.tickets.dueNow
 import com.parkyfilms.app.tickets.nextTicket
 import com.parkyfilms.app.tickets.qrMatrix
 import com.parkyfilms.app.tickets.remindersFor
+import com.parkyfilms.app.tickets.ticketAtHand
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.network.Page
 import com.parkyfilms.core.data.network.Pagination
@@ -103,14 +104,23 @@ class TicketsTest {
         assertFalse(documents.everything().contains("CODIGOo1"))
     }
 
-    @Test fun `el acceso rápido muestra la entrada más próxima de las siguientes 24 horas`() {
+    @Test fun `la próxima entrada es la primera sin usar, aunque ya esté empezando`() {
         val soon = ticket("a", Duration.ofHours(5))
         val sooner = ticket("b", Duration.ofMinutes(40))
         assertEquals(sooner, nextTicket(listOf(soon, sooner), NOW))
-        assertNull(nextTicket(listOf(ticket("c", Duration.ofHours(30))), NOW))
+        assertNull(nextTicket(listOf(ticket("c", Duration.ofHours(-4))), NOW))
         // La que ya se usó deja de estorbar; la que está empezando, no
         assertEquals(soon, nextTicket(listOf(sooner.copy(usedAt = NOW), soon), NOW))
         assertEquals("d", nextTicket(listOf(ticket("d", Duration.ofMinutes(-10))), NOW)?.orderId)
+    }
+
+    @Test fun `la entrada ocupa sitio en la cartelera solo desde una hora antes, o si el cine cambió algo`() {
+        val later = ticket("a", Duration.ofMinutes(61))
+        assertNull(ticketAtHand(listOf(later), NOW))
+        assertEquals("b", ticketAtHand(listOf(later, ticket("b", Duration.ofMinutes(60))), NOW)?.orderId)
+        assertEquals("c", ticketAtHand(listOf(ticket("c", Duration.ofMinutes(-10))), NOW)?.orderId)
+        val moved = ticket("d", Duration.ofDays(9)).copy(changePending = true)
+        assertEquals(moved, ticketAtHand(listOf(moved), NOW))
     }
 
     @Test fun `la cuenta regresiva habla como una persona`() {

@@ -79,7 +79,8 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 | Talón de compra | Vacío («Elige tus asientos»), con asientos, con contador, trabajando |
 | Asiento | Libre, VIP (borde amarillo), elegido (relleno amarillo), ocupado y fuera de uso (discontinuo, sin número) |
 | Entrada | Vigente, usada (el QR se apaga), ya no vigente. Un cambio de horario se responde en la compra |
-| Talón de entrada | Próxima, ya usada, con cambio de horario. Desde cinco asientos dice cuántos son |
+| Talón de entrada | Próxima, ya usada, con cambio de horario. Desde cinco asientos dice cuántos son. En la cartelera sale solo desde una hora antes, o si el cine cambió el horario |
+| Marca de entrada | Sobre el ícono de Perfil mientras quede una por usar |
 | Opción | Sin elegir (contorno), elegida (rellena con el acento) |
 | Botón | Principal, secundario, de texto, de peligro; trabajando conserva su ancho |
 | Campo | Normal, foco, error con texto y salto al primer error |
