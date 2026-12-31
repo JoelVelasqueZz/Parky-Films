@@ -1,0 +1,26 @@
+{
+ "data": {
+  "modoDemo": true,
+  "tarjetas": [
+   {
+    "id": "aprobada",
+    "nombre": "Tarjeta aprobada",
+    "descripcion": "El pago se completa"
+   },
+   {
+    "id": "rechazada",
+    "nombre": "Tarjeta rechazada",
+    "descripcion": "El banco no acepta el pago"
+   },
+   {
+    "id": "sin_respuesta",
+    "nombre": "Tarjeta sin respuesta",
+    "descripcion": "El banco no contesta y no se cobra nada"
+   }
+  ],
+  "paypal": {
+   "clientId": null
+  },
+  "comprobantePorCorreo": false
+ }
+}

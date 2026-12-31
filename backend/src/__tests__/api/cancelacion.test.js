@@ -68,6 +68,9 @@ describe('Cancelación', () => {
     expect(resto).toEqual([]);
     expect(entrada).toMatchObject({ ordenId, sala: 'Sala 1', asientos: ['A1', 'A2'], codigoEntrada: expect.any(String) });
     expect(entrada.codigoQr).toMatch(/^data:image\/png/);
+    // Lo que la app guarda para avisar y mostrar la entrada sin conexión
+    expect(entrada).toMatchObject({ peliculaPoster: null, formato: '2D', idioma: 'doblada' });
+    expect(Math.abs(new Date(entrada.empiezaEn) - Date.now() - 90 * 60 * 1000)).toBeLessThanOrEqual(61 * 1000);
     // empiezaEn redondea al minuto
     expect(Math.abs(entrada.segundosParaEmpezar - 90 * 60)).toBeLessThanOrEqual(61);
     expect(await proximas('otro')).toEqual([]);

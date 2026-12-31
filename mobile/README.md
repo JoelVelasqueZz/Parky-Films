@@ -1,0 +1,83 @@
+# Parky Films para Android
+
+App nativa del cine en Kotlin y Jetpack Compose. Usa la misma API y la misma base de datos que la web: lo que se compra en una se ve en la otra, y el empleado valida en la web la entrada que se muestra en el teléfono.
+
+Los precios, los asientos y las reglas los decide el servidor. La app solo pregunta y muestra.
+
+## Qué hace
+
+- **Cartelera** con los horarios de hoy a la vista, próximos estrenos, búsqueda y ficha con días y formatos. Sin conexión muestra la última que cargó.
+- **Compra** de entradas y snacks: mapa de la sala con zoom, tipos de entrada, tiempo para pagar, desglose, puntos y tarjetas de prueba.
+- **Entrada** con QR y código escrito, que abre sin conexión, y un aviso antes de la función.
+- **Mis compras**: entradas y snacks, cancelar viendo antes el reembolso, y aceptar o rechazar un cambio de horario.
+- **Cuenta**: registro, correo o Google, datos personales, contraseña, recordatorios, soporte, preguntas frecuentes y eliminar la cuenta.
+
+Los snacks se compran aquí y se retiran desde la web, escaneando el QR del bar. Las decisiones de diseño están en [`DESIGN.md`](DESIGN.md).
+
+## Abrirla en tu computador
+
+Necesitas la API en marcha en el puerto 3100 (pasos 1 a 4 del [README principal](../README.md)) y Android Studio con la plataforma **Android 37.1**. El proyecto usa el Java 21 que trae Studio.
+
+1. Abre la carpeta `mobile/` en Android Studio. Él crea `local.properties` con la ruta del SDK.
+2. Arranca un emulador o conecta un teléfono con Android 8 o posterior.
+3. Lleva el puerto de la API al dispositivo. Hay que repetirlo cada vez que se reinicia:
+   ```bash
+   adb reverse tcp:3100 tcp:3100
+   ```
+4. Ejecuta `app`, o desde la terminal: `./gradlew installDebug`.
+
+La versión de depuración solo admite HTTP sin cifrar hacia `localhost`. La versión `release` todavía apunta a esa misma dirección y no lo admite: publicarla exige una API con HTTPS.
+
+### Entrar con Google (opcional)
+
+El botón aparece cuando la API tiene sus credenciales de Google. Además, en el mismo proyecto de Google Cloud:
+
+1. Crea un cliente OAuth de tipo **Android** con el paquete `com.parkyfilms.app` y la huella SHA-1 de tu clave de depuración, que muestra `./gradlew signingReport`.
+2. Si la pantalla de consentimiento está en pruebas, añade tu cuenta como usuario de prueba.
+
+La app no guarda ningún identificador: se lo entrega la API.
+
+## Pruebas
+
+```bash
+./gradlew test                      # lógica, almacenamiento y API simulada; sin emulador
+./gradlew lint                      # revisión de Android
+./gradlew connectedDebugAndroidTest # asientos, pago y entrada; necesita un emulador
+```
+
+Las de pantalla incluyen la revisión de accesibilidad de Android (contraste, tamaño táctil y nombres) y leen el QR dibujado con un lector de verdad. Al terminar, Gradle desinstala la app del emulador.
+
+## Cómo está hecha
+
+```
+app/                 Navegación y pantallas, una carpeta por función
+core/model/          Tipos de la API y reglas sin Android
+core/data/           Red, sesión, caché, reserva, carrito, pago y entradas
+core/designsystem/   Colores, tipografía y componentes
+```
+
+Cada pantalla tiene un `ViewModel` con un solo estado. Todo lo que habla con el servidor pasa por la interfaz `ParkyApi`, y las pruebas la reemplazan por un doble.
+
+| Pieza | Librería |
+|---|---|
+| Pantallas | Compose con Material 3, Navigation 3, Coil |
+| Datos | Retrofit, OkHttp, kotlinx.serialization, Room, DataStore |
+| Dependencias | Hilt |
+| Google y QR | Credential Manager, ZXing |
+
+Las versiones están en `gradle/libs.versions.toml`.
+
+### Decisiones que conviene conocer
+
+- **Pago.** La clave de cada intento se guarda en el teléfono antes de enviarlo. Si se corta la red o se cierra la app, al volver pregunta con esa clave si se cobró. Los envíos nunca se repiten solos; las consultas, sí.
+- **Tiempo.** El contador usa la hora del servidor y el reloj interno del teléfono: cambiar la hora no lo altera.
+- **Sesión.** El token se cifra con Android Keystore y queda fuera de las copias de seguridad. Al cerrar sesión se borran las entradas y los avisos.
+- **Recordatorio.** Se programa en el teléfono y consulta la API antes de avisar. No pide el permiso de alarma exacta: puede llegar unos minutos tarde, o más si el teléfono está en reposo profundo.
+- **Cambios del cine.** No hay avisos por internet. Un cambio de horario se ve al abrir la app o cuando llega el recordatorio.
+
+## Si la ruta de tu usuario tiene espacios (Windows)
+
+- `Unable to establish loopback connection`: añade a `JAVA_TOOL_OPTIONS` una carpeta corta que exista, `-Djdk.net.unixdomain.tmpdir=C:\ruta\corta`.
+- Las pruebas no encuentran los archivos de Robolectric: añade también `-Dmaven.repo.local=` con la ruta corta de tu carpeta `.m2\repository` (la muestra `dir /x`).
+
+La tipografía Archivo se incluye con su [licencia OFL](licenses/Archivo-OFL.txt).

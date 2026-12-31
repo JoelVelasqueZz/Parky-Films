@@ -1,0 +1,51 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "titulo": "Jumanji: En el mundo real",
+   "sinopsis": "Esta vez nadie entra al juego: es el juego el que sale. Animales, villanos y avatares invaden la ciudad, y los jugadores tienen que terminar la partida en el mundo real.",
+   "poster": "assets/movies/jumanji-en-el-mundo-real.jpg",
+   "fechaEstreno": "2027-01-01",
+   "estudio": "assets/studios/sony.png",
+   "genero": "Aventura",
+   "director": "Jake Kasdan",
+   "trailer": "ynYeK7nVE3U",
+   "duracion": "2h 01min",
+   "actores": [
+    "Dwayne Johnson",
+    "Kevin Hart",
+    "Jack Black",
+    "Karen Gillan"
+   ],
+   "activo": true,
+   "fechaCreacion": "2026-12-31T03:37:45.411Z",
+   "duracionMinutos": 121,
+   "clasificacion": "12+",
+   "peliculaId": null,
+   "preventa": false
+  },
+  {
+   "id": 2,
+   "titulo": "Angry Birds 3: La película",
+   "sinopsis": "Red formó una familia y descubrió que criar polluelos exige más paciencia que cualquier batalla contra los cerdos.",
+   "poster": "assets/movies/angry-birds-3.jpg",
+   "fechaEstreno": "2027-01-07",
+   "estudio": "assets/studios/paramount.png",
+   "genero": "Animación",
+   "director": "John Rice",
+   "trailer": "SvoQBgpQJV4",
+   "duracion": "1h 38min",
+   "actores": [
+    "Jason Sudeikis",
+    "Josh Gad",
+    "Rachel Bloom"
+   ],
+   "activo": true,
+   "fechaCreacion": "2026-12-31T03:37:45.411Z",
+   "duracionMinutos": 98,
+   "clasificacion": "TP",
+   "peliculaId": null,
+   "preventa": false
+  }
+ ]
+}

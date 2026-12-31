@@ -15,6 +15,10 @@ describe.each([['vacías', ''], ['de relleno', 'local-disabled']])('Credenciales
       const res = await e.pedir('get', ruta);
       expect(res.headers.location).toBe('http://localhost:4200/login?error=google_no_disponible');
     }
+    for (const ruta of ['/auth/google/nonce', '/auth/google/token']) {
+      const { status, body } = await e.pedir('post', ruta, null, { idToken: 'x' });
+      expect([status, body.code]).toEqual([409, 'GOOGLE_UNAVAILABLE']);
+    }
     expect((await e.pedir('get', '/auth/verify', 'cliente')).status).toBe(200);
   });
 });

@@ -4,7 +4,7 @@
   "description": "Backend API para ParkyFilms - Sistema de gestión de cine",
   "main": "server.js",
   "engines": {
-    "node": ">=20.0.0",
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
     "npm": ">=8.0.0"
   },
   "scripts": {
@@ -30,6 +30,7 @@
     "express-rate-limit": "^6.7.0",
     "express-session": "^1.17.3",
     "express-validator": "^6.15.0",
+    "google-auth-library": "^11.4.1",
     "helmet": "^6.1.5",
     "jsonwebtoken": "^9.0.2",
     "nodemailer": "^11.4.1",

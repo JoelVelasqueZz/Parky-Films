@@ -1,0 +1,14 @@
+{
+ "data": {
+  "permitida": true,
+  "motivo": null,
+  "limite": "2026-12-31T23:50:00.000Z",
+  "minutosAntes": 60,
+  "metodoPago": "Tarjeta de prueba",
+  "pagado": 14.32,
+  "reembolso": 14.32,
+  "puntosDevueltos": 0,
+  "puntosRetirados": 14,
+  "puntosFaltantes": 0
+ }
+}

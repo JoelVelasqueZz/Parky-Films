@@ -9,7 +9,7 @@ const RUTAS = {
     'GET /health', 'GET /config/tarifas', 'GET /legal/',
     'POST /auth/register', 'POST /auth/login', 'POST /auth/forgot-password', 'POST /auth/reset-password',
     'GET /auth/validate-reset-token/:token', 'GET /auth/google', 'GET /auth/google/callback',
-    'GET /auth/providers', 'POST /auth/oauth/complete',
+    'GET /auth/providers', 'POST /auth/oauth/complete', 'POST /auth/google/nonce', 'POST /auth/google/token',
     'GET /movies/', 'GET /movies/search', 'GET /movies/genres', 'GET /movies/:id',
     'GET /functions/', 'GET /functions/catalog', 'GET /functions/movie/:peliculaId', 'GET /functions/date/:fecha', 'GET /functions/:funcionId', 'GET /functions/:funcionId/seats',
     'GET /coming-soon/', 'GET /coming-soon/search', 'GET /coming-soon/:id',

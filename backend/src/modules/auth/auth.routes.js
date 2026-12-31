@@ -26,6 +26,10 @@ router.get('/google', oauth.iniciarGoogle);
 router.get('/google/callback', oauth.volverDeGoogle);
 router.post('/oauth/complete', asyncHandler(oauth.completarGoogle));
 
+// Acceso con Google desde la app Android
+router.post('/google/nonce', limites.googleNonce, asyncHandler(controller.googleNonce));
+router.post('/google/token', limites.googleToken, asyncHandler(controller.googleToken));
+
 // Con sesión iniciada
 router.get('/verify', authenticateToken, controller.verifyToken);
 router.post('/logout', authenticateToken, asyncHandler(controller.logout));

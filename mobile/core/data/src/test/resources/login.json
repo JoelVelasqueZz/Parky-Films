@@ -1,0 +1,15 @@
+{
+ "data": {
+  "user": {
+   "id": 2,
+   "nombre": "Cliente Demo",
+   "email": "cliente@cine.local",
+   "role": "cliente",
+   "avatar": null,
+   "fechaRegistro": "2026-12-31T03:37:43.361Z",
+   "oauthProvider": null,
+   "tienePassword": true
+  },
+  "token": "token-de-prueba"
+ }
+}

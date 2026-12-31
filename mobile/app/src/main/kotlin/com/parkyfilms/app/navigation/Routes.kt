@@ -1,0 +1,55 @@
+package com.parkyfilms.app.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+@Serializable
+sealed interface Route : NavKey
+
+/** Las tres pestañas de la barra inferior */
+@Serializable data object Billboard : Route
+@Serializable data object Snacks : Route
+@Serializable data object Profile : Route
+
+@Serializable data object Search : Route
+@Serializable data class MovieDetail(val id: Int) : Route
+@Serializable data class UpcomingDetail(val id: Int) : Route
+@Serializable data class Seats(val showtimeId: String) : Route
+@Serializable data object SnackStep : Route
+@Serializable data object Checkout : Route
+
+/** [pointsEarned]: solo al terminar de comprar */
+@Serializable data class TicketView(val orderId: String, val pointsEarned: Int? = null) : Route
+@Serializable data class OrderView(val orderId: String, val pointsEarned: Int? = null) : Route
+@Serializable data object History : Route
+
+@Serializable data object Personal : Route
+@Serializable data object ChangePassword : Route
+@Serializable data object ReminderSettings : Route
+@Serializable data object DeleteAccount : Route
+@Serializable data object Support : Route
+@Serializable data object Questions : Route
+
+@Serializable data object Login : Route
+@Serializable data object Register : Route
+@Serializable data object ForgotPassword : Route
+@Serializable data class LegalText(val privacy: Boolean) : Route
+
+/** Pantallas para entrar: al terminar se cierran juntas */
+val NavKey.isAccess: Boolean get() = this is Login || this is Register || this is ForgotPassword
+
+/** Pantallas con datos de una cuenta */
+val NavKey.isPrivate: Boolean
+    get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History ||
+        this is Personal || this is ChangePassword || this is ReminderSettings || this is DeleteAccount
+
+/** Pantallas que empiezan con la sala: arriba, íconos claros */
+val NavKey.darkTop: Boolean get() = this is Billboard || this is MovieDetail || this is UpcomingDetail || darkAll
+
+/** Pantallas que son toda sala */
+val NavKey.darkAll: Boolean get() = isPurchase || this is TicketView
+
+/** Los pasos de una compra: al pagar se cierran juntos */
+val NavKey.isPurchase: Boolean get() = this is Seats || this is SnackStep || this is Checkout
+
+val TABS: List<Route> = listOf(Billboard, Snacks, Profile)

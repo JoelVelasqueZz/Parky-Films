@@ -1,0 +1,21 @@
+{
+ "data": [
+  {
+   "ordenId": "6c1b7b7c-e7bd-42d6-b40d-5353c4e5bcf9",
+   "codigoEntrada": "ZPZ23KS5FH",
+   "peliculaTitulo": "Duna: Parte Tres",
+   "fecha": "2026-12-31",
+   "hora": "19:50",
+   "sala": "Sala 4",
+   "asientos": [
+    "C10",
+    "D1"
+   ],
+   "segundosParaEmpezar": 76149,
+   "usadaEn": null,
+   "codigoQr": "data:image/png;base64,",
+   "empiezaEn": "2027-01-01T00:50:00.000Z",
+   "peliculaPoster": "assets/movies/duna-parte-tres.jpg"
+  }
+ ]
+}

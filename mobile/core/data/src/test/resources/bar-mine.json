@@ -1,0 +1,40 @@
+{
+ "data": [
+  {
+   "ordenId": "a0540957-5b0b-4c3a-af16-0cff03042c64",
+   "estado": "pagado",
+   "dia": "2027-01-01",
+   "productos": "1 × Pretzel, 2 × Agua",
+   "preparandoEn": null,
+   "listoEn": null,
+   "entregadoEn": null
+  },
+  {
+   "ordenId": "6c1b7b7c-e7bd-42d6-b40d-5353c4e5bcf9",
+   "estado": "pagado",
+   "dia": "2026-12-31",
+   "productos": "2 × Agua",
+   "preparandoEn": null,
+   "listoEn": null,
+   "entregadoEn": null
+  },
+  {
+   "ordenId": "2ac95bd6-5c2a-443a-ad86-6ee0ad3de6d1",
+   "estado": "pagado",
+   "dia": "2026-12-30",
+   "productos": "1 × Palomitas clásicas",
+   "preparandoEn": null,
+   "listoEn": null,
+   "entregadoEn": null
+  },
+  {
+   "ordenId": "3b6b2a1c-4819-4c3d-8782-fd45e500be5e",
+   "estado": "pagado",
+   "dia": "2026-12-30",
+   "productos": "1 × Combo familiar",
+   "preparandoEn": null,
+   "listoEn": null,
+   "entregadoEn": null
+  }
+ ]
+}

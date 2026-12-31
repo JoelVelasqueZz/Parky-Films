@@ -1,0 +1,88 @@
+{
+ "data": {
+  "id": "6c1b7b7c-e7bd-42d6-b40d-5353c4e5bcf9",
+  "usuarioId": 2,
+  "total": 14.32,
+  "subtotal": 12.63,
+  "impuestos": 1.06,
+  "cargoServicio": 0.63,
+  "metodoPago": "Tarjeta de prueba",
+  "estado": "completada",
+  "emailCliente": "cliente@cine.local",
+  "nombreCliente": "Cliente Demo",
+  "telefonoCliente": null,
+  "paypalTransactionId": null,
+  "paypalPayerId": null,
+  "paypalStatus": null,
+  "fechaCreacion": "2026-12-31T03:40:51.177Z",
+  "fechaActualizacion": "2026-12-31T03:40:51.177Z",
+  "puntosUsados": 0,
+  "descuentoPuntos": 0,
+  "fechaCancelacion": null,
+  "reembolsoMonto": null,
+  "reembolsoEstado": null,
+  "codigoEntrada": "ZPZ23KS5FH",
+  "facturacion": null,
+  "canceladaPorCine": false,
+  "itemsPeliculas": [
+   {
+    "id": 2,
+    "cantidad": 1,
+    "subtotal": 5.5,
+    "funcionId": "59697975-15ca-4439-8c8b-3bd73bcc4acb",
+    "funcionHora": "19:50",
+    "funcionSala": "Sala 4",
+    "tipoAsiento": "estandar",
+    "tipoEntrada": "adulto",
+    "funcionFecha": "2026-12-31",
+    "funcionPrecio": 5.5,
+    "peliculaPoster": "assets/movies/duna-parte-tres.jpg",
+    "peliculaTitulo": "Duna: Parte Tres",
+    "precioUnitario": 5.5,
+    "asientosSeleccionados": [
+     "C10"
+    ]
+   },
+   {
+    "id": 3,
+    "cantidad": 1,
+    "subtotal": 4.13,
+    "funcionId": "59697975-15ca-4439-8c8b-3bd73bcc4acb",
+    "funcionHora": "19:50",
+    "funcionSala": "Sala 4",
+    "tipoAsiento": "estandar",
+    "tipoEntrada": "nino",
+    "funcionFecha": "2026-12-31",
+    "funcionPrecio": 5.5,
+    "peliculaPoster": "assets/movies/duna-parte-tres.jpg",
+    "peliculaTitulo": "Duna: Parte Tres",
+    "precioUnitario": 4.13,
+    "asientosSeleccionados": [
+     "D1"
+    ]
+   }
+  ],
+  "itemsBar": [
+   {
+    "id": 11,
+    "notas": null,
+    "cantidad": 2,
+    "subtotal": 3,
+    "productoId": 8,
+    "precioUnitario": 1.5,
+    "productoImagen": "assets/bar/agua.png",
+    "productoNombre": "Agua",
+    "productoPrecio": 1.5,
+    "productoCategoria": "Bebidas",
+    "tamanoSeleccionado": null,
+    "extrasSeleccionados": []
+   }
+  ],
+  "codigoQr": "data:image/png;base64,",
+  "cambio": null,
+  "pedidoBar": {
+   "estado": "pagado",
+   "dia": "2026-12-31"
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "data": {
+  "puntosPorDolar": 1,
+  "puntosBienvenida": 50,
+  "precioEntradaBase": 8.5,
+  "precioVipMultiplicador": 1.5,
+  "impuestoPorcentaje": 8,
+  "cargoServicioPorcentaje": 5,
+  "reservaMinutos": 10,
+  "compraMaxEntradas": 10,
+  "cancelacionMinutos": 60,
+  "entradaNinoPorcentaje": 75,
+  "entradaTerceraEdadPorcentaje": 50,
+  "entradaDiscapacidadPorcentaje": 50,
+  "limpiezaMinutos": 20,
+  "diaBarato": 2,
+  "diaBaratoDescuento": 30,
+  "precio2d": 5.5,
+  "precio3d": 6.5,
+  "precioImax": 8,
+  "precio4dx": 8.5,
+  "precioScreenx": 7.5
+ }
+}
