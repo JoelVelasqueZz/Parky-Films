@@ -46,6 +46,7 @@ const RUTAS = {
   ],
   admin: [
     'GET /users/', 'PATCH /users/:id/status', 'GET /support/', 'PATCH /support/:id',
+    'GET /comments/admin', 'PATCH /comments/:id/status',
     'POST /movies/', 'PUT /movies/:id', 'DELETE /movies/:id',
     'GET /functions/price', 'POST /functions/', 'PUT /functions/:funcionId', 'DELETE /functions/:funcionId', 'POST /functions/:funcionId/cancel', 'POST /functions/:funcionId/reschedule',
     'POST /coming-soon/', 'POST /coming-soon/:id/presale', 'PUT /coming-soon/:id', 'DELETE /coming-soon/:id',

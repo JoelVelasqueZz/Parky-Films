@@ -42,6 +42,11 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./rewards/admin-rewards').then((m) => m.AdminRewards)
       },
       {
+        path: 'reviews',
+        data: { section: 'Reseñas y sugerencias' },
+        loadComponent: () => import('./reviews/admin-reviews').then((m) => m.AdminReviews)
+      },
+      {
         path: 'support',
         data: { section: 'Soporte' },
         loadComponent: () => import('./support/admin-support').then((m) => m.AdminSupport)

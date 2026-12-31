@@ -1,0 +1,84 @@
+<p class="text-muted">
+  Al ocultar una reseña deja de verse, junto con sus respuestas, y no cuenta en la nota de la película. No se borra: su
+  autor conserva el texto y puedes volver a mostrarla.
+</p>
+
+<div class="btn-group" role="group" aria-label="Qué mostrar">
+  <button
+    type="button"
+    class="btn btn-outline-primary"
+    [class.active]="state() === 'activo'"
+    [attr.aria-pressed]="state() === 'activo'"
+    (click)="show('activo')"
+  >
+    Publicadas
+  </button>
+  <button
+    type="button"
+    class="btn btn-outline-primary"
+    [class.active]="state() === 'oculto'"
+    [attr.aria-pressed]="state() === 'oculto'"
+    (click)="show('oculto')"
+  >
+    Ocultas
+  </button>
+</div>
+
+@if (failed()) {
+  <div class="vacio-c">
+    <p>No se pudieron cargar las reseñas.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="load()">Reintentar</button>
+  </div>
+} @else if (comments(); as list) {
+  <ul>
+    @for (comment of list; track comment.id) {
+      <li>
+        <div class="datos">
+          <p class="de">
+            <b>{{ comment.usuarioNombre }}</b>
+            {{ comment.peliculaTitulo ? 'sobre ' + comment.peliculaTitulo : 'en sugerencias' }}
+            <small class="text-muted">{{ formatDate(comment.fechaCreacion) }}</small>
+          </p>
+          <h2>
+            {{ comment.titulo }}
+            @if (comment.puntuacion) {
+              <span class="nota">{{ comment.puntuacion }} de 5</span>
+            }
+          </h2>
+          <p class="texto">{{ comment.contenido }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="busy() === comment.id"
+          [attr.aria-label]="(state() === 'activo' ? 'Ocultar: ' : 'Volver a mostrar: ') + comment.titulo"
+          (click)="toggle(comment)"
+        >
+          {{ state() === 'activo' ? 'Ocultar' : 'Volver a mostrar' }}
+        </button>
+      </li>
+    } @empty {
+      <li>{{ state() === 'activo' ? 'Aún no hay reseñas ni sugerencias.' : 'No hay nada oculto.' }}</li>
+    }
+  </ul>
+  @if (totalPages() > 1) {
+    <nav class="paginas" aria-label="Páginas de reseñas">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="page() === 1" (click)="goTo(page() - 1)">
+        Anterior
+      </button>
+      <span>Página {{ page() }} de {{ totalPages() }}</span>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="page() === totalPages()"
+        (click)="goTo(page() + 1)"
+      >
+        Siguiente
+      </button>
+    </nav>
+  }
+} @else {
+  <div class="vacio-c">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+  </div>
+}

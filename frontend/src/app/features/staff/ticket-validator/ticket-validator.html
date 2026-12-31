@@ -18,14 +18,7 @@
     </div>
   </form>
 
-  <button type="button" class="btn btn-outline-secondary camara" (click)="scanning() ? stopCamera() : startCamera()">
-    <i class="fas" [class]="scanning() ? 'fa-xmark' : 'fa-camera'" aria-hidden="true"></i>
-    {{ scanning() ? 'Cerrar la cámara' : 'Leer el QR con la cámara' }}
-  </button>
-  <video #video [hidden]="!scanning()" playsinline muted aria-label="Vista de la cámara"></video>
-  @if (cameraError()) {
-    <p class="nota" role="alert">{{ cameraError() }}</p>
-  }
+  <app-qr-scanner (opened)="check.set(null)" (read)="validate($event)" />
 
   <div aria-live="assertive">
     @if (checking()) {

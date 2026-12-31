@@ -335,6 +335,8 @@ describe('Contrato de la API', () => {
       '/comments/user/my-comments-with-reactions',
       'cliente'
     );
+    await acierta('GET /comments/admin', '/comments/admin', 'admin');
+    await acierta('PATCH /comments/:id/status', `/comments/${resena.id}/status`, 'admin', { estado: 'activo' });
     await acierta('DELETE /comments/replies/:reply_id', `/comments/replies/${respuesta.id}`, 'admin');
     await acierta('DELETE /comments/:id', `/comments/${resena.id}`, 'cliente');
 

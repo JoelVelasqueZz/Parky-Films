@@ -16,7 +16,9 @@ import { formatDateTime } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Comment, CommentApi, CommentReply, Reaction } from '../comment-api';
 
-const MIN_REPLY_LENGTH = 3;
+/** Los mismos límites que pide el servidor */
+const MIN_REPLY_LENGTH = 5;
+const REPLIES_PAGE = 10;
 
 /** Un comentario con sus reacciones, sus respuestas y, si es propio, su edición */
 @Component({
@@ -48,6 +50,7 @@ export class CommentItem {
   protected readonly reacting = signal(false);
 
   protected readonly replies = signal<CommentReply[] | null>(null);
+  protected readonly moreReplies = computed(() => (this.data().totalReplies ?? 0) - (this.replies()?.length ?? 0));
   protected readonly repliesOpen = signal(false);
   protected readonly loadingReplies = signal(false);
   protected readonly replyOpen = signal(false);
@@ -107,8 +110,8 @@ export class CommentItem {
   }
 
   protected sendReply(): void {
-    const text = this.replyText();
-    if (!text.trim()) {
+    const text = this.replyText().trim();
+    if (!text) {
       this.toaster.showWarning('El contenido de la respuesta es requerido');
       return;
     }
@@ -119,8 +122,10 @@ export class CommentItem {
 
     this.sendingReply.set(true);
     this.commentApi.createReply(this.data().id, text).subscribe({
-      next: () => {
+      next: (reply) => {
         this.toaster.showSuccess('Respuesta enviada exitosamente');
+        if (!this.replies()) this.loadReplies();
+        this.addReplies([reply]);
         this.countReplies(1);
         this.repliesOpen.set(true);
         this.replyOpen.set(false);
@@ -140,6 +145,7 @@ export class CommentItem {
     this.commentApi.deleteReply(reply.id).subscribe({
       next: () => {
         this.toaster.showSuccess('Respuesta eliminada exitosamente');
+        this.replies.update((replies) => replies?.filter(({ id }) => id !== reply.id) ?? null);
         this.countReplies(-1);
       },
       error: (error) => {
@@ -190,17 +196,13 @@ export class CommentItem {
     });
   }
 
-  /** Ajusta el contador y vuelve a pedir las respuestas */
-  private countReplies(change: number): void {
-    this.data.update((comment) => ({ ...comment, totalReplies: (comment.totalReplies ?? 0) + change }));
-    this.loadReplies();
-  }
-
-  private loadReplies(): void {
+  /** Las diez siguientes, o las diez primeras si aún no hay ninguna a la vista */
+  protected loadReplies(): void {
+    const next = Math.floor((this.replies()?.length ?? 0) / REPLIES_PAGE) + 1;
     this.loadingReplies.set(true);
-    this.commentApi.getReplies(this.data().id).subscribe({
+    this.commentApi.getReplies(this.data().id, next, REPLIES_PAGE).subscribe({
       next: (replies) => {
-        this.replies.set(replies);
+        this.addReplies(replies);
         this.loadingReplies.set(false);
       },
       error: (error) => {
@@ -209,5 +211,15 @@ export class CommentItem {
         this.loadingReplies.set(false);
       }
     });
+  }
+
+  /** Sin repetir: una propia recién enviada puede venir también en la página siguiente */
+  private addReplies(added: CommentReply[]): void {
+    const byId = new Map([...(this.replies() ?? []), ...added].map((reply) => [reply.id, reply]));
+    this.replies.set([...byId.values()].sort((a, b) => a.id - b.id));
+  }
+
+  private countReplies(change: number): void {
+    this.data.update((comment) => ({ ...comment, totalReplies: (comment.totalReplies ?? 0) + change }));
   }
 }

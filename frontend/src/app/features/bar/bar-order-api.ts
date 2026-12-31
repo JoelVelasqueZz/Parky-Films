@@ -26,6 +26,14 @@ export interface BarScreen {
   segundos: number;
 }
 
+export type PurchaseScanResult = 'iniciado' | 'otro_dia' | 'cancelada' | 'sin_snacks' | 'falsa' | BarOrderState;
+
+/** Lo que dice el servidor del QR de una compra. Si era para hoy y no estaba pedido, lo empieza */
+export interface PurchaseScan {
+  resultado: PurchaseScanResult;
+  pedido?: BarOrder;
+}
+
 export const BAR_STATE_TEXT: Record<BarOrderState, string> = {
   pagado: 'Pagado',
   preparando: 'Preparando',
@@ -63,6 +71,10 @@ export class BarOrderApi {
 
   queue(): Observable<BarOrder[]> {
     return this.http.get<ApiResponse<BarOrder[]>>(this.url).pipe(map((r) => r.data));
+  }
+
+  scan(codigo: string): Observable<PurchaseScan> {
+    return this.http.post<ApiResponse<PurchaseScan>>(`${this.url}/scan`, { codigo }).pipe(map((r) => r.data));
   }
 
   advance(ordenId: string, estado: BarOrderState): Observable<unknown> {

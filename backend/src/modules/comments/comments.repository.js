@@ -107,6 +107,24 @@ const countByUser = async (userId) =>
 const countFeedback = async () =>
   (await one("SELECT COUNT(*) AS total FROM comentarios WHERE tipo IN ('sistema', 'sugerencia') AND estado = 'activo'")).total;
 
+const findByStatus = (estado, limit, offset) =>
+  many(
+    `SELECT c.*, ${AUTHOR}, p.titulo AS pelicula_titulo
+   FROM comentarios c
+   LEFT JOIN usuarios u ON c.usuario_id = u.id
+   LEFT JOIN peliculas p ON c.pelicula_id = p.id
+   WHERE c.estado = $1
+   ORDER BY c.fecha_creacion DESC, c.id DESC
+   LIMIT $2 OFFSET $3`,
+    [estado, limit, offset]
+  );
+
+const countByStatus = async (estado) =>
+  (await one('SELECT COUNT(*) AS total FROM comentarios WHERE estado = $1', [estado])).total;
+
+/** No toca la fecha de edición: el texto no cambió */
+const setStatus = (id, estado) => one('UPDATE comentarios SET estado = $2 WHERE id = $1 RETURNING id, estado', [id, estado]);
+
 /** Número de reseñas, nota media y cuántas hay de cada puntuación */
 const movieStats = (peliculaId) =>
   one(
@@ -208,6 +226,9 @@ module.exports = {
   countByUser,
   findFeedback,
   countFeedback,
+  findByStatus,
+  countByStatus,
+  setStatus,
   movieStats,
   insertReply,
   findReplies,

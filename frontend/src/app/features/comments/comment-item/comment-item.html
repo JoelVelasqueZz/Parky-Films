@@ -82,6 +82,7 @@
           [(ngModel)]="replyText"
           name="replyContent"
           rows="3"
+          minlength="5"
           maxlength="1000"
           required
         ></textarea>
@@ -102,7 +103,7 @@
         </button>
       </form>
     }
-    @if (repliesOpen() && !loadingReplies() && replies()) {
+    @if (repliesOpen() && replies()) {
       <div class="respuestas">
         @if (replies()!.length === 0) {
           <p class="tenue m-0">Aún no hay respuestas.</p>
@@ -127,6 +128,11 @@
             </header>
             <p class="texto">{{ respuesta.contenido }}</p>
           </div>
+        }
+        @if (moreReplies() > 0) {
+          <button type="button" class="accion" (click)="loadReplies()" [disabled]="loadingReplies()">
+            {{ loadingReplies() ? 'Cargando…' : 'Ver más respuestas (' + moreReplies() + ')' }}
+          </button>
         }
       </div>
     }
