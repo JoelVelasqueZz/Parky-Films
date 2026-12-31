@@ -26,7 +26,12 @@ export class OrderDetail {
   readonly changed = output<void>();
 
   /** Los de toda la compra: el código vale para el grupo */
-  protected readonly seats = computed(() => this.order().itemsPeliculas.flatMap((item) => item.asientosSeleccionados));
+  protected readonly seats = computed(() =>
+    // Vienen agrupados por tipo de entrada; en la entrada van en orden de sala
+    this.order()
+      .itemsPeliculas.flatMap((item) => item.asientosSeleccionados)
+      .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+  );
   protected readonly longDate = formatShowtimeDate;
   protected readonly statusText = STATUS_TEXT;
   protected readonly statusClass = STATUS_CLASS;

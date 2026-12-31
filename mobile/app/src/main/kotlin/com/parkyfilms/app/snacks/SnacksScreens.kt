@@ -133,8 +133,10 @@ private fun SnackList(state: SnacksState, model: SnacksViewModel, modifier: Modi
                 repeat(6) { Skeleton(Modifier.fillMaxWidth().height(76.dp)) }
             }
         } else state.failure?.let { item { Notice(it.text(), Modifier.padding(ParkyTheme.margin), NoticeKind.Offline) } }
-        // Siempre está, aunque vacía: si entrara después, quedaría por encima de lo que ya se ve
-        item(key = "promociones") { if (state.categories.isNotEmpty()) PromotionRow(state.promotions, Modifier.padding(top = 20.dp)) }
+        // Siempre está y nunca mide cero: si entrara después, quedaría por encima de lo que ya se ve
+        item(key = "promociones") {
+            Box(Modifier.heightIn(min = 1.dp)) { if (state.categories.isNotEmpty()) PromotionRow(state.promotions, Modifier.padding(top = 20.dp)) }
+        }
         for ((category, products) in state.categories) {
             item(key = category) { SectionTitle(category, Modifier.padding(start = ParkyTheme.margin, end = ParkyTheme.margin, top = 24.dp, bottom = 4.dp)) }
             items(products, key = { it.id }) { product ->

@@ -209,7 +209,7 @@
 
 /* El talón de la compra: a la izquierda se imprimen los asientos; la parte del total se vuelve entrada */
 .resumen-asientos {
-  --talon: 27rem;
+  --talon: 30rem;
   --muesca: 11px;
   position: sticky;
   bottom: 1rem;

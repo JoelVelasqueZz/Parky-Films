@@ -32,6 +32,7 @@ async function startServer() {
     await connectDB();
     const { rows } = await query(
       `SELECT to_regclass('public.pedidos_bar') IS NOT NULL
+          AND to_regclass('public.promociones') IS NOT NULL
           AND EXISTS (SELECT 1 FROM information_schema.columns
                        WHERE table_schema = 'public' AND table_name = 'usuarios' AND column_name = 'formato_favorito') AS al_dia`
     );
