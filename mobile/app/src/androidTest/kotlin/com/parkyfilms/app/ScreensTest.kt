@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -19,9 +20,11 @@ import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
@@ -157,6 +160,19 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Reservar A1, A2 por $11.00").performClick()
         rule.waitUntil(5_000) { reserved == 1 }
         assertEquals(listOf(1, 2), api.reserved.single().seats.map { it.seatId })
+    }
+
+    @Test fun seats_zoomWithTwoFingersInAnyDirection() {
+        val model = SeatsViewModel("a", api, holds, CatalogRepository(api, documents), session)
+        show { SeatsScreen("a", {}, {}, {}, model) }
+        waitFor("Fila A, asiento 1,")
+        val bounds = rule.onNodeWithContentDescription("Fila A, asiento 3,", substring = true).fetchSemanticsNode().boundsInRoot
+        for (direction in listOf(Offset(1f, 0f), Offset(0f, 1f), Offset(1f, 1f))) {
+            rule.onRoot().performTouchInput { pinch(bounds.center - direction * 40f, bounds.center - direction * 220f, bounds.center + direction * 40f, bounds.center + direction * 220f) }
+            rule.onNodeWithText("Ver toda la sala").performScrollTo().performClick()
+            rule.onNodeWithText("Acercar la sala").assertExists()
+        }
+        assertTrue(model.state.value.choices.isEmpty())
     }
 
     @Test fun payment_explainsTheRejectionAndNeverChargesTwice() {
