@@ -17,8 +17,9 @@ import com.parkyfilms.core.model.SeatRequest
 import com.parkyfilms.core.model.TicketType
 import com.parkyfilms.core.model.User
 import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -28,6 +29,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 private val ANA = User(7, "Ana Vera", "ana@cine.test")
@@ -37,10 +39,12 @@ private val ANA = User(7, "Ana Vera", "ana@cine.test")
 class HoldStoreTest {
     private val api = PurchaseApi()
     private val session = testSession()
+    private val documents = FakeDocuments()
+    private fun TestScope.payments() = PaymentFlow(api, documents, session, backgroundScope)
 
     private suspend fun TestScope.store(signedIn: Boolean = true): HoldStore {
         if (signedIn) session.signIn(ANA, "token")
-        return HoldStore(api, session, { testScheduler.currentTime }, backgroundScope).also { runCurrent() }
+        return HoldStore(api, session, payments(), { testScheduler.currentTime }, backgroundScope).also { runCurrent() }
     }
 
     @Test fun `el tiempo lo marca el servidor, no el reloj del teléfono`() = runTest {
@@ -75,6 +79,21 @@ class HoldStoreTest {
         assertNull(store.hold.value)
     }
 
+    @Test fun `con un pago sin confirmar la reserva tampoco vence`() = runTest {
+        session.signIn(ANA, "token")
+        val payments = payments()
+        val store = HoldStore(api, session, payments, { testScheduler.currentTime }, backgroundScope)
+        store.reserve("f1", listOf(SeatRequest(1, TicketType.ADULT)))
+        api.payAnswers += { throw IOException("corte") }
+        repeat(10) { api.statusAnswers += { throw IOException("sin red") } }
+        assertEquals(PaymentOutcome.Unconfirmed, payments.pay(paymentRequest()))
+        store.events.test {
+            advanceTimeBy(700_000); runCurrent()
+            expectNoEvents()
+            assertEquals("h1", store.hold.value?.id)
+        }
+    }
+
     @Test fun `al entrar recupera la reserva que quedó, y al salir de la cuenta la olvida`() = runTest {
         api.current = hold(state = HoldState.PAYING)
         val store = store(signedIn = false)
@@ -100,9 +119,11 @@ class HoldStoreTest {
         api.offline = true
         store.release()
         assertNull(store.hold.value)
+        runCurrent()
         api.offline = false
         store.reserve("f1", listOf(SeatRequest(1, TicketType.ADULT)))
         store.release()
+        runCurrent()
         assertEquals(listOf("h1"), api.released)
     }
 }
@@ -153,7 +174,12 @@ class CartStoreTest {
 class PaymentFlowTest {
     private val api = PurchaseApi()
     private val documents = FakeDocuments()
-    private val flow = PaymentFlow(api, documents)
+    private val session = testSession()
+    private val flow = flow()
+
+    private fun flow() = PaymentFlow(api, documents, session, CoroutineScope(Dispatchers.Unconfined))
+
+    @Before fun signIn() = runTest { session.signIn(ANA, "token") }
 
     private fun payment(state: PaymentState, reason: String? = null) = Payment("", state, 11.0, reason, orderId = "o1")
 
@@ -215,7 +241,7 @@ class PaymentFlowTest {
         repeat(10) { api.statusAnswers += { throw IOException("sin red") } }
         assertEquals(PaymentOutcome.Unconfirmed, flow.pay(paymentRequest()))
 
-        val reopened = PaymentFlow(api, documents)
+        val reopened = flow()
         assertTrue(reopened.isPending())
         api.statusAnswers += { payment(PaymentState.APPROVED) }
         assertTrue(reopened.resume() is PaymentOutcome.Approved)
@@ -224,7 +250,7 @@ class PaymentFlowTest {
 
     @Test fun `la clave queda guardada antes de enviar el pago`() = runTest {
         var savedBeforeSending = false
-        api.payAnswers += { savedBeforeSending = PaymentFlow(api, documents).isPending(); payment(PaymentState.APPROVED) }
+        api.payAnswers += { savedBeforeSending = flow().isPending(); payment(PaymentState.APPROVED) }
         flow.pay(paymentRequest())
         assertTrue(savedBeforeSending)
     }
@@ -238,5 +264,23 @@ class PaymentFlowTest {
         api.payAnswers += { payment(PaymentState.APPROVED) }
         flow.pay(paymentRequest())
         assertFalse(documents.everything().contains("ana@cine.test"))
+    }
+
+    @Test fun `el intento es de quien pagó, aunque otra persona use el teléfono`() = runTest {
+        api.payAnswers += { throw IOException("corte") }
+        repeat(10) { api.statusAnswers += { throw IOException("sin red") } }
+        flow.pay(paymentRequest())
+        assertTrue(flow.pending.value)
+
+        session.signIn(User(8, "Otra", "otra@cine.test"), "token2")
+        assertFalse(flow.pending.value)
+        assertNull(flow.resume())
+
+        session.signIn(ANA, "token3")
+        assertTrue(flow.pending.value)
+        api.statusAnswers += { payment(PaymentState.APPROVED) }
+        assertTrue(flow.resume() is PaymentOutcome.Approved)
+        flow.finish()
+        assertFalse(flow.pending.value)
     }
 }

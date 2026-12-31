@@ -38,6 +38,11 @@ sealed interface Route : NavKey
 /** Pantallas para entrar: al terminar se cierran juntas */
 val NavKey.isAccess: Boolean get() = this is Login || this is Register || this is ForgotPassword
 
+/** Pantallas con datos de una cuenta */
+val NavKey.isPrivate: Boolean
+    get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History ||
+        this is Personal || this is ChangePassword || this is ReminderSettings || this is DeleteAccount
+
 /** Pantallas que empiezan con la sala: arriba, íconos claros */
 val NavKey.darkTop: Boolean get() = this is Billboard || this is MovieDetail || this is UpcomingDetail || darkAll
 

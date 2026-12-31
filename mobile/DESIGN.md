@@ -67,7 +67,7 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 
 - Base de 4 dp: 4, 8, 12, 16, 24, 32. Margen lateral de 20 dp.
 - Radios: 10 en controles, 12 en pósters, 22 en la entrada y los paneles.
-- Área táctil mínima de 48 dp, también en los asientos.
+- Área táctil mínima de 48 dp. En una sala ancha los asientos no llegan: «Acercar la sala» los lleva a ese tamaño, y lo elegido se repite escrito debajo.
 - Muesca: medio círculo en los dos lados. Solo la llevan los talones y la entrada, porque significa «esto se corta y se entrega».
 - Sin sombras: la profundidad la da el cambio de tono.
 
@@ -77,8 +77,10 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 |---|---|
 | Talón de horario | Normal, pocas entradas, agotado, presionado, foco |
 | Talón de compra | Vacío («Elige tus asientos»), con asientos, con contador, trabajando |
-| Asiento | Libre, VIP (borde amarillo), elegido (relleno amarillo y marca), ocupado (discontinuo), fuera de uso |
-| Entrada | Vigente, por empezar, usada, cancelada, con cambio de horario |
+| Asiento | Libre, VIP (borde amarillo), elegido (relleno amarillo), ocupado y fuera de uso (discontinuo, sin número) |
+| Entrada | Vigente, usada (el QR se apaga), ya no vigente. Un cambio de horario se responde en la compra |
+| Talón de entrada | Próxima, ya usada, con cambio de horario. Desde cinco asientos dice cuántos son |
+| Opción | Sin elegir (contorno), elegida (rellena con el acento) |
 | Botón | Principal, secundario, de texto, de peligro; trabajando conserva su ancho |
 | Campo | Normal, foco, error con texto y salto al primer error |
 | Aviso | Información, atención, error; siempre con ícono y texto |
@@ -110,6 +112,6 @@ Curva `cubic-bezier(0.2, 0.8, 0.2, 1)`. Con las animaciones apagadas en el siste
 
 - Cada asiento se anuncia completo: «Fila C, asiento 4, VIP, $7.50, libre».
 - El contador avisa a los lectores de pantalla en el minuto 5, el 2 y el 1, no cada segundo.
-- El QR lleva su código escrito, que se puede copiar.
+- El QR lleva su código escrito, y se anuncia letra por letra.
 - El póster no se anuncia si su título está al lado.
 - Al fallar un formulario, el foco va al primer campo con error.

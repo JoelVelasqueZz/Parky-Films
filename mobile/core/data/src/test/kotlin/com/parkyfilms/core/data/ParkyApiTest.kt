@@ -16,7 +16,9 @@ import com.parkyfilms.core.model.PaymentMethod
 import com.parkyfilms.core.model.PaymentRequest
 import com.parkyfilms.core.model.PaymentState
 import com.parkyfilms.core.model.Purchase
+import com.parkyfilms.core.model.TermsAcceptance
 import com.parkyfilms.core.model.TicketType
+import java.io.IOException
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -179,6 +181,20 @@ class ParkyApiTest {
         session.signIn(ANA, "nueva")
         assertTrue(call.await().exceptionOrNull() is ApiException)
         assertTrue(session.current() is SessionState.SignedIn)
+    }
+
+    @Test fun `aceptar los términos dice expresamente que se aceptan y la edad`() = runBlocking {
+        server.enqueue(MockResponse(code = 204))
+        api.acceptTerms(TermsAcceptance("v2", acceptsTerms = true, over15 = true))
+        val sent = server.takeRequest().body!!.utf8()
+        assertTrue(sent, """"aceptaTerminos":true""" in sent && """"mayorDe15":true""" in sent)
+    }
+
+    @Test fun `una respuesta que no es de la API es un fallo, no un cierre`() = runBlocking {
+        server.enqueue(json("<html>Entra a la wifi</html>", 200))
+        val failure = runCatching { api.account() }.exceptionOrNull()
+        assertTrue("$failure", failure is IOException)
+        assertEquals(Failure.Server, failure!!.toFailure())
     }
 
     private fun request() = PaymentRequest(

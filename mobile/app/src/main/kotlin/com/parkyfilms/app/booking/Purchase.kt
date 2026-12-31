@@ -17,6 +17,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -67,12 +68,9 @@ fun timeLeft(seconds: Int): String? =
 /** Avisa a los lectores de pantalla en el minuto 5, el 2 y el 1, no cada segundo */
 @Composable
 fun TimeAnnouncer(seconds: Int) {
-    val minutes = when (seconds) {
-        in 1..60 -> 1
-        in 61..120 -> 2
-        in 121..300 -> 5
-        else -> return
-    }
+    val mark = listOf(60, 120, 300).firstOrNull { seconds in 1..it } ?: return
+    // Quien llega a la pantalla entre dos avisos oye lo que de verdad queda
+    val minutes = remember(mark) { ((seconds + 30) / 60).coerceAtLeast(1) }
     val text = pluralStringResource(R.plurals.minutes_left, minutes, minutes)
     Box(Modifier.size(1.dp).semantics { contentDescription = text; liveRegion = LiveRegionMode.Polite })
 }

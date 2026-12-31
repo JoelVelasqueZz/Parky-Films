@@ -1,7 +1,6 @@
 package com.parkyfilms.core.data.network
 
 import java.io.IOException
-import kotlinx.serialization.SerializationException
 
 /** El servidor respondió, pero no con lo pedido */
 class ApiException(
@@ -10,6 +9,9 @@ class ApiException(
     override val message: String?,
     val fields: Map<String, String> = emptyMap(),
 ) : IOException(message)
+
+/** Respondió algo que no es de la API, como la página de entrada de una wifi pública */
+class UnreadableException(cause: Throwable) : IOException(cause)
 
 private val CLOSES_SESSION = setOf("NO_TOKEN", "INVALID_TOKEN", "SESSION_CLOSED")
 
@@ -39,7 +41,7 @@ fun Throwable.toFailure(): Failure = when (this) {
         if (status >= 500 && code != "PAYMENT_NO_RESPONSE" || text.isNullOrBlank()) Failure.Server
         else Failure.Rejected(text, code, fields, sessionClosed)
     }
-    is SerializationException -> Failure.Server
+    is UnreadableException -> Failure.Server
     is IOException -> Failure.Offline
     else -> throw this
 }

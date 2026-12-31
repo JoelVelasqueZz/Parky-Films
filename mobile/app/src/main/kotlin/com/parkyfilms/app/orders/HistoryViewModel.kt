@@ -75,6 +75,7 @@ class HistoryViewModel @Inject constructor(private val api: ParkyApi) : ViewMode
             val fresh = load { api.orders(before.kind.id, 1, PAGE) }.value?.data ?: return@launch
             val states = barStates(before.kind)
             mutable.update {
+                if (it.kind != before.kind) return@update it
                 val byId = fresh.associateBy { order -> order.id }
                 it.copy(orders = (fresh + it.orders.map { old -> byId[old.id] ?: old }).distinctBy { order -> order.id }, barStates = states)
             }

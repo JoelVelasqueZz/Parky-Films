@@ -99,8 +99,9 @@ data class PasswordChange(
 @Serializable
 data class TermsAcceptance(
     val version: String,
-    @SerialName("aceptaTerminos") val acceptsTerms: Boolean = true,
-    @SerialName("mayorDe15") val over15: Boolean = true,
+    // Sin valor por defecto: el conversor no envía lo que coincide con él
+    @SerialName("aceptaTerminos") val acceptsTerms: Boolean,
+    @SerialName("mayorDe15") val over15: Boolean,
 )
 
 @Serializable

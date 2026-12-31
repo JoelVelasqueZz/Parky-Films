@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.parkyfilms.app.R
 import com.parkyfilms.app.common.value
 import com.parkyfilms.core.designsystem.component.MessageState
+import com.parkyfilms.core.designsystem.component.ParkyChip
 import com.parkyfilms.core.designsystem.component.ParkyField
 import com.parkyfilms.core.designsystem.component.ParkyIcon
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
@@ -52,8 +51,8 @@ fun SearchScreen(links: MovieLinks, onBack: () -> Unit, model: BillboardViewMode
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
-                FlowRow(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
-                    for (genre in content?.genres.orEmpty()) FilterChip(genre == state.genre, { model.toggleGenre(genre) }, { Text(genre) })
+                FlowRow(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+                    for (genre in content?.genres.orEmpty()) ParkyChip(genre, genre == state.genre, { model.toggleGenre(genre) })
                 }
             }
             if (content != null) {

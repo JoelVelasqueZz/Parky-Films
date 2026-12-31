@@ -30,6 +30,8 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     androidResources { localeFilters += "es" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    // Los dobles de la API sirven a las pruebas de lógica y a las de pantalla
+    sourceSets { for (tests in listOf("test", "androidTest")) named(tests) { kotlin.directories += "src/sharedTest/kotlin" } }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
@@ -69,5 +71,8 @@ dependencies {
     testImplementation(libs.compose.test.junit4)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.test.junit4)
+    androidTestImplementation(libs.compose.test.accessibility)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.runner)
+    androidTestImplementation(libs.coroutines.test)
 }

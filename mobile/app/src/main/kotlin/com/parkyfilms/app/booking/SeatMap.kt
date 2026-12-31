@@ -75,7 +75,7 @@ fun SeatMap(rows: List<SeatRow>, columns: Int, chosen: Set<Int>, onToggle: (Seat
     val aisles = if (columns >= 8) setOf(3, columns - 2) else emptySet()
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val fixed = Letter * 2 + Aisle * aisles.size + Gap * columns
-        val seat = ((maxWidth - ParkyTheme.margin - fixed) / columns).coerceIn(20.dp, 40.dp) * zoom
+        val seat = ((maxWidth - ParkyTheme.margin - fixed) / columns).coerceIn(20.dp, 48.dp - Gap) * zoom
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
                 Modifier.transformable(pinch, canPan = { false }).horizontalScroll(rememberScrollState()).padding(horizontal = ParkyTheme.margin / 2),
@@ -93,7 +93,7 @@ fun SeatMap(rows: List<SeatRow>, columns: Int, chosen: Set<Int>, onToggle: (Seat
                     RowLetter(row.letter)
                 }
             }
-            ParkyTextButton(stringResource(if (zoom > 1f) R.string.zoom_out else R.string.zoom_in), { zoom = if (zoom > 1f) 1f else CLOSE_ZOOM })
+            ParkyTextButton(stringResource(if (zoom > 1f) R.string.zoom_out else R.string.zoom_in), { zoom = if (zoom > 1f) 1f else CLOSE_ZOOM }, Modifier.padding(top = Gap))
             Legend()
         }
     }

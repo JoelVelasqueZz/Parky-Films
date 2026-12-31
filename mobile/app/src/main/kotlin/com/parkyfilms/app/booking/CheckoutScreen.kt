@@ -20,7 +20,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -54,6 +53,7 @@ import com.parkyfilms.core.designsystem.component.MessageState
 import com.parkyfilms.core.designsystem.component.Notice
 import com.parkyfilms.core.designsystem.component.NoticeKind
 import com.parkyfilms.core.designsystem.component.ParkyButton
+import com.parkyfilms.core.designsystem.component.ParkyChip
 import com.parkyfilms.core.designsystem.component.ParkyIcon
 import com.parkyfilms.core.designsystem.component.ParkyTextButton
 import com.parkyfilms.core.designsystem.component.PurchaseStub
@@ -116,14 +116,14 @@ fun CheckoutScreen(onBack: () -> Unit, onApproved: (orderId: String, points: Int
                 }
                 state.quoteFailure != null -> FailureState(state.quoteFailure!!, model::retry)
                 quote == null -> Column(Modifier.loadingRegion(stringResource(R.string.loading)), Arrangement.spacedBy(16.dp)) { repeat(3) { Skeleton(Modifier.fillMaxWidth().height(110.dp)) } }
-                else -> Form(state, form, quote, model, onLegal)
+                else -> Form(state, form, quote, quote.showtime != null || hold != null, model, onLegal)
             }
         }
     }
 }
 
 @Composable
-private fun ColumnScope.Form(state: CheckoutState, form: FormState, quote: Quote, model: CheckoutViewModel, onLegal: (privacy: Boolean) -> Unit) {
+private fun ColumnScope.Form(state: CheckoutState, form: FormState, quote: Quote, withShowtime: Boolean, model: CheckoutViewModel, onLegal: (privacy: Boolean) -> Unit) {
     val focus = rememberFormFocus(form, CheckoutViewModel.DOCUMENT, CheckoutViewModel.BILLING_NAME, CheckoutViewModel.ADDRESS)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     form.failure?.let { Notice(it.resolve(), kind = NoticeKind.Error) }
@@ -131,9 +131,9 @@ private fun ColumnScope.Form(state: CheckoutState, form: FormState, quote: Quote
 
     if (quote.products.isNotEmpty()) Section(stringResource(R.string.pickup)) {
         if (state.pickupDays.isNotEmpty()) LazyRow(Modifier.selectableGroup(), contentPadding = PaddingValues(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(state.pickupDays) { day -> FilterChip(day == state.pickup, { model.pickUpOn(day) }, { Text(dayName(day, state.pickupDays.first())) }, Modifier.heightIn(min = 48.dp)) }
+            items(state.pickupDays) { day -> ParkyChip(dayName(day, state.pickupDays.first()), day == state.pickup, { model.pickUpOn(day) }) }
         }
-        Text(stringResource(if (quote.showtime != null || model.hold.value != null) R.string.pickup_showtime else R.string.pickup_day), color = muted, style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(if (withShowtime) R.string.pickup_showtime else R.string.pickup_day), color = muted, style = MaterialTheme.typography.bodyMedium)
     }
 
     if (quote.points.max > 0) Points(state, quote, model::usePoints)

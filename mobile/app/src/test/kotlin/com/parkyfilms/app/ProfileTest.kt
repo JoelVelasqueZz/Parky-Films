@@ -11,6 +11,8 @@ import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.*
 import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -103,7 +105,7 @@ class ProfileTest {
 
     @Test fun `eliminar la cuenta pide contraseña, o la palabra si entra con Google, y cierra la sesión`() = runTest {
         session.signIn(ana, "token")
-        val model = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments()))
+        val model = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments(), session, CoroutineScope(Dispatchers.Unconfined)))
         model.delete()
         assertEquals(setOf("password"), model.state.value.errors.keys)
         model.set("password", "clave-buena")
@@ -112,7 +114,7 @@ class ProfileTest {
         assertEquals(SessionState.SignedOut(), session.state.value)
 
         session.signIn(ana.copy(hasPassword = false), "token")
-        val google = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments()))
+        val google = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments(), session, CoroutineScope(Dispatchers.Unconfined)))
         google.set("confirmacion", "eliminar")
         google.delete()
         assertEquals(DeleteAccountRequest(confirmation = "ELIMINAR"), api.deletions.last())
@@ -121,7 +123,7 @@ class ProfileTest {
     @Test fun `si la cuenta está en uso, se explica y no se cierra`() = runTest {
         session.signIn(ana, "token")
         api.failure = ApiException(409, "ACCOUNT_IN_USE", "Todavía tienes entradas por usar")
-        val model = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments())).apply { set("password", "clave-buena"); delete() }
+        val model = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments(), session, CoroutineScope(Dispatchers.Unconfined))).apply { set("password", "clave-buena"); delete() }
         assertEquals(UiText.Plain("Todavía tienes entradas por usar"), model.state.value.failure)
         assertTrue(session.state.value is SessionState.SignedIn)
     }
@@ -144,5 +146,22 @@ class ProfileTest {
         assertTrue(model.state.value.done)
         assertNull(model.state.value.failure)
         assertFalse(model.state.value.busy)
+    }
+
+    @Test fun `al cerrarse la sesión, soporte olvida lo de esa cuenta`() = runTest {
+        session.signIn(ana, "token")
+        val model = SupportViewModel(api, session)
+        assertEquals(1, model.requests.value.size)
+        session.expire("token")
+        assertTrue(model.requests.value.isEmpty())
+        assertEquals("", model.state.value["correo"])
+    }
+
+    @Test fun `el aviso de sesión cerrada se da una vez`() = runTest {
+        session.signIn(ana, "token")
+        session.expire("token")
+        assertEquals(SessionState.SignedOut(expired = true), session.state.value)
+        session.acknowledge()
+        assertEquals(SessionState.SignedOut(), session.state.value)
     }
 }

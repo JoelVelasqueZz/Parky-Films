@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.parkyfilms.app.common.load
 import com.parkyfilms.core.data.booking.HoldStore
 import com.parkyfilms.core.data.booking.PaymentFlow
+import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.data.orders.TicketsRepository
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.SessionStore
@@ -18,15 +19,13 @@ import kotlinx.coroutines.launch
 
 /** Lo que afecta a toda la app, esté en la pantalla que esté */
 @HiltViewModel
-class AppViewModel @Inject constructor(private val store: SessionStore, private val holds: HoldStore, private val payments: PaymentFlow, private val tickets: TicketsRepository) : ViewModel() {
+class AppViewModel @Inject constructor(private val store: SessionStore, private val holds: HoldStore, payments: PaymentFlow, private val tickets: TicketsRepository, private val api: ParkyApi) : ViewModel() {
     val session = store.state
     val hold = holds.hold
     val secondsLeft = holds.secondsLeft
     val holdEvents = holds.events
 
-    private val pending = MutableStateFlow(false)
-    /** Quedó un cobro del que no se sabe el resultado */
-    val paymentPending = pending.asStateFlow()
+    val paymentPending = payments.pending
 
     val savedTickets = tickets.tickets.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -39,11 +38,13 @@ class AppViewModel @Inject constructor(private val store: SessionStore, private 
     /** Al volver a la app puede haber cambiado lo que quedó a medias */
     fun resume() {
         viewModelScope.launch {
-            val signedIn = store.current() is SessionState.SignedIn
-            pending.value = signedIn && !holds.paying && payments.isPending()
-            if (!signedIn) return@launch
-            if (!holds.busy) holds.load()
+            if (store.current() !is SessionState.SignedIn) return@launch
+            if (!holds.paying) holds.load()
+            // El comprobante va al correo de la cuenta, y pudo cambiar en la web
+            load { store.update(api.verify().user) }
             load { tickets.refresh() }
         }
     }
+
+    fun sessionNoticeShown() { viewModelScope.launch { store.acknowledge() } }
 }

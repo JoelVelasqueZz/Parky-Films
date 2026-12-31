@@ -96,8 +96,14 @@ import com.parkyfilms.core.model.longDay
  * @param pointsEarned si se acaba de comprar, los puntos que dejó
  */
 @Composable
-fun TicketScreen(orderId: String, pointsEarned: Int?, onClose: () -> Unit, onOrder: () -> Unit, onNoTicket: () -> Unit) {
-    val model = hiltViewModel<TicketViewModel, TicketViewModel.Factory> { it.create(orderId) }
+fun TicketScreen(
+    orderId: String,
+    pointsEarned: Int?,
+    onClose: () -> Unit,
+    onOrder: () -> Unit,
+    onNoTicket: () -> Unit,
+    model: TicketViewModel = hiltViewModel<TicketViewModel, TicketViewModel.Factory> { it.create(orderId) },
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val ticket = state.ticket
     val now by rememberNow()

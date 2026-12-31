@@ -60,8 +60,7 @@ import com.parkyfilms.core.model.money
 import com.parkyfilms.core.model.ticketPrice
 
 @Composable
-fun SeatsScreen(showtimeId: String, onBack: () -> Unit, onSignIn: () -> Unit, onReserved: () -> Unit) {
-    val model = hiltViewModel<SeatsViewModel, SeatsViewModel.Factory> { it.create(showtimeId) }
+fun SeatsScreen(showtimeId: String, onBack: () -> Unit, onSignIn: () -> Unit, onReserved: () -> Unit, model: SeatsViewModel = hiltViewModel<SeatsViewModel, SeatsViewModel.Factory> { it.create(showtimeId) }) {
     val state by model.state.collectAsStateWithLifecycle()
     val hold by model.hold.collectAsStateWithLifecycle()
     val seconds by model.secondsLeft.collectAsStateWithLifecycle()

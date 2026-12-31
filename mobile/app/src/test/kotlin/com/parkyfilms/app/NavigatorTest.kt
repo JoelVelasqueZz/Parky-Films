@@ -3,9 +3,15 @@ package com.parkyfilms.app
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.navigation3.runtime.NavKey
 import com.parkyfilms.app.navigation.Billboard
+import com.parkyfilms.app.navigation.Checkout
+import com.parkyfilms.app.navigation.History
+import com.parkyfilms.app.navigation.MovieDetail
 import com.parkyfilms.app.navigation.Navigator
+import com.parkyfilms.app.navigation.OrderView
 import com.parkyfilms.app.navigation.Profile
 import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.navigation.Seats
+import com.parkyfilms.app.navigation.SnackStep
 import com.parkyfilms.app.navigation.Snacks
 import com.parkyfilms.app.navigation.TABS
 import org.junit.Assert.assertEquals
@@ -49,5 +55,15 @@ class NavigatorTest {
         navigator.open(inner)
         navigator.replace(Profile) { it == Billboard }
         assertEquals(listOf(Billboard, Profile), navigator.visible)
+    }
+
+    @Test fun `sin sesión se cierra lo privado en todas las pestañas y lo demás sigue`() {
+        navigator.open(MovieDetail(1)); navigator.open(Seats("a")); navigator.open(SnackStep); navigator.open(Checkout)
+        navigator.openTab(Profile)
+        navigator.open(History); navigator.open(OrderView("o1"))
+        navigator.closePrivate()
+        assertEquals(Profile, navigator.current)
+        navigator.openTab(Billboard)
+        assertEquals(listOf(Billboard, MovieDetail(1), Seats("a")), navigator.visible)
     }
 }

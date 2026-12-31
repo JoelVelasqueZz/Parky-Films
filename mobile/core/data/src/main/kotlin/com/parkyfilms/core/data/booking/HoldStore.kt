@@ -39,8 +39,9 @@ sealed interface HoldEvent {
 class HoldStore @Inject constructor(
     private val api: ParkyApi,
     session: SessionStore,
+    private val payments: PaymentFlow,
     private val uptime: Uptime,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
     /** El teléfono cuenta desde que recibió la reserva lo que el servidor dijo que quedaba */
     private data class Timed(val hold: Hold, val deadline: Long)
@@ -58,8 +59,8 @@ class HoldStore @Inject constructor(
     /** Se está cobrando desde este teléfono */
     @Volatile var paying = false
 
-    /** Mientras se cobra, la reserva no vence: la conserva el servidor */
-    val busy: Boolean get() = paying || current.value?.state == HoldState.PAYING
+    /** Mientras se cobra, o no se sabe si se cobró, la reserva no vence: la conserva el servidor */
+    val busy: Boolean get() = paying || payments.pending.value || current.value?.state == HoldState.PAYING
 
     init {
         scope.launch { timed.collectLatest { if (it != null) countDown(it) } }
@@ -78,11 +79,11 @@ class HoldStore @Inject constructor(
     suspend fun reserve(showtimeId: String, seats: List<SeatRequest>): Hold =
         api.reserve(HoldRequest(showtimeId, seats)).also(::set)
 
-    /** Si el servidor no contesta, vencen solos */
-    suspend fun release() {
+    /** Llega al servidor aunque la pantalla que lo pidió se cierre. Si no contesta, vencen solos */
+    fun release() {
         val hold = current.value ?: return
         set(null)
-        try { api.release(hold.id) } catch (_: IOException) { }
+        scope.launch { try { api.release(hold.id) } catch (_: IOException) { } }
     }
 
     /** La reserva ya no existe: se pagó */

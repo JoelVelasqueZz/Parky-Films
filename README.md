@@ -1,6 +1,6 @@
 # Parky Films
 
-Sistema web de cine de extremo a extremo: cartelera, compra de entradas con selección de asientos, bar, puntos y recompensas, y un panel de administración con alertas, auditoría y configuración.
+Sistema de cine de extremo a extremo: cartelera, compra de entradas con selección de asientos, bar, puntos y recompensas, y un panel de administración con alertas, auditoría y configuración. Incluye la web y una [app para Android](mobile/README.md).
 
 Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuador.
 
@@ -21,6 +21,9 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 - Niveles por visitas al año, con regalo de puntos en la semana del cumpleaños.
 - Comprobante de compra y recuperación de contraseña por correo.
 
+**En el teléfono** ([`mobile/`](mobile/README.md))
+- App nativa para Android con la misma cuenta y las mismas compras: cartelera, asientos, snacks, pago de prueba, entrada con QR sin conexión, recordatorio e historial.
+
 **Para el empleado** (`/empleado`)
 - Validador de entradas con la cámara o escribiendo el código, con la clasificación para saber cuándo pedir la cédula.
 - Pedidos del bar y pantalla con el QR, que cambia cada 30 segundos.
@@ -38,6 +41,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 | Capa | Tecnología |
 |---|---|
 | Frontend | Angular 22, TypeScript, Bootstrap 5 |
+| App Android | Kotlin, Jetpack Compose, Hilt, Retrofit, Room |
 | Backend | Node.js, Express, JWT, Passport (Google), Nodemailer |
 | Base de datos | PostgreSQL 17 en Docker |
 | Pagos | Tarjetas de prueba, PayPal simulado y, si se activa, PayPal oficial en modo de pruebas (Orders v2 y JavaScript SDK v6) |
@@ -170,6 +174,7 @@ backend/
   src/shared/                Configuración, base de datos, correos, errores y middleware
   db/                        Esquema, migraciones, datos de prueba y scripts (ver su README)
   public/assets/             Imágenes del catálogo, servidas por la API en /assets
+mobile/                      App para Android (Kotlin y Compose; ver su README)
 compose.yaml                 Base de datos de desarrollo (Docker)
 package.json                 Comandos para las dos partes, desde la raíz
 ```

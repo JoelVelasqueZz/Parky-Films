@@ -5,7 +5,9 @@ import com.parkyfilms.core.data.session.SessionStore
 import java.lang.reflect.Type
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import okhttp3.ConnectionPool
@@ -75,9 +77,14 @@ private object ParkyConverter : Converter.Factory() {
 
     override fun responseBodyConverter(type: Type, annotations: Array<out Annotation>, retrofit: Retrofit): Converter<ResponseBody, *> {
         val content = ParkyJson.serializersModule.serializer(type)
-        if (getRawType(type) in whole) return Converter<ResponseBody, Any> { it.use { body -> ParkyJson.decodeFromString(content, body.string()) } }
+        if (getRawType(type) in whole) return Converter<ResponseBody, Any> { read(content, it) }
         val envelope = Envelope.serializer(content)
-        return Converter<ResponseBody, Any> { it.use { body -> ParkyJson.decodeFromString(envelope, body.string()).data } }
+        return Converter<ResponseBody, Any> { read(envelope, it).data }
+    }
+
+    private fun <T> read(type: KSerializer<T>, response: ResponseBody): T {
+        val text = response.use { it.string() }
+        return try { ParkyJson.decodeFromString(type, text) } catch (e: SerializationException) { throw UnreadableException(e) }
     }
 
     override fun requestBodyConverter(

@@ -17,6 +17,7 @@ import java.io.IOException
 import java.lang.reflect.Proxy
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,9 +62,11 @@ open class FakeApi : ParkyApi by unprepared {
 
 class FakeDocuments : DocumentDao {
     private val saved = mutableMapOf<String, Document>()
+    /** Mientras no se complete, escribir en el teléfono no termina */
+    var gate: CompletableDeferred<Unit>? = null
     override suspend fun find(name: String) = saved[name]
-    override suspend fun save(document: Document) { saved[document.name] = document }
-    override suspend fun delete(name: String) { saved.remove(name) }
+    override suspend fun save(document: Document) { gate?.await(); saved[document.name] = document }
+    override suspend fun delete(name: String) { gate?.await(); saved.remove(name) }
     fun everything() = saved.values.joinToString { it.json }
 }
 

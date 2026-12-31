@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,6 +53,7 @@ import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.designsystem.component.ButtonKind
 import com.parkyfilms.core.designsystem.component.Notice
 import com.parkyfilms.core.designsystem.component.ParkyButton
+import com.parkyfilms.core.designsystem.component.ParkyChip
 import com.parkyfilms.core.designsystem.component.ParkyIcon
 import com.parkyfilms.core.designsystem.component.SectionTitle
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
@@ -64,6 +64,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -76,11 +78,18 @@ class SupportViewModel @Inject constructor(private val api: ParkyApi, private va
     private val cases = MutableStateFlow<List<SupportCase>>(emptyList())
     val requests = cases.asStateFlow()
 
+    /** Sin cuenta no hay dónde leer la respuesta aquí */
+    private val signed = MutableStateFlow(false)
+    val signedIn = signed.asStateFlow()
+
     init {
         viewModelScope.launch {
-            val user = session.current().user ?: return@launch
-            mutable.update { it.copy(values = it.values + mapOf("nombre" to user.name, "correo" to user.email)) }
-            refresh()
+            session.state.map { it.user }.distinctUntilChangedBy { it?.id }.collect { user ->
+                mutable.update { it.copy(values = it.values + mapOf("nombre" to user?.name.orEmpty(), "correo" to user?.email.orEmpty())) }
+                signed.value = user != null
+                cases.value = emptyList()
+                if (user != null) refresh()
+            }
         }
     }
 
@@ -118,16 +127,17 @@ fun SupportScreen(onBack: () -> Unit, model: SupportViewModel = hiltViewModel())
     val state by model.state.collectAsStateWithLifecycle()
     val reason by model.reason.collectAsStateWithLifecycle()
     val requests by model.requests.collectAsStateWithLifecycle()
+    val signedIn by model.signedIn.collectAsStateWithLifecycle()
     val focus = rememberFormFocus(state, "nombre", "correo", "mensaje")
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     FormPage(stringResource(R.string.support), onBack) {
-        Text(stringResource(R.string.support_help), color = muted, style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(if (signedIn) R.string.support_help else R.string.support_help_visitor), color = muted, style = MaterialTheme.typography.bodyMedium)
         FormFailure(state.failure)
         model.Field(state, "nombre", stringResource(R.string.name), focus, capitalization = KeyboardCapitalization.Words, type = ContentType.PersonFullName)
         model.Field(state, "correo", stringResource(R.string.email), focus, keyboard = KeyboardType.Email, type = ContentType.EmailAddress)
         Text(stringResource(R.string.support_reason), style = MaterialTheme.typography.titleSmall)
         FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-            for (option in SupportReason.entries) FilterChip(option == reason, { model.choose(option) }, { Text(stringResource(option.text)) }, Modifier.heightIn(min = 48.dp))
+            for (option in SupportReason.entries) ParkyChip(stringResource(option.text), option == reason, { model.choose(option) })
         }
         model.Field(state, "mensaje", stringResource(R.string.message), focus, capitalization = KeyboardCapitalization.Sentences, minLines = 4)
         if (state.done) Notice(stringResource(R.string.support_sent))

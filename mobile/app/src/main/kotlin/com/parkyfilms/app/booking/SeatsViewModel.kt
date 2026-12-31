@@ -146,5 +146,5 @@ class SeatsViewModel @AssistedInject constructor(
     /** Ya se pasó a la siguiente pantalla */
     fun moved() = mutable.update { it.copy(reserved = false) }
 
-    fun release() { viewModelScope.launch { holds.release() } }
+    fun release() = holds.release()
 }

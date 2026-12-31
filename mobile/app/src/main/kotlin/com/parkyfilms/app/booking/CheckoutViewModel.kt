@@ -34,12 +34,14 @@ import com.parkyfilms.core.model.TestCard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class CheckoutState(
     /** Lo que se va a cobrar, calculado por el servidor */
@@ -215,9 +217,12 @@ class CheckoutViewModel @Inject constructor(
         when (outcome) {
             is PaymentOutcome.Approved -> {
                 shown.update { it.copy(approved = outcome.payment, unconfirmed = false) }
-                flow.finish()
-                cart.clear()
-                holds.forget()
+                // La pantalla se cierra al ver el pago aprobado, y esto tiene que terminar igual
+                withContext(NonCancellable) {
+                    cart.clear()
+                    holds.forget()
+                    flow.finish()
+                }
                 return true
             }
             PaymentOutcome.Unconfirmed -> shown.update { it.copy(unconfirmed = true) }

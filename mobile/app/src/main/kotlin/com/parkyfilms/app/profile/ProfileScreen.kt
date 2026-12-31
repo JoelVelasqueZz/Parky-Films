@@ -42,7 +42,7 @@ import com.parkyfilms.app.navigation.ReminderSettings
 import com.parkyfilms.app.navigation.Route
 import com.parkyfilms.app.navigation.Support
 import com.parkyfilms.app.navigation.TicketView
-import com.parkyfilms.app.tickets.startsIn
+import com.parkyfilms.app.tickets.TicketStub
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.designsystem.component.ButtonKind
@@ -50,10 +50,8 @@ import com.parkyfilms.core.designsystem.component.LinkRow
 import com.parkyfilms.core.designsystem.component.ParkyButton
 import com.parkyfilms.core.designsystem.component.ParkyIcon
 import com.parkyfilms.core.designsystem.component.ParkyTextButton
-import com.parkyfilms.core.designsystem.component.PurchaseStub
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.model.Points
-import com.parkyfilms.core.model.Ticket
 import com.parkyfilms.core.model.User
 import com.parkyfilms.core.model.money
 
@@ -69,7 +67,8 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             val points by model.points.collectAsStateWithLifecycle()
             LifecycleResumeEffect(user.id) { model.refresh(); onPauseOrDispose {} }
             Member(user, points)
-            for (ticket in tickets) TicketRow(ticket) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
+            // Las tres primeras, y al final la que ya se usó. Todas están en «Mis compras»
+            for (ticket in tickets.sortedBy { it.usedAt != null }.take(3)) TicketStub(ticket, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
             LinkRow(stringResource(R.string.my_orders), { open(History) }, icon = ParkyIcon.Receipt)
             LinkRow(stringResource(R.string.personal_data), { open(Personal) }, icon = ParkyIcon.Person)
             if (user.hasPassword) LinkRow(stringResource(R.string.change_password), { open(ChangePassword) }, icon = ParkyIcon.Lock)
@@ -112,19 +111,4 @@ private fun Member(user: User, points: Points?) {
         Text(user.email, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
         points?.let { Text(pluralStringResource(R.plurals.points_balance, it.current, it.current, money(it.current / 100.0)), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium) }
     }
-}
-
-/** La próxima función, con la forma de la entrada: al tocarla se abre */
-@Composable
-private fun TicketRow(ticket: Ticket, onClick: () -> Unit) {
-    val status = when {
-        ticket.usedAt != null -> stringResource(R.string.ticket_used_short)
-        ticket.changePending -> stringResource(R.string.showtime_moved)
-        else -> startsIn(ticket)
-    }
-    PurchaseStub(
-        ticket.seats.joinToString(", "), ticket.movieTitle, stringResource(if (ticket.changePending) R.string.review else R.string.open_ticket), null,
-        stringResource(R.string.open_ticket_description, ticket.movieTitle, ticket.seats.joinToString(", "), status), onClick,
-        Modifier.padding(horizontal = 14.dp, vertical = 6.dp), time = status,
-    )
 }

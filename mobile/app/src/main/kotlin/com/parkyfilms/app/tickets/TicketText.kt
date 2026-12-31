@@ -4,9 +4,11 @@ import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.parkyfilms.app.R
+import com.parkyfilms.core.designsystem.component.PurchaseStub
 import com.parkyfilms.core.model.Ticket
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -25,6 +27,23 @@ fun startsIn(ticket: Ticket): String {
     val now by rememberNow()
     val left = countdown(ticket.startsAt, now)
     return if (left == Countdown.Started) stringResource(R.string.already_started) else stringResource(R.string.starts_in, left.text(LocalResources.current))
+}
+
+/** Una entrada en pequeño, con la forma del talón: al tocarla se abre */
+@Composable
+fun TicketStub(ticket: Ticket, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val status = when {
+        ticket.usedAt != null -> stringResource(R.string.ticket_used_short)
+        ticket.changePending -> stringResource(R.string.showtime_moved)
+        else -> startsIn(ticket)
+    }
+    val seats = ticket.seats.joinToString(", ")
+    PurchaseStub(
+        // Una lista larga taparía lo que hay detrás; completa está en la entrada
+        if (ticket.seats.size > 4) stringResource(R.string.many_seats, ticket.seats.size) else seats,
+        ticket.movieTitle, stringResource(if (ticket.changePending) R.string.review else R.string.open_ticket), null,
+        stringResource(R.string.open_ticket_description, ticket.movieTitle, seats, status), onClick, modifier, time = status,
+    )
 }
 
 /** La hora, al cambiar cada minuto */

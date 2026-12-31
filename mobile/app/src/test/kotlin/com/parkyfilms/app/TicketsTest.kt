@@ -22,6 +22,7 @@ import com.parkyfilms.core.model.*
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -49,6 +50,7 @@ private class OrdersApi : FakeApi() {
     var failOnce: ApiException? = null
     val pages = mutableListOf<Pair<String, Int>>()
     var state = OrderState.COMPLETED
+    var gate: CompletableDeferred<Unit>? = null
 
     override suspend fun tickets() = answer(tickets)
     override suspend fun order(id: String) = answer(OrderDetail(id, 12.0, 11.0, method = "tarjeta", state = state, createdAt = NOW))
@@ -60,6 +62,7 @@ private class OrdersApi : FakeApi() {
     override suspend fun answerChange(id: String, body: ChangeAnswer) { answers += body }
     override suspend fun orders(kind: String, page: Int, limit: Int): Page<OrderSummary> {
         pages += kind to page
+        if (kind == "entradas") gate?.await()
         return answer(Page(List(2) { OrderSummary("$kind-$page-$it", 5.0, OrderState.COMPLETED, NOW) }, Pagination(page, hasMore = page < 2)))
     }
     override suspend fun barOrders() = answer(listOf(BarOrder("bar-1-0", BarOrderState.READY, TODAY, "Combo")))
@@ -194,6 +197,15 @@ class OrdersTest {
         model.show(OrderKind.SNACKS)
         assertEquals(BarOrderState.READY, model.state.value.barStates["bar-1-0"])
         assertEquals("bar" to 1, api.pages.last())
+    }
+
+    @Test fun `lo que llega tarde no se mezcla con la otra pestaña`() = runTest {
+        val model = HistoryViewModel(api)
+        api.gate = CompletableDeferred()
+        model.refresh(); model.more()
+        model.show(OrderKind.SNACKS)
+        api.gate!!.complete(Unit)
+        assertTrue(model.state.value.orders.all { it.id.startsWith("bar-") })
     }
 
     @Test fun `un fallo al pedir más conserva lo que ya se ve`() = runTest {

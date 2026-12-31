@@ -44,6 +44,9 @@ class Navigator(private val stacks: List<MutableList<NavKey>>, tab: MutableState
         while (!atRoot && condition(current)) stacks[index].removeAt(stacks[index].lastIndex)
     }
 
+    /** Sin sesión, lo de una cuenta no puede quedar a la vista en ninguna pestaña */
+    fun closePrivate() { for (stack in stacks) stack.removeAll(NavKey::isPrivate) }
+
     /** Cierra lo que haya hasta la última pantalla que cumpla [keep], y abre [route] */
     fun replace(route: Route, keep: (NavKey) -> Boolean = { it != current }) {
         val stack = stacks[index]

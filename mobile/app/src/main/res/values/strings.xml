@@ -152,6 +152,7 @@
     <string name="message">Mensaje</string>
     <string name="name">Nombre</string>
     <string name="send">Enviar</string>
+    <string name="support_help_visitor">Pregunta lo que necesites, o pide los datos que tenemos de ti. Respondemos en un máximo de 15 días. Para leer la respuesta aquí, entra a tu cuenta antes de escribir.</string>
     <string name="support_sent">Recibimos tu mensaje</string>
     <string name="your_requests">Lo que nos escribiste</string>
     <string name="request_waiting">Sin respuesta todavía</string>
@@ -350,6 +351,7 @@
     <string name="open_ticket">Ver entrada</string>
     <string name="open_ticket_description">Ver tu entrada para %1$s. Asientos %2$s. %3$s</string>
     <string name="showtime_moved">El cine movió tu función</string>
+    <string name="many_seats">%1$d asientos</string>
     <string name="review">Revisar</string>
     <string name="ticket_gone">Esta entrada ya no está vigente</string>
     <string name="ticket_gone_help">En la compra está el detalle.</string>

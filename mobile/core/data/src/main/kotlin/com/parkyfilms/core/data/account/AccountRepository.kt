@@ -13,5 +13,5 @@ class AccountRepository @Inject constructor(private val api: ParkyApi, private v
     suspend fun account(): Account = api.account()
 
     /** Se acepta la versión vigente, no la que la persona vio alguna vez */
-    suspend fun acceptTerms() = api.acceptTerms(TermsAcceptance(info.legal().version))
+    suspend fun acceptTerms() = api.acceptTerms(TermsAcceptance(info.legal().version, acceptsTerms = true, over15 = true))
 }

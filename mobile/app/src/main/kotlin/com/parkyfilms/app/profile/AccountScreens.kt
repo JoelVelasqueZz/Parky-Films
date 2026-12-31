@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +51,7 @@ import com.parkyfilms.core.designsystem.component.ButtonKind
 import com.parkyfilms.core.designsystem.component.Notice
 import com.parkyfilms.core.designsystem.component.NoticeKind
 import com.parkyfilms.core.designsystem.component.ParkyButton
+import com.parkyfilms.core.designsystem.component.ParkyChip
 import com.parkyfilms.core.designsystem.component.ParkyTextButton
 import com.parkyfilms.core.designsystem.component.SectionTitle
 import com.parkyfilms.core.designsystem.component.Skeleton
@@ -95,7 +94,7 @@ fun PersonalScreen(onBack: () -> Unit, model: PersonalViewModel = hiltViewModel(
 @Composable
 fun DocumentTypes(selected: DocumentType, onChoose: (DocumentType) -> Unit) = FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
     for ((type, name) in listOf(DocumentType.CEDULA to R.string.cedula, DocumentType.RUC to R.string.ruc, DocumentType.PASSPORT to R.string.passport)) {
-        FilterChip(selected == type, { onChoose(type) }, { Text(stringResource(name)) }, Modifier.heightIn(min = 48.dp))
+        ParkyChip(stringResource(name), selected == type, { onChoose(type) })
     }
 }
 
@@ -123,7 +122,6 @@ fun DeleteAccountScreen(onBack: () -> Unit, model: DeleteAccountViewModel = hilt
     val state by model.state.collectAsStateWithLifecycle()
     val deletion by model.deletion.collectAsStateWithLifecycle()
     val focus = rememberFormFocus(state, "password", "confirmacion")
-    LaunchedEffect(state.done) { if (state.done) onBack() }
     FormPage(stringResource(R.string.delete_account), onBack) {
         when (val terms = deletion) {
             Load.Loading -> Skeleton(Modifier.fillMaxWidth().height(240.dp).loadingRegion(stringResource(R.string.loading)))

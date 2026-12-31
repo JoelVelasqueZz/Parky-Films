@@ -59,9 +59,9 @@ class SessionStore(
         mutable.value = SessionState.SignedIn(user, token)
     }
 
-    /** Cambiaron los datos de la persona, no la sesión */
+    /** Cambiaron los datos de la persona, no la sesión. Los de otra cuenta llegaron tarde y se ignoran */
     suspend fun update(user: User) = lock.withLock {
-        val signedIn = mutable.value as? SessionState.SignedIn ?: return@withLock
+        val signedIn = (mutable.value as? SessionState.SignedIn)?.takeIf { it.user.id == user.id } ?: return@withLock
         store.edit { it[USER] = ParkyJson.encodeToString(user) }
         mutable.value = signedIn.copy(user = user)
     }
@@ -72,6 +72,9 @@ class SessionStore(
     suspend fun expire(token: String) = lock.withLock {
         if ((mutable.value as? SessionState.SignedIn)?.token == token) clear(SessionState.SignedOut(expired = true))
     }
+
+    /** Ya se le dijo a la persona que su sesión se cerró */
+    suspend fun acknowledge() = lock.withLock { if (mutable.value == SessionState.SignedOut(expired = true)) mutable.value = SessionState.SignedOut() }
 
     private suspend fun clear(state: SessionState) {
         store.edit { it.remove(USER); it.remove(TOKEN) }

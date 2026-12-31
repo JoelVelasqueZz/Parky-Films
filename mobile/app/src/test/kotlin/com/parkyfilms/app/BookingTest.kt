@@ -1,5 +1,6 @@
 package com.parkyfilms.app
 
+import androidx.lifecycle.viewModelScope
 import com.parkyfilms.app.booking.CheckoutViewModel
 import com.parkyfilms.app.booking.SeatsViewModel
 import com.parkyfilms.app.common.CinemaClock
@@ -11,11 +12,14 @@ import com.parkyfilms.core.data.booking.PaymentFlow
 import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.info.InfoRepository
 import com.parkyfilms.core.data.network.ApiException
+import com.parkyfilms.core.data.orders.TicketsRepository
+import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -28,49 +32,16 @@ import org.junit.Test
 
 private val ANA = User(7, "Ana Vera", "ana@cine.test")
 
-/** El servidor con una función, su sala y sus precios */
-class BookingApi : PurchaseApi() {
-    var rating = "12+"
-    var started = false
-    var taken = setOf<Int>()
-    var available = 250
-    var needsBilling = false
-    var termsAccepted = true
-    val quotes = mutableListOf<Purchase>()
-    val log = mutableListOf<String>()
-    var gate: CompletableDeferred<Unit>? = null
-
-    override suspend fun showtime(id: String) = answer(
-        ShowtimeDetail(id, 1, "Duna", null, TODAY, java.time.LocalTime.of(19, 50), "Sala 4", 5.5, "2D", "doblada", rating, started),
-    )
-    override suspend fun seats(showtimeId: String) = answer(
-        (1..12).map { Seat(it, if (it <= 6) "A" else "B", (it - 1) % 6 + 1, vip = it > 6, sold = it in taken, price = if (it > 6) 8.25 else 5.5) },
-    )
-    override suspend fun rates() = Rates()
-    override suspend fun checkoutOptions() = answer(CheckoutOptions(listOf(TestCard("aprobada", "Aprobada", ""), TestCard("rechazada", "Rechazada", ""))))
-    override suspend fun account() = answer(Account(termsAccepted = termsAccepted))
-    override suspend fun legal() = answer(Legal("v2", "", LegalText("", emptyList()), LegalText("", emptyList())))
-    override suspend fun acceptTerms(body: TermsAcceptance) { log += "terminos ${body.version}"; termsAccepted = true }
-    override suspend fun quote(body: Purchase): Quote {
-        quotes += body
-        val before = 11.0 + body.products.sumOf { it.quantity * 4.5 }
-        val max = minOf(available, (before * 100).toInt())
-        return answer(Quote(null, emptyList(), emptyList(), before, 0.0, 0.0, before, QuotedPoints(available, max, body.points, body.points / 100.0, 10), before - body.points / 100.0, needsBilling))
-    }
-    override suspend fun pay(body: PaymentRequest): Payment { log += "pago"; gate?.await(); return super.pay(body) }
-    override suspend fun reserve(body: HoldRequest): Hold { gate?.await(); return super.reserve(body) }
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class BookingTest {
     @get:Rule val main = MainDispatcherRule()
     protected val api = BookingApi()
     protected val session = testSession()
     protected val documents = FakeDocuments()
-    private val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(main.dispatcher.scheduler))
-    protected val holds by lazy { HoldStore(api, session, { main.dispatcher.scheduler.currentTime }, scope) }
+    protected val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(main.dispatcher.scheduler))
+    protected val holds by lazy { HoldStore(api, session, flow, { main.dispatcher.scheduler.currentTime }, scope) }
     protected val cart by lazy { CartStore(documents, session, scope) }
-    protected val flow by lazy { PaymentFlow(api, documents) }
+    protected val flow by lazy { PaymentFlow(api, documents, session, scope) }
 
     protected fun approve() { api.payAnswers += { Payment("k", PaymentState.APPROVED, 11.0, orderId = "o1", pointsEarned = 11) } }
 
@@ -133,6 +104,15 @@ class SeatsTest : BookingTest() {
         assertEquals("h1", holds.hold.value?.id)
     }
 
+    @Test fun `soltar los asientos llega al servidor aunque la pantalla ya se cerró`() = runTest {
+        api.current = hold()
+        val model = seats()
+        api.gate = CompletableDeferred()
+        model.release(); model.viewModelScope.cancel()
+        api.gate!!.complete(Unit)
+        assertEquals(listOf("h1"), api.released)
+    }
+
     @Test fun `una función que ya empezó no se puede comprar`() = runTest {
         api.started = true
         val model = seats()
@@ -141,6 +121,7 @@ class SeatsTest : BookingTest() {
     }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CheckoutTest : BookingTest() {
     private fun checkout() = CheckoutViewModel(api, holds, cart, flow, AccountRepository(api, InfoRepository(api, documents)), session, CinemaClock { TODAY.atTime(12, 0) })
 
@@ -157,6 +138,18 @@ class CheckoutTest : BookingTest() {
         assertEquals("o1", model.purchase.value.approved?.orderId)
         assertNull(holds.hold.value)
         assertTrue(cart.lines.value.isEmpty())
+        assertFalse(flow.isPending())
+    }
+
+    @Test fun `la compra pagada se vacía aunque la pantalla se cierre enseguida`() = runTest {
+        cart.add(CartLine(1, 2))
+        val saving = CompletableDeferred<Unit>()
+        api.payAnswers += { documents.gate = saving; Payment("k", PaymentState.APPROVED, 11.0, orderId = "o1") }
+        val model = checkout().apply { pay() }
+        model.viewModelScope.cancel()
+        saving.complete(Unit)
+        assertTrue(cart.lines.value.isEmpty())
+        assertNull(holds.hold.value)
         assertFalse(flow.isPending())
     }
 
@@ -227,7 +220,7 @@ class CheckoutTest : BookingTest() {
         api.payAnswers += { throw java.io.IOException("corte") }
         repeat(10) { api.statusAnswers += { throw java.io.IOException("sin red") } }
         val model = checkout().apply { pay() }
-        testScheduler.advanceUntilIdle()
+        testScheduler.advanceTimeBy(40_000)
         assertTrue(model.purchase.value.unconfirmed)
         model.pay()
         assertEquals(1, api.paid.size)
@@ -256,5 +249,45 @@ class CheckoutTest : BookingTest() {
         assertTrue(checkout().purchase.value.pickupDays.isEmpty())
         api.current = null; holds.load()
         assertTrue(checkout().purchase.value.empty)
+    }
+}
+
+/** Lo que se pone al día al volver a la app */
+class AppTest : BookingTest() {
+    private val fresh = ANA.copy(email = "nueva@cine.test")
+    private val verifying = object : BookingApi() {
+        override suspend fun verify() = answer(Verified(fresh))
+        override suspend fun tickets() = answer(emptyList<Ticket>())
+    }
+
+    private fun app() = AppViewModel(session, holds, flow, TicketsRepository(verifying, documents, session, scope), verifying)
+
+    @Test fun `si el correo cambió en la web, las compras usan el nuevo`() = runTest {
+        app().resume()
+        assertEquals("nueva@cine.test", session.state.value.user?.email)
+    }
+
+    @Test fun `la respuesta de otra cuenta no cambia la que está abierta`() = runTest {
+        session.signIn(User(8, "Otra", "otra@cine.test"), "token2")
+        app().resume()
+        assertEquals("otra@cine.test", session.state.value.user?.email)
+    }
+
+    @Test fun `el pago sin confirmar se avisa y deja de avisarse solo`() = runTest(main.dispatcher) {
+        val app = app()
+        api.payAnswers += { throw java.io.IOException("corte") }
+        repeat(10) { api.statusAnswers += { throw java.io.IOException("sin red") } }
+        flow.pay(paymentRequest())
+        assertTrue(app.paymentPending.value)
+        flow.finish()
+        assertFalse(app.paymentPending.value)
+    }
+
+    @Test fun `una reserva que se paga en otro lado se vuelve a consultar`() = runTest {
+        api.current = hold(state = HoldState.PAYING); holds.load()
+        assertTrue(holds.busy)
+        api.current = null
+        app().resume()
+        assertNull(holds.hold.value)
     }
 }

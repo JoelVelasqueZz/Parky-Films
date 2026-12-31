@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -92,9 +93,9 @@ import com.parkyfilms.app.profile.ReminderScreen
 import com.parkyfilms.app.snacks.SnackStepScreen
 import com.parkyfilms.app.snacks.SnacksScreen
 import com.parkyfilms.app.tickets.TicketScreen
+import com.parkyfilms.app.tickets.TicketStub
 import com.parkyfilms.app.tickets.nextTicket
 import com.parkyfilms.app.tickets.rememberNow
-import com.parkyfilms.app.tickets.startsIn
 import com.parkyfilms.core.data.booking.HoldEvent
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
@@ -124,7 +125,15 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
     val snackbar = remember { SnackbarHostState() }
     val session by app.session.collectAsStateWithLifecycle()
     val expired = stringResource(R.string.session_expired)
-    LaunchedEffect(session) { if (session == SessionState.SignedOut(expired = true)) snackbar.showSnackbar(expired) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(session) {
+        val signedOut = session as? SessionState.SignedOut ?: return@LaunchedEffect
+        navigator.closePrivate()
+        if (signedOut.expired) {
+            scope.launch { snackbar.showSnackbar(expired) }
+            app.sessionNoticeShown()
+        }
+    }
     val oneMinute = stringResource(R.string.one_minute_left)
     val timeOver = stringResource(R.string.hold_expired)
     LaunchedEffect(Unit) {
@@ -175,7 +184,7 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                             CheckoutScreen(navigator::back, onApproved = { id, points -> navigator.replace(TicketView(id, points)) { !it.isPurchase } }, onLegal = { navigator.open(LegalText(it)) })
                         }
                         entry<TicketView> {
-                            TicketScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(OrderView(it.orderId)) }) { navigator.replace(OrderView(it.orderId, it.pointsEarned)) }
+                            TicketScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(OrderView(it.orderId)) }, { navigator.replace(OrderView(it.orderId, it.pointsEarned)) })
                         }
                         entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, navigator::back) { navigator.open(TicketView(it.orderId)) } }
                         entry<History> {
@@ -191,7 +200,7 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         entry<Personal> { PersonalScreen(navigator::back) }
                         entry<ChangePassword> { PasswordScreen(navigator::back) }
                         entry<ReminderSettings> { ReminderScreen(navigator::back) }
-                        entry<DeleteAccount> { DeleteAccountScreen(navigator::back) }
+                        entry<DeleteAccount> { DeleteAccountScreen(navigator::back) } // Al eliminarla se cierra la sesión, y con ella esta pantalla
                         entry<Support> { SupportScreen(navigator::back) }
                         entry<Questions> { QuestionsScreen(navigator::back) { navigator.open(Support) } }
                         entry<LegalText> { LegalScreen(it.privacy, navigator::back) }
@@ -218,11 +227,7 @@ private fun AtHand(app: AppViewModel, showTicket: Boolean, onPayment: () -> Unit
     } else if (hold == null) {
         // Un cambio del cine se avisa aunque falten días
         val ticket = (tickets.find { it.changePending } ?: nextTicket(tickets, now))?.takeIf { showTicket } ?: return
-        val status = if (ticket.changePending) stringResource(R.string.showtime_moved) else startsIn(ticket)
-        PurchaseStub(
-            ticket.seats.joinToString(", "), ticket.movieTitle, stringResource(if (ticket.changePending) R.string.review else R.string.open_ticket), null,
-            stringResource(R.string.open_ticket_description, ticket.movieTitle, ticket.seats.joinToString(", "), status), { onTicket(ticket) }, margins, time = status,
-        )
+        TicketStub(ticket, margins) { onTicket(ticket) }
     } else hold?.let {
         val total = money(it.seats.sumOf { seat -> seat.price })
         PurchaseStub(

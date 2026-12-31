@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.parkyfilms.app.common.load
 import com.parkyfilms.app.common.value
 import com.parkyfilms.core.data.account.AuthRepository
-import com.parkyfilms.core.data.booking.PaymentFlow
 import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.data.orders.TicketsRepository
 import com.parkyfilms.core.data.session.user
@@ -19,7 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class ProfileViewModel @Inject constructor(private val auth: AuthRepository, private val api: ParkyApi, private val payments: PaymentFlow, tickets: TicketsRepository) : ViewModel() {
+class ProfileViewModel @Inject constructor(private val auth: AuthRepository, private val api: ParkyApi, tickets: TicketsRepository) : ViewModel() {
     val session = auth.state
     val tickets = tickets.tickets.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -29,11 +28,11 @@ class ProfileViewModel @Inject constructor(private val auth: AuthRepository, pri
     /** Sin conexión no se muestran: un saldo viejo confunde más de lo que ayuda */
     fun refresh() { viewModelScope.launch { balance.value = if (auth.state.value.user == null) null else load { api.points() }.value } }
 
-    fun signOut() { 
+    /** Un pago sin confirmar se conserva para cuando esta persona vuelva a entrar */
+    fun signOut() {
         viewModelScope.launch {
             auth.signOut()
-            payments.finish()
             balance.value = null
         }
-     }
+    }
 }

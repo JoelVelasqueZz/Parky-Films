@@ -12,6 +12,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -155,3 +157,10 @@ fun PasswordField(
         },
     )
 }
+
+/** Una opción entre varias. La elegida se rellena con el color de acción: se distingue también sin ver el color */
+@Composable
+fun ParkyChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) = FilterChip(
+    selected, onClick, { Text(text) }, modifier.heightIn(min = 48.dp),
+    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary),
+)
