@@ -9,6 +9,7 @@ import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.data.network.ReviewPage
 import com.parkyfilms.core.model.Movie
+import com.parkyfilms.core.model.Promotion
 import com.parkyfilms.core.model.ReviewList
 import com.parkyfilms.core.model.ReviewStats
 import java.io.IOException
@@ -78,6 +79,15 @@ class MoviesTest {
         assertEquals(emptyList<Movie>(), model.state.value.picks)
         api.picks = emptyList()
         assertEquals(emptyList<Movie>(), billboard().apply { refresh() }.state.value.picks)
+    }
+
+    @Test fun `las promociones se ven y, si fallan después, se quedan las que había`() = runTest {
+        api.promotions = listOf(Promotion("matine", "entradas", "Matiné", "20 % menos", "De lunes a viernes.", listOf(1, 2, 3, 4, 5), today = true))
+        val model = billboard().apply { refresh() }
+        assertEquals(listOf("Matiné"), model.state.value.promotions.map { it.name })
+        api.offline = true
+        model.refresh()
+        assertEquals(1, model.state.value.promotions.size)
     }
 
     @Test fun `busca por título y filtra por género a la vez`() = runTest {

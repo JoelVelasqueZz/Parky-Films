@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
+import { Savings } from '../../../promotions/savings/savings';
 import { Quote, QuotedProduct } from '../../checkout-api';
 
 /** El pedido con el desglose que calculó el servidor */
@@ -9,7 +10,7 @@ import { Quote, QuotedProduct } from '../../checkout-api';
   templateUrl: './order-summary.html',
   styleUrl: './order-summary.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe]
+  imports: [CurrencyPipe, Savings]
 })
 export class OrderSummary {
   readonly quote = input.required<Quote>();

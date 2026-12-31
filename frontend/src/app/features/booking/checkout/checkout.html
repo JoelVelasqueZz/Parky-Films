@@ -95,7 +95,7 @@
                   [min]="today"
                   [max]="lastPickupDay"
                   [ngModel]="pickupDay()"
-                  (ngModelChange)="pickupDay.set($event)"
+                  (ngModelChange)="choosePickup($event)"
                   name="retiro"
                   required
                 />

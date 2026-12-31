@@ -61,6 +61,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.parkyfilms.app.R
+import com.parkyfilms.app.common.PromotionRow
 import com.parkyfilms.app.common.FailureState
 import com.parkyfilms.app.common.Load
 import com.parkyfilms.app.common.assetUrl
@@ -134,6 +135,7 @@ fun BillboardContent(state: BillboardState, links: MovieLinks, padding: PaddingV
                         }
                     }
                     if (state.failure != null) item(key = "stale") { StaleNotice(state.failure, catalog, today) }
+                    if (state.promotions.isNotEmpty()) item(key = "promotions") { PromotionRow(state.promotions, Modifier.padding(top = 20.dp, bottom = 4.dp)) }
                     item(key = "tabs") { ParkyTabs(listOf(R.string.now_showing, R.string.coming_soon), tab) { tab = it } }
                     if (tab == 0) {
                         entries(entries.filter { it != featured }, catalog, today, links, featured?.day)

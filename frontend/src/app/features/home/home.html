@@ -25,9 +25,11 @@
           @if (p.id === current.id) {
             <div class="hoja-cuerpo">
               <p class="hoja-datos">
-                <span class="valoracion"
-                  ><i class="fas fa-star" aria-hidden="true"></i>{{ p.rating | number: '1.1-1' }}</span
-                >
+                @if (p.rating) {
+                  <span class="valoracion"
+                    ><i class="fas fa-star" aria-hidden="true"></i>{{ p.rating | number: '1.1-1' }}</span
+                  >
+                }
                 <span>{{ p.genero }}</span>
                 <span>{{ p.duracion }}</span>
               </p>
@@ -44,14 +46,14 @@
                       [routerLink]="f.asientosDisponibles ? ['/ticket-purchase', p.id] : null"
                       [queryParams]="{ funcion: f.id }"
                       [attr.aria-label]="
-                        'Comprar para las ' +
                         (f.hora | slice: 0 : 5) +
-                        ', ' +
+                        ' ' +
                         f.formato +
+                        ' ' +
+                        seatsNotice(f.asientosDisponibles) +
                         ', ' +
                         f.sala +
-                        '. ' +
-                        seatsNotice(f.asientosDisponibles)
+                        '. Comprar entradas'
                       "
                     >
                       {{ f.hora | slice: 0 : 5 }}
@@ -113,9 +115,12 @@
               <a [routerLink]="['/movie', x.movie.id]">{{ x.movie.titulo }}</a>
             </h3>
             <p class="peli-datos">
-              <span>{{ x.movie.genero }}</span><span class="valoracion"
-                ><i class="fas fa-star" aria-hidden="true"></i>{{ x.movie.rating | number: '1.1-1' }}</span
-              >
+              <span>{{ x.movie.genero }}</span>
+              @if (x.movie.rating) {
+                <span class="valoracion"
+                  ><i class="fas fa-star" aria-hidden="true"></i>{{ x.movie.rating | number: '1.1-1' }}</span
+                >
+              }
             </p>
             @if (x.showtimes.length) {
               <div class="horas">
@@ -127,13 +132,13 @@
                     [routerLink]="f.asientosDisponibles ? ['/ticket-purchase', x.movie.id] : null"
                     [queryParams]="{ funcion: f.id }"
                     [attr.aria-label]="
-                      x.movie.titulo +
-                      ' a las ' +
                       (f.hora | slice: 0 : 5) +
+                      ' ' +
+                      seatsNotice(f.asientosDisponibles) +
                       ', ' +
-                      f.formato +
-                      '. ' +
-                      seatsNotice(f.asientosDisponibles)
+                      x.movie.titulo +
+                      ', ' +
+                      f.formato
                     "
                     >{{ f.hora | slice: 0 : 5 }}
                     @if (seatsNotice(f.asientosDisponibles); as notice) {
@@ -169,6 +174,20 @@
       </div>
     </section>
   }
+  <!-- Promociones -->
+  @if (offers().length) {
+    <section class="pagina pegada">
+      <div class="pagina-titulo">
+        <h2>Promociones</h2>
+        <a routerLink="/promociones" class="btn btn-outline-secondary">Ver todas</a>
+      </div>
+      <div class="cupones">
+        @for (promotion of offers(); track promotion.clave) {
+          <app-promotion-card [promotion]="promotion" />
+        }
+      </div>
+    </section>
+  }
   <!-- Bar y puntos -->
   <section class="pagina pegada duo">
     <a class="duo-item bar" routerLink="/bar" appAlVer="repetir">
@@ -181,7 +200,7 @@
         @for (g of [1, 2, 3, 4, 5, 6]; track g) {
           <img class="grano" src="canguil.svg" alt="" />
         }
-        <img class="bol-foto" src="assets/bar/palomitas-clasicas.png" alt="" loading="lazy" />
+        <img class="bol-foto" src="assets/bar/canguil-clasico.webp" alt="" loading="lazy" />
       </span>
     </a>
     <a class="duo-item puntos sala" appAlVer="repetir" [routerLink]="auth.isLoggedIn() ? '/rewards' : '/register'">

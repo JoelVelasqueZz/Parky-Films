@@ -52,6 +52,30 @@ describe('ShoppingCart', () => {
     expect(page.querySelector('.total')!.textContent).toContain('$24.40');
   });
 
+  it('con una promoción muestra lo normal, lo que queda y cuánto se ahorra', async () => {
+    TestBed.inject(CartStore).add(canguil(), { cantidad: 1 });
+    await open(holdData());
+    const [adult, child] = holdData().asientos;
+    const [product] = quoteData().productos;
+    quoteRequest().flush({
+      data: quoteData({
+        entradas: [
+          { ...adult, tipoNombre: 'General', precioNormal: 10, precio: 7 },
+          { ...child, tipoNombre: 'Niño', precioNormal: 7.5, precio: 0 }
+        ],
+        productos: [{ ...product, subtotal: 3 }],
+        promociones: [{ clave: 'martes_cine', nombre: 'Martes de cine', ahorro: 3 }]
+      })
+    });
+    await fixture.whenStable();
+
+    expect([...page.querySelectorAll('s')].map((s) => s.textContent)).toEqual(['$10.00', '$7.50', '$4.00']);
+    expect(page.textContent).toContain('Gratis');
+    const saving = page.querySelector('app-savings')!.textContent;
+    expect(saving).toContain('Martes de cine');
+    expect(saving).toContain('Ahorras $3.00');
+  });
+
   it('señala el producto que ya no se vende', async () => {
     TestBed.inject(CartStore).add(canguil(), { cantidad: 1 });
     await open(null);

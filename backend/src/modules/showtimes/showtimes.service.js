@@ -5,6 +5,8 @@ const movies = require('../movies/movies.repository');
 const changes = require('../orders/changes.repository');
 const notices = require('../orders/notices.service');
 const cancellation = require('../orders/cancellation.service');
+const { findActive } = require('../promotions/promotions.service');
+const { cheapDayPercent, weekdayOf } = require('../promotions/promotions.rules');
 const { transaction } = require('../../shared/db');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { badRequest, notFound, conflict } = require('../../shared/errors');
@@ -98,13 +100,12 @@ const remove = (id) =>
 
 const PRICE_SETTING = { '2D': 'precio2d', '3D': 'precio3d', IMAX: 'precioImax', '4DX': 'precio4dx', ScreenX: 'precioScreenx' };
 
-/** Precio que se propone al crear una función: el del formato, con descuento el día barato */
+/** Precio que se propone al crear una función: el del formato. `descuento` es lo que la promoción rebaja sola al pagar */
 const priceFor = async (fecha, formato) => {
   const settings = await getSettings();
   const base = settings[PRICE_SETTING[formato]];
-  const weekday = new Date(`${fecha}T00:00:00Z`).getUTCDay() || 7; // 1 lunes … 7 domingo
-  const descuento = weekday === settings.diaBarato ? settings.diaBaratoDescuento : 0;
-  return { base, descuento, precio: Math.round(Math.round(base * 100) * ((100 - descuento) / 100)) / 100 };
+  const applies = formato === '2D' && weekdayOf(fecha) === settings.diaBarato && (await findActive()).has('martes_cine');
+  return { base, descuento: applies ? cheapDayPercent(settings) : 0, precio: base };
 };
 
 const alreadyCancelled = () => conflict('Esta función está cancelada: ya no se cambia', 'ALREADY_CANCELLED');

@@ -17,6 +17,8 @@ import { AuthSession } from '../../core/auth/auth-session';
 import { RevealOnView } from '../../shared/motion';
 import { ImageFallback, PosterTransition } from '../../shared/poster';
 import { PosterTint } from '../../shared/poster-tint';
+import { PromotionCard } from '../promotions/promotion-card/promotion-card';
+import { Promotion, PromotionApi } from '../promotions/promotion-api';
 import { Showtime, ShowtimeApi, seatsNotice } from '../booking/showtime-api';
 import { ComingSoonApi, ComingSoonMovie } from '../movies/coming-soon-api';
 import { Movie, MovieApi } from '../movies/movie-api';
@@ -37,12 +39,22 @@ const isoDay = (daysAhead = 0) => {
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PosterTint, RouterLink, PosterTransition, ImageFallback, RevealOnView, SlicePipe, DecimalPipe]
+  imports: [
+    PromotionCard,
+    PosterTint,
+    RouterLink,
+    PosterTransition,
+    ImageFallback,
+    RevealOnView,
+    SlicePipe,
+    DecimalPipe
+  ]
 })
 export class Home implements OnInit {
   private movieApi = inject(MovieApi);
   private showtimeApi = inject(ShowtimeApi);
   private comingSoonApi = inject(ComingSoonApi);
+  private promotionApi = inject(PromotionApi);
   private destroyRef = inject(DestroyRef);
   protected readonly seatsNotice = seatsNotice;
   protected readonly auth = inject(AuthSession);
@@ -51,6 +63,11 @@ export class Home implements OnInit {
   private readonly showtimes = signal<Showtime[]>([]);
   protected readonly upcoming = signal<ComingSoonMovie[]>([]);
   protected readonly recommended = signal<Movie[]>([]);
+  private readonly promotions = signal<Promotion[]>([]);
+  /** Primero las que valen hoy */
+  protected readonly offers = computed(() =>
+    [...this.promotions()].sort((a, b) => Number(b.hoy) - Number(a.hoy)).slice(0, 3)
+  );
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
 
@@ -130,6 +147,12 @@ export class Home implements OnInit {
           this.loading.set(false);
         }
       });
+
+    // Si fallan, la portada sigue sin ellas
+    this.promotionApi
+      .getCurrent()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (promotions) => this.promotions.set(promotions), error: () => this.promotions.set([]) });
 
     if (this.auth.isLoggedIn()) {
       this.movieApi

@@ -35,6 +35,7 @@
         <li><a routerLinkActive="activo" [routerLink]="['/movies']">Cartelera</a></li>
         <li><a routerLinkActive="activo" [routerLink]="['/coming-soon']">Estrenos</a></li>
         <li><a routerLinkActive="activo" [routerLink]="['/bar']">Bar</a></li>
+        <li><a routerLinkActive="activo" [routerLink]="['/promociones']">Promociones</a></li>
         @if (auth.isLoggedIn()) {
           <li><a routerLinkActive="activo" [routerLink]="['/rewards']">Recompensas</a></li>
         }
@@ -140,6 +141,7 @@
                 <li><a class="dropdown-item" [routerLink]="['/admin/bar']">Bar</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/users']">Usuarios</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/rewards']">Recompensas</a></li>
+                <li><a class="dropdown-item" [routerLink]="['/admin/promotions']">Promociones</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/support']">Soporte</a></li>
               }
               <li><hr class="dropdown-divider" /></li>

@@ -83,9 +83,9 @@ export class ProductForm {
 
   protected readonly categories = BAR_CATEGORIES;
   protected readonly imageExamples: ImageExample[] = [
-    { url: 'assets/bar/refresco-cola.png', label: 'Bebida', icon: 'fas fa-folder' },
-    { url: 'assets/bar/palomitas-clasicas.png', label: 'Snack', icon: 'fas fa-folder' },
-    { url: 'assets/bar/combo-clasico.png', label: 'Combo', icon: 'fas fa-folder' }
+    { url: 'assets/bar/cola.webp', label: 'Bebida', icon: 'fas fa-folder' },
+    { url: 'assets/bar/canguil-clasico.webp', label: 'Snack', icon: 'fas fa-folder' },
+    { url: 'assets/bar/combo-clasico.webp', label: 'Combo', icon: 'fas fa-folder' }
   ];
 
   protected setImage(imagen: string): void {

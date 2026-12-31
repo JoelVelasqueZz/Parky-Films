@@ -1,4 +1,5 @@
 const showtimes = require('./showtimes.repository');
+const promotions = require('../promotions/promotions.service');
 const service = require('./showtimes.service');
 const { generateSeats } = require('./seats.service');
 const catalog = require('./catalog');
@@ -19,7 +20,8 @@ const listShowtimes = asyncHandler(async (req, res) => {
 });
 
 const getShowtimeById = asyncHandler(async (req, res) => {
-  res.json({ data: found(await showtimes.findDetail(req.params.funcionId)) });
+  const showtime = found(await showtimes.findDetail(req.params.funcionId));
+  res.json({ data: { ...showtime, promociones: await promotions.forShowtime(showtime) } });
 });
 
 const getCatalog = (req, res) => {

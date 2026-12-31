@@ -130,6 +130,7 @@ data class OrderDetail(
     @SerialName("itemsBar") val products: List<OrderProductItem> = emptyList(),
     @SerialName("cambio") val change: ShowtimeChange? = null,
     @SerialName("pedidoBar") val barOrder: BarPickup? = null,
+    @SerialName("promociones") val savings: List<Saving> = emptyList(),
 )
 
 /** Lo que pasa al cancelar, para mostrarlo antes de confirmar */

@@ -10,6 +10,7 @@ import { ScheduleChange } from '../schedule-change/schedule-change';
 import { TicketCard } from '../ticket-card/ticket-card';
 import { formatShowtimeDate } from '../showtime-api';
 import { ticketLabel } from '../tickets';
+import { Savings } from '../../promotions/savings/savings';
 
 /** Una compra guardada: sirve al terminar de pagar y en Mis compras */
 @Component({
@@ -17,7 +18,7 @@ import { ticketLabel } from '../tickets';
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, RouterLink, ScheduleChange, TicketCard]
+  imports: [Savings, CurrencyPipe, RouterLink, ScheduleChange, TicketCard]
 })
 export class OrderDetail {
   readonly order = input.required<OrderDetails>();

@@ -12,7 +12,12 @@
           <p class="it-nombre">Asiento {{ entrada.asiento }}{{ entrada.esVip ? ' VIP' : '' }}</p>
           <p class="it-datos">{{ entrada.tipoNombre }}</p>
         </div>
-        <b>{{ entrada.precio | currency: 'USD' }}</b>
+        <b>
+          @if (entrada.precio < entrada.precioNormal) {
+            <s>{{ entrada.precioNormal | currency: 'USD' }}</s>
+          }
+          {{ entrada.precio ? (entrada.precio | currency: 'USD') : 'Gratis' }}
+        </b>
       </li>
     }
     @for (producto of quote().productos; track $index) {
@@ -24,11 +29,17 @@
           }
           <p class="it-datos">Cantidad: {{ producto.cantidad }}{{ producto.esCombo ? ', combo' : '' }}</p>
         </div>
-        <b>{{ producto.subtotal | currency: 'USD' }}</b>
+        <b>
+          @if (producto.subtotal < producto.subtotalNormal) {
+            <s>{{ producto.subtotalNormal | currency: 'USD' }}</s>
+          }
+          {{ producto.subtotal | currency: 'USD' }}
+        </b>
       </li>
     }
   </ul>
 </details>
+<app-savings [savings]="quote().promociones" />
 <dl class="desglose">
   <div>
     <dt>Subtotal</dt>

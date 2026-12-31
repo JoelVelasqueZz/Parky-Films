@@ -46,6 +46,7 @@ export class ShowtimeForm implements OnInit {
     'Sala 3',
     'Sala 4',
     'Sala 5',
+    'Sala 6',
     'Sala VIP',
     'Sala IMAX',
     'Sala Premium'

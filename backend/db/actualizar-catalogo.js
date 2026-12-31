@@ -22,6 +22,7 @@ if (!['localhost', '127.0.0.1', '::1'].includes(HOST)) {
 
 const DIAS_FUTUROS = 14;
 const DIAS_VENTAS = 75;
+const DIAS_PREVENTA = 21;   // los estrenos de estas tres semanas ya se venden
 
 // Salas: capacidad = filas x asientos, igual que en seatController (las últimas filas son VIP)
 const SALAS = [
@@ -32,7 +33,8 @@ const SALAS = [
   { nombre: 'Sala 2', formato: '3D', precio: 6.5, filas: 8, ancho: 12, vip: 3, abre: 11 * 60 + 40 },
   { nombre: 'Sala 3', formato: '2D', precio: 5.5, filas: 6, ancho: 8, vip: 2, abre: 12 * 60 + 10 },
   { nombre: 'Sala 4', formato: '2D', precio: 5.5, filas: 6, ancho: 10, vip: 2, abre: 11 * 60 },
-  { nombre: 'Sala 5', formato: '2D', precio: 5.5, filas: 6, ancho: 10, vip: 2, abre: 12 * 60 + 30 }
+  { nombre: 'Sala 5', formato: '2D', precio: 5.5, filas: 6, ancho: 10, vip: 2, abre: 12 * 60 + 30 },
+  { nombre: 'Sala 6', formato: '3D', precio: 6.5, filas: 8, ancho: 12, vip: 3, abre: 13 * 60 }
 ];
 
 // ---------- utilidades ----------
@@ -70,7 +72,25 @@ async function insertar(c, tabla, columnas, filas) {
   }
 }
 
-/** Programación de un día: llena cada sala sin que dos funciones se pisen y reparte los horarios según `peso`. */
+const funcion = (p, fecha, t, sala) => {
+  const hora = `${dos(Math.floor(t / 60))}:${dos(t % 60)}`;
+  return { id: randomUUID(), pelicula: p, fecha, hora, sala, precio: sala.precio, inicio: new Date(`${fecha}T${hora}`), ocupados: new Set() };
+};
+
+/** Cada formato se da doblado y subtitulado todos los días. Subtituladas van las de la noche y las que no son para niños */
+function repartirIdiomas(funciones) {
+  for (const formato of new Set(funciones.map(f => f.sala.formato))) {
+    const suyas = funciones.filter(f => f.sala.formato === formato)
+      .sort((a, b) => (a.pelicula.publico === 'familiar') - (b.pelicula.publico === 'familiar') || b.inicio - a.inicio);
+    const subtituladas = Math.max(1, Math.round(suyas.length * .4));
+    suyas.forEach((f, i) => { f.idioma = i < subtituladas ? 'subtitulada' : 'doblada'; });
+  }
+  return funciones;
+}
+
+/** Programación de un día: llena cada sala sin que dos funciones se pisen y reparte los horarios según `peso`.
+    Primero van las que ese día todavía no tienen ninguna, así todas se dan a diario. */
+const enEspecial = p => p.gran || p.genero === 'Animación';
 const deuda = new Map();   // funciones que le "faltan" a cada película; pasa de un día al siguiente
 function programar(dia, peliculas) {
   const fecha = iso(dia);
@@ -84,22 +104,31 @@ function programar(dia, peliculas) {
     if (!libre) break;
     const { s, t } = libre;
     const encaja = p =>
-      (s.formato === '2D' || p.gran || (s.formato === '3D' && p.genero === 'Animación')) &&
+      (s.formato === '2D' || p.gran || (s.formato === '3D' && enEspecial(p))) &&
       (p.publico !== 'familiar' || t <= 18 * 60 + 30) && (p.publico !== 'noche' || t >= 15 * 60 + 30) &&
       (s.nombre !== 'Sala VIP' || p.publico !== 'familiar');
     const opciones = enCartelera.filter(encaja);
     if (!opciones.length) { libre.t += 30; continue; }
-    enCartelera.forEach(p => deuda.set(p, (deuda.get(p) || 0) + p.peso / total));
+    enCartelera.forEach(p => deuda.set(p, Math.min(4, (deuda.get(p) || 0) + p.peso / total)));
     // Va la que más funciones debe; antes de las 18:30 las familiares tienen preferencia
-    const p = opciones.map(p => [deuda.get(p) + (p.publico === 'familiar' ? .5 : 0) + azar() * .25, p]).sort((a, b) => b[0] - a[0])[0][1];
+    // Las que caben en las salas especiales no quitan ese turno en las 2D a las que no tienen otra
+    const falta = p => (funciones.some(f => f.pelicula === p) ? 0 : s.formato === '2D' && enEspecial(p) ? 500 : 1000);
+    const p = opciones.map(p => [deuda.get(p) + falta(p) + (p.publico === 'familiar' ? .5 : 0) + azar() * .25, p]).sort((a, b) => b[0] - a[0])[0][1];
     deuda.set(p, deuda.get(p) - 1);
-    funciones.push({
-      id: randomUUID(), pelicula: p, fecha, hora: `${dos(Math.floor(t / 60))}:${dos(t % 60)}`, sala: s, precio: s.precio,
-      inicio: new Date(`${fecha}T${dos(Math.floor(t / 60))}:${dos(t % 60)}`), ocupados: new Set()
-    });
+    funciones.push(funcion(p, fecha, t, s));
     libre.t = Math.ceil((t + minutos(p.duracion) + 20) / 10) * 10;
   }
-  return funciones;
+  return repartirIdiomas(funciones);
+}
+
+/** Tres funciones en cada uno de los primeros cuatro días de un estreno que cae después de la cartelera normal.
+    `turno` cambia las horas para que dos estrenos del mismo día no se pisen */
+function programarPreventa(p, turno) {
+  const salas = (p.gran ? ['Sala IMAX', 'Sala Premium', 'Sala 1'] : ['Sala 1', 'Sala 4', 'Sala 5']).map(n => SALAS.find(s => s.nombre === n));
+  const horas = [15 * 60 + 30, 18 * 60 + 40, 21 * 60 + 50];
+  const primero = new Date(`${p.estreno}T00:00`);
+  return [0, 1, 2, 3].map(d => mas(primero, d)).filter(dia => dia >= mas(HOY, DIAS_FUTUROS))
+    .map(dia => [iso(dia), salas.map((s, i) => Object.assign(funcion(p, iso(dia), horas[(i + turno) % 3], s), { idioma: i === 0 ? 'subtitulada' : 'doblada' }))]);
 }
 
 const letra = i => String.fromCharCode(65 + i);
@@ -155,20 +184,25 @@ function sentar(f, cuantos, vip) {
     await c.query(`DELETE FROM recompensas WHERE nombre LIKE 'Prueba CRUD%'`);
 
     // ---------- películas y estrenos ----------
+    // Un estreno próximo se vende como preventa, y al llegar su día ya es parte de la cartelera
+    const enVenta = [...PELICULAS, ...ESTRENOS.filter(e => e.peso && e.estreno <= iso(mas(HOY, DIAS_PREVENTA)))];
     // La web las lista por fecha_creacion descendente: la primera del catálogo queda arriba
-    for (const [i, p] of PELICULAS.entries()) {
+    for (const [i, p] of enVenta.entries()) {
       const creada = marca(new Date(+mas(new Date(p.estreno + 'T09:00'), -21) - i * 60000));
       p.id = (await q(`INSERT INTO peliculas (titulo,sinopsis,poster,fecha_estreno,estudio,genero,anio,duracion,rating,director,trailer,fecha_creacion,fecha_actualizacion,clasificacion)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12,$13) RETURNING id`,
-        [p.titulo, p.sinopsis, p.poster, p.estreno, p.estudio, p.genero, p.anio, p.duracion, p.rating, p.director, p.trailer, creada, clasificacion(p)]))[0].id;
+        [p.titulo, p.sinopsis, p.poster, p.estreno, p.estudio, p.genero, p.anio ?? +p.estreno.slice(0, 4), p.duracion, p.rating ?? 0, p.director, p.trailer, creada, clasificacion(p)]))[0].id;
     }
     await insertar(c, 'proximos_estrenos',
-      ['titulo', 'sinopsis', 'poster', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores', 'clasificacion'],
-      ESTRENOS.filter(e => e.estreno > iso(HOY)).map(e => [e.titulo, e.sinopsis, e.poster, e.estreno, e.estudio, e.genero, e.director, e.trailer, e.duracion, e.actores, clasificacion(e)]));
+      ['titulo', 'sinopsis', 'poster', 'fecha_estreno', 'estudio', 'genero', 'director', 'trailer', 'duracion', 'actores', 'clasificacion', 'pelicula_id'],
+      ESTRENOS.filter(e => e.estreno > iso(HOY)).map(e => [e.titulo, e.sinopsis, e.poster, e.estreno, e.estudio, e.genero, e.director, e.trailer, e.duracion, e.actores, clasificacion(e), e.id ?? null]));
 
     // ---------- programación ----------
     const dias = new Map();
-    for (let d = -DIAS_VENTAS; d < DIAS_FUTUROS; d++) dias.set(iso(mas(HOY, d)), programar(mas(HOY, d), PELICULAS));
+    for (let d = -DIAS_VENTAS; d < DIAS_FUTUROS; d++) dias.set(iso(mas(HOY, d)), programar(mas(HOY, d), enVenta));
+    enVenta.filter(p => p.estreno >= iso(mas(HOY, DIAS_FUTUROS - 3))).forEach((p, turno) => {
+      for (const [fecha, funciones] of programarPreventa(p, turno)) dias.set(fecha, [...(dias.get(fecha) ?? []), ...funciones]);
+    });
 
     // Boletos vendidos en taquilla: llenan las salas según la película, la hora y lo cerca que esté la función
     for (const [fecha, funciones] of dias) {
@@ -188,7 +222,7 @@ function sentar(f, cuantos, vip) {
         COALESCE((SELECT json_agg(json_build_object('nombre', t.nombre, 'precio', t.precio::float) ORDER BY t.precio) FROM producto_tamanos t WHERE t.producto_id = p.id), '[]') tamanos,
         COALESCE((SELECT json_agg(json_build_object('nombre', e.nombre, 'precio', e.precio::float) ORDER BY e.id) FROM producto_extras e WHERE e.producto_id = p.id), '[]') extras
       FROM productos_bar p WHERE p.disponible AND NOT COALESCE(p.eliminado, false) ORDER BY p.id`);
-    const gusto = p => (p.es_combo ? 3.2 : /palomitas/i.test(p.nombre) ? 2.6 : p.categoria.toLowerCase() === 'bebidas' ? 1.6 : 1);
+    const gusto = p => (p.es_combo ? 3.2 : /canguil|palomitas/i.test(p.categoria) ? 2.6 : p.categoria.toLowerCase() === 'bebidas' ? 1.6 : 1);
 
     const clientes = usuarios.filter(u => u.role !== 'admin');
     const cupos = [21, 16, 13, 11, 9, 7];
@@ -258,7 +292,7 @@ function sentar(f, cuantos, vip) {
     // De los días pasados solo se guardan las funciones que tuvieron compras en la web
     const funciones = [...dias].flatMap(([fecha, l]) => (fecha >= iso(HOY) ? l : l.filter(f => usadas.has(f))));
     await insertar(c, 'funciones_cine', ['id', 'pelicula_id', 'fecha', 'hora', 'sala', 'precio', 'formato', 'idioma', 'asientos_disponibles', 'fecha_creacion'],
-      funciones.map((f, i) => [f.id, f.pelicula.id, f.fecha, f.hora, f.sala.nombre, f.precio, f.sala.formato, i % 3 === 0 ? 'subtitulada' : 'doblada', f.sala.filas * f.sala.ancho - f.ocupados.size, marca(mas(new Date(f.fecha + 'T09:00'), -10))]));
+      funciones.map(f => [f.id, f.pelicula.id, f.fecha, f.hora, f.sala.nombre, f.precio, f.sala.formato, f.idioma, f.sala.filas * f.sala.ancho - f.ocupados.size, marca(mas(new Date(f.fecha + 'T09:00'), -10))]));
     await insertar(c, 'asientos', ['funcion_id', 'fila', 'numero', 'es_vip', 'esta_ocupado', 'precio'],
       funciones.flatMap(f => Array.from({ length: f.sala.filas * f.sala.ancho }, (_, k) => {
         const fila = Math.floor(k / f.sala.ancho), numero = (k % f.sala.ancho) + 1, vip = esVip(f.sala, fila);
@@ -411,7 +445,7 @@ function sentar(f, cuantos, vip) {
     for (const t of ['ordenes', 'productos_bar', 'recompensas']) await c.query(`ALTER TABLE ${t} ENABLE TRIGGER USER`);
     await c.query('COMMIT');
     console.log('Catálogo al día:', {
-      peliculas: PELICULAS.length, estrenos: ESTRENOS.filter(e => e.estreno > iso(HOY)).length, funciones: funciones.length,
+      peliculas: enVenta.length, enPreventa: enVenta.filter(p => p.estreno > iso(HOY)).length, estrenos: ESTRENOS.filter(e => e.estreno > iso(HOY)).length, funciones: funciones.length,
       ordenes: compras.length, vendido: r2(compras.filter(o => o.estado === 'completada').reduce((s, o) => s + o.total, 0)), resenas: RESENAS.length + SUGERENCIAS.length
     });
   } catch (e) {

@@ -236,3 +236,9 @@
     gap: 0 1rem;
   }
 }
+
+s {
+  margin-right: 0.35rem;
+  color: var(--niebla);
+  font-weight: 450;
+}

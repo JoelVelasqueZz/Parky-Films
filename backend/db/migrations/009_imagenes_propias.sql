@@ -1,15 +1,32 @@
--- Los productos y recompensas de ejemplo usan dibujos propios. Solo cambia la ruta de las imágenes
--- que dejaron de existir; los nombres, precios y compras no se tocan. Se puede repetir.
-UPDATE productos_bar p
-   SET imagen = n.nueva
+-- Los productos y recompensas de ejemplo usan fotos nuevas. Solo cambia la ruta de las imágenes que dejaron
+-- de existir; los nombres, precios y compras no se tocan. Se puede repetir.
+UPDATE productos_bar t
+   SET imagen = 'assets/bar/' || n.nueva || '.webp'
   FROM (VALUES
-    ('coca-cola-grande.png', 'assets/bar/refresco-cola.png'),
-    ('sprite-grande.png', 'assets/bar/refresco-limon.png'),
-    ('kitkat.png', 'assets/bar/barra-chocolate.png'),
-    ('skittles.png', 'assets/bar/gomitas.png')
+    ('agua', 'agua'),
+    ('cafe', 'cafe'),
+    ('coca-cola-grande', 'cola'),
+    ('combo-clasico', 'combo-clasico'),
+    ('combo-familiar', 'combo-familiar'),
+    ('hotdog', 'hot-dog'),
+    ('kitkat', 'barra-chocolate'),
+    ('nachos', 'nachos'),
+    ('palomitas-clasicas', 'canguil-clasico'),
+    ('palomitas-dulces', 'canguil-dulce'),
+    ('pretzel', 'pretzel'),
+    ('skittles', 'gomitas'),
+    ('sprite-grande', 'limonada')
   ) AS n(anterior, nueva)
- WHERE p.imagen = 'assets/bar/' || n.anterior;
+ WHERE t.imagen = 'assets/bar/' || n.anterior || '.png';
 
-UPDATE recompensas
-   SET imagen = 'assets/recompensas/combodulces.png'
- WHERE imagen IN ('assets/recompensas/15.png', 'assets/recompensas/25.png', 'assets/recompensas/50.png');
+UPDATE recompensas t
+   SET imagen = 'assets/recompensas/' || n.nueva || '.webp'
+  FROM (VALUES
+    ('15', 'chocolate-y-gomitas'),
+    ('25', 'chocolate-y-gomitas'),
+    ('50', 'chocolate-y-gomitas'),
+    ('combodulces', 'chocolate-y-gomitas'),
+    ('combopalomitas', 'noche-para-dos'),
+    ('vip', 'vip')
+  ) AS n(anterior, nueva)
+ WHERE t.imagen = 'assets/recompensas/' || n.anterior || '.png';

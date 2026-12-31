@@ -60,6 +60,8 @@ const summarize = (orderId, code, payment, minutes) => {
       ]),
       ...purchase.productos.map((line) => [`${line.cantidad} × ${productName(line)}`, money(line.subtotal)])
     ],
+    // Las líneas ya van rebajadas: esto solo dice por qué
+    promotions: (purchase.promociones ?? []).map(({ nombre, ahorro }) => `${nombre}: ahorraste ${money(ahorro)}`),
     totals: [
       ['Subtotal', money(purchase.subtotal)],
       ['Cargo por servicio', money(purchase.cargoServicio)],
@@ -125,7 +127,7 @@ const ticketCard = ({ code, use, movie, when, place }, hasPoster) =>
 const row = ([label, value], style = '') =>
   `<tr><td style="padding:6px 0;${style}">${escapeHtml(label)}</td><td align="right" style="padding:6px 0 6px 16px;white-space:nowrap;${style}">${escapeHtml(value)}</td></tr>`;
 
-const purchaseCard = ({ lines, totals, total, reference }) =>
+const purchaseCard = ({ lines, promotions, totals, total, reference }) =>
   table(
     `<tr><td style="padding:18px;">
       ${heading('Detalle de la compra')}
@@ -135,6 +137,7 @@ const purchaseCard = ({ lines, totals, total, reference }) =>
           row(['Total', total], `border-top:2px solid ${COLORS.ink};font-size:20px;font-weight:bold;`),
         'font-size:14px;'
       )}
+      ${promotions.map((text) => `<p style="margin:10px 0 0;padding:8px 12px;border-radius:8px;background:${COLORS.ticket};color:${COLORS.ink};font-size:14px;font-weight:bold;">${escapeHtml(text)}</p>`).join('')}
       <p style="margin:14px 0 0;font-size:12px;line-height:1.7;color:${COLORS.mist};word-break:break-all;">${reference
         .map(([label, value]) => `${label}: ${escapeHtml(value)}`)
         .join('<br>')}</p>
@@ -152,7 +155,7 @@ ${purchaseCard(summary)}
 ${notes.map((note) => `<p style="margin:0 0 8px;font-size:13px;color:${COLORS.mist};">${note}</p>`).join('')}`;
 };
 
-const toText = (title, { code, use, movie, details, lines, totals, total, reference, alert, notes }) =>
+const toText = (title, { code, use, movie, details, lines, promotions, totals, total, reference, alert, notes }) =>
   [
     title,
     `${use.name}: ${code}. ${use.show}`,
@@ -161,6 +164,7 @@ const toText = (title, { code, use, movie, details, lines, totals, total, refere
     ...[...(movie ? [['Película', movie]] : []), ...details].map(([label, value]) => `${label}: ${value}`),
     '',
     ...[...lines, ...totals, ['Total', total], ...reference].map(([label, value]) => `${label}: ${value}`),
+    ...promotions,
     '',
     ...notes
   ].join('\n');

@@ -101,6 +101,10 @@ fun SeatsScreen(showtimeId: String, onBack: () -> Unit, onSignIn: () -> Unit, on
                         stringResource(R.string.showtime_summary, longDay(showtime.date).replaceFirstChar(Char::titlecase), clock(showtime.time), showtime.room, formatName(showtime.format, showtime.language)),
                         Modifier.padding(horizontal = ParkyTheme.margin), MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
                     )
+                    for (promotion in showtime.promotions) Text(
+                        stringResource(R.string.showtime_promotion, promotion.name, promotion.summary),
+                        Modifier.padding(horizontal = ParkyTheme.margin), MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall,
+                    )
                     SeatMap(state.rows, state.columns, state.choices.map { it.seat.id }.toSet(), model::toggle)
                     state.message?.let { Notice(it.resolve(), Modifier.padding(horizontal = ParkyTheme.margin), NoticeKind.Attention) }
                     if (state.choices.isNotEmpty()) Choices(state, model::setType)

@@ -1,0 +1,67 @@
+<div class="pagina">
+  <div class="pagina-titulo">
+    <h1>Promociones</h1>
+  </div>
+  <p class="intro">
+    Se descuentan solas al comprar: siempre pagas la opción más barata. Las tarifas de niño, tercera edad y discapacidad
+    no se pierden.
+  </p>
+
+  @if (loading()) {
+    <p class="text-muted" aria-busy="true">Cargando promociones…</p>
+  } @else if (failed()) {
+    <div class="vacio-c">
+      <h2>No pudimos cargar las promociones</h2>
+      <button type="button" class="btn btn-primary" (click)="load()">Reintentar</button>
+    </div>
+  } @else {
+    @if (today().length) {
+      <section aria-labelledby="promo-hoy">
+        <h2 id="promo-hoy">Valen hoy</h2>
+        <div class="cupones">
+          @for (promotion of today(); track promotion.clave) {
+            <app-promotion-card [promotion]="promotion" />
+          }
+        </div>
+      </section>
+    }
+    @if (otherDays().length) {
+      <section aria-labelledby="promo-semana">
+        <h2 id="promo-semana">Otros días</h2>
+        <div class="cupones">
+          @for (promotion of otherDays(); track promotion.clave) {
+            <app-promotion-card [promotion]="promotion" />
+          }
+        </div>
+      </section>
+    }
+    @if (!today().length && !otherDays().length) {
+      <div class="vacio-c">
+        <h2>Ahora no hay promociones</h2>
+        <p>Los combos del bar siguen siendo la forma más barata de llevarte todo.</p>
+      </div>
+    }
+  }
+
+  @if (combos().length) {
+    <section aria-labelledby="promo-combos">
+      <h2 id="promo-combos">Combos del bar</h2>
+      <ul class="combos">
+        @for (combo of combos(); track combo.id) {
+          <li [appTono]="combo.imagen">
+            <a [routerLink]="['/bar', combo.id]">
+              <img appImagen [src]="combo.imagen" alt="" loading="lazy" />
+              <span class="nombre">{{ combo.nombre }}</span>
+              <span class="precio">
+                @if (hasDiscount(combo)) {
+                  <s>{{ combo.precio | currency: 'USD' }}</s>
+                }
+                {{ finalPrice(combo) | currency: 'USD' }}
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

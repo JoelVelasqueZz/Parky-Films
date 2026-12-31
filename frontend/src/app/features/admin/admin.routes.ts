@@ -31,6 +31,12 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./showtimes/admin-showtimes').then((m) => m.AdminShowtimes)
       },
       {
+        path: 'promotions',
+        title: 'Promociones',
+        data: { section: 'Promociones' },
+        loadComponent: () => import('./promotions/admin-promotions').then((m) => m.AdminPromotions)
+      },
+      {
         path: 'users',
         title: 'Usuarios',
         data: { section: 'Usuarios' },

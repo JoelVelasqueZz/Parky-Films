@@ -185,6 +185,11 @@ describe('Contrato de la API', () => {
     await acierta('GET /bar/:id', `/bar/${ids.producto}`);
     await acierta('PATCH /bar/:id/toggle-disponibilidad', `/bar/${bebida.id}/toggle-disponibilidad`, 'admin');
 
+    await acierta('PUT /promotions/:clave', '/promotions/matine', 'admin', { activa: true });
+    await acierta('GET /promotions/', '/promotions');
+    await acierta('GET /promotions/admin', '/promotions/admin', 'admin');
+    await e.query('UPDATE promociones SET activa = false');
+
     // Favoritas e historial
     await acierta('POST /favorites/', '/favorites', 'cliente', { peliculaId: ids.pelicula });
     await acierta('GET /favorites/', '/favorites', 'cliente');

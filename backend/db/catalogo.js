@@ -8,6 +8,7 @@
 // - `trailer` es el id de YouTube de un tráiler en español.
 // - `rating` es un valor de ejemplo, no una nota real de la crítica.
 // - `peso` reparte las funciones: más peso, más horarios al día.
+// - Los estrenos con `peso` se venden en preventa las tres semanas anteriores.
 // - `publico` decide a qué horas se programa: familiar (hasta la tarde), general o noche.
 
 const poster = n => `assets/movies/${n}.jpg`;
@@ -65,17 +66,17 @@ const PELICULAS = [
 ].map(p => ({ ...p, poster: poster(p.poster), estudio: estudio(p.estudio), anio: +p.estreno.slice(0, 4) }));
 
 const ESTRENOS = [
-  { titulo: 'Jumanji: En el mundo real', poster: 'jumanji-en-el-mundo-real', trailer: 'ynYeK7nVE3U', estreno: '2027-01-01', estudio: 'sony', genero: 'Aventura', duracion: '2h 01min', director: 'Jake Kasdan', actores: ['Dwayne Johnson', 'Kevin Hart', 'Jack Black', 'Karen Gillan'],
+  { titulo: 'Jumanji: En el mundo real', peso: 8, publico: 'general', gran: true, poster: 'jumanji-en-el-mundo-real', trailer: 'ynYeK7nVE3U', estreno: '2027-01-01', estudio: 'sony', genero: 'Aventura', duracion: '2h 01min', director: 'Jake Kasdan', actores: ['Dwayne Johnson', 'Kevin Hart', 'Jack Black', 'Karen Gillan'],
     sinopsis: 'Esta vez nadie entra al juego: es el juego el que sale. Animales, villanos y avatares invaden la ciudad, y los jugadores tienen que terminar la partida en el mundo real.' },
-  { titulo: 'Angry Birds 3: La película', poster: 'angry-birds-3', trailer: 'SvoQBgpQJV4', estreno: '2027-01-07', estudio: 'paramount', genero: 'Animación', duracion: '1h 38min', director: 'John Rice', actores: ['Jason Sudeikis', 'Josh Gad', 'Rachel Bloom'],
+  { titulo: 'Angry Birds 3: La película', peso: 4, publico: 'familiar', poster: 'angry-birds-3', trailer: 'SvoQBgpQJV4', estreno: '2027-01-07', estudio: 'paramount', genero: 'Animación', duracion: '1h 38min', director: 'John Rice', actores: ['Jason Sudeikis', 'Josh Gad', 'Rachel Bloom'],
     sinopsis: 'Red formó una familia y descubrió que criar polluelos exige más paciencia que cualquier batalla contra los cerdos.' },
-  { titulo: 'Tigre de papel', poster: 'tigre-de-papel', trailer: '2ZWYWd0uKpQ', estreno: '2027-01-07', estudio: null, genero: 'Drama', duracion: '1h 55min', director: 'James Gray', actores: ['Adam Driver', 'Scarlett Johansson', 'Miles Teller'],
+  { titulo: 'Tigre de papel', peso: 2, publico: 'general', poster: 'tigre-de-papel', trailer: '2ZWYWd0uKpQ', estreno: '2027-01-07', estudio: null, genero: 'Drama', duracion: '1h 55min', director: 'James Gray', actores: ['Adam Driver', 'Scarlett Johansson', 'Miles Teller'],
     sinopsis: 'Dos hermanos persiguen el sueño americano con un negocio demasiado bueno para ser cierto y terminan enredados con la mafia rusa.' },
-  { titulo: 'Beekeeper 2: Sin piedad', poster: 'beekeeper-2', trailer: 'KhIyfpoGenA', estreno: '2027-01-14', estudio: null, genero: 'Acción', duracion: '1h 56min', director: 'Timo Tjahjanto', actores: ['Jason Statham', 'Emmy Raver-Lampman', 'Jeremy Irons'],
+  { titulo: 'Beekeeper 2: Sin piedad', peso: 4, publico: 'general', gran: true, poster: 'beekeeper-2', trailer: 'KhIyfpoGenA', estreno: '2027-01-14', estudio: null, genero: 'Acción', duracion: '1h 56min', director: 'Timo Tjahjanto', actores: ['Jason Statham', 'Emmy Raver-Lampman', 'Jeremy Irons'],
     sinopsis: 'Adam Clay creyó que podía volver a sus colmenas. Alguien patea el panal otra vez, y él vuelve a hacer lo único que hace mejor que la miel.' },
-  { titulo: 'Hijos de sangre y hueso', poster: 'hijos-de-sangre-y-hueso', trailer: 'qFcIR6cH2Kk', estreno: '2027-01-14', estudio: 'paramount', genero: 'Fantasía', duracion: '2h 26min', director: 'Gina Prince-Bythewood', actores: ['Thuso Mbedu', 'Amandla Stenberg', 'Viola Davis', 'Idris Elba'],
+  { titulo: 'Hijos de sangre y hueso', peso: 5, publico: 'general', gran: true, poster: 'hijos-de-sangre-y-hueso', trailer: 'qFcIR6cH2Kk', estreno: '2027-01-14', estudio: 'paramount', genero: 'Fantasía', duracion: '2h 26min', director: 'Gina Prince-Bythewood', actores: ['Thuso Mbedu', 'Amandla Stenberg', 'Viola Davis', 'Idris Elba'],
     sinopsis: 'En el reino de Orïsha la magia fue exterminada por orden del rey. Zélie tiene una sola oportunidad para devolvérsela a su pueblo.' },
-  { titulo: 'Werwulf', poster: 'werwulf', trailer: 'CnGQAzXCgKM', estreno: '2027-01-21', estudio: 'universal', genero: 'Terror', duracion: '2h 00min', director: 'Robert Eggers', actores: ['Aaron Taylor-Johnson', 'Lily-Rose Depp', 'Willem Dafoe'],
+  { titulo: 'Werwulf', peso: 3, publico: 'noche', poster: 'werwulf', trailer: 'CnGQAzXCgKM', estreno: '2027-01-21', estudio: 'universal', genero: 'Terror', duracion: '2h 00min', director: 'Robert Eggers', actores: ['Aaron Taylor-Johnson', 'Lily-Rose Depp', 'Willem Dafoe'],
     sinopsis: 'Inglaterra, siglo XIII. Algo recorre los campos cubiertos de niebla y los aldeanos empiezan a entender que la vieja leyenda no era solo un cuento.' },
   { titulo: 'La era de hielo: Mundo de lava', poster: 'la-era-de-hielo-mundo-de-lava', trailer: 'Bxq-Gqi0uyY', estreno: '2027-01-28', estudio: 'disney', genero: 'Animación', duracion: '1h 43min', director: 'John C. Donkin', actores: ['Ray Romano', 'John Leguizamo', 'Queen Latifah'],
     sinopsis: 'Manny, Sid, Diego y Ellie se adentran en una zona del Mundo Perdido donde el hielo se acaba y el suelo quema.' },

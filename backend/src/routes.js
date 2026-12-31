@@ -28,6 +28,7 @@ router.use('/movies', require('./modules/movies/movies.routes'));
 router.use('/coming-soon', require('./modules/coming-soon/coming-soon.routes'));
 router.use('/functions', require('./modules/showtimes/showtimes.routes'));
 router.use('/bar', require('./modules/bar/bar.routes'));
+router.use('/promotions', require('./modules/promotions/promotions.routes'));
 
 // Compras y puntos
 router.use('/holds', require('./modules/holds/holds.routes'));

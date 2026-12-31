@@ -1,0 +1,59 @@
+<p class="intro">
+  Se descuentan solas al calcular la compra. Cada entrada y cada producto lleva como mucho una, la que más ahorra, y
+  nunca sube una tarifa reducida. El día y el porcentaje de la primera se cambian en
+  <a routerLink="/admin/config">Configuración</a>.
+</p>
+@if (loading()) {
+  <p class="text-muted" aria-busy="true">Cargando promociones…</p>
+} @else {
+  <ul class="lista">
+    @for (promotion of promotions(); track promotion.clave) {
+      <li>
+        <div class="texto">
+          <h2>
+            {{ promotion.nombre }} <span>{{ promotion.resumen }}</span>
+          </h2>
+          <p>{{ promotion.descripcion }}</p>
+          @if (promotion.pideProducto) {
+            <label class="combo">
+              Combo con descuento
+              <select
+                class="form-select"
+                [ngModel]="promotion.productoId"
+                (ngModelChange)="chooseProduct(promotion, $event)"
+                [disabled]="saving() === promotion.clave"
+              >
+                @if (!promotion.productoId) {
+                  <option [ngValue]="null">Elige un combo</option>
+                }
+                @for (combo of combos(); track combo.id) {
+                  <option [ngValue]="combo.id">{{ combo.nombre }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (promotion.activa && !promotion.vigente) {
+            <p class="aviso">
+              No se ve ni descuenta:
+              {{ promotion.pideProducto ? 'falta un combo disponible' : 'no tiene día o porcentaje' }}.
+            </p>
+          }
+        </div>
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            [id]="'promo-' + promotion.clave"
+            [checked]="promotion.activa"
+            [disabled]="saving() === promotion.clave"
+            (change)="toggle(promotion)"
+          />
+          <label class="form-check-label" [for]="'promo-' + promotion.clave">
+            {{ promotion.activa ? 'Activa' : 'Apagada' }}<span class="visually-hidden">: {{ promotion.nombre }}</span>
+          </label>
+        </div>
+      </li>
+    }
+  </ul>
+}

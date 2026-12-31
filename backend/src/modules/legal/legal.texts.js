@@ -31,6 +31,14 @@ const TERMINOS = {
       ]
     },
     {
+      titulo: 'Promociones',
+      parrafos: [
+        'Se aplican solas al calcular la compra y se ven antes de pagar. Cada entrada y cada producto lleva un solo descuento, el que más te conviene: no se suman.',
+        'Las tarifas de niño, tercera edad y discapacidad nunca se pierden por una promoción. Si la promoción sale más barata, pagas la promoción; si no, tu tarifa.',
+        'Las de entradas dependen del día y la hora de la función; las del bar, del día en que retiras. El cine puede encender o apagar una promoción, pero no cambia lo que ya compraste.'
+      ]
+    },
+    {
       titulo: 'Cancelaciones y cambios',
       parrafos: [
         'Puedes cancelar desde «Mis compras» hasta los minutos que indique cada compra antes de la función, salvo que la entrada ya se haya usado o el bar haya empezado a preparar tu pedido. El reembolso vuelve al mismo medio de pago. Si ya gastaste puntos que ganaste con esa compra, su valor se descuenta del reembolso.',

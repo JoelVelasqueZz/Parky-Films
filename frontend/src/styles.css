@@ -681,6 +681,8 @@ img.sin-imagen {
   transform: scale(1.035);
 }
 .peli-titulo {
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: 1.05rem;
   font-stretch: 106%;
   font-weight: 620;
@@ -1563,5 +1565,17 @@ img.sin-imagen {
   }
   .cifras-c {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Letra muy grande en un teléfono: los títulos largos se parten antes que salirse */
+@media (max-width: 19em) {
+  .pagina-titulo h2 {
+    font-size: 1.4rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .peli-datos {
+    flex-wrap: wrap;
   }
 }

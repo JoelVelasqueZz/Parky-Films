@@ -284,6 +284,19 @@
   color: var(--niebla);
   font-size: 0.95rem;
 }
+.r-promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin-top: 0.6rem !important;
+  font-size: 0.92rem;
+}
+.r-promo span {
+  padding: 0.1rem 0.55rem;
+  border-radius: 7px;
+  background: var(--marquesina-suave);
+}
 .resumen-der {
   display: flex;
   align-items: center;

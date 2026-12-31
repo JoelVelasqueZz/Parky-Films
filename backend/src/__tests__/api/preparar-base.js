@@ -9,5 +9,9 @@ module.exports = async () => {
     await db.query(`CREATE DATABASE ${PLANTILLA}`);
   });
   const esquema = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'db', 'schema.sql'), 'utf8');
-  await conBase(PLANTILLA, (db) => db.query(esquema));
+  await conBase(PLANTILLA, async (db) => {
+    await db.query(esquema);
+    // Dependen del día de la semana: cada prueba enciende las que necesita
+    await db.query('UPDATE promociones SET activa = false');
+  });
 };

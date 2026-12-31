@@ -119,6 +119,16 @@
             <p class="r-titulo">Elige tus asientos</p>
             <p class="r-falta">Toca los asientos libres del mapa. Al reservarlos tendrás unos minutos para pagar.</p>
           }
+          @if (show.promociones?.length) {
+            <p class="r-promo">
+              @for (promotion of show.promociones; track promotion.clave) {
+                <span
+                  ><b>{{ promotion.nombre }}</b> {{ promotion.resumen }}</span
+                >
+              }
+              Se descuenta en el carrito.
+            </p>
+          }
         </div>
         <div class="resumen-der">
           <p class="r-total">

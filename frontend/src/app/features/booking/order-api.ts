@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
 import { Billing } from '../account/account-api';
 import { ProductExtra, ProductSize } from '../bar/bar-api';
+import { Saving } from '../promotions/promotion-api';
 import { TicketType } from './tickets';
 import { BarOrderState } from '../bar/bar-order-api';
 
@@ -57,6 +58,8 @@ export interface OrderDetails extends Order {
   cargoServicio: number;
   puntosUsados: number;
   descuentoPuntos: number;
+  /** Ya están descontadas de los precios */
+  promociones?: Saving[];
   fechaCancelacion: string | null;
   /** Lo que se muestra en la entrada. `null` en compras del bar, canceladas o anteriores al código */
   codigoEntrada: string | null;

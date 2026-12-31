@@ -10,7 +10,8 @@ const SALAS = {
   'Sala Premium': { baseFilas: 7, baseAsientosPorFila: 10 },
   'Sala 1': { baseFilas: 6, baseAsientosPorFila: 10 },
   'Sala 2': { baseFilas: 8, baseAsientosPorFila: 12 },
-  'Sala 3': { baseFilas: 6, baseAsientosPorFila: 8 }
+  'Sala 3': { baseFilas: 6, baseAsientosPorFila: 8 },
+  'Sala 6': { baseFilas: 8, baseAsientosPorFila: 12 }
 };
 
 const letra = (i) => String.fromCharCode(65 + i); // A, B, C…

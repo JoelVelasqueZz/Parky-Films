@@ -51,9 +51,9 @@ export class RewardForm {
   protected readonly needsStock = needsStock;
   protected readonly needsValue = needsValue;
   protected readonly imageExamples = [
-    { url: 'assets/recompensas/combopalomitas.png', label: 'Combo', icon: 'fas fa-utensils' },
-    { url: 'assets/recompensas/combodulces.png', label: 'Dulces', icon: 'fas fa-gift' },
-    { url: 'assets/recompensas/vip.png', label: 'VIP', icon: 'fas fa-crown' }
+    { url: 'assets/recompensas/noche-para-dos.webp', label: 'Combo', icon: 'fas fa-utensils' },
+    { url: 'assets/recompensas/chocolate-y-gomitas.webp', label: 'Dulces', icon: 'fas fa-gift' },
+    { url: 'assets/recompensas/vip.webp', label: 'VIP', icon: 'fas fa-crown' }
   ];
 
   open(reward: Reward | null): void {

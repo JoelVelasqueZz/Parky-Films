@@ -70,7 +70,7 @@
     "subtotal": 3,
     "productoId": 8,
     "precioUnitario": 1.5,
-    "productoImagen": "assets/bar/agua.png",
+    "productoImagen": "assets/bar/agua.webp",
     "productoNombre": "Agua",
     "productoPrecio": 1.5,
     "productoCategoria": "Bebidas",
@@ -79,6 +79,13 @@
    }
   ],
   "codigoQr": "data:image/png;base64,",
+  "promociones": [
+   {
+    "clave": "martes_cine",
+    "nombre": "Martes de cine",
+    "ahorro": 0.28
+   }
+  ],
   "cambio": null,
   "pedidoBar": {
    "estado": "pagado",

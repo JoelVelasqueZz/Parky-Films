@@ -39,6 +39,7 @@ const register = async (payment, capture, db) => {
       points: purchase.puntos.usados,
       discount: purchase.puntos.descuento,
       method: methodName(payment.metodo, purchase.tarjetaGuardada),
+      promotions: purchase.promociones ?? [],
       billing: purchase.facturacion ?? null,
       email: purchase.cliente.email,
       name: purchase.cliente.nombre,

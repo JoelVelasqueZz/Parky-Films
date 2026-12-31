@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { Confirmer } from '../../../shared/confirm/confirmer';
 import { ImageFallback } from '../../../shared/poster';
+import { Savings } from '../../promotions/savings/savings';
 import { CartStore, MAX_PER_PRODUCT } from '../cart-store';
 import { HoldStore } from '../hold-store';
 import { PurchaseQuote } from '../purchase-quote';
@@ -16,7 +17,7 @@ import { SHOW_ID_NOTICE, ticketLabel } from '../tickets';
   templateUrl: './shopping-cart.html',
   styleUrl: './shopping-cart.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ImageFallback, PurchaseSteps, CurrencyPipe],
+  imports: [Savings, RouterLink, ImageFallback, PurchaseSteps, CurrencyPipe],
   providers: [PurchaseQuote]
 })
 export class ShoppingCart {
@@ -27,9 +28,15 @@ export class ShoppingCart {
 
   protected readonly quote = this.pricing.quote;
   protected readonly count = computed(() => this.cart.count() + (this.holds.hold()?.asientos.length ?? 0));
-  protected readonly ticketsTotal = computed(() =>
-    this.holds.hold()?.asientos.reduce((total, seat) => total + seat.precio, 0)
-  );
+  /** Los asientos con lo que cuestan; al responder el servidor, ya con promociones */
+  protected readonly tickets = computed(() => {
+    const quoted = new Map(this.quote()?.entradas.map((ticket) => [ticket.asientoId, ticket.precio]));
+    return (this.holds.hold()?.asientos ?? []).map((seat) => ({
+      ...seat,
+      final: quoted.get(seat.asientoId) ?? seat.precio
+    }));
+  });
+  protected readonly ticketsTotal = computed(() => this.tickets().reduce((total, ticket) => total + ticket.final, 0));
   protected readonly reducedFare = computed(() =>
     this.holds.hold()?.asientos.some((seat) => seat.tipoEntrada !== 'adulto')
   );

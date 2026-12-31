@@ -82,6 +82,8 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 | Entrada | Vigente, usada (el QR se apaga), ya no vigente. Un cambio de horario se responde en la compra |
 | Talón de entrada | Próxima, ya usada, con cambio de horario. Desde cinco asientos dice cuántos son. En la cartelera sale solo si el cine cambió el horario |
 | Entrada en la pestaña | Con el día y la hora de la próxima, ocupa el sitio del ícono de Perfil. El nombre de la pestaña no cambia |
+| Cupón de promoción | El talón dice cuánto se ahorra: amarillo si vale hoy, papel si es otro día. En la cartelera y en el bar, en fila |
+| Ahorro | Fila amarilla con el nombre de la promoción y lo que ahorra; el precio anterior va tachado encima del nuevo y se lee «Antes $5.50» |
 | Opción | Sin elegir (contorno), elegida (rellena con el acento) |
 | Botón | Principal, secundario, de texto, de peligro; trabajando conserva su ancho |
 | Campo | Normal, foco, error con texto y salto al primer error |

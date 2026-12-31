@@ -2,6 +2,7 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env.localdb') });
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
+const { cargarBar } = require('./bar');
 
 // Credenciales de prueba locales (no usar en producción)
 const USERS = [
@@ -27,27 +28,6 @@ const MOVIES = [
   ['John Wick 4', 'johnwick4', 'Acción', 2023, '2h 49m', 7.7, 'Chad Stahelski', 'assets/studios/lionsgate.png'],
 ];
 const SOON = [['Tron', 'tron', 'Ciencia ficción'], ['Venom', 'venom', 'Acción'], ['Flash', 'flash', 'Acción']];
-
-const BAR = [
-  ['Canguil clásico', 'palomitas-clasicas', 'Palomitas', 4.5, false, 'Recién reventado, con sal y mantequilla.'],
-  ['Canguil dulce', 'palomitas-dulces', 'Palomitas', 5.0, false, 'Con caramelo crujiente.'],
-  ['Nachos con queso', 'nachos', 'Snacks', 4.0, false, 'Tortillas de maíz con salsa de queso caliente.'],
-  ['Hot dog', 'hotdog', 'Snacks', 3.5, false, 'Salchicha a la plancha con mostaza.'],
-  ['Pretzel', 'pretzel', 'Snacks', 3.0, false, 'Horneado, con sal gruesa y dip de mostaza.'],
-  ['Cola grande', 'refresco-cola', 'Bebidas', 3.0, false, 'Refresco de cola con hielo, 22 oz.'],
-  ['Limonada grande', 'refresco-limon', 'Bebidas', 3.0, false, 'Limón fresco con hielo, 22 oz.'],
-  ['Agua', 'agua', 'Bebidas', 1.5, false, 'Sin gas, 500 ml.'],
-  ['Café', 'cafe', 'Bebidas', 2.0, false, 'Pasado al momento, 8 oz.'],
-  ['Gomitas', 'gomitas', 'Dulces', 2.5, false, 'Seis sabores de fruta.'],
-  ['Barra de chocolate', 'barra-chocolate', 'Dulces', 2.5, false, 'Cacao con leche, 50 g.'],
-  ['Combo clásico', 'combo-clasico', 'Combos', 8.5, true, 'Un canguil, una bebida grande y un chocolate.'],
-  ['Combo familiar', 'combo-familiar', 'Combos', 14.0, true, 'Canguil gigante, dos bebidas grandes, gomitas y chocolate.'],
-];
-const REWARDS = [
-  ['Combo clásico', 'combopalomitas', 'bar', 300, 'producto', 'Un canguil, una bebida grande y un chocolate.'],
-  ['Chocolate y gomitas', 'combodulces', 'bar', 200, 'producto', 'Una barra de chocolate y una funda de gomitas.'],
-  ['Asiento VIP', 'vip', 'especial', 800, 'experiencia', 'Una entrada para la Sala VIP, el día que quieras.'],
-];
 
 (async () => {
   const pool = new Pool({
@@ -86,14 +66,7 @@ const REWARDS = [
         await q(`INSERT INTO proximos_estrenos (titulo,sinopsis,poster,fecha_estreno,estudio,genero,director,trailer,duracion,actores,clasificacion)
           VALUES ($1,$2,$3,CURRENT_DATE+45,'assets/studios/warner.png',$4,'Por confirmar','','2h 00m',ARRAY['Reparto por confirmar'],'12+')`, [t, `Próximamente: ${t}.`, `assets/movies/${f}.png`, g]);
     }
-    if ((await q('SELECT 1 FROM productos_bar LIMIT 1')).rowCount === 0)
-      for (const [n, f, c, p, combo, texto] of BAR)
-        await q(`INSERT INTO productos_bar (nombre,descripcion,precio,categoria,imagen,es_combo) VALUES ($1,$2,$3,$4,$5,$6)`,
-          [n, texto, p, c, `assets/bar/${f}.png`, combo]);
-    if ((await q('SELECT 1 FROM recompensas LIMIT 1')).rowCount === 0)
-      for (const [n, f, c, pts, tipo, texto] of REWARDS)
-        await q(`INSERT INTO recompensas (nombre,descripcion,categoria,puntos_requeridos,imagen,tipo,valor,stock) VALUES ($1,$2,$3,$4,$5,$6,10,50)`,
-          [n, texto, c, pts, `assets/recompensas/${f}.png`, tipo]);
+    if ((await q('SELECT 1 FROM productos_bar LIMIT 1')).rowCount === 0) await cargarBar(pool);
     const c = await q(`SELECT (SELECT count(*) FROM usuarios) u,(SELECT count(*) FROM peliculas) p,(SELECT count(*) FROM funciones_cine) f,(SELECT count(*) FROM productos_bar) b,(SELECT count(*) FROM recompensas) r`);
     console.log('Seed OK:', c.rows[0]);
   } catch (e) { console.error('Seed ERROR:', e.message); process.exitCode = 1; } finally { await pool.end(); }

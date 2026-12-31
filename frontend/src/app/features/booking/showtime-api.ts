@@ -23,6 +23,8 @@ export interface Showtime {
   estado?: 'programada' | 'cancelada';
   activo: boolean;
   fechaCreacion: string;
+  /** Las que le tocan. Solo al pedir una función */
+  promociones?: { clave: string; nombre: string; resumen: string }[];
   pelicula?: {
     titulo: string;
     poster: string;

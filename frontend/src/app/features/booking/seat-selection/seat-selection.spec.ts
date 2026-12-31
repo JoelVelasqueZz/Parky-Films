@@ -15,7 +15,8 @@ const showtime = {
   sala: 'Sala 1',
   formato: '2D',
   precio: 10,
-  pelicula: { titulo: 'Akira', poster: 'poster.jpg' }
+  pelicula: { titulo: 'Akira', poster: 'poster.jpg' },
+  promociones: [{ clave: 'matine', nombre: 'Matiné', resumen: '20 % menos' }]
 };
 const seat = (id: number, fila: string, numero: number, changes = {}) => ({
   id,
@@ -77,6 +78,10 @@ describe('SeatSelection', () => {
     fixture.detectChanges();
     return document.activeElement!.getAttribute('aria-label')!.split(',').slice(0, 2).join('');
   };
+
+  it('avisa de la promoción de la función antes de elegir asientos', () => {
+    expect(page.querySelector('.r-promo')!.textContent).toMatch(/Matiné\s+20 % menos/);
+  });
 
   it('el mapa es una sola parada del tabulador y con las flechas se saltan los ocupados', () => {
     const stops = page.querySelectorAll<HTMLElement>('.mapa [tabindex="0"]');

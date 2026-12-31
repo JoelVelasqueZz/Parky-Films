@@ -120,6 +120,7 @@
     }
   </ul>
 }
+<app-savings [savings]="order().promociones ?? []" />
 <div class="totales-orden">
   <div>
     <span>Subtotal</span><span>{{ order().subtotal | currency: 'USD' }}</span>

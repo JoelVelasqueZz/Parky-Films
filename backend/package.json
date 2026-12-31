@@ -14,7 +14,8 @@
     "test:api": "node src/__tests__/api/ejecutar.js",
     "migrate": "node db/setup.js --solo-migraciones",
     "db:setup": "node db/setup.js",
-    "db:cartelera": "node db/actualizar-catalogo.js"
+    "db:cartelera": "node db/actualizar-catalogo.js",
+    "db:bar": "node db/actualizar-bar.js"
   },
   "jest": {
     "testPathIgnorePatterns": [

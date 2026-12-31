@@ -34,9 +34,11 @@
           <h2 class="peli-titulo">{{ movie.titulo }}</h2>
           <p class="peli-datos">
             <span>{{ movie.genero }}, {{ movie.anio }}</span>
-            <span class="valoracion"
-              ><i class="fas fa-star" aria-hidden="true"></i>{{ movie.rating | number: '1.1-1' }}</span
-            >
+            @if (movie.rating) {
+              <span class="valoracion"
+                ><i class="fas fa-star" aria-hidden="true"></i>{{ movie.rating | number: '1.1-1' }}</span
+              >
+            }
           </p>
           <p class="peli-nota">Dirige {{ movie.director }}</p>
         </article>

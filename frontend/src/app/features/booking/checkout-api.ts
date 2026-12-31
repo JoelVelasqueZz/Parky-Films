@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
 import { Billing } from '../account/account-api';
 import { ProductExtra, ProductSize } from '../bar/bar-api';
+import { Saving } from '../promotions/promotion-api';
 import { HeldSeat, HeldShowtime } from './hold-store';
 
 export interface CheckoutOptions {
@@ -28,6 +29,8 @@ export interface Purchase {
     notas: string;
   }[];
   puntos: number;
+  /** El día en que se retira un pedido solo del bar; sin él, es hoy */
+  retiro?: string;
 }
 
 export interface QuotedProduct {
@@ -41,13 +44,18 @@ export interface QuotedProduct {
   extras: ProductExtra[];
   notas: string | null;
   precioUnitario: number;
+  /** Sin promociones */
+  subtotalNormal: number;
   subtotal: number;
 }
 
 export interface Quote {
   funcion: HeldShowtime | null;
-  entradas: (HeldSeat & { tipoNombre: string })[];
+  /** `precioNormal`: con su tarifa, sin promociones */
+  entradas: (HeldSeat & { tipoNombre: string; precioNormal: number })[];
   productos: QuotedProduct[];
+  /** Ya están descontadas de los precios */
+  promociones: Saving[];
   subtotal: number;
   cargoServicio: number;
   impuestos: number;
@@ -69,8 +77,6 @@ export interface PaymentRequest extends Purchase {
   tarjetaId?: number;
   /** Sin datos, la compra va a «Consumidor final» */
   facturacion?: Billing;
-  /** El día en que se retira un pedido solo del bar; sin él, es hoy */
-  retiro?: string;
   /** El total que se mostró: si cambió, el servidor avisa en vez de cobrar */
   totalEsperado: number;
   cliente: { nombre: string; email: string; telefono?: string };

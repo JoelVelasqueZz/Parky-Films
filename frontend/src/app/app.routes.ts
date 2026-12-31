@@ -41,6 +41,12 @@ export const routes: Routes = [
       import('./features/movies/coming-soon-detail/coming-soon-detail').then((m) => m.ComingSoonDetail)
   },
   {
+    path: 'promociones',
+    title: 'Promociones',
+    loadComponent: () => import('./features/promotions/promotions/promotions').then((m) => m.Promotions),
+    canDeactivate: [leavePurchase]
+  },
+  {
     path: 'bar',
     title: 'Bar',
     loadComponent: () => import('./features/bar/bar-list/bar-list').then((m) => m.BarList),

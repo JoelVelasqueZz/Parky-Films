@@ -42,6 +42,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.parkyfilms.app.R
+import com.parkyfilms.app.common.Savings
 import com.parkyfilms.app.booking.ticketName
 import com.parkyfilms.app.common.FailureState
 import com.parkyfilms.app.common.assetUrl
@@ -280,6 +281,7 @@ private fun Order(order: OrderDetail, state: OrderUi, model: OrderViewModel, onP
             val options = (listOfNotNull(item.size) + item.extras.orEmpty()).joinToString(", ") { it.name }
             AmountRow(stringResource(R.string.product_line, item.quantity, item.name) + if (options.isEmpty()) "" else " ($options)", money(item.subtotal))
         }
+        Savings(order.savings)
         HorizontalDivider(color = scheme.outlineVariant)
         AmountRow(stringResource(R.string.service_fee), money(order.serviceFee))
         AmountRow(stringResource(R.string.taxes), money(order.taxes))

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.parkyfilms.app.R
+import com.parkyfilms.app.common.Savings
 import com.parkyfilms.app.auth.Check
 import com.parkyfilms.app.auth.Field
 import com.parkyfilms.app.auth.LegalLinks
@@ -200,8 +201,9 @@ private fun Breakdown(quote: Quote) {
         quote.showtime?.let {
             Text(it.movieTitle, color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleLarge)
         }
-        for (ticket in quote.tickets) AmountRow(stringResource(R.string.ticket_line, ticket.seat, ticketName(ticket.type)), money(ticket.price))
-        for (line in quote.products) AmountRow(line.text(), money(line.subtotal))
+        for (ticket in quote.tickets) AmountRow(stringResource(R.string.ticket_line, ticket.seat, ticketName(ticket.type)), if (ticket.price > 0) money(ticket.price) else stringResource(R.string.free), before = money(ticket.normalPrice).takeIf { ticket.price < ticket.normalPrice })
+        for (line in quote.products) AmountRow(line.text(), money(line.subtotal), before = money(line.normalSubtotal).takeIf { line.subtotal < line.normalSubtotal })
+        Savings(quote.savings)
         HorizontalDivider(color = scheme.outlineVariant)
         AmountRow(stringResource(R.string.service_fee), money(quote.serviceFee))
         AmountRow(stringResource(R.string.taxes), money(quote.taxes))

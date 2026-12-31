@@ -34,6 +34,7 @@ const purchaseOf = (quoted, client, { retiro, facturacion, tarjetaGuardada } = {
   funcion: quoted.funcion,
   entradas: quoted.entradas,
   productos: quoted.productos,
+  promociones: quoted.promociones,
   subtotal: quoted.subtotal,
   cargoServicio: quoted.cargoServicio,
   impuestos: quoted.impuestos,
@@ -277,7 +278,8 @@ const beginCapture = (userId, key) =>
         extrasIds: line.extras.map((extra) => extra.id),
         notas: line.notas
       })),
-      puntos: payment.puntos
+      puntos: payment.puntos,
+      retiro: payment.compra.retiro
     };
     // Una compra que tenía asientos no se cobra sin su reserva
     if (payment.compra.funcion && !payment.reservaId) throw holdExpired();

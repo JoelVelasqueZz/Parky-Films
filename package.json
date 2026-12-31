@@ -11,6 +11,7 @@
     "db:down": "docker compose --env-file backend/.env.localdb down",
     "db:setup": "npm --prefix backend run db:setup",
     "db:cartelera": "npm --prefix backend run db:cartelera",
+    "db:bar": "npm --prefix backend run db:bar",
     "migrate": "npm --prefix backend run migrate",
     "build": "npm --prefix frontend run build --",
     "watch": "npm --prefix frontend run watch --",

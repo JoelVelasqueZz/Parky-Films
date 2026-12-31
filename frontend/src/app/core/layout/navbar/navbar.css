@@ -279,7 +279,7 @@
   z-index: 1050;
 }
 
-@media (max-width: 1199.98px) and (min-width: 992px) {
+@media (max-width: 1279.98px) and (min-width: 1180px) {
   .buscador input {
     width: 130px;
   }
@@ -293,7 +293,7 @@
     gap: 1rem;
   }
 }
-@media (max-width: 991.98px) {
+@media (max-width: 1179.98px) {
   .barra-in {
     padding: 0 1rem;
     min-height: 64px;
@@ -346,12 +346,16 @@
 }
 
 /* Con sesión iniciada no caben el nombre y los enlaces en una fila: queda la inicial */
-@media (max-width: 1119.98px) and (min-width: 992px) {
+@media (max-width: 1339.98px) and (min-width: 1180px) {
   .usuario-btn {
     padding-right: 0.7rem;
   }
   .usuario-btn > span {
-    display: none;
+    /* Se oculta a la vista, no al lector de pantalla */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
 
@@ -395,7 +399,7 @@
 }
 
 /* Con el boleto no cabe todo en una fila: ceden el nombre, el buscador y los espacios */
-@media (min-width: 992px) {
+@media (min-width: 1180px) {
   .barra-in:has(.pase) {
     flex-wrap: nowrap;
   }
@@ -403,12 +407,16 @@
     flex: none;
   }
 }
-@media (max-width: 1359.98px) and (min-width: 992px) {
+@media (max-width: 1459.98px) and (min-width: 1180px) {
   .barra-in:has(.pase) .usuario-btn > span {
-    display: none;
+    /* Se oculta a la vista, no al lector de pantalla */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
-@media (max-width: 1199.98px) and (min-width: 992px) {
+@media (max-width: 1279.98px) and (min-width: 1180px) {
   .barra-in:has(.pase) .buscador input {
     width: 84px;
   }
@@ -416,26 +424,18 @@
     gap: 0.9rem;
   }
 }
-@media (max-width: 1049.98px) and (min-width: 992px) {
-  .barra-in:has(.pase) .barra-links {
-    gap: 0.6rem;
-  }
-  .barra-in:has(.pase) .barra-colapso {
-    gap: 0.6rem;
-  }
-}
-@media (max-width: 1199.98px) and (min-width: 992px) {
+@media (max-width: 1279.98px) and (min-width: 1180px) {
   .pase {
     margin-left: -1.25rem;
   }
 }
-@media (min-width: 992px) {
+@media (min-width: 1180px) {
   .barra-in:has(.pase) .usuario-btn {
     border-radius: var(--r-pill) 0 0 var(--r-pill);
   }
 }
 /* En el teléfono el perfil está dentro del menú: el talón queda suelto, con el icono a un lado del corte */
-@media (max-width: 991.98px) {
+@media (max-width: 1179.98px) {
   .pase {
     --corte: 42px;
     order: 0;
