@@ -58,9 +58,13 @@ import com.parkyfilms.core.designsystem.theme.dataStyle
 import com.parkyfilms.core.model.TodayShow
 import com.parkyfilms.core.model.clock
 
+private const val BAR = 1
+
 /** Pantallas del personal del cine, aparte de la compra */
 @Composable
-fun StaffScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner(), door: DoorViewModel = hiltViewModel()) {
+fun StaffScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner(), door: DoorViewModel = hiltViewModel(), desk: RewardDeskViewModel = hiltViewModel()) {
+    // Antes de los resultados: al cerrarlos se sigue en la misma pestaña
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val result by door.result.collectAsStateWithLifecycle()
     val shown = result
     if (shown != null) {
@@ -68,13 +72,20 @@ fun StaffScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner()
         DoorResultPage(shown, door::close, door::again) { door.close(); door.scan(scanner) }
         return
     }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val delivery by desk.result.collectAsStateWithLifecycle()
+    delivery?.let {
+        BackHandler(onBack = desk::close)
+        DeskResultPage(it, desk::close, desk::again) { desk.close(); desk.scan(scanner) }
+        return
+    }
     Column(Modifier.fillMaxSize().imePadding()) {
         ParkyTopBar(stringResource(R.string.staff_mode), onBack, stringResource(R.string.back))
-        ParkyTabs(listOf(R.string.staff_door, R.string.staff_bar), tab) { tab = it }
+        ParkyTabs(listOf(R.string.staff_door, R.string.staff_bar, R.string.staff_rewards), tab) { tab = it }
         when (tab) {
-            0 -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = ParkyTheme.margin, vertical = 16.dp), Arrangement.spacedBy(12.dp)) { Door(door, scanner) }
-            else -> BarQueue()
+            BAR -> BarQueue()
+            else -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = ParkyTheme.margin, vertical = 16.dp), Arrangement.spacedBy(12.dp)) {
+                if (tab == 0) Door(door, scanner) else RewardDesk(desk, scanner)
+            }
         }
     }
 }

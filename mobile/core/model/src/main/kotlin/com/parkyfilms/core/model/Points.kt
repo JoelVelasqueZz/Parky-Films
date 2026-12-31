@@ -80,6 +80,10 @@ data class Redemption(
     fun active(now: Instant): Boolean = !used && now < expiresAt
 }
 
+/** Lo que hay que entregar. `null` si esa recompensa ya no está en el catálogo */
+@Serializable
+data class Delivery(@SerialName("recompensa") val reward: String? = null)
+
 @Serializable
 data class Redeemed(
     @SerialName("codigoCanje") val code: String,

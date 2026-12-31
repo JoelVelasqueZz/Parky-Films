@@ -79,6 +79,7 @@ interface ParkyApi {
     // Personal del cine
     @GET("tickets/today") suspend fun todayShows(): List<TodayShow>
     @POST("tickets/validate") suspend fun validateTicket(@Body body: CodeRequest): TicketCheck
+    @PATCH("rewards/use/{code}") suspend fun useReward(@Path("code") code: String): Delivery
     @GET("bar-orders/") suspend fun barQueue(): List<BarOrder>
     /** Solo desde el paso anterior: si no, 409 */
     @PATCH("bar-orders/{id}") suspend fun advanceBarOrder(@Path("id") orderId: String, @Body body: BarAdvance)
