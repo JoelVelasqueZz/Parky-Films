@@ -135,6 +135,8 @@ async function buy(page, device, showtime, payment) {
   await login(page, email, PASSWORD);
 
   await page.goto(`${WEB}/ticket-purchase/${showtime.peliculaId}?funcion=${showtime.id}`);
+  await page.getByRole('button', { name: 'Elegir asientos' }).waitFor();
+  await review(page, `${device}, función`);
   await page.getByRole('button', { name: 'Elegir asientos' }).click();
   for (const count of [1, 2]) {
     await page.locator('.mapa .butaca.libre:not(.vip):not(.elegida)').first().click();
@@ -144,7 +146,16 @@ async function buy(page, device, showtime, payment) {
   await page.getByRole('button', { name: /Reservar asientos/ }).click();
   await page.waitForURL('**/cart');
 
+  // La promoción del canguil lleva a los productos que descuenta
+  await page.goto(`${WEB}/promociones`);
+  await page.locator('app-promotion-card a[href*="category=Canguil"]').first().click();
+  await page.locator('main .precio').first().waitFor();
   await page.goto(`${WEB}/bar`);
+  await page
+    .getByRole('button', { name: /^Agregar/ })
+    .first()
+    .waitFor();
+  await review(page, `${device}, bar`);
   await page
     .getByRole('button', { name: /^Agregar/ })
     .first()

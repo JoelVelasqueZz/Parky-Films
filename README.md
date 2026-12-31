@@ -14,7 +14,7 @@ Compra tu entrada en la web o en el teléfono, elige asiento y snacks, paga con 
 
 Parky Films is a full movie theater system: an Angular web app, a native Android app and a Node.js API sharing one PostgreSQL database. Customers pick seats and snacks, pay with a test card and get a QR ticket; staff scan it at the door; admins manage showtimes, prices and stock.
 
-What I would look at first: seats that cannot be sold twice even under concurrent payments, idempotent checkout, server-side pricing with promotions that never cost the customer more than their reduced fare, tickets that open offline, and an end-to-end test that buys a ticket and validates it at the door on every push. Payments are simulated and there is no public deployment; it runs locally with Docker. The interface and the rest of this document are in Spanish.
+What I would look at first: seats that cannot be sold twice even under concurrent payments, idempotent checkout, server-side pricing with promotions that never cost the customer more than their reduced fare, tickets that open offline, and an end-to-end test that buys a ticket and validates it at the door on every pull request. Payments are simulated and there is no public deployment; it runs locally with Docker. The interface and the rest of this document are in Spanish.
 
 ## Qué hace
 
@@ -55,7 +55,7 @@ What I would look at first: seats that cannot be sold twice even under concurren
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/arquitectura-oscuro.png">
-  <img alt="La web en Angular y la app en Kotlin usan la misma API en Node.js, que guarda en PostgreSQL. Google, PayPal y el correo son opcionales. GitHub Actions comprueba la web, la API, la compra completa y la app." src="docs/img/arquitectura-claro.png">
+  <img alt="La web en Angular y la app en Kotlin usan la misma API en Node.js, que guarda en PostgreSQL. Google, PayPal y el correo son opcionales. En cada pull request, GitHub Actions comprueba la web, la API, la compra completa y la app." src="docs/img/arquitectura-claro.png">
 </picture>
 
 La web y la app no deciden precios, asientos ni permisos: preguntan a la API. La base impone las reglas que no pueden fallar, como que un asiento no se venda dos veces.
@@ -134,7 +134,7 @@ La app se instala con los pasos de [`mobile/README.md`](mobile/README.md).
 | `npm run test:e2e` | Compra completa en un navegador, hasta validar la entrada. Usa los puertos 3100 y 4200 y la misma base temporal: no la ejecutes a la vez que `test:api`. |
 | `npm run lint` y `npm run build` | Estilo del código y compilación optimizada. |
 
-[GitHub Actions](.github/workflows) ejecuta todas en cada cambio, junto con las de la app. Los scripts de la base están explicados en [`backend/db/README.md`](backend/db/README.md).
+[GitHub Actions](.github/workflows) ejecuta todas en cada *pull request* y en `main`, junto con las de la app que no necesitan emulador. Los scripts de la base están explicados en [`backend/db/README.md`](backend/db/README.md).
 
 ### Servicios opcionales
 

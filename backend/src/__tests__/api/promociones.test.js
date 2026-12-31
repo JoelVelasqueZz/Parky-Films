@@ -113,7 +113,10 @@ describe('Promociones', () => {
     await e.pedir('put', '/promotions/matine', 'admin', { activa: false });
     await e.query('UPDATE productos_bar SET disponible = false WHERE id = $1', [duo]);
     expect(await claves()).toEqual(['martes_cine', 'domingo_familia', 'miercoles_canguil', 'combo_entrada']);
-    await e.query('UPDATE productos_bar SET disponible = true WHERE id = $1', [duo]);
+    await e.query('UPDATE productos_bar SET disponible = true, es_combo = false WHERE id = $1', [duo]);
+    expect(await claves()).not.toContain('noche_dos');
+    await e.query('UPDATE productos_bar SET es_combo = true WHERE id = $1', [duo]);
+    expect(await claves()).toContain('noche_dos');
   });
 
   test('solo un combo puede llevar «Noche para dos»', async () => {

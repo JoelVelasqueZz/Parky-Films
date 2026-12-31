@@ -4,7 +4,7 @@ const { one, many } = require('../../shared/db');
 const findAll = (db) =>
   many(
     `SELECT pr.clave, pr.activa, pr.producto_id, pb.nombre AS producto_nombre, pb.imagen AS producto_imagen,
-            COALESCE(pb.disponible AND NOT pb.eliminado, false) AS producto_disponible
+            COALESCE(pb.disponible AND pb.es_combo AND NOT pb.eliminado, false) AS producto_disponible
        FROM promociones pr LEFT JOIN productos_bar pb ON pb.id = pr.producto_id`,
     [],
     db

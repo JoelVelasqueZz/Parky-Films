@@ -44,7 +44,7 @@ export class PromotionCard {
   });
   protected readonly category = computed(() => {
     const { clave } = this.promotion();
-    if (clave === 'miercoles_canguil') return { category: 'Palomitas' };
+    if (clave === 'miercoles_canguil') return { category: 'Canguil' };
     return clave === 'combo_entrada' ? { category: 'Combos' } : null;
   });
 }

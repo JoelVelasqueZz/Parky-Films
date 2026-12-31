@@ -11,7 +11,7 @@
 - 007: cine real. Rol empleado, datos del perfil y privacidad, clasificación e idioma, cambios de función, uso de entradas, pedidos del bar, existencias y soporte. Sin ella el backend no arranca.
 - 008: géneros y formato favoritos en `usuarios`. Solo agrega dos columnas. Sin ella el backend no arranca.
 - 009: cambia las rutas de imagen que dejaron de existir por las fotos del bar y de las recompensas.
-- 010: promociones. Tabla con cuáles están activas y el ahorro guardado en cada compra. Sin ella el backend no arranca.
+- 010: promociones. Tabla con cuáles están activas y el ahorro guardado en cada compra. Sin ella el backend no arranca. Si antes creaste a mano funciones 2D para el día barato, revisa su precio: el panel guardaba el ya rebajado y ahora el descuento se aplica al pagar.
 
 `003` hace que las alertas dependan de la tabla `configuracion_sistema` (claves `alerta_orden_monto`, `alerta_cliente_monto`, `alerta_cliente_dias`): el administrador cambia los umbrales desde Configuración y el trigger los lee en cada orden.
 
