@@ -39,6 +39,11 @@ class Navigator(private val stacks: List<MutableList<NavKey>>, tab: MutableState
         if (!atRoot) stacks[index].removeAt(stacks[index].lastIndex) else index = 0
     }
 
+    /** Cierra las pantallas de arriba mientras cumplan [condition] */
+    fun closeWhile(condition: (NavKey) -> Boolean) {
+        while (!atRoot && condition(current)) stacks[index].removeAt(stacks[index].lastIndex)
+    }
+
     /** Cierra lo que haya hasta la última pantalla que cumpla [keep], y abre [route] */
     fun replace(route: Route, keep: (NavKey) -> Boolean = { it != current }) {
         val stack = stacks[index]

@@ -48,4 +48,53 @@
     <string name="language_dubbed">Doblada</string>
     <string name="language_subtitled">Subtitulada</string>
     <string name="language_original">Idioma original</string>
+
+    <!-- Acceso -->
+    <string name="sign_in">Iniciar sesión</string>
+    <string name="create_account">Crear cuenta</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="show_password">Mostrar la contraseña</string>
+    <string name="hide_password">Ocultar la contraseña</string>
+    <string name="password_help">Al menos 8 caracteres</string>
+    <string name="full_name">Nombre completo</string>
+    <string name="forgot_password">Olvidé mi contraseña</string>
+    <string name="go_register">¿No tienes cuenta? Créala</string>
+    <string name="or">o</string>
+    <string name="continue_with_google">Continuar con Google</string>
+    <string name="google_no_account">No hay una cuenta de Google en este teléfono. Agrégala en Ajustes o usa tu correo.</string>
+    <string name="google_unavailable">No pudimos conectar con Google. Inténtalo de nuevo o usa tu correo.</string>
+    <string name="google_linked">Enlazamos tu cuenta con Google</string>
+    <string name="google_password_removed">Ya tenías una cuenta con este correo: tus compras y tus puntos siguen ahí. Tu contraseña anterior dejó de servir y cerramos las sesiones que tenías abiertas. Desde ahora entras con Google.</string>
+    <string name="understood">Entendido</string>
+    <string name="accept_terms">Acepto los términos de compra y la política de privacidad</string>
+    <string name="declare_age">Tengo 15 años o más</string>
+    <string name="read_terms">Leer los términos</string>
+    <string name="read_privacy">Leer la política</string>
+    <string name="recover_password">Recuperar contraseña</string>
+    <string name="recover_intro">Escribe el correo con el que te registraste y te mandamos un enlace para elegir una contraseña nueva.</string>
+    <string name="send_link">Enviar enlace</string>
+    <string name="check_your_mail">Revisa tu correo</string>
+    <string name="check_your_mail_help">Si hay una cuenta con %1$s, te llegará un enlace. Vence en 1 hora y se usa una sola vez.</string>
+    <string name="back_to_sign_in">Volver a iniciar sesión</string>
+    <string name="working">Un momento</string>
+    <string name="session_expired">Tu sesión se cerró. Inicia sesión de nuevo para seguir.</string>
+
+    <!-- Comprobaciones de los formularios -->
+    <string name="check_email_empty">Escribe tu correo</string>
+    <string name="check_email">Revisa el correo: le falta algo, como en nombre@correo.com</string>
+    <string name="check_name_empty">Escribe tu nombre</string>
+    <string name="check_name">Usa entre 2 y 255 caracteres</string>
+    <string name="check_password_empty">Escribe tu contraseña</string>
+    <string name="check_password_short">Usa al menos 8 caracteres</string>
+    <string name="check_password_long">Es demasiado larga: usa hasta 72 caracteres</string>
+    <string name="check_terms">Para crear la cuenta hay que aceptarlos</string>
+    <string name="check_age">Parky Films es para personas de 15 años o más</string>
+
+    <!-- Perfil -->
+    <string name="visitor_title">Tu cuenta de Parky Films</string>
+    <string name="visitor_text">Compra entradas, tenlas siempre a mano y suma puntos en cada visita.</string>
+    <string name="terms">Términos de compra</string>
+    <string name="privacy_policy">Política de privacidad</string>
 </resources>

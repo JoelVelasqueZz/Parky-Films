@@ -1,6 +1,11 @@
 package com.parkyfilms.app
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import com.parkyfilms.core.data.network.ParkyApi
+import com.parkyfilms.core.data.session.SessionStore
+import com.parkyfilms.core.data.session.TokenCipher
 import com.parkyfilms.core.data.storage.Document
 import com.parkyfilms.core.data.storage.DocumentDao
 import com.parkyfilms.core.model.AgeRating
@@ -12,8 +17,10 @@ import java.io.IOException
 import java.lang.reflect.Proxy
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -64,3 +71,17 @@ class MainDispatcherRule(val dispatcher: TestDispatcher = UnconfinedTestDispatch
     override fun starting(description: Description) = Dispatchers.setMain(dispatcher)
     override fun finished(description: Description) = Dispatchers.resetMain()
 }
+
+private object PlainCipher : TokenCipher {
+    override fun encrypt(text: String) = text
+    override fun decrypt(text: String) = text
+}
+
+/** Guarda en memoria: no hace falta un archivo por prueba */
+class FakePreferences : DataStore<Preferences> {
+    private val state = MutableStateFlow(emptyPreferences())
+    override val data = state
+    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = transform(state.value).also { state.value = it }
+}
+
+fun testSession() = SessionStore(FakePreferences(), PlainCipher, CoroutineScope(Dispatchers.Unconfined))

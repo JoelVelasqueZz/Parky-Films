@@ -16,6 +16,14 @@ sealed interface Route : NavKey
 @Serializable data class UpcomingDetail(val id: Int) : Route
 @Serializable data class Seats(val showtimeId: String) : Route
 
+@Serializable data object Login : Route
+@Serializable data object Register : Route
+@Serializable data object ForgotPassword : Route
+@Serializable data class LegalText(val privacy: Boolean) : Route
+
+/** Pantallas para entrar: al terminar se cierran juntas */
+val NavKey.isAccess: Boolean get() = this is Login || this is Register || this is ForgotPassword
+
 /** Pantallas que empiezan con la sala: arriba, íconos claros */
 val NavKey.darkTop: Boolean get() = this is Billboard || this is MovieDetail || this is UpcomingDetail || darkAll
 
