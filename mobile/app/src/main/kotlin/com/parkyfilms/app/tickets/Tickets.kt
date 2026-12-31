@@ -28,8 +28,6 @@ fun countdown(startsAt: Instant, now: Instant): Countdown {
     }
 }
 
-/** Desde cuándo la entrada ocupa sitio en la cartelera: es cuando se va camino al cine */
-private val AT_HAND = Duration.ofHours(1)
 /** Sin conexión no se sabe cuándo termina: es lo mismo que supone el servidor */
 private val LONGEST = Duration.ofHours(3)
 
@@ -37,10 +35,6 @@ private val LONGEST = Duration.ofHours(3)
 fun nextTicket(tickets: List<Ticket>, now: Instant): Ticket? = tickets
     .filter { it.usedAt == null && it.startsAt.plus(LONGEST) > now }
     .minByOrNull { it.startsAt }
-
-/** La que se muestra en la cartelera. Un cambio del cine se avisa aunque falten días */
-fun ticketAtHand(tickets: List<Ticket>, now: Instant): Ticket? =
-    tickets.find { it.changePending } ?: nextTicket(tickets, now)?.takeIf { it.startsAt <= now.plus(AT_HAND) }
 
 data class Reminder(val orderId: String, val at: Instant)
 
