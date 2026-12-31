@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
@@ -43,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +52,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,12 +66,15 @@ import com.parkyfilms.app.common.assetUrl
 import com.parkyfilms.app.common.languageName
 import com.parkyfilms.app.common.sharedPoster
 import com.parkyfilms.app.common.value
+import com.parkyfilms.app.navigation.Search
 import com.parkyfilms.core.data.catalog.Catalog
 import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.designsystem.component.Notice
 import com.parkyfilms.core.designsystem.component.NoticeKind
 import com.parkyfilms.core.designsystem.component.ParkyIcon
+import com.parkyfilms.core.designsystem.component.ParkyTextButton
 import com.parkyfilms.core.designsystem.component.Poster
+import com.parkyfilms.core.designsystem.component.SectionTitle
 import com.parkyfilms.core.designsystem.component.ShowtimeStub
 import com.parkyfilms.core.designsystem.component.Skeleton
 import com.parkyfilms.core.designsystem.component.StubKind
@@ -95,6 +101,7 @@ class MovieLinks(
     val onUpcoming: (Int) -> Unit,
     val onShowtime: (Showtime) -> Unit,
     val onSearch: () -> Unit,
+    val onTastes: () -> Unit,
 )
 
 @Composable
@@ -127,8 +134,10 @@ fun BillboardContent(state: BillboardState, links: MovieLinks, padding: PaddingV
                     }
                     if (state.failure != null) item(key = "stale") { StaleNotice(state.failure, catalog, today) }
                     item(key = "tabs") { Tabs(tab) { tab = it } }
-                    if (tab == 0) entries(entries.filter { it != featured }, catalog, today, links, featured?.day)
-                    else items(catalog.upcoming, key = { "soon-${it.id}" }) { UpcomingRow(it, links) }
+                    if (tab == 0) {
+                        entries(entries.filter { it != featured }, catalog, today, links, featured?.day)
+                        if (state.picks.isNotEmpty()) item(key = "picks") { Picks(state.picks, links) }
+                    } else items(catalog.upcoming, key = { "soon-${it.id}" }) { UpcomingRow(it, links) }
                 }
             }
         }
@@ -249,6 +258,23 @@ private fun EntryRow(entry: BillboardEntry, catalog: Catalog, day: String?, link
             }
         }
         HorizontalDivider(Modifier.padding(horizontal = ParkyTheme.margin), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+/** Al final, para no estorbar a quien viene por una hora concreta */
+@Composable
+private fun Picks(movies: List<Movie>, links: MovieLinks) {
+    // Con letra grande la columna crece: si no, los títulos se parten a mitad de palabra
+    val width = 112.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+    Column(Modifier.padding(top = 28.dp), Arrangement.spacedBy(12.dp)) {
+        SectionTitle(stringResource(R.string.picks), Modifier.padding(horizontal = ParkyTheme.margin))
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ParkyTheme.margin), Arrangement.spacedBy(12.dp)) {
+            for (movie in movies) Column(Modifier.width(width).clickable(role = Role.Button) { links.onMovie(movie.id) }, Arrangement.spacedBy(6.dp)) {
+                Poster(assetUrl(movie.poster), Modifier.fillMaxWidth())
+                Text(movie.title, color = ParkyTheme.colors.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+            }
+        }
+        ParkyTextButton(stringResource(R.string.picks_change), links.onTastes, Modifier.padding(start = 8.dp))
     }
 }
 

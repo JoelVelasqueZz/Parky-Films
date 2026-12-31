@@ -1,4 +1,4 @@
-/** Hasta 8 películas sugeridas, según las compras de la persona si dio permiso */
+/** Hasta 8 películas sugeridas: primero los gustos que la persona eligió y después, si dio permiso, sus compras */
 const movies = require('./movies.repository');
 const account = require('../account/account.repository');
 
@@ -33,11 +33,16 @@ const basedOnPurchases = async (userId, purchased) => {
 
 const recommendationsFor = async (userId) => {
   // Las compras solo se miran si la persona lo permitió; si no, salen las más vistas
-  const { aceptaRecomendaciones } = await account.findProfile(userId);
+  const { aceptaRecomendaciones, generosFavoritos, formatoFavorito } = await account.findProfile(userId);
   const purchased = aceptaRecomendaciones ? await orNothing(movies.purchasedBy(userId)) : [];
   let suggested = purchased.length > 0 ? await basedOnPurchases(userId, purchased) : await orNothing(movies.popular());
   if (suggested.length === 0) suggested = await orNothing(movies.topRated());
-  return suggested.slice(0, 8);
+
+  const chosen = await orNothing(movies.byPreferences(generosFavoritos, formatoFavorito));
+  const seen = new Set(purchased.map((movie) => movie.id));
+  return [...chosen.filter((movie) => !seen.has(movie.id)), ...suggested]
+    .filter((movie, i, list) => list.findIndex(({ id }) => id === movie.id) === i)
+    .slice(0, 8);
 };
 
 module.exports = { recommendationsFor };

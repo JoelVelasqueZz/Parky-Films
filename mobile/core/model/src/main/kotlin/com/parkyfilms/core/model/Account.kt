@@ -71,10 +71,34 @@ data class Account(
     @SerialName("documentoTipo") val documentType: DocumentType? = null,
     @SerialName("documento") val document: String? = null,
     @SerialName("fechaNacimiento") val birthDate: LocalDate? = null,
+    @SerialName("preferencias") val tastes: Tastes = Tastes(),
+    @SerialName("permisos") val permissions: Permissions = Permissions(),
     @SerialName("tarjetas") val cards: List<SavedCard> = emptyList(),
     @SerialName("facturacion") val billing: Billing? = null,
     @SerialName("terminosAceptados") val termsAccepted: Boolean = false,
     @SerialName("eliminacion") val deletion: Deletion = Deletion(),
+)
+
+/** Lo que la persona dijo que le gusta. El servidor lo usa para «Elegidas para ti» */
+@Serializable
+data class Tastes(
+    @SerialName("generos") val genres: List<String> = emptyList(),
+    @SerialName("formato") val format: String? = null,
+)
+
+@Serializable
+data class Permissions(
+    @SerialName("promociones") val promotions: Boolean = false,
+    @SerialName("recomendaciones") val recommendations: Boolean = false,
+)
+
+/** Se envía completo. Un formato vacío quita el elegido */
+@Serializable
+data class PreferencesUpdate(
+    @SerialName("generos") val genres: List<String>,
+    @SerialName("formato") val format: String,
+    @SerialName("promociones") val promotions: Boolean,
+    @SerialName("recomendaciones") val recommendations: Boolean,
 )
 
 /** Una tarjeta de prueba. Nunca se pide ni se guarda el número completo */

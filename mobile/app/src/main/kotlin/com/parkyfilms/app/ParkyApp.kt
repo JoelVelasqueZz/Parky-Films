@@ -69,6 +69,7 @@ import com.parkyfilms.app.navigation.MovieDetail
 import com.parkyfilms.app.navigation.Navigator
 import com.parkyfilms.app.navigation.OrderView
 import com.parkyfilms.app.navigation.PaymentData
+import com.parkyfilms.app.navigation.PreferenceSettings
 import com.parkyfilms.app.navigation.Personal
 import com.parkyfilms.app.navigation.Pickup
 import com.parkyfilms.app.navigation.PointsHistory
@@ -104,6 +105,7 @@ import com.parkyfilms.app.profile.DeleteAccountScreen
 import com.parkyfilms.app.profile.PasswordScreen
 import com.parkyfilms.app.profile.PaymentDataScreen
 import com.parkyfilms.app.profile.PersonalScreen
+import com.parkyfilms.app.profile.PreferencesScreen
 import com.parkyfilms.app.profile.ProfileScreen
 import com.parkyfilms.app.profile.ReminderScreen
 import com.parkyfilms.app.snacks.SnackStepScreen
@@ -137,6 +139,7 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
             onUpcoming = { navigator.open(UpcomingDetail(it)) },
             onShowtime = { navigator.open(Seats(it.id)) },
             onSearch = { navigator.open(Search) },
+            onTastes = { navigator.open(PreferenceSettings) },
         )
     }
     val onAccess = { navigator.closeWhile(NavKey::isAccess) }
@@ -225,6 +228,7 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         entry<ForgotPassword> { ForgotPasswordScreen(navigator::back) }
                         entry<Personal> { PersonalScreen(navigator::back) }
                         entry<PaymentData> { PaymentDataScreen(navigator::back) }
+                        entry<PreferenceSettings> { PreferencesScreen(navigator::back) }
                         entry<ChangePassword> { PasswordScreen(navigator::back) }
                         entry<ReminderSettings> { ReminderScreen(navigator::back) }
                         entry<DeleteAccount> { DeleteAccountScreen(navigator::back) } // Al eliminarla se cierra la sesión, y con ella esta pantalla

@@ -1,6 +1,6 @@
 # Base de datos local
 
-`schema.sql` es el esquema completo (PostgreSQL 17). Ya incluye las migraciones `migrations/001` a `006`, que sirven para poner al día una base creada antes de ellas:
+`schema.sql` es el esquema completo (PostgreSQL 17). Ya incluye las migraciones `migrations/001` a `008`, que sirven para poner al día una base creada antes de ellas:
 
 - 001: columnas y tablas que el código usa y el esquema antiguo no tenía.
 - 002: `alertas_sistema`, `auditoria_sistema` y sus funciones/triggers (auditoría, alertas, validación de órdenes, métricas del resumen). Sin esto el panel de administración da error al cargar alertas.
@@ -8,6 +8,8 @@
 - 004: corrige tres vistas de reportes que inflaban las cifras (gasto por cliente, películas y productos más vendidos).
 - 005: tabla `sesiones`, que permite cerrar sesiones desde el servidor, y una sola cuenta por usuario de Google. Sin ella el backend no arranca.
 - 006: compra fiable. Tablas `reservas`, `reserva_asientos`, `pagos` y `entradas`; puntos usados y reembolso en los pedidos; saldo de puntos nunca negativo; ajustes de entradas y reservas. Crea las entradas de los pedidos anteriores y retira las recompensas de descuento. Sin ella el backend no arranca.
+- 007: cine real. Rol empleado, datos del perfil y privacidad, clasificación e idioma, cambios de función, uso de entradas, pedidos del bar, existencias y soporte. Sin ella el backend no arranca.
+- 008: géneros y formato favoritos en `usuarios`. Solo agrega dos columnas. Sin ella el backend no arranca.
 
 `003` hace que las alertas dependan de la tabla `configuracion_sistema` (claves `alerta_orden_monto`, `alerta_cliente_monto`, `alerta_cliente_dias`): el administrador cambia los umbrales desde Configuración y el trigger los lee en cada orden.
 

@@ -517,6 +517,20 @@
     <string name="cancelled_refund">Compra cancelada. Te devolvemos %1$s.</string>
     <string name="cannot_cancel">Esta compra ya no se puede cancelar.</string>
 
+    <!-- Preferencias -->
+    <string name="preferences">Preferencias</string>
+    <string name="tastes_genres">¿Qué te gusta ver?</string>
+    <string name="tastes_help">Las películas de estos géneros salen primero en «Elegidas para ti», aquí y en la web. Se guarda al tocar.</string>
+    <string name="tastes_format">¿En qué formato?</string>
+    <string name="any_format">Cualquiera</string>
+    <string name="permissions">Permisos</string>
+    <string name="permission_recommendations">Recomendaciones</string>
+    <string name="permission_recommendations_help">Usar tus compras para sugerirte películas.</string>
+    <string name="permission_promotions">Promociones</string>
+    <string name="permission_promotions_help">Avisos comerciales de Parky Films.</string>
+    <string name="picks">Elegidas para ti</string>
+    <string name="picks_change">Cambiar mis gustos</string>
+
     <!-- Puntos -->
     <string name="your_points">Tus puntos</string>
     <string name="points_worth">Valen %1$s al pagar</string>

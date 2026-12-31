@@ -2,7 +2,7 @@
 const { one, many } = require('../../shared/db');
 
 const PROFILE = `apellido, telefono, documento_tipo, documento, fecha_nacimiento,
-  acepta_promociones, acepta_recomendaciones`;
+  acepta_promociones, acepta_recomendaciones, generos_favoritos, formato_favorito`;
 
 const findProfile = (userId, db) => one(`SELECT ${PROFILE} FROM usuarios WHERE id = $1`, [userId], db);
 
@@ -13,7 +13,9 @@ const COLUMNS = {
   documento: 'documento',
   fechaNacimiento: 'fecha_nacimiento',
   promociones: 'acepta_promociones',
-  recomendaciones: 'acepta_recomendaciones'
+  recomendaciones: 'acepta_recomendaciones',
+  generos: 'generos_favoritos',
+  formato: 'formato_favorito'
 };
 
 /** Cambia solo lo que llega; `null` lo vacía */

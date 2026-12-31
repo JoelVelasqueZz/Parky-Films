@@ -31,7 +31,9 @@ async function startServer() {
   try {
     await connectDB();
     const { rows } = await query(
-      "SELECT to_regclass('public.entradas') IS NOT NULL AND to_regclass('public.pedidos_bar') IS NOT NULL AS al_dia"
+      `SELECT to_regclass('public.pedidos_bar') IS NOT NULL
+          AND EXISTS (SELECT 1 FROM information_schema.columns
+                       WHERE table_schema = 'public' AND table_name = 'usuarios' AND column_name = 'formato_favorito') AS al_dia`
     );
     if (!rows[0].al_dia) throw new Error('falta una migración de la base. Ejecuta: npm run migrate');
     createApp().listen(PORT, () => console.log(`Parky Films API en http://localhost:${PORT}/api`));

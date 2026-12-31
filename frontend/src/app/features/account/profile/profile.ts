@@ -19,6 +19,7 @@ import { PasswordForm } from './password-form/password-form';
 import { PaymentData } from './payment-data/payment-data';
 import { PersonalData } from './personal-data/personal-data';
 import { PrivacySettings } from './privacy-settings/privacy-settings';
+import { TasteSettings } from './taste-settings/taste-settings';
 
 const AVATAR_COLORS = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
 /** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
@@ -48,7 +49,8 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
     PasswordForm,
     PaymentData,
     PersonalData,
-    PrivacySettings
+    PrivacySettings,
+    TasteSettings
   ]
 })
 export class Profile implements OnInit {

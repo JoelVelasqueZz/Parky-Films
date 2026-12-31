@@ -1,25 +1,29 @@
 package com.parkyfilms.app
 
 import com.parkyfilms.app.common.UiText
-import com.parkyfilms.app.info.SupportViewModel
 import com.parkyfilms.app.common.value
+import com.parkyfilms.app.info.SupportViewModel
 import com.parkyfilms.app.profile.BillingViewModel
 import com.parkyfilms.app.profile.CardsViewModel
 import com.parkyfilms.app.profile.DeleteAccountViewModel
 import com.parkyfilms.app.profile.PasswordViewModel
 import com.parkyfilms.app.profile.PersonalViewModel
+import com.parkyfilms.app.profile.PreferencesViewModel
 import com.parkyfilms.app.profile.parseExpiry
 import com.parkyfilms.core.data.booking.PaymentFlow
+import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.*
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,6 +54,9 @@ class ProfileTest {
         }
         override suspend fun removeCard(id: Int) { check(); account = account.copy(cards = account.cards.filter { it.id != id }) }
         override suspend fun saveBilling(body: BillingUpdate) { check(); billings += body }
+        val preferences = mutableListOf<PreferencesUpdate>()
+        var gate: CompletableDeferred<Unit>? = null
+        override suspend fun savePreferences(body: PreferencesUpdate) { preferences += body; gate?.await(); check() }
         override suspend fun changePassword(body: PasswordChange) { check(); passwords += body }
         override suspend fun deleteAccount(body: DeleteAccountRequest) { check(); deletions += body }
         override suspend fun supportRequests() = answer(listOf(SupportCase(1, SupportReason.QUESTION, "¿Abren el 1 de enero?", answer = "Sí")))
@@ -95,6 +102,36 @@ class ProfileTest {
         model.clear()
         assertEquals(BillingUpdate(), api.billings.last())
         assertFalse(model.billing.value.saved)
+    }
+
+    private fun preferences() = PreferencesViewModel(api, CatalogRepository(api, FakeDocuments()))
+
+    @Test fun `los gustos guardados se ven aunque hoy no haya películas de ese género`() = runTest {
+        api.account = api.account.copy(tastes = Tastes(listOf("Terror"), "3D"), permissions = Permissions(recommendations = true))
+        val state = preferences().state.value
+        assertEquals(listOf("Animación", "Ciencia Ficción", "Terror"), state.genres)
+        assertEquals(PreferencesUpdate(listOf("Terror"), "3D", promotions = false, recommendations = true), state.chosen)
+    }
+
+    @Test fun `tocar varios seguidos guarda de uno en uno y manda el último`() = runTest {
+        val model = preferences()
+        api.gate = CompletableDeferred()
+        model.toggle("Animación"); model.toggle("Ciencia Ficción"); model.toggle("Animación"); model.prefer("3D")
+        assertEquals(1, api.preferences.size)
+        api.gate!!.complete(Unit)
+        assertEquals(listOf(listOf("Animación") to "", listOf("Ciencia Ficción") to "3D"), api.preferences.map { it.genres to it.format })
+    }
+
+    @Test fun `si no se pudo guardar, vuelve a lo guardado y lo dice`() = runTest {
+        val model = preferences()
+        api.failure = ApiException(500, null, "Falló", emptyMap())
+        model.promotions(true)
+        assertFalse(model.state.value.chosen.promotions)
+        assertNotNull(model.state.value.failure)
+        api.failure = null
+        model.promotions(true)
+        assertTrue(model.state.value.chosen.promotions)
+        assertNull(model.state.value.failure)
     }
 
     private fun personal() = PersonalViewModel(api, session)

@@ -27,6 +27,8 @@ data class Page<T>(val data: List<T>, val pagination: Pagination = Pagination())
 interface ParkyApi {
     // Cartelera
     @GET("movies/") suspend fun movies(): List<Movie>
+    /** Hasta 8, elegidas por el servidor para quien pregunta */
+    @GET("movies/recommendations") suspend fun recommendations(): List<Movie>
     @GET("functions/") suspend fun showtimes(): List<Showtime>
     @GET("functions/movie/{id}") suspend fun showtimesOf(@Path("id") movieId: Int): List<Showtime>
     @GET("coming-soon/") suspend fun upcoming(): List<UpcomingMovie>
@@ -76,6 +78,7 @@ interface ParkyApi {
     @POST("account/cards") suspend fun addCard(@Body body: NewCard)
     @DELETE("account/cards/{id}") suspend fun removeCard(@Path("id") id: Int)
     @PUT("account/billing") suspend fun saveBilling(@Body body: BillingUpdate)
+    @PUT("account/preferences") suspend fun savePreferences(@Body body: PreferencesUpdate)
     @PUT("account/") suspend fun updateAccount(@Body body: AccountUpdate)
     @PUT("users/{id}") suspend fun updateUser(@Path("id") id: Int, @Body body: UserUpdate): User
     @POST("account/acceptances") suspend fun acceptTerms(@Body body: TermsAcceptance)

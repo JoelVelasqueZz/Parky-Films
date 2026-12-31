@@ -15,10 +15,17 @@ const get = async (userId) => {
     account.findBilling(userId),
     account.hasAccepted(userId, VERSION)
   ]);
-  const { aceptaPromociones: promociones, aceptaRecomendaciones: recomendaciones, ...data } = profile;
+  const {
+    aceptaPromociones: promociones,
+    aceptaRecomendaciones: recomendaciones,
+    generosFavoritos: generos,
+    formatoFavorito: formato,
+    ...data
+  } = profile;
   return {
     ...data,
     permisos: { promociones, recomendaciones },
+    preferencias: { generos, formato },
     tarjetas,
     facturacion: facturacion ?? null,
     terminosAceptados,
@@ -55,8 +62,14 @@ const update = async (userId, body) => {
   return get(userId);
 };
 
-const setPreferences = async (userId, { promociones, recomendaciones }) => {
-  await account.update(userId, { promociones, recomendaciones });
+/** Permisos y gustos. Cambia solo lo que llega */
+const setPreferences = async (userId, { promociones, recomendaciones, generos, formato }) => {
+  await account.update(userId, {
+    promociones,
+    recomendaciones,
+    generos: generos && [...new Set(generos)],
+    formato: blank(formato)
+  });
   return get(userId);
 };
 

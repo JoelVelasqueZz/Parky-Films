@@ -7,6 +7,8 @@ import com.parkyfilms.app.movies.BillboardViewModel
 import com.parkyfilms.app.movies.MovieViewModel
 import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.network.Failure
+import com.parkyfilms.core.model.Movie
+import java.io.IOException
 import java.time.LocalDateTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -17,12 +19,18 @@ import org.junit.Test
 
 class MoviesTest {
     @get:Rule val main = MainDispatcherRule()
-    private val api = FakeApi()
+    private class PicksApi : FakeApi() {
+        var picks = listOf(movie(2, "Hechizo"), movie(99, "Fuera de cartelera"), movie(1, "Duna"))
+        override suspend fun recommendations() = answer(picks)
+    }
+
+    private val api = PicksApi()
+    private val session = testSession()
     private val catalog = CatalogRepository(api, FakeDocuments())
     private var now: LocalDateTime = TODAY.atTime(10, 0)
     private val clock = CinemaClock { now }
 
-    private fun billboard() = BillboardViewModel(catalog, clock)
+    private fun billboard() = BillboardViewModel(catalog, clock, api, session)
 
     @Test fun `carga la cartelera al abrir`() = runTest {
         val state = billboard().apply { refresh() }.state.value
@@ -45,6 +53,27 @@ class MoviesTest {
         model.refresh()
         assertEquals(2, model.state.value.content.value?.entries?.size)
         assertEquals(Failure.Offline, model.state.value.failure)
+    }
+
+    @Test fun `las elegidas salen en el orden del servidor, solo con la cuenta abierta`() = runTest {
+        val model = billboard().apply { refresh() }
+        assertEquals(emptyList<Movie>(), model.state.value.picks)
+        session.signIn(ANA, "token")
+        model.refresh()
+        assertEquals(listOf("Hechizo", "Duna"), model.state.value.picks.map { it.title })
+        session.signOut()
+        assertEquals(emptyList<Movie>(), model.state.value.picks)
+    }
+
+    @Test fun `sin sugerencias o si fallan, la cartelera no dice nada`() = runTest {
+        session.signIn(ANA, "token")
+        val failing = object : FakeApi() { override suspend fun recommendations(): List<Movie> = throw java.io.IOException("sin red") }
+        val model = BillboardViewModel(CatalogRepository(failing, FakeDocuments()), clock, failing, session).apply { refresh() }
+        assertTrue(model.state.value.content is Load.Ready)
+        assertNull(model.state.value.failure)
+        assertEquals(emptyList<Movie>(), model.state.value.picks)
+        api.picks = emptyList()
+        assertEquals(emptyList<Movie>(), billboard().apply { refresh() }.state.value.picks)
     }
 
     @Test fun `busca por título y filtra por género a la vez`() = runTest {

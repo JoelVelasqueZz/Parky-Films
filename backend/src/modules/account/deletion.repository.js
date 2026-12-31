@@ -59,7 +59,8 @@ const anonymize = async (userId, email, db) => {
     `UPDATE usuarios SET nombre = 'Cuenta eliminada', email = 'eliminada-' || id || '@eliminada.invalid',
        password_hash = NULL, avatar = NULL, oauth_provider = NULL, oauth_provider_id = NULL, apellido = NULL,
        telefono = NULL, documento_tipo = NULL, documento = NULL, fecha_nacimiento = NULL,
-       acepta_promociones = false, acepta_recomendaciones = false, is_active = false, role = 'cliente',
+       acepta_promociones = false, acepta_recomendaciones = false,
+       generos_favoritos = '{}', formato_favorito = NULL, is_active = false, role = 'cliente',
        eliminada_en = now(), fecha_actualizacion = CURRENT_TIMESTAMP
      WHERE id = $1`
   );
