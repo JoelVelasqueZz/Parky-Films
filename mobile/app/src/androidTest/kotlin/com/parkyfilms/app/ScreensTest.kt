@@ -36,6 +36,8 @@ import com.parkyfilms.app.booking.SeatsViewModel
 import com.parkyfilms.app.common.CinemaClock
 import com.parkyfilms.app.navigation.RedemptionView
 import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.pickup.PickupScreen
+import com.parkyfilms.app.pickup.PickupViewModel
 import com.parkyfilms.app.points.PointsScreen
 import com.parkyfilms.app.points.PointsViewModel
 import com.parkyfilms.app.profile.PreferencesScreen
@@ -45,6 +47,7 @@ import com.parkyfilms.app.reviews.ReviewsViewModel
 import com.parkyfilms.app.scan.Scan
 import com.parkyfilms.app.staff.BarQueue
 import com.parkyfilms.app.staff.BarQueueViewModel
+import com.parkyfilms.app.staff.BarScanViewModel
 import com.parkyfilms.app.staff.DoorViewModel
 import com.parkyfilms.app.staff.RewardDeskViewModel
 import com.parkyfilms.app.staff.SentCodes
@@ -60,12 +63,15 @@ import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.info.InfoRepository
 import com.parkyfilms.core.data.network.Pagination
 import com.parkyfilms.core.data.network.ReviewPage
+import com.parkyfilms.core.data.orders.BarOrdersRepository
 import com.parkyfilms.core.data.orders.TicketsRepository
 import com.parkyfilms.core.data.points.RedemptionsRepository
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.model.BarAdvance
+import com.parkyfilms.core.model.BarCheck
 import com.parkyfilms.core.model.BarOrder
 import com.parkyfilms.core.model.BarOrderState
+import com.parkyfilms.core.model.BarScanned
 import com.parkyfilms.core.model.Cancellation
 import com.parkyfilms.core.model.CheckResult
 import com.parkyfilms.core.model.CodeRequest
@@ -118,6 +124,8 @@ class ScreensTest {
         override suspend fun validateTicket(body: CodeRequest) = if (offline) throw ConnectException() else check
         override suspend fun barQueue() = answer(listOf(BarOrder("0a1b2c3d-x", if (delivered.isEmpty()) BarOrderState.READY else BarOrderState.DELIVERED, TODAY, "1 × Agua")))
         override suspend fun advanceBarOrder(orderId: String, body: BarAdvance) { delivered += orderId }
+        override suspend fun scanBarOrder(body: CodeRequest) = answer(BarCheck(BarScanned.READY, BarOrder("0a1b2c3d-x", BarOrderState.READY, TODAY, "1 × Agua")))
+        override suspend fun barOrders() = answer(listOf(BarOrder("0a1b2c3d-x", BarOrderState.PAID, TODAY, "1 × Agua", qr = "PF-S1:VUVD82DNHU")))
         override suspend fun points() = answer(Points(243, 2.43))
         override suspend fun level() = answer(Level("extra", 1, NextLevel("reparto", 5), null, listOf(LevelTier("extra", "Extra", 1, 100), LevelTier("reparto", "Reparto", 6, 200))))
         override suspend fun rewards() = answer(listOf(Reward(2, "Combo de dulces", "Dulces surtidos", 200, stock = 5, validDays = 30), Reward(3, "Acceso VIP", "Una sala mejor", 800, stock = 3, validDays = 30)))
@@ -213,7 +221,9 @@ class ScreensTest {
         val clock = CinemaClock { TODAY.atTime(19, 0) }
         val door = DoorViewModel(api, session, sent, clock)
         val desk = RewardDeskViewModel(api, session, sent, clock)
-        show { StaffScreen({}, { Scan.Read("PF-T1:VUVD82DNHU") }, door, desk) }
+        val queue = BarQueueViewModel(api, session)
+        val bar = BarScanViewModel(api, session)
+        show { StaffScreen({}, { Scan.Read("PF-T1:VUVD82DNHU") }, door, desk, queue, bar) }
         waitForText("Escanear una entrada")
         rule.onNodeWithText("Escanear una entrada").performClick()
     }
@@ -238,6 +248,32 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Entregar la compra", substring = true).performTouchInput { doubleClick() }
         rule.waitUntil(5_000) { model.state.value.busy == null && api.delivered.isNotEmpty() }
         assertEquals(1, api.delivered.size)
+    }
+
+    @Test fun bar_scansThePurchaseAndDeliversWhatIsReady() {
+        val sent = SentCodes()
+        val clock = CinemaClock { TODAY.atTime(19, 0) }
+        val door = DoorViewModel(api, session, sent, clock)
+        val desk = RewardDeskViewModel(api, session, sent, clock)
+        val queue = BarQueueViewModel(api, session)
+        val bar = BarScanViewModel(api, session)
+        show { StaffScreen({}, { Scan.Read("PF-S1:VUVD82DNHU") }, door, desk, queue, bar) }
+        waitForText("Bar")
+        rule.onNodeWithText("Bar").performClick()
+        waitForText("Escanear una compra")
+        rule.onNodeWithText("Escanear una compra").performClick()
+        waitForText("Listo para entregar")
+        rule.onNodeWithText("Entregar").performClick()
+        rule.waitUntil(5_000) { queue.state.value.busy == null && api.delivered.isNotEmpty() }
+        assertEquals(listOf("0a1b2c3d-x"), api.delivered)
+    }
+
+    @Test fun pickup_showsAQrTheBarCanRead() {
+        val model = PickupViewModel(api, BarOrdersRepository(api, documents, session, scope)) { TODAY.atTime(19, 0) }
+        show { PickupScreen(null, {}, { Scan.Cancelled }, model) {} }
+        waitForText("Muéstralo en el bar")
+        rule.onNodeWithText("VUVD82DNHU").assertExists()
+        rule.onNodeWithText("Escanear el QR del bar").performScrollTo().assertExists()
     }
 
     @Test fun points_redeemsOnceAndOpensTheCode() {

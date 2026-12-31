@@ -9,10 +9,12 @@ import com.parkyfilms.app.common.load
 import com.parkyfilms.app.common.problems
 import com.parkyfilms.app.common.text
 import com.parkyfilms.app.common.today
+import com.parkyfilms.app.orders.ACTIVE
 import com.parkyfilms.app.scan.ScanViewModel
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.data.network.ParkyApi
+import com.parkyfilms.core.data.orders.BarOrdersRepository
 import com.parkyfilms.core.model.BarOrder
 import com.parkyfilms.core.model.BarOrderState
 import com.parkyfilms.core.model.BarRequest
@@ -22,17 +24,20 @@ import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class PickupState(
-    /** Lo que ya se puede recoger va primero, y lo entregado al final. `null` hasta la primera respuesta */
+    /** Lo que queda por retirar, primero lo que ya se puede recoger. `null` hasta la primera respuesta */
     val orders: List<BarOrder>? = null,
-    /** Hay algo pagado que ya toca y nadie prepara todavía */
-    val waiting: Boolean = false,
+    /** Lo pagado que ya toca y nadie prepara todavía */
+    val due: List<BarOrder> = emptyList(),
     /** Lo que se ve es lo último que se supo */
     val failure: Failure? = null,
-)
+) {
+    val waiting: Boolean get() = due.isNotEmpty()
+}
 
 private val FROM_LINK = Regex("""[?&]codigo=([^&#\s]+)""")
 private val ALONE = Regex("""[A-Za-z0-9]{6}""")
@@ -44,7 +49,7 @@ fun screenCode(text: String): String? {
 }
 
 @HiltViewModel
-class PickupViewModel @Inject constructor(private val api: ParkyApi, private val clock: CinemaClock) : ScanViewModel() {
+class PickupViewModel @Inject constructor(private val api: ParkyApi, private val saved: BarOrdersRepository, private val clock: CinemaClock) : ScanViewModel() {
     private val shown = MutableStateFlow(PickupState())
     val pickup = shown.asStateFlow()
 
@@ -58,16 +63,22 @@ class PickupViewModel @Inject constructor(private val api: ParkyApi, private val
         }
     }
 
+    /** Lo que se vio pendiente se queda a la vista al entregarse: así se sabe que terminó */
+    private val seen = mutableSetOf<String>()
+
     private suspend fun update() {
-        val result = load { api.barOrders() }
-        shown.update {
-            when (result) {
-                // El servidor decide si aún se puede: pasada la medianoche, la función de anoche puede seguir
-                is Load.Ready -> PickupState(result.value.sortedWith(compareBy({ order -> TURN.indexOf(order.state).takeIf { it >= 0 } ?: TURN.size }, { order -> order.day })), result.value.any { order -> order.state == BarOrderState.PAID && order.day <= clock.today })
-                is Load.Failed -> it.copy(failure = result.failure)
-                Load.Loading -> it
-            }
+        if (shown.value.orders == null) saved.orders.first().takeIf { list -> list.any { it.state in ACTIVE } }?.let(::show)
+        when (val result = load { saved.refresh() }) {
+            is Load.Failed -> shown.update { it.copy(failure = result.failure) }
+            else -> show(saved.orders.first())
         }
+    }
+
+    private fun show(all: List<BarOrder>) {
+        seen += all.filter { it.state in ACTIVE }.map { it.orderId }
+        val orders = all.filter { it.orderId in seen }.sortedWith(compareBy({ order -> TURN.indexOf(order.state).takeIf { it >= 0 } ?: TURN.size }, { order -> order.day }))
+        // El servidor decide si aún se puede: pasada la medianoche, la función de anoche puede seguir
+        shown.value = PickupState(orders, orders.filter { it.state == BarOrderState.PAID && it.day <= clock.today })
     }
 
     override fun read(text: String) { screenCode(text)?.let(::request) ?: say(R.string.not_the_bar_screen) }

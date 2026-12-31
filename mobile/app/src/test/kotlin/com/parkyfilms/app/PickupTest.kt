@@ -6,14 +6,21 @@ import com.parkyfilms.app.pickup.screenCode
 import com.parkyfilms.app.scan.CodeScanner
 import com.parkyfilms.app.scan.Scan
 import com.parkyfilms.core.data.network.ApiException
+import com.parkyfilms.core.data.network.Failure
+import com.parkyfilms.core.data.orders.BarOrdersRepository
 import com.parkyfilms.core.model.*
+import com.parkyfilms.core.model.User
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -36,7 +43,12 @@ class PickupTest {
     }
 
     private val api = BarApi()
-    private fun pickup() = PickupViewModel(api) { TODAY.atTime(19, 0) }.apply { refresh() }
+    private val session = testSession()
+    private val documents = FakeDocuments()
+    private fun saved() = BarOrdersRepository(api, documents, session, CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(main.dispatcher.scheduler)))
+    private fun pickup() = PickupViewModel(api, saved()) { TODAY.atTime(19, 0) }.apply { refresh() }
+
+    @Before fun signIn() = runTest { session.signIn(User(1, "Ana", "ana@cine.test", "cliente"), "token") }
     private fun reads(result: Scan) = CodeScanner { result }
 
     @Test fun `el QR de la pantalla del bar trae su código dentro de un enlace`() {
@@ -112,10 +124,29 @@ class PickupTest {
         assertTrue(pickup().pickup.value.waiting)
     }
 
-    @Test fun `lo que está listo va primero, después lo que se prepara, y lo entregado al final`() = runTest {
+    @Test fun `lo que está listo va primero, después lo que se prepara, y lo ya entregado no estorba`() = runTest {
         api.orders = listOf(BarOrder("o5", BarOrderState.DELIVERED, TODAY, "Agua"), BarOrder("o4", BarOrderState.PAID, TODAY.plusDays(2), "Combo"),
             BarOrder("o3", BarOrderState.PAID, TODAY.plusDays(1), "Combo"), BarOrder("o2", BarOrderState.PREPARING, TODAY, "Agua"), BarOrder("o1", BarOrderState.READY, TODAY, "Agua"))
-        assertEquals(listOf("o1", "o2", "o3", "o4", "o5"), pickup().pickup.value.orders!!.map { it.orderId })
+        assertEquals(listOf("o1", "o2", "o3", "o4"), pickup().pickup.value.orders!!.map { it.orderId })
+    }
+
+    @Test fun `al entregarse sigue a la vista, y al volver a entrar ya no`() = runTest {
+        val model = pickup()
+        api.orders = api.orders.map { it.copy(state = BarOrderState.DELIVERED) }
+        model.refresh()
+        assertEquals(BarOrderState.DELIVERED, model.pickup.value.orders!!.single().state)
+        assertEquals(emptyList<BarOrder>(), pickup().pickup.value.orders)
+    }
+
+    @Test fun `el QR para retirar se enseña sin conexión`() = runTest {
+        api.orders = listOf(BarOrder("o1", BarOrderState.PAID, TODAY, "Combo", qr = "PF-S1:VUVD82DNHU"))
+        pickup()
+        api.offline = true
+        // La app se cerró y se volvió a abrir
+        val state = pickup().pickup.value
+        assertEquals("PF-S1:VUVD82DNHU", state.due.single().qr)
+        assertEquals("VUVD82DNHU", state.due.single().code)
+        assertEquals(Failure.Offline, state.failure)
     }
 
     @Test fun `un corte al actualizar conserva lo que ya se veía`() = runTest {

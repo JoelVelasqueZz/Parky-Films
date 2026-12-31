@@ -77,6 +77,7 @@ private fun Headline(result: DoorResult) {
                 CheckResult.EARLY -> stringResource(R.string.not_open_yet)
                 CheckResult.FINISHED -> stringResource(R.string.show_is_over)
                 CheckResult.CANCELLED -> stringResource(R.string.ticket_cancelled)
+                CheckResult.FAKE -> stringResource(if (check.onlyBar) R.string.ticket_only_bar else R.string.ticket_fake)
                 null -> stringResource(if (result == DoorResult.NotSent) R.string.not_checked_help else R.string.not_sure_help)
                 else -> stringResource(R.string.ticket_fake)
             },

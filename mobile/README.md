@@ -10,7 +10,7 @@ Los precios, los asientos y las reglas los decide el servidor. La app solo pregu
 - **Compra** de entradas y snacks: mapa de la sala con zoom, tipos de entrada, tiempo para pagar, desglose, puntos, factura y tarjetas de prueba, que se pueden guardar.
 - **Entrada** con QR y código escrito, que abre sin conexión, y un aviso antes de la función.
 - **Mis compras**: entradas y snacks, cancelar viendo antes el reembolso, y aceptar o rechazar un cambio de horario.
-- **Retiro en el bar**: se escanea el QR de la pantalla del bar y se ve cuándo está listo.
+- **Retiro en el bar**: se muestra el QR de la compra, también sin conexión, o se escanea el de la pantalla del bar. Se ve cuándo está listo.
 - **Puntos**: saldo, nivel, regalo de cumpleaños, recompensas y sus códigos, que se ven sin conexión.
 - **Favoritas y reseñas**, con respuestas y me gusta. Solo reseña quien fue a la función.
 - **Cuenta**: registro, correo o Google, datos personales, contraseña, gustos y permisos, recordatorios, soporte, preguntas frecuentes y eliminar la cuenta.
@@ -20,7 +20,7 @@ Los precios, los asientos y las reglas los decide el servidor. La app solo pregu
 Aparece en el perfil solo con el rol de empleado o administrador, y el servidor comprueba ese permiso en cada acción:
 
 - **Puerta**: valida entradas y dice si pueden pasar, cuántas personas son y qué documento pedir.
-- **Bar**: la cola de pedidos, de «por preparar» a «entregado».
+- **Bar**: se lee el QR de una compra para prepararla o entregarla, y la cola de pedidos, de «por preparar» a «entregado».
 - **Canjes**: lee el código de una recompensa y dice cuál entregar.
 
 Validar y entregar necesitan conexión. Si se corta después de enviar, la app no adivina: dice que no sabe si quedó registrado.

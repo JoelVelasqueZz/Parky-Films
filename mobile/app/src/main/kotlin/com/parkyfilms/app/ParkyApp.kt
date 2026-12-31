@@ -243,8 +243,8 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         entry<TicketView> {
                             TicketScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(OrderView(it.orderId)) }, { navigator.replace(OrderView(it.orderId, it.pointsEarned)) })
                         }
-                        entry<Pickup> { PickupScreen(navigator::back) { navigator.openTab(Snacks) } }
-                        entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(Pickup) }) { navigator.open(TicketView(it.orderId)) } }
+                        entry<Pickup> { PickupScreen(it.orderId, navigator::back) { navigator.openTab(Snacks) } }
+                        entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(Pickup(it.orderId)) }) { navigator.open(TicketView(it.orderId)) } }
                         entry<History> {
                             HistoryScreen(navigator::back, { id -> navigator.open(OrderView(id)) }, { id -> navigator.open(TicketView(id)) }, { kind -> navigator.openTab(if (kind == OrderKind.TICKETS) Billboard else Snacks) })
                         }

@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
@@ -72,6 +73,7 @@ import com.parkyfilms.core.model.Ticket
 import com.parkyfilms.core.model.atCinema
 import com.parkyfilms.core.model.clock
 import com.parkyfilms.core.model.dayInText
+import com.parkyfilms.core.model.dayName
 import com.parkyfilms.core.model.longDay
 import com.parkyfilms.core.model.money
 import com.parkyfilms.core.model.orderNumber
@@ -106,7 +108,12 @@ fun HistoryScreen(onBack: () -> Unit, onOrder: (String) -> Unit, onTicket: (Stri
                     if (upcoming.isNotEmpty()) item { SectionTitle(stringResource(R.string.upcoming_section), Modifier.padding(start = ParkyTheme.margin, top = 20.dp, bottom = 4.dp)) }
                     items(upcoming, key = { it.id }) { OrderCard(it, state) { if (it.changePending) onOrder(it.id) else onTicket(it.id) } }
                     if (upcoming.isNotEmpty() && past.isNotEmpty()) item { SectionTitle(stringResource(R.string.past_section), Modifier.padding(start = ParkyTheme.margin, top = 24.dp, bottom = 4.dp)) }
-                    items(past, key = { it.id }) { OrderCard(it, state) { onOrder(it.id) } }
+                    if (state.kind == OrderKind.TICKETS) items(past, key = { it.id }) { OrderCard(it, state) { onOrder(it.id) } }
+                    // Los snacks se buscan por el día en que se compraron
+                    else for ((day, bought) in past.groupBy { it.createdAt.atCinema().toLocalDate() }) {
+                        item(key = day.toString()) { SectionTitle(dayName(day, Instant.now().atCinema().toLocalDate()), Modifier.padding(start = ParkyTheme.margin, top = 20.dp, bottom = 4.dp)) }
+                        items(bought, key = { it.id }) { OrderCard(it, state) { onOrder(it.id) } }
+                    }
                     item {
                         failure?.let { Notice(it.text(), Modifier.padding(ParkyTheme.margin), NoticeKind.Error) }
                         if (state.hasMore) ParkyButton(stringResource(R.string.load_more), model::more, Modifier.fillMaxWidth().padding(ParkyTheme.margin), ButtonKind.Secondary, busy = state.loading)
@@ -134,14 +141,14 @@ private fun OrderCard(order: OrderSummary, history: HistoryState, onClick: () ->
     val snacks = history.kind == OrderKind.SNACKS
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {}.padding(horizontal = ParkyTheme.margin)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), Arrangement.spacedBy(14.dp)) {
-            if (!snacks) Poster(assetUrl(order.poster), Modifier.width(64.dp))
+            if (snacks) ProductImages(order.images) else Poster(assetUrl(order.poster), Modifier.width(64.dp))
             Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
                 val title = if (snacks) order.products else order.movieTitle
                 Text(title.orEmpty().replace(" × ", " "), color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleMedium)
                 val date = order.date
                 val time = order.time
                 if (!snacks && date != null && time != null) Text(stringResource(R.string.day_time_room, longDay(date).replaceFirstChar(Char::titlecase), clock(time), order.room.orEmpty()), color = muted, style = small)
-                else Text(order.createdAt.day(), color = muted, style = small)
+                else if (!snacks) Text(order.createdAt.day(), color = muted, style = small)
                 Text(money(order.total), color = muted, style = small)
                 if (order.changePending) StateText(R.string.showtime_moved, NoticeKind.Attention)
                 val bar = history.barStates[order.id].takeIf { snacks && order.state == OrderState.COMPLETED }
@@ -256,6 +263,10 @@ private fun Order(order: OrderDetail, state: OrderUi, model: OrderViewModel, onP
     order.barOrder?.takeIf { order.state == OrderState.COMPLETED }?.let { bar ->
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SectionTitle(stringResource(R.string.pickup))
+            for (item in order.products) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                ProductImages(listOfNotNull(item.image))
+                Text(stringResource(R.string.product_line, item.quantity, item.name), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            }
             Text(bar.day.name(), style = MaterialTheme.typography.bodyLarge)
             StateText(bar.state.text, if (bar.state == BarOrderState.READY) NoticeKind.Attention else NoticeKind.Info)
             if (bar.state == BarOrderState.PAID) Text(stringResource(R.string.pickup_day), color = muted, style = MaterialTheme.typography.bodyMedium)

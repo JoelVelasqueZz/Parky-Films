@@ -47,6 +47,8 @@ data class TicketCheck(
     @SerialName("tipos") val types: Map<TicketType, Int> = emptyMap(),
     @SerialName("asientos") val seats: List<String> = emptyList(),
     @SerialName("funcion") val show: TicketShow? = null,
+    /** Es de una compra solo de snacks */
+    @SerialName("soloBar") val onlyBar: Boolean = false,
 ) {
     /** Las tarifas reducidas se comprueban con documento */
     val reducedFare: Boolean get() = types.any { (type, count) -> type != TicketType.ADULT && count > 0 }
@@ -70,3 +72,24 @@ data class TodayShow(
 ) {
     val cancelled: Boolean get() = state == "cancelada"
 }
+
+/** Qué pasó al leer una compra en el bar */
+@Serializable
+enum class BarScanned {
+    @SerialName("iniciado") STARTED,
+    @SerialName("preparando") PREPARING,
+    @SerialName("listo") READY,
+    @SerialName("entregado") DELIVERED,
+    @SerialName("no_retirado") NOT_COLLECTED,
+    @SerialName("otro_dia") OTHER_DAY,
+    @SerialName("cancelada") CANCELLED,
+    @SerialName("sin_snacks") NO_SNACKS,
+    @SerialName("falsa") FAKE,
+}
+
+@Serializable
+data class BarCheck(
+    /** Un resultado que esta versión no conoce nunca manda a preparar */
+    @SerialName("resultado") val result: BarScanned = BarScanned.FAKE,
+    @SerialName("pedido") val order: BarOrder? = null,
+)

@@ -37,6 +37,8 @@ data class Ticket(
     @SerialName("idioma") val language: String? = null,
     /** El cine movió la función y falta que la persona diga si le sirve */
     @SerialName("cambioPendiente") val changePending: Boolean = false,
+    /** Con el mismo código se retiran en el bar */
+    @SerialName("snacksPorRetirar") val snacksToCollect: Boolean = false,
 ) {
     val qrContent: String get() = "PF-T1:$code"
 }
@@ -55,6 +57,7 @@ data class OrderSummary(
     @SerialName("funcionHora") val time: LocalTime? = null,
     @SerialName("funcionSala") val room: String? = null,
     @SerialName("productos") val products: String? = null,
+    @SerialName("imagenes") val images: List<String> = emptyList(),
     @SerialName("porAsistir") val upcoming: Boolean = false,
     @SerialName("cambioPendiente") val changePending: Boolean = false,
 )
@@ -149,7 +152,14 @@ data class BarOrder(
     @SerialName("estado") val state: BarOrderState,
     @SerialName("dia") val day: LocalDate,
     @SerialName("productos") val products: String,
+    @SerialName("imagenes") val images: List<String> = emptyList(),
+    /** Lo que lee el personal para empezarlo. `null` cuando ya no queda nada por retirar */
+    val qr: String? = null,
+    @SerialName("entregadoEn") val deliveredAt: Instant? = null,
 ) {
+    /** Se puede escribir a mano: lo que va detrás de la marca del QR */
+    val code: String? get() = qr?.substringAfter(':')
+
     /** Por el que se identifica en el mostrador */
     val number: String get() = orderNumber(orderId)
 }

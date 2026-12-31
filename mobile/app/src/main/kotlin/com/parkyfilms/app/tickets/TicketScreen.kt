@@ -127,6 +127,7 @@ fun TicketScreen(
                     ticket.usedAt?.let { stringResource(R.string.ticket_used, clock(it.atCinema().toLocalTime())) } ?: pluralStringResource(R.plurals.show_at_door, ticket.seats.size, ticket.seats.size),
                     textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
                 )
+                if (ticket.snacksToCollect) Text(stringResource(R.string.ticket_for_snacks), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
                 if (ticket.usedAt == null) Reminder(model, ticket)
                 state.cancelUntil?.let {
                     val until = it.atCinema()

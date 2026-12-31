@@ -206,7 +206,7 @@
         <item>Sí. Se guarda en el teléfono cuando la app la carga con conexión. Si el lector falla, dicta el código escrito debajo del QR.</item>
         <item>Sí, hasta la hora que aparece en tu compra, si no has usado la entrada y el bar no ha empezado tu pedido. El dinero vuelve al mismo medio de pago. Si ya gastaste los puntos que ganaste, su valor se descuenta.</item>
         <item>Si cambia el horario, tu entrada sigue valiendo: puedes aceptarlo o pedir el reembolso total hasta que empiece. Si se cancela, te devolvemos lo pagado y los puntos usados, menos los snacks que ya te entregaron.</item>
-        <item>El día de tu función, en el cine, abre «Retirar en el bar» en tu perfil y escanea el QR de la pantalla del bar. Preparamos todo lo que tengas para ese día.</item>
+        <item>El día de tu función, muestra en el bar el QR de tu entrada. Si compraste los snacks aparte, el suyo está en «Retirar en el bar», en tu perfil.</item>
         <item>Al terminar ese día, o tu función, el pedido pasa a «No retirado» y no se devuelve el dinero.</item>
         <item>Ganas puntos con cada compra y 100 puntos descuentan $1 al pagar. No se cambian por dinero.</item>
         <item>Niños de hasta 12 años, personas desde 65 años y personas con discapacidad. En la entrada del cine se pide un documento.</item>
@@ -245,6 +245,27 @@
     <string name="order_moved">Otra persona ya cambió ese pedido. Abajo se ve cómo está ahora.</string>
     <string name="order_not_changed">El pedido no cambió. Inténtalo otra vez.</string>
     <string name="order_unsure">No sabemos si quedó registrado. Espera a tener conexión y mira la lista antes de entregar.</string>
+    <string name="ticket_only_bar">Es una compra solo de snacks: se retira en el bar.</string>
+    <string name="ticket_for_snacks">Con este mismo código retiras tus snacks en el bar.</string>
+    <string name="scan_purchase">Escanear una compra</string>
+    <string name="purchase_code">Código de la compra</string>
+    <string name="find_purchase">Buscar la compra</string>
+    <string name="write_code">Escribir el código</string>
+    <string name="bar_scan_started">A preparar</string>
+    <string name="bar_scan_preparing">Ya se está preparando</string>
+    <string name="bar_scan_ready">Listo para entregar</string>
+    <string name="bar_scan_delivered">Ya se entregó</string>
+    <string name="bar_scan_delivered_at">Se entregó %1$s a las %2$s.</string>
+    <string name="bar_scan_other_day">No es para hoy</string>
+    <string name="bar_scan_for_day">Es para %1$s.</string>
+    <string name="bar_scan_expired">Nadie lo retiró a tiempo</string>
+    <string name="bar_scan_cancelled">Compra cancelada</string>
+    <string name="bar_scan_no_snacks">No tiene snacks</string>
+    <string name="bar_scan_no_snacks_help">Esta compra es solo de entradas. Si compró snacks aparte, pide el QR de esa compra.</string>
+    <string name="bar_scan_fake">No es una compra de Parky Films.</string>
+    <string name="bar_scan_not_sent_help">No se ha comprobado. Para empezar el pedido hace falta conexión.</string>
+    <string name="bar_scan_unsure">No sabemos si empezó</string>
+    <string name="bar_scan_unsure_help">Se cortó la conexión. Compruébalo otra vez: no se prepara dos veces.</string>
     <string name="scan_ticket">Escanear una entrada</string>
     <string name="ticket_code">Código de la entrada</string>
     <string name="ticket_code_help">Está debajo del QR</string>
@@ -387,11 +408,14 @@
     <string name="use_points">Usar %1$d puntos</string>
     <string name="use_points_help">Tienes %1$d. Descuentan %2$s.</string>
     <string name="pickup">Retiro en el bar</string>
-    <string name="pickup_showtime">Tus snacks se retiran el día de la función: escanea el QR de la pantalla del bar y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
-    <string name="pickup_day">Ese día, en el cine, escanea el QR de la pantalla del bar y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
+    <string name="pickup_showtime">Tus snacks se retiran el día de la función: muestra en el bar el QR de tu entrada y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
+    <string name="pickup_day">Ese día, muestra en el bar el QR de esta compra y los preparamos. Si no los retiras, no se devuelve el dinero.</string>
     <string name="pickup_title">Retirar en el bar</string>
     <string name="pickup_preparing">Ya lo estamos preparando. Deja esta pantalla abierta y verás aquí cuándo acercarte.</string>
-    <string name="pickup_help">Hazlo cuando estés en el cine: al escanear el QR de la pantalla del bar empezamos a preparar lo que tengas para hoy.</string>
+    <string name="show_at_bar">Muéstralo en el bar</string>
+    <string name="show_its_code">Mostrar su código</string>
+    <string name="pickup_yourself">También puedes pedirlo tú</string>
+    <string name="pickup_help">Cuando estés en el cine, escanea el QR de la pantalla del bar y empezamos a preparar lo que tengas para hoy.</string>
     <string name="scan_bar">Escanear el QR del bar</string>
     <string name="or_write_code">Si no se puede leer, escribe el código que aparece debajo.</string>
     <string name="bar_code">Código de la pantalla</string>
@@ -401,8 +425,8 @@
     <string name="scanner_unavailable">No pudimos abrir la cámara. Escribe el código.</string>
     <string name="show_at_counter">Dilo en el mostrador</string>
     <string name="order_for_day">Compra %1$s, para %2$s</string>
-    <string name="no_bar_orders">No tienes pedidos del bar</string>
-    <string name="no_bar_orders_help">Cuando compres snacks, aquí pides que los preparen y ves en qué van.</string>
+    <string name="no_bar_orders">No tienes nada por retirar</string>
+    <string name="no_bar_orders_help">Cuando compres snacks, aquí sale el QR para retirarlos. Lo que ya te entregaron está en Mis compras.</string>
     <string name="billing">Factura</string>
     <string name="billing_help">Las compras de más de $50 necesitan tus datos.</string>
     <string name="cedula">Cédula</string>

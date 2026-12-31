@@ -68,7 +68,7 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 - Base de 4 dp: 4, 8, 12, 16, 24, 32. Margen lateral de 20 dp.
 - Radios: 10 en controles, 12 en pósters, 22 en la entrada y los paneles.
 - Área táctil mínima de 48 dp. En una sala ancha los asientos no llegan: «Acercar la sala» los lleva a ese tamaño, y lo elegido se repite escrito debajo.
-- Muesca: medio círculo en los dos lados. Solo la llevan los talones y la entrada, porque significa «esto se corta y se entrega». También la llevan el pedido listo en el bar y el código de una recompensa.
+- Muesca: medio círculo en los dos lados. Solo la llevan los talones y la entrada, porque significa «esto se corta y se entrega». También la llevan el QR para retirar en el bar, el pedido listo y el código de una recompensa.
 - Sin sombras: la profundidad la da el cambio de tono.
 
 ## Componentes
@@ -85,7 +85,7 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 | Botón | Principal, secundario, de texto, de peligro; trabajando conserva su ancho |
 | Campo | Normal, foco, error con texto y salto al primer error |
 | Aviso | Información, atención, error; siempre con ícono y texto |
-| Resultado del empleado | Pantalla completa: verde «Pueden pasar 3», ámbar «Ya se usó», rojo «No es válida», gris «Sin conexión». Cada uno con ícono, palabras y vibración propios |
+| Resultado del empleado | Pantalla completa: verde «Pueden pasar 3», ámbar «Ya se usó», rojo «No es válida», gris «Sin conexión». Cada uno con ícono, palabras y vibración propios. En el bar: verde «A preparar» y «Listo para entregar», ámbar si ya estaba en marcha o entregado |
 | Corazón y estrellas | Contorno o relleno; el nombre dice qué hará el toque |
 | Carga | Esqueleto con la forma de lo que llega; nunca una rueda a pantalla completa |
 | Vacío | Dice qué falta y da el botón para resolverlo |

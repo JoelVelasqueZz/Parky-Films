@@ -62,7 +62,7 @@ private const val BAR = 1
 
 /** Pantallas del personal del cine, aparte de la compra */
 @Composable
-fun StaffScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner(), door: DoorViewModel = hiltViewModel(), desk: RewardDeskViewModel = hiltViewModel()) {
+fun StaffScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner(), door: DoorViewModel = hiltViewModel(), desk: RewardDeskViewModel = hiltViewModel(), queue: BarQueueViewModel = hiltViewModel(), bar: BarScanViewModel = hiltViewModel()) {
     // Antes de los resultados: al cerrarlos se sigue en la misma pestaña
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val result by door.result.collectAsStateWithLifecycle()
@@ -78,11 +78,20 @@ fun StaffScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner()
         DeskResultPage(it, desk::close, desk::again) { desk.close(); desk.scan(scanner) }
         return
     }
+    val purchase by bar.result.collectAsStateWithLifecycle()
+    purchase?.let {
+        BackHandler(onBack = bar::close)
+        BarScanPage(it, bar::close, bar::again, { bar.close(); bar.scan(scanner) }) { order -> bar.close(); queue.advance(order) }
+        return
+    }
     Column(Modifier.fillMaxSize().imePadding()) {
         ParkyTopBar(stringResource(R.string.staff_mode), onBack, stringResource(R.string.back))
         ParkyTabs(listOf(R.string.staff_door, R.string.staff_bar, R.string.staff_rewards), tab) { tab = it }
         when (tab) {
-            BAR -> BarQueue()
+            BAR -> {
+                BarScanner(bar, scanner)
+                BarQueue(queue)
+            }
             else -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = ParkyTheme.margin, vertical = 16.dp), Arrangement.spacedBy(12.dp)) {
                 if (tab == 0) Door(door, scanner) else RewardDesk(desk, scanner)
             }

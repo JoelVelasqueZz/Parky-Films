@@ -81,7 +81,7 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             for (ticket in tickets.sortedWith(compareBy({ it.usedAt != null }, { it.startsAt })).take(3)) TicketStub(ticket, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
             LinkRow(stringResource(R.string.my_orders), { open(History) }, icon = ParkyIcon.Receipt)
             LinkRow(stringResource(R.string.personal_data), { open(Personal) }, icon = ParkyIcon.Person)
-            LinkRow(stringResource(R.string.pickup_title), { open(Pickup) }, icon = ParkyIcon.Snacks)
+            LinkRow(stringResource(R.string.pickup_title), { open(Pickup()) }, icon = ParkyIcon.Snacks)
             LinkRow(stringResource(R.string.payment_data), { open(PaymentData) }, icon = ParkyIcon.Card)
             LinkRow(stringResource(R.string.favorites), { open(Favorites) }, icon = ParkyIcon.Heart)
             LinkRow(stringResource(R.string.my_reviews), { open(MyReviews) }, icon = ParkyIcon.Star)

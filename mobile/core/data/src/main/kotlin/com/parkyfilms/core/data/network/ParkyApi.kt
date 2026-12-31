@@ -81,6 +81,8 @@ interface ParkyApi {
     @POST("tickets/validate") suspend fun validateTicket(@Body body: CodeRequest): TicketCheck
     @PATCH("rewards/use/{code}") suspend fun useReward(@Path("code") code: String): Delivery
     @GET("bar-orders/") suspend fun barQueue(): List<BarOrder>
+    /** Empieza lo que toca hoy. Repetirlo solo dice en qué va */
+    @POST("bar-orders/scan") suspend fun scanBarOrder(@Body body: CodeRequest): BarCheck
     /** Solo desde el paso anterior: si no, 409 */
     @PATCH("bar-orders/{id}") suspend fun advanceBarOrder(@Path("id") orderId: String, @Body body: BarAdvance)
 
