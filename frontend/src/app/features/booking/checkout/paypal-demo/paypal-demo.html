@@ -1,42 +1,48 @@
 <dialog #dialog aria-labelledby="paypal-demo-titulo" (cancel)="dismiss($event)">
-  <p class="logo" id="paypal-demo-titulo">
-    <i class="fab fa-paypal" aria-hidden="true"></i> <span>Pay<b>Pal</b></span>
-  </p>
+  <p class="aviso">Simulación: esto no es PayPal. No se cobra dinero real.</p>
+  <div class="contenido">
+    <h2 id="paypal-demo-titulo">Pago con PayPal simulado</h2>
 
-  <div aria-live="polite">
-    @if (step() === 'approved') {
-      <div class="espera">
-        <span class="listo"><i class="fas fa-check" aria-hidden="true"></i></span>
-        <p class="titulo">Pago aprobado</p>
-        <p>Volviendo a Parky Films…</p>
-      </div>
-    } @else if (step() === 'paying' || connecting()) {
-      <div class="espera">
-        <span class="giro"><i class="fab fa-paypal" aria-hidden="true"></i></span>
-        <p class="titulo">{{ step() === 'paying' ? 'Procesando tu pago…' : 'Conectando con PayPal…' }}</p>
-        <p>{{ step() === 'paying' ? 'No cierres esta página.' : 'Un momento, por favor.' }}</p>
-      </div>
+    <div aria-live="polite">
+      @if (step() === 'approved') {
+        <div class="espera">
+          <span class="listo"><i class="fas fa-check" aria-hidden="true"></i></span>
+          <p class="titulo">Pago de prueba aprobado</p>
+          <p>Preparando tu compra…</p>
+        </div>
+      } @else if (step() === 'paying' || connecting()) {
+        <div class="espera">
+          <span class="giro" aria-hidden="true"></span>
+          <p class="titulo">{{ step() === 'paying' ? 'Aprobando el pago de prueba…' : 'Abriendo la simulación…' }}</p>
+          <p>{{ step() === 'paying' ? 'No cierres esta página.' : 'Un momento.' }}</p>
+        </div>
+      }
+    </div>
+
+    @if (step() === 'review' && !connecting()) {
+      <dl>
+        <div>
+          <dt>Paga</dt>
+          <dd>
+            {{ name() }}<small>{{ email() }}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Recibe</dt>
+          <dd>Parky Films</dd>
+        </div>
+        <div>
+          <dt>Desde</dt>
+          <dd>Saldo ficticio<small>Alcanza para cualquier compra</small></dd>
+        </div>
+      </dl>
+      <p class="total">
+        <span>Total</span><b>{{ total() | currency: 'USD' }}</b>
+      </p>
+      <button type="button" class="btn btn-primary btn-lg pagar" (click)="approve.emit()">
+        Aprobar pago de prueba
+      </button>
+      <button type="button" class="btn btn-link volver" (click)="cancelled.emit()">Cancelar y volver</button>
     }
   </div>
-
-  @if (step() === 'review' && !connecting()) {
-    <div class="cuenta">
-      <span class="inicial" aria-hidden="true">{{ name().charAt(0) }}</span>
-      <p>
-        <strong>{{ name() }}</strong><small>{{ email() }}</small>
-      </p>
-    </div>
-    <div class="monto">
-      <p>Pagas a Parky Films</p>
-      <strong>{{ total() | currency: 'USD' }}</strong>
-    </div>
-    <div class="origen">
-      <i class="fas fa-wallet" aria-hidden="true"></i>
-      <p>Saldo de PayPal<small>Saldo ficticio para la demostración</small></p>
-      <span>{{ total() | currency: 'USD' }}</span>
-    </div>
-    <button type="button" class="pagar" (click)="approve.emit()">Completar compra</button>
-    <button type="button" class="volver" (click)="cancelled.emit()">Cancelar y volver a Parky Films</button>
-    <p class="nota">No se cobra dinero real ni se usa una cuenta de PayPal.</p>
-  }
 </dialog>

@@ -44,6 +44,8 @@ const summarize = (orderId, code, payment, minutes) => {
     code,
     use: !showtime ? SNACKS : purchase.productos.length > 0 ? TICKET_AND_SNACKS : TICKET,
     movie: showtime?.peliculaTitulo,
+    when: showtime && [longDate(showtime.fecha), showtime.hora],
+    place: showtime && [showtime.sala, purchase.entradas.map((ticket) => ticket.asiento)],
     details: showtime
       ? [
           ['Función', `${longDate(showtime.fecha)}, ${showtime.hora}`],
@@ -86,35 +88,38 @@ const table = (rows, style) => `<table role="presentation" width="100%" cellpadd
 const CARD = `background:${COLORS.lobby};border-radius:16px;margin:0 0 20px;text-align:left;`;
 const heading = (text) => `<p style="margin:0 0 12px;font-size:17px;font-weight:bold;">${text}</p>`;
 
-const codeCard = ({ code, use }) =>
-  table(
-    `<tr><td align="center" style="padding:28px 16px;">
-      <img src="cid:qr" width="220" height="220" alt="${use.alt}" style="display:block;border-radius:12px;background:#ffffff;">
-      <p style="margin:18px 0 0;font-size:13px;color:${COLORS.mist};">${use.name}</p>
-      <p style="margin:2px 0 0;font-family:'Courier New',monospace;font-size:26px;font-weight:bold;letter-spacing:3px;">${code}</p>
-    </td></tr>`,
-    `background:${COLORS.soft};border-radius:16px;margin:0 0 20px;`
-  );
-
 const alertCard = (text) =>
   table(
     `<tr><td style="padding:14px 18px;font-size:14px;font-weight:bold;color:${COLORS.amber};">${text}</td></tr>`,
     `background:${COLORS.marquee};border-radius:16px;margin:0 0 20px;text-align:left;`
   );
 
-const detail = ([label, value]) =>
-  `<p style="margin:0 0 10px;"><span style="font-size:13px;color:${COLORS.mist};">${label}</span><br><strong>${escapeHtml(value)}</strong></p>`;
+const seat = (name) =>
+  `<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:8px;background:${COLORS.ink};color:#ffffff;font-weight:bold;">${escapeHtml(name)}</span>`;
 
-const ticketCard = (movie, details, hasPoster) =>
+/** La misma entrada amarilla de la web y la app: arriba la función, y bajo la línea de corte el QR */
+const ticketCard = ({ code, use, movie, when, place }, hasPoster) =>
   table(
-    `<tr>
-      ${hasPoster ? `<td width="130" valign="top" style="padding:18px 0 18px 18px;"><img src="cid:poster" width="130" alt="" style="display:block;width:130px;border-radius:10px;"></td>` : ''}
-      <td valign="top" style="padding:18px;">
-        <p style="margin:0 0 14px;font-size:19px;line-height:1.25;font-weight:bold;">${escapeHtml(movie)}</p>
-        ${details.map(detail).join('')}
+    `${
+      movie
+        ? `<tr>
+      ${hasPoster ? '<td width="120" valign="top" style="padding:22px 0 22px 22px;"><img src="cid:poster" width="120" alt="" style="display:block;width:120px;border-radius:10px;"></td>' : ''}
+      <td valign="top" style="padding:22px;text-align:left;">
+        <p style="margin:0 0 12px;font-size:20px;line-height:1.25;font-weight:bold;">${escapeHtml(movie)}</p>
+        <p style="margin:0;font-weight:bold;">${escapeHtml(when[0])}</p>
+        <p style="margin:0 0 8px;font-size:42px;line-height:1.1;font-weight:bold;">${escapeHtml(when[1])}</p>
+        <p style="margin:0 0 8px;font-weight:bold;">${escapeHtml(place[0])}</p>
+        ${place[1].map(seat).join('')}
       </td>
-    </tr>`,
-    CARD
+    </tr>`
+        : ''
+    }
+    <tr><td colspan="2" align="center" style="padding:24px 16px;${movie ? 'border-top:2px dashed #7a6a2c;' : ''}">
+      <img src="cid:qr" width="200" height="200" alt="${use.alt}" style="display:block;border-radius:12px;background:#ffffff;">
+      <p style="margin:14px 0 0;font-size:14px;">${use.name}</p>
+      <p style="margin:2px 0 0;font-size:24px;font-weight:bold;letter-spacing:3px;">${code}</p>
+    </td></tr>`,
+    `background:${COLORS.ticket};color:${COLORS.ink};border-radius:20px;margin:0 0 20px;`
   );
 
 const row = ([label, value], style = '') =>
@@ -138,12 +143,11 @@ const purchaseCard = ({ lines, totals, total, reference }) =>
   );
 
 const toHtml = (summary, hasPoster) => {
-  const { use, movie, details, alert, notes } = summary;
+  const { use, alert, notes } = summary;
   return `
 <p style="margin:0 0 20px;">${use.show}</p>
-${codeCard(summary)}
+${ticketCard(summary, hasPoster)}
 ${alert ? alertCard(alert) : ''}
-${movie ? ticketCard(movie, details, hasPoster) : ''}
 ${purchaseCard(summary)}
 ${notes.map((note) => `<p style="margin:0 0 8px;font-size:13px;color:${COLORS.mist};">${note}</p>`).join('')}`;
 };

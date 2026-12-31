@@ -126,14 +126,14 @@ describe('Checkout', () => {
     page.querySelector<HTMLInputElement>('input[name="metodoPago"][value="paypal_demo"]')!.click();
     await accept();
     expect(page.querySelector('input[type="password"], app-paypal-button')).toBeNull();
-    expect(payButton().textContent).toContain('Pagar con PayPal $4.54');
+    expect(payButton().textContent).toContain('Pagar con PayPal simulado $4.54');
     payButton().click();
     await fixture.whenStable();
 
     const demo = page.querySelector<HTMLDialogElement>('app-paypal-demo dialog')!;
     expect(demo.open).toBe(true);
-    expect(demo.textContent).toContain('Conectando con PayPal');
-    await vi.waitFor(() => expect(demo.textContent).toContain('Completar compra'), 4000);
+    expect(demo.textContent).toContain('esto no es PayPal');
+    await vi.waitFor(() => expect(demo.textContent).toContain('Aprobar pago de prueba'), 4000);
     expect(demo.textContent).toContain('$4.54');
     expect(demo.textContent).toContain('No se cobra dinero real');
     expect(demo.querySelector('input')).toBeNull();
@@ -141,13 +141,13 @@ describe('Checkout', () => {
 
     demo.querySelector<HTMLButtonElement>('.pagar')!.click();
     await fixture.whenStable();
-    expect(demo.textContent).toContain('Procesando tu pago');
+    expect(demo.textContent).toContain('Aprobando el pago de prueba');
     const payment = expectUrl('/checkout/payments');
     expect(payment.request.body).toMatchObject({ metodo: 'paypal_demo', totalEsperado: 4.54 });
     expect(payment.request.body.tarjeta).toBeUndefined();
     payment.flush({ data: { estado: 'aprobado', ordenId: 'orden-2', puntosGanados: 4 } });
 
-    await vi.waitFor(() => expect(demo.textContent).toContain('Pago aprobado'), 4000);
+    await vi.waitFor(() => expect(demo.textContent).toContain('Pago de prueba aprobado'), 4000);
     await vi.waitFor(
       () => expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/order', 'orden-2'], expect.anything()),
       4000
