@@ -4,11 +4,15 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.parkyfilms.app.BuildConfig
+import com.parkyfilms.app.common.CinemaClock
+import com.parkyfilms.app.common.SystemCinemaClock
 import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.data.network.createParkyApi
 import com.parkyfilms.core.data.session.KeystoreCipher
 import com.parkyfilms.core.data.session.SessionStore
 import com.parkyfilms.core.data.session.dataStoreIn
+import com.parkyfilms.core.data.storage.DocumentDao
+import com.parkyfilms.core.data.storage.ParkyDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -35,4 +39,13 @@ object AppModule {
 
     @Provides @Singleton
     fun api(session: SessionStore): ParkyApi = createParkyApi(BuildConfig.API_ORIGIN, session)
+
+    @Provides @Singleton
+    fun database(@ApplicationContext context: Context): ParkyDatabase = ParkyDatabase.open(context)
+
+    @Provides
+    fun documents(database: ParkyDatabase): DocumentDao = database.documents()
+
+    @Provides
+    fun clock(): CinemaClock = SystemCinemaClock
 }

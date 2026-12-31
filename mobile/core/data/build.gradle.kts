@@ -22,7 +22,7 @@ dependencies {
     api(libs.retrofit)
     api(libs.okhttp)
     api(libs.datastore)
-    implementation(libs.room.runtime)
+    api(libs.room.runtime)
     implementation(libs.sqlite.framework)
     ksp(libs.room.compiler)
     implementation(libs.hilt.android)

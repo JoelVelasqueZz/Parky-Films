@@ -1,0 +1,66 @@
+package com.parkyfilms.app
+
+import com.parkyfilms.core.data.network.ParkyApi
+import com.parkyfilms.core.data.storage.Document
+import com.parkyfilms.core.data.storage.DocumentDao
+import com.parkyfilms.core.model.AgeRating
+import com.parkyfilms.core.model.CatalogInfo
+import com.parkyfilms.core.model.Movie
+import com.parkyfilms.core.model.Showtime
+import com.parkyfilms.core.model.UpcomingMovie
+import java.io.IOException
+import java.lang.reflect.Proxy
+import java.time.LocalDate
+import java.time.LocalTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+
+/** Falla con un aviso claro si la prueba llama a algo que no preparó */
+private val unprepared = Proxy.newProxyInstance(ParkyApi::class.java.classLoader, arrayOf(ParkyApi::class.java)) { _, method, _ ->
+    error("La prueba no preparó ${method.name}")
+} as ParkyApi
+
+val TODAY: LocalDate = LocalDate.of(2026, 12, 30)
+
+fun movie(id: Int, title: String = "Película $id", genre: String = "Drama") = Movie(id, title, genre = genre, minutes = 100, ageRating = "12+")
+
+fun showtime(id: String, movie: Int = 1, day: LocalDate = TODAY, time: String = "19:50", left: Int = 40, format: String = "2D") =
+    Showtime(id, movie, day, LocalTime.parse(time), room = "Sala 4", price = 5.5, seatsLeft = left, format = format, language = "doblada")
+
+open class FakeApi : ParkyApi by unprepared {
+    var offline = false
+    var movies = listOf(movie(1, "Duna", "Ciencia Ficción"), movie(2, "Hechizo", "Animación"))
+    var showtimes = listOf(showtime("a", 1), showtime("b", 2, TODAY.plusDays(1)))
+    var requests = 0
+
+    protected fun <T> answer(value: T): T {
+        requests++
+        if (offline) throw IOException("sin red")
+        return value
+    }
+
+    override suspend fun movies() = answer(movies)
+    override suspend fun showtimes() = answer(showtimes)
+    override suspend fun showtimesOf(movieId: Int) = answer(showtimes.filter { it.movieId == movieId })
+    override suspend fun upcoming() = answer(listOf(UpcomingMovie(9, "Jumanji")))
+    override suspend fun catalogInfo() = answer(CatalogInfo(listOf(AgeRating("12+", "Desde 12 años", "Recomendada a partir de los 12 años."))))
+}
+
+class FakeDocuments : DocumentDao {
+    private val saved = mutableMapOf<String, Document>()
+    override suspend fun find(name: String) = saved[name]
+    override suspend fun save(document: Document) { saved[document.name] = document }
+    override suspend fun delete(name: String) { saved.remove(name) }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MainDispatcherRule(val dispatcher: TestDispatcher = UnconfinedTestDispatcher()) : TestWatcher() {
+    override fun starting(description: Description) = Dispatchers.setMain(dispatcher)
+    override fun finished(description: Description) = Dispatchers.resetMain()
+}

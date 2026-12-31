@@ -22,7 +22,9 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -117,6 +119,23 @@ class ParkyApiTest {
     @Test fun `sin servidor es un fallo de conexión`() = runBlocking {
         server.close()
         assertEquals(Failure.Offline, failureOf { api.movies() })
+    }
+
+    @Test fun `si el servidor cerró la conexión quieta, una consulta se repite sola`() = runBlocking {
+        server.enqueue(json(fixture("movies")).newBuilder().onResponseEnd(SocketEffect.CloseSocket()).build())
+        server.enqueue(MockResponse.Builder().onRequestStart(SocketEffect.CloseSocket()).build())
+        respond("movies")
+        api.movies()
+        assertEquals(3, api.movies().size)
+    }
+
+    @Test fun `un envío que se corta no se repite solo`() = runBlocking {
+        respond("movies")
+        api.movies()
+        server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+        respond("payment-approved", 201)
+        assertEquals(Failure.Offline, failureOf { api.pay(request()) })
+        assertEquals(2, server.requestCount)
     }
 
     @Test fun `una respuesta que no se entiende es un fallo del servidor`() = runBlocking {

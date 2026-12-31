@@ -16,4 +16,36 @@
     <string name="error_server">No pudimos completar esto. Inténtalo de nuevo en un momento.</string>
     <string name="error_offline_title">Sin conexión</string>
     <string name="error_offline">No pudimos conectar con Parky Films. Revisa tu conexión e inténtalo de nuevo.</string>
+
+    <!-- Cartelera -->
+    <string name="now_showing">En cartelera</string>
+    <string name="coming_soon">Próximos estrenos</string>
+    <string name="search">Buscar películas</string>
+    <string name="search_hint">Título o director</string>
+    <string name="clear_search">Borrar la búsqueda</string>
+    <string name="no_results">No hay coincidencias</string>
+    <string name="no_results_help">Prueba con otra palabra o quita el género elegido.</string>
+    <string name="no_showtimes_yet">Sin funciones por ahora</string>
+    <string name="no_showtimes">Sin funciones por ahora</string>
+    <string name="no_showtimes_help">Cuando haya nuevos horarios aparecerán aquí.</string>
+    <string name="stale_billboard">Esta es la cartelera que guardamos %1$s a las %2$s. Algunos horarios pueden haber cambiado.</string>
+    <string name="opens_on">Se estrena el %1$s</string>
+    <string name="presale">Preventa abierta</string>
+    <string name="sold_out">Agotado</string>
+    <plurals name="seats_left">
+        <item quantity="one">Queda %1$d</item>
+        <item quantity="many">Quedan %1$d</item>
+        <item quantity="other">Quedan %1$d</item>
+    </plurals>
+    <string name="today">Hoy</string>
+    <string name="format_language">%1$s %2$s</string>
+    <string name="from_price">desde %1$s</string>
+    <string name="watch_trailer">Ver tráiler</string>
+    <string name="read_more">Leer más</string>
+    <string name="read_less">Leer menos</string>
+    <string name="director">Dirección: %1$s</string>
+    <string name="cast">Reparto: %1$s</string>
+    <string name="language_dubbed">Doblada</string>
+    <string name="language_subtitled">Subtitulada</string>
+    <string name="language_original">Idioma original</string>
 </resources>

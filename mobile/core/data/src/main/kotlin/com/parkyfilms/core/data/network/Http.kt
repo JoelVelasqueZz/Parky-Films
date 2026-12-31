@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
+import okhttp3.ConnectionPool
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -15,6 +16,7 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.ResponseBody
+import okio.BufferedSink
 import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.create
@@ -29,8 +31,8 @@ fun createParkyApi(origin: String, session: SessionStore): ParkyApi {
     val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
-        // Un pago no se reenvía solo: tras un corte se pregunta qué pasó
-        .retryOnConnectionFailure(false)
+        // El servidor cierra a los 5 segundos las conexiones quietas: se sueltan antes
+        .connectionPool(ConnectionPool(5, 3, TimeUnit.SECONDS))
         .addInterceptor(SessionInterceptor(session))
         .build()
     return Retrofit.Builder().baseUrl("$origin/api/").client(client).addConverterFactory(ParkyConverter).build().create()
@@ -85,6 +87,14 @@ private object ParkyConverter : Converter.Factory() {
         retrofit: Retrofit,
     ): Converter<*, RequestBody> {
         val content = ParkyJson.serializersModule.serializer(type)
-        return Converter<Any, RequestBody> { ParkyJson.encodeToString(content, it).toRequestBody("application/json".toMediaType()) }
+        return Converter<Any, RequestBody> { SentOnce(ParkyJson.encodeToString(content, it).toRequestBody("application/json".toMediaType())) }
     }
+}
+
+/** OkHttp repite solo lo que se cortó. Una consulta puede repetirse; un envío no: quien envía pregunta qué pasó */
+private class SentOnce(private val body: RequestBody) : RequestBody() {
+    override fun contentType() = body.contentType()
+    override fun contentLength() = body.contentLength()
+    override fun writeTo(sink: BufferedSink) = body.writeTo(sink)
+    override fun isOneShot() = true
 }

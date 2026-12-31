@@ -110,10 +110,7 @@ fun ParkyTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () ->
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
     CompositionLocalProvider(LocalColors provides if (dark) DarkExtra else LightExtra, LocalReduceMotion provides reduceMotion) {
-        MaterialTheme(if (dark) Dark else Light, shapes = ParkyShapes, typography = ParkyTypography) {
-            SystemBarIcons(darkIcons = !dark)
-            content()
-        }
+        MaterialTheme(if (dark) Dark else Light, shapes = ParkyShapes, typography = ParkyTypography, content = content)
     }
 }
 
@@ -135,21 +132,19 @@ fun RoomTheme(tint: Tint, content: @Composable () -> Unit) {
     }
     val extra = remember(room) { DarkExtra.copy(stub = room.surfaceContainer, onStub = Color.White) }
     CompositionLocalProvider(LocalColors provides extra) {
-        MaterialTheme(room, shapes = ParkyShapes, typography = ParkyTypography) {
-            SystemBarIcons(darkIcons = false)
-            content()
-        }
+        MaterialTheme(room, shapes = ParkyShapes, typography = ParkyTypography, content = content)
     }
 }
 
+/** Íconos oscuros o claros, según lo que tengan detrás. Se decide una vez, para toda la app */
 @Composable
-fun SystemBarIcons(darkIcons: Boolean) {
+fun SystemBarIcons(darkStatus: Boolean, darkNavigation: Boolean) {
     val view = LocalView.current
     val window = (view.context as? Activity)?.window ?: return
     SideEffect {
         WindowCompat.getInsetsController(window, view).run {
-            isAppearanceLightStatusBars = darkIcons
-            isAppearanceLightNavigationBars = darkIcons
+            isAppearanceLightStatusBars = darkStatus
+            isAppearanceLightNavigationBars = darkNavigation
         }
     }
 }

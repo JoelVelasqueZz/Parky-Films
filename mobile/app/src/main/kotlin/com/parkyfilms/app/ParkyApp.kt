@@ -1,5 +1,14 @@
 package com.parkyfilms.app
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -10,39 +19,80 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.parkyfilms.app.common.LocalSharedScope
+import com.parkyfilms.app.movies.BillboardScreen
+import com.parkyfilms.app.movies.MovieLinks
+import com.parkyfilms.app.movies.MovieScreen
+import com.parkyfilms.app.movies.SearchScreen
+import com.parkyfilms.app.movies.UpcomingScreen
 import com.parkyfilms.app.navigation.Billboard
+import com.parkyfilms.app.navigation.MovieDetail
 import com.parkyfilms.app.navigation.Navigator
 import com.parkyfilms.app.navigation.Profile
 import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.navigation.Search
+import com.parkyfilms.app.navigation.Seats
 import com.parkyfilms.app.navigation.Snacks
+import com.parkyfilms.app.navigation.UpcomingDetail
+import com.parkyfilms.app.navigation.darkAll
+import com.parkyfilms.app.navigation.darkTop
 import com.parkyfilms.app.navigation.rememberNavigator
 import com.parkyfilms.core.designsystem.component.MessageState
 import com.parkyfilms.core.designsystem.component.ParkyIcon
+import com.parkyfilms.core.designsystem.theme.ParkyTheme
+import com.parkyfilms.core.designsystem.theme.SystemBarIcons
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ParkyApp(navigator: Navigator = rememberNavigator()) {
+    val dark = isSystemInDarkTheme()
+    SystemBarIcons(darkStatus = !dark && !navigator.current.darkTop, darkNavigation = !dark && !navigator.current.darkAll)
+    val links = remember(navigator) {
+        MovieLinks(
+            onMovie = { navigator.open(MovieDetail(it)) },
+            onUpcoming = { navigator.open(UpcomingDetail(it)) },
+            onShowtime = { navigator.open(Seats(it.id)) },
+            onSearch = { navigator.open(Search) },
+        )
+    }
+    val duration = if (ParkyTheme.reduceMotion) 0 else 350
+    val fade: ContentTransform = fadeIn(tween(duration)) togetherWith fadeOut(tween(duration))
     Scaffold(
         bottomBar = { if (navigator.atRoot) TabBar(navigator.tab, navigator::openTab) },
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0),
     ) { padding ->
-        NavDisplay(
-            backStack = navigator.visible,
-            modifier = Modifier.fillMaxSize(),
-            onBack = navigator::back,
-            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-            entryProvider = entryProvider {
-                val inside = Modifier.padding(padding).statusBarsPadding()
-                entry<Billboard> { MessageState(ParkyIcon.Billboard, stringResource(R.string.tab_billboard), "", inside) }
-                entry<Snacks> { MessageState(ParkyIcon.Snacks, stringResource(R.string.tab_snacks), "", inside) }
-                entry<Profile> { MessageState(ParkyIcon.Person, stringResource(R.string.tab_profile), "", inside) }
-            },
-        )
+        SharedTransitionLayout {
+            CompositionLocalProvider(LocalSharedScope provides this) {
+                NavDisplay(
+                    backStack = navigator.visible,
+                    modifier = Modifier.fillMaxSize(),
+                    onBack = navigator::back,
+                    entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+                    transitionSpec = { fade },
+                    popTransitionSpec = { fade },
+                    predictivePopTransitionSpec = { fade },
+                    entryProvider = entryProvider {
+                        val inside = Modifier.padding(padding).statusBarsPadding()
+                        entry<Billboard> { BillboardScreen(links, padding) }
+                        entry<Search> { SearchScreen(links, navigator::back) }
+                        entry<MovieDetail> { MovieScreen(it.id, navigator::back, links.onShowtime) }
+                        entry<UpcomingDetail> { UpcomingScreen(it.id, navigator::back) }
+                        entry<Seats> { MessageState(ParkyIcon.Ticket, "Asientos", it.showtimeId, inside) }
+                        entry<Snacks> { MessageState(ParkyIcon.Snacks, stringResource(R.string.tab_snacks), "", inside) }
+                        entry<Profile> { MessageState(ParkyIcon.Person, stringResource(R.string.tab_profile), "", inside) }
+                    },
+                )
+            }
+        }
     }
 }
 
