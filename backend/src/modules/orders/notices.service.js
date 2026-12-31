@@ -1,5 +1,7 @@
-/** Correos de una función cancelada o movida. Si fallan, la tarea de cada minuto los reintenta */
+/** Correos de una compra: el comprobante y los avisos del cine. Si fallan, la tarea de cada minuto los reintenta */
 const changes = require('./changes.repository');
+const payments = require('../checkout/payments.repository');
+const receipt = require('../checkout/receipt.email');
 const mailer = require('../../shared/email/mailer');
 const { escapeHtml } = require('../../shared/email/layout');
 
@@ -9,8 +11,8 @@ const longDate = (date) =>
   );
 const when = (date, time, room) => `${longDate(date)}, ${time}, ${room}`;
 
-/** Asunto, título y párrafos de cada aviso */
-const compose = (notice) => {
+/** Asunto, título y párrafos de lo que cambió el cine */
+const composeChange = (notice) => {
   const name = notice.nombreCliente?.split(' ')[0] ?? 'Hola';
   const link = `${process.env.FRONTEND_URL || 'http://localhost:4200'}/order/${notice.ordenId}`;
   if (notice.tipo === 'cancelacion') {
@@ -39,26 +41,34 @@ const compose = (notice) => {
   };
 };
 
+const compose = async (notice) => {
+  if (notice.tipo === 'compra') {
+    return receipt.compose(notice.ordenId, notice.codigoEntrada, await payments.findByOrder(notice.ordenId));
+  }
+  const { subject, title, lines } = composeChange(notice);
+  return {
+    subject,
+    title,
+    text: [title, ...lines].join('\n\n'),
+    content: lines.map((line) => `<p style="margin:0 0 14px;">${escapeHtml(line)}</p>`).join('')
+  };
+};
+
 const send = async (notice) => {
   if (!(await changes.claimNotice(notice.id))) return;
-  const { subject, title, lines } = compose(notice);
   try {
-    await mailer.send({
-      to: notice.emailCliente,
-      subject,
-      title,
-      text: [title, ...lines].join('\n\n'),
-      content: lines.map((line) => `<p style="margin:0 0 14px;">${escapeHtml(line)}</p>`).join('')
-    });
+    await mailer.send({ to: notice.emailCliente, ...(await compose(notice)) });
   } catch (error) {
     await changes.releaseNotice(notice.id);
-    console.error('No se pudo enviar un aviso:', error.code || error.name);
+    // Sin la dirección: el mensaje del error puede llevarla
+    console.error(`No se pudo enviar un correo (${notice.tipo}):`, error.code || error.name);
   }
 };
 
-const sendPending = async () => {
+/** Los de una compra, o todos los que faltan */
+const sendPending = async (orderId = null) => {
   if (!mailer.isConfigured()) return;
-  for (const notice of await changes.findPendingNotices()) await send(notice);
+  for (const notice of await changes.findPendingNotices(orderId)) await send(notice);
 };
 
 module.exports = { sendPending };

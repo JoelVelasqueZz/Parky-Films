@@ -204,9 +204,10 @@ private fun LocalDate.name(): String = longDay(this).replaceFirstChar(Char::titl
  * Una compra completa: qué se pagó, en qué va y qué se puede hacer con ella.
  *
  * @param pointsEarned si se acaba de pagar, los puntos que dejó
+ * @param receiptTo y el correo al que va el comprobante
  */
 @Composable
-fun OrderScreen(orderId: String, pointsEarned: Int?, onBack: () -> Unit, onPickup: () -> Unit, onTicket: () -> Unit) {
+fun OrderScreen(orderId: String, pointsEarned: Int?, receiptTo: String?, onBack: () -> Unit, onPickup: () -> Unit, onTicket: () -> Unit) {
     val model = hiltViewModel<OrderViewModel, OrderViewModel.Factory> { it.create(orderId) }
     val state by model.state.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
@@ -219,6 +220,7 @@ fun OrderScreen(orderId: String, pointsEarned: Int?, onBack: () -> Unit, onPicku
             when {
                 order != null -> {
                     pointsEarned?.let { Notice(if (it > 0) pluralStringResource(R.plurals.points_earned, it, it) else stringResource(R.string.purchase_ready)) }
+                    receiptTo?.let { Text(stringResource(R.string.receipt_to, it), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                     Order(order, state, model, onPickup, onTicket)
                 }
                 state.failure != null -> FailureState(state.failure!!, model::refresh)

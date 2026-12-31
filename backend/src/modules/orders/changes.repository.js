@@ -83,20 +83,26 @@ const claimNotice = (id) =>
 
 const releaseNotice = (id) => one('UPDATE avisos_pendientes SET enviado_en = NULL WHERE id = $1 RETURNING id', [id]);
 
-/** Los datos se leen de la compra al enviar: el aviso no guarda ninguno */
-const findPendingNotices = () =>
+/**
+ * Los datos se leen de la compra al enviar: el aviso no guarda ninguno. Uno de hace más de un día ya no sale,
+ * ni el comprobante de una compra cancelada
+ */
+const findPendingNotices = (orderId = null) =>
   many(
-    `SELECT a.id, a.tipo, a.orden_id, o.email_cliente, o.nombre_cliente, o.reembolso_monto, o.puntos_usados,
+    `SELECT a.id, a.tipo, a.orden_id, o.codigo_entrada, o.email_cliente, o.nombre_cliente, o.reembolso_monto, o.puntos_usados,
             p.titulo AS pelicula_titulo, f.fecha, to_char(f.hora, 'HH24:MI') AS hora, f.sala, f.motivo_cancelacion,
             c.fecha_anterior, to_char(c.hora_anterior, 'HH24:MI') AS hora_anterior, c.sala_anterior, c.motivo
        FROM avisos_pendientes a
        JOIN ordenes o ON o.id = a.orden_id
-       JOIN LATERAL (SELECT funcion_id FROM orden_items_peliculas WHERE orden_id = o.id LIMIT 1) i ON true
-       JOIN funciones_cine f ON f.id = i.funcion_id
-       JOIN peliculas p ON p.id = f.pelicula_id
+       LEFT JOIN LATERAL (SELECT funcion_id FROM orden_items_peliculas WHERE orden_id = o.id LIMIT 1) i ON true
+       LEFT JOIN funciones_cine f ON f.id = i.funcion_id
+       LEFT JOIN peliculas p ON p.id = f.pelicula_id
        LEFT JOIN funcion_cambios c ON a.tipo = 'reprogramacion' AND c.id = a.referencia
-      WHERE a.enviado_en IS NULL AND a.intentos < 5
-      ORDER BY a.id LIMIT 50`
+      WHERE a.enviado_en IS NULL AND a.intentos < 5 AND a.fecha_creacion > now() - interval '1 day'
+        AND o.email_cliente IS NOT NULL AND (a.tipo <> 'compra' OR o.estado = 'completada')
+        AND ($1::uuid IS NULL OR a.orden_id = $1)
+      ORDER BY a.id LIMIT 50`,
+    [orderId]
   );
 
 module.exports = { findToRefund, addNotice, addChange, findForOrder, answer, claimNotice, releaseNotice, findPendingNotices };

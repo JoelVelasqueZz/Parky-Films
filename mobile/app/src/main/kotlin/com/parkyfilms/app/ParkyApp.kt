@@ -238,13 +238,13 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         entry<Seats> { SeatsScreen(it.showtimeId, navigator::back, { navigator.open(Login) }, { navigator.open(SnackStep) }) }
                         entry<SnackStep> { SnackStepScreen(navigator::back, { navigator.open(Checkout) }) }
                         entry<Checkout> {
-                            CheckoutScreen(navigator::back, onApproved = { id, points -> navigator.replace(TicketView(id, points)) { !it.isPurchase } }, onLegal = { navigator.open(LegalText(it)) })
+                            CheckoutScreen(navigator::back, onApproved = { id, paid -> navigator.replace(TicketView(id, paid.pointsEarned, paid.receiptTo)) { !it.isPurchase } }, onLegal = { navigator.open(LegalText(it)) })
                         }
                         entry<TicketView> {
-                            TicketScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(OrderView(it.orderId)) }, { navigator.replace(OrderView(it.orderId, it.pointsEarned)) })
+                            TicketScreen(it.orderId, it.pointsEarned, it.receiptTo, navigator::back, { navigator.open(OrderView(it.orderId)) }, { navigator.replace(OrderView(it.orderId, it.pointsEarned, it.receiptTo)) })
                         }
                         entry<Pickup> { PickupScreen(it.orderId, navigator::back) { navigator.openTab(Snacks) } }
-                        entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(Pickup(it.orderId)) }) { navigator.open(TicketView(it.orderId)) } }
+                        entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, it.receiptTo, navigator::back, { navigator.open(Pickup(it.orderId)) }) { navigator.open(TicketView(it.orderId)) } }
                         entry<History> {
                             HistoryScreen(navigator::back, { id -> navigator.open(OrderView(id)) }, { id -> navigator.open(TicketView(id)) }, { kind -> navigator.openTab(if (kind == OrderKind.TICKETS) Billboard else Snacks) })
                         }

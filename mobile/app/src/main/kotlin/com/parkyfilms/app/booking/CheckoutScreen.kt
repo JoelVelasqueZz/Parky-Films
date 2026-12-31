@@ -66,6 +66,7 @@ import com.parkyfilms.core.designsystem.component.Skeleton
 import com.parkyfilms.core.designsystem.component.loadingRegion
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.model.DocumentType
+import com.parkyfilms.core.model.Payment
 import com.parkyfilms.core.model.Points
 import com.parkyfilms.core.model.Quote
 import com.parkyfilms.core.model.QuotedProduct
@@ -74,12 +75,12 @@ import com.parkyfilms.core.model.dayName
 import com.parkyfilms.core.model.money
 
 @Composable
-fun CheckoutScreen(onBack: () -> Unit, onApproved: (orderId: String, points: Int) -> Unit, onLegal: (privacy: Boolean) -> Unit, model: CheckoutViewModel = hiltViewModel()) {
+fun CheckoutScreen(onBack: () -> Unit, onApproved: (orderId: String, Payment) -> Unit, onLegal: (privacy: Boolean) -> Unit, model: CheckoutViewModel = hiltViewModel()) {
     val state by model.purchase.collectAsStateWithLifecycle()
     val form by model.state.collectAsStateWithLifecycle()
     val hold by model.hold.collectAsStateWithLifecycle()
     val seconds by model.secondsLeft.collectAsStateWithLifecycle()
-    LaunchedEffect(state.approved) { state.approved?.let { payment -> payment.orderId?.let { onApproved(it, payment.pointsEarned) } } }
+    LaunchedEffect(state.approved) { state.approved?.let { payment -> payment.orderId?.let { onApproved(it, payment) } } }
     // Mientras se cobra hay que esperar la respuesta: salir no lo cancela
     BackHandler(form.busy) {}
 

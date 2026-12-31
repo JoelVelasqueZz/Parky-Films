@@ -1,7 +1,6 @@
-/** Comprobante de compra. Sale después de guardar la compra: si falla, la compra no cambia */
+/** El correo con el comprobante de compra. Lo envía notices.service, que lo reintenta si falla */
 const fs = require('fs');
 const path = require('path');
-const mailer = require('../../shared/email/mailer');
 const { COLORS, escapeHtml } = require('../../shared/email/layout');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { qrPng } = require('../../shared/ticket-code');
@@ -169,7 +168,7 @@ const toText = (title, { code, use, movie, details, lines, promotions, totals, t
     ...notes
   ].join('\n');
 
-// ==================== ENVÍO ====================
+// ==================== MENSAJE ====================
 
 const PUBLIC = path.join(__dirname, '..', '..', '..', 'public');
 
@@ -180,15 +179,14 @@ const findPoster = (poster) => {
   return file.startsWith(path.join(PUBLIC, 'assets') + path.sep) && fs.existsSync(file) ? file : null;
 };
 
-const send = async (orderId, code, payment) => {
-  if (!mailer.isConfigured()) return;
+/** El mensaje listo para enviar, sin destinatario */
+const compose = async (orderId, code, payment) => {
   const { cliente: client, funcion: showtime } = payment.compra;
   const { cancelacionMinutos } = await getSettings();
   const summary = summarize(orderId, code, payment, cancelacionMinutos);
   const poster = findPoster(showtime?.peliculaPoster);
   const title = `${client.nombre.split(' ')[0]}, tu compra está lista`;
-  await mailer.send({
-    to: client.email,
+  return {
     subject: `Tu compra en Parky Films${showtime ? `: ${showtime.peliculaTitulo}` : ''}`,
     title,
     content: toHtml(summary, Boolean(poster)),
@@ -197,7 +195,7 @@ const send = async (orderId, code, payment) => {
       { cid: 'qr', filename: showtime ? 'entrada-qr.png' : 'bar-qr.png', content: await qrPng(code, !showtime) },
       ...(poster ? [{ cid: 'poster', filename: path.basename(poster), path: poster }] : [])
     ]
-  });
+  };
 };
 
-module.exports = { send };
+module.exports = { compose };

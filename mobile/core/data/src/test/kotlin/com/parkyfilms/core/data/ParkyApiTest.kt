@@ -82,6 +82,7 @@ class ParkyApiTest {
         assertEquals("Agua", quote.products.single().name)
         val payment = api.pay(request())
         assertEquals(PaymentState.APPROVED, payment.state)
+        assertEquals("ana@cine.test", payment.receiptTo)
     }
 
     @Test fun `lee el nivel, las recompensas, los canjes y los movimientos`() = runBlocking {

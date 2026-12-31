@@ -74,7 +74,7 @@ La web y la app no deciden precios, asientos ni permisos: preguntan a la API. La
 - **Un pago repetido no cobra dos veces.** Cada intento lleva su propia clave. Si se corta la conexión, la app o la web preguntan con ella qué pasó.
 - **El precio lo calcula el servidor.** El cliente solo manda qué compra. Subtotal, promociones, cargo, impuesto y puntos salen de la base.
 - **Las promociones nunca perjudican.** Cada entrada o producto lleva un solo descuento, el que más ahorra. Las tarifas de tercera edad y discapacidad se comparan con la promoción y no se pierden.
-- **Los correos salen después de guardar.** Si el envío falla, la compra sigue siendo válida.
+- **Los correos salen después de guardar.** Si el envío falla, la compra sigue siendo válida y el servidor lo reintenta.
 - **La app aguanta sin red.** La entrada se guarda en el teléfono. La clave de pago se escribe antes de enviarlo, así sobrevive a un cierre inesperado.
 - **Accesibilidad comprobada.** La prueba de compra revisa cada paso con axe-core, y la app pasa la revisión de Android (contraste, tamaño táctil y nombres).
 

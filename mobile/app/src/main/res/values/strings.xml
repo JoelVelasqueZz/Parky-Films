@@ -497,6 +497,7 @@
     <string name="cancel_until">Puedes cancelar hasta %1$s a las %2$s.</string>
     <string name="see_order">Ver compra</string>
     <string name="purchase_ready">Compra lista</string>
+    <string name="receipt_to">Enviaremos el comprobante a %1$s. Si no llega, tu compra sigue guardada aquí.</string>
     <plurals name="points_earned">
         <item quantity="one">Compra lista. Ganaste %1$d punto.</item>
         <item quantity="many">Compra lista. Ganaste %1$d puntos.</item>

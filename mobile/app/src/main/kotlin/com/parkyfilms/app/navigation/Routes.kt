@@ -21,9 +21,9 @@ sealed interface Route : NavKey
 @Serializable data object SnackStep : Route
 @Serializable data object Checkout : Route
 
-/** [pointsEarned]: solo al terminar de comprar */
-@Serializable data class TicketView(val orderId: String, val pointsEarned: Int? = null) : Route
-@Serializable data class OrderView(val orderId: String, val pointsEarned: Int? = null) : Route
+/** [pointsEarned] y [receiptTo], el correo del comprobante: solo al terminar de comprar */
+@Serializable data class TicketView(val orderId: String, val pointsEarned: Int? = null, val receiptTo: String? = null) : Route
+@Serializable data class OrderView(val orderId: String, val pointsEarned: Int? = null, val receiptTo: String? = null) : Route
 @Serializable data object History : Route
 /** [orderId]: la compra desde la que se llegó */
 @Serializable data class Pickup(val orderId: String? = null) : Route

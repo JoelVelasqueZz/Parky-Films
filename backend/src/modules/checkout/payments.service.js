@@ -11,7 +11,8 @@ const paypal = require('./paypal.client');
 const testCards = require('./test-cards');
 const { quote, holdExpired, BILLING_LIMIT } = require('./quote.service');
 const sales = require('./sales.service');
-const receipt = require('./receipt.email');
+const changes = require('../orders/changes.repository');
+const notices = require('../orders/notices.service');
 const holds = require('../holds/holds.repository');
 const { lockShowtimeOnSale } = require('../holds/holds.service');
 const showtimes = require('../showtimes/showtimes.repository');
@@ -19,6 +20,7 @@ const points = require('../points/points.service');
 const bar = require('../bar/bar.repository');
 const account = require('../account/account.repository');
 const { VERSION } = require('../legal/legal.texts');
+const mailer = require('../../shared/email/mailer');
 const { transaction } = require('../../shared/db');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { ApiError, badRequest, conflict, notFound } = require('../../shared/errors');
@@ -52,7 +54,9 @@ const present = (payment) => ({
   ordenId: payment.ordenId,
   paypalOrdenId: payment.paypalOrdenId,
   puntosUsados: payment.puntos,
-  puntosGanados: payment.estado === 'aprobado' ? payment.compra.puntos.porGanar : 0
+  puntosGanados: payment.estado === 'aprobado' ? payment.compra.puntos.porGanar : 0,
+  // A dónde va el comprobante
+  correo: payment.estado === 'aprobado' && mailer.isConfigured() ? (payment.compra.cliente?.email ?? null) : null
 });
 
 const find = async (userId, key) => {
@@ -76,16 +80,15 @@ const complete = async (userId, key, capture = null) => {
   const sale = await transaction(async (db) => {
     const payment = await lockAll(userId, key, db);
     if (payment.estado !== 'en_proceso') return null;
-    const { orderId, code } = await sales.register(payment, capture, db);
+    const { orderId } = await sales.register(payment, capture, db);
+    await changes.addNotice(orderId, 'compra', 0, db);
     if (payment.reservaId) await holds.finish(payment.reservaId, 'pagada', db);
     await payments.update(payment.id, { state: 'aprobado', orderId, paypalCaptureId: capture?.id ?? null, reason: null }, db);
-    return { orderId, code, payment };
+    return { orderId };
   });
   if (!sale) return;
-  // Nadie espera al correo. El error se registra sin la dirección
-  receipt
-    .send(sale.orderId, sale.code, sale.payment)
-    .catch((error) => console.error('No se pudo enviar el comprobante:', error.code || error.name));
+  // Nadie espera al correo. Si falla, la tarea de cada minuto lo reintenta
+  notices.sendPending(sale.orderId).catch((error) => console.error('No se pudo enviar el comprobante:', error.code || error.name));
 };
 
 /** No se cobró: vuelven los puntos, y la reserva sigue hasta su hora */

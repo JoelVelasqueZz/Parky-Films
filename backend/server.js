@@ -21,7 +21,7 @@ const PORT = process.env.PORT || 3100;
 
 /** Termina lo que quedó a medias, al arrancar y cada minuto: cobros, reembolsos y correos */
 async function finishPending() {
-  for (const task of [reconcile, () => refundCancelled(), retryRefunds, notices.sendPending, barOrders.expire]) {
+  for (const task of [reconcile, () => refundCancelled(), retryRefunds, () => notices.sendPending(), barOrders.expire]) {
     await task().catch((error) => console.error('Error al revisar tareas pendientes:', error.message));
   }
   setTimeout(finishPending, 60 * 1000);
@@ -33,6 +33,8 @@ async function startServer() {
     const { rows } = await query(
       `SELECT to_regclass('public.pedidos_bar') IS NOT NULL
           AND to_regclass('public.promociones') IS NOT NULL
+          AND EXISTS (SELECT 1 FROM pg_constraint
+                       WHERE conname = 'avisos_pendientes_tipo_check' AND pg_get_constraintdef(oid) LIKE '%compra%')
           AND EXISTS (SELECT 1 FROM information_schema.columns
                        WHERE table_schema = 'public' AND table_name = 'usuarios' AND column_name = 'formato_favorito') AS al_dia`
     );

@@ -159,7 +159,7 @@ const cancel = async (orderId, user, expectedRefund, { onlyChange = false } = {}
   });
 
   await payBack(orderId, saved);
-  notices.sendPending().catch((error) => console.error('No se pudieron enviar avisos:', error.message));
+  notices.sendPending(orderId).catch((error) => console.error('No se pudieron enviar avisos:', error.message));
   const { byPayPal, paypalCapturaId, ...result } = saved;
   return { id: orderId, estado: 'cancelada', reembolsoEstado: await orders.findRefundState(orderId), ...result };
 };

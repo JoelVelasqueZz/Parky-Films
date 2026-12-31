@@ -7,6 +7,9 @@ const COLUMNS = `p.id, p.usuario_id, p.clave, p.huella, p.reserva_id, p.metodo, 
 const findByKey = (userId, key, db) =>
   one(`SELECT ${COLUMNS} FROM pagos p WHERE p.usuario_id = $1 AND p.clave = $2`, [userId, key], db);
 
+/** El pago aprobado de una compra, con su desglose */
+const findByOrder = (orderId) => one(`SELECT ${COLUMNS} FROM pagos p WHERE p.orden_id = $1`, [orderId]);
+
 /** El intento, bloqueado hasta el final de la transacción */
 const lock = (id, db) => one(`SELECT ${COLUMNS} FROM pagos p WHERE p.id = $1 FOR UPDATE`, [id], db);
 
@@ -44,4 +47,4 @@ const findStuck = () =>
       WHERE p.estado = 'en_proceso' AND p.fecha_actualizacion < now() - interval '1 minute' ORDER BY p.fecha_actualizacion LIMIT 50`
   );
 
-module.exports = { findByKey, lock, create, update, findStuck };
+module.exports = { findByKey, findByOrder, lock, create, update, findStuck };

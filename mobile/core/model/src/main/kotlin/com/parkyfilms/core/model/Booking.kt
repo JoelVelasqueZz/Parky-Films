@@ -209,4 +209,6 @@ data class Payment(
     @SerialName("motivo") val reason: String? = null,
     @SerialName("ordenId") val orderId: String? = null,
     @SerialName("puntosGanados") val pointsEarned: Int = 0,
+    /** A dónde va el comprobante, si el servidor envía correos */
+    @SerialName("correo") val receiptTo: String? = null,
 )

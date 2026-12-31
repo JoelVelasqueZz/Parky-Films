@@ -1,6 +1,6 @@
 # Base de datos local
 
-`schema.sql` es el esquema completo (PostgreSQL 17). Ya incluye las migraciones `migrations/001` a `010`, que sirven para poner al día una base creada antes de ellas:
+`schema.sql` es el esquema completo (PostgreSQL 17). Ya incluye las migraciones `migrations/001` a `011`, que sirven para poner al día una base creada antes de ellas:
 
 - 001: columnas y tablas que el código usa y el esquema antiguo no tenía.
 - 002: `alertas_sistema`, `auditoria_sistema` y sus funciones/triggers (auditoría, alertas, validación de órdenes, métricas del resumen). Sin esto el panel de administración da error al cargar alertas.
@@ -12,6 +12,7 @@
 - 008: géneros y formato favoritos en `usuarios`. Solo agrega dos columnas. Sin ella el backend no arranca.
 - 009: cambia las rutas de imagen que dejaron de existir por las fotos del bar y de las recompensas.
 - 010: promociones. Tabla con cuáles están activas y el ahorro guardado en cada compra. Sin ella el backend no arranca. Si antes creaste a mano funciones 2D para el día barato, revisa su precio: el panel guardaba el ya rebajado y ahora el descuento se aplica al pagar.
+- 011: el comprobante de compra también queda como correo pendiente y se reintenta si falla. Sin ella el backend no arranca.
 
 `003` hace que las alertas dependan de la tabla `configuracion_sistema` (claves `alerta_orden_monto`, `alerta_cliente_monto`, `alerta_cliente_dias`): el administrador cambia los umbrales desde Configuración y el trigger los lee en cada orden.
 
