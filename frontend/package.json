@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromiumHeadless",
+    "test:e2e": "node e2e/purchase.mjs",
     "lint": "ng lint && prettier --check .",
     "format": "prettier --write ."
   },
