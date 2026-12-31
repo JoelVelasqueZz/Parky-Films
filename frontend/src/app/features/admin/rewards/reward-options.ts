@@ -1,18 +1,18 @@
 import { Reward } from '../../rewards/reward-api';
 
 export const CATEGORIES = [
-  { value: 'peliculas', label: 'Películas', icon: 'fas fa-film', color: 'bg-primary' },
-  { value: 'bar', label: 'Bar & Comida', icon: 'fas fa-utensils', color: 'bg-success' },
-  { value: 'especial', label: 'Especiales', icon: 'fas fa-star', color: 'bg-warning' }
+  { value: 'peliculas', label: 'Películas' },
+  { value: 'bar', label: 'Bar' },
+  { value: 'especial', label: 'Especiales' }
 ];
 
 /** Sin descuentos: los puntos ya descuentan directamente al pagar */
 export const TYPES = [
-  { value: 'producto', label: 'Producto Gratis', icon: 'fas fa-gift' },
-  { value: 'paquete', label: 'Paquete Especial', icon: 'fas fa-box' },
-  { value: 'experiencia', label: 'Experiencia VIP', icon: 'fas fa-crown' },
-  { value: 'codigo', label: 'Código Promocional', icon: 'fas fa-ticket-alt' },
-  { value: 'bonus', label: 'Bonus Extra', icon: 'fas fa-plus-circle' }
+  { value: 'producto', label: 'Producto gratis' },
+  { value: 'paquete', label: 'Paquete especial' },
+  { value: 'experiencia', label: 'Experiencia VIP' },
+  { value: 'codigo', label: 'Código promocional' },
+  { value: 'bonus', label: 'Bonus extra' }
 ];
 
 /** Tipos que se entregan en unidades, así que llevan stock */

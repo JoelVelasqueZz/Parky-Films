@@ -712,6 +712,7 @@
         <item quantity="many">Tendrás %1$d días para usarla.</item>
         <item quantity="other">Tendrás %1$d días para usarla.</item>
     </plurals>
+    <string name="redeem">Canjear</string>
     <plurals name="redeem_for">
         <item quantity="one">Canjear por %1$d punto</item>
         <item quantity="many">Canjear por %1$d puntos</item>
@@ -736,7 +737,7 @@
     <string name="reward_expired_help">Este código ya no se puede usar.</string>
     <string name="reward_used">Entregada</string>
     <string name="reward_used_at">Entregada el %1$s a las %2$s</string>
-    <string name="reward_to_use">Por usar</string>
+    <string name="past_redemptions">Anteriores</string>
     <string name="no_redemptions">Aún no has canjeado nada</string>
     <string name="no_redemptions_help">Elige una recompensa y aquí verás su código.</string>
     <string name="see_rewards">Ver recompensas</string>

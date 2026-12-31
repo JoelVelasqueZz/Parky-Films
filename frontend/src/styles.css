@@ -1558,7 +1558,10 @@ img.sin-imagen {
   h1,
   .h1,
   .pagina-titulo h1 {
-    font-size: 1.6rem;
+    font-size: min(1.6rem, 10.5vw);
     overflow-wrap: break-word;
+  }
+  .cifras-c {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

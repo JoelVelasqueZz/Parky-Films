@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -39,7 +38,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -72,6 +70,7 @@ import com.parkyfilms.core.designsystem.component.PurchaseStub
 import com.parkyfilms.core.designsystem.component.SectionTitle
 import com.parkyfilms.core.designsystem.component.Skeleton
 import com.parkyfilms.core.designsystem.component.loadingRegion
+import com.parkyfilms.core.designsystem.theme.Brand
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.designsystem.theme.dataStyle
 import com.parkyfilms.core.model.Level
@@ -109,7 +108,7 @@ fun PointsScreen(open: (Route) -> Unit, padding: PaddingValues, model: PointsVie
         else if (rewards == null) item {
             Column(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 12.dp).loadingRegion(stringResource(R.string.loading)), Arrangement.spacedBy(12.dp)) { repeat(3) { Skeleton(Modifier.fillMaxWidth().height(76.dp)) } }
         } else if (rewards.isEmpty()) item { Text(stringResource(R.string.no_rewards), Modifier.padding(horizontal = ParkyTheme.margin, vertical = 12.dp), MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
-        items(rewards.orEmpty(), key = { it.id }) { RewardRow(it, state) { model.choose(it) } }
+        items(rewards.orEmpty(), key = { it.id }) { RewardVoucher(it, state, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { model.choose(it) } }
         item {
             LinkRow(stringResource(R.string.my_redemptions), { open(Redemptions) }, Modifier.padding(top = 16.dp), icon = ParkyIcon.Gift)
             LinkRow(stringResource(R.string.points_history), { open(PointsHistory) }, icon = ParkyIcon.Receipt)
@@ -149,7 +148,7 @@ private fun Balance(state: PointsState, onRetry: () -> Unit) {
 
 /** Un código por usar. Va con muescas: se entrega en el cine */
 @Composable
-private fun RedemptionStub(redemption: Redemption, modifier: Modifier, onClick: () -> Unit) {
+fun RedemptionStub(redemption: Redemption, modifier: Modifier, onClick: () -> Unit) {
     val until = stringResource(R.string.valid_until, longDay(redemption.expiresAt.atCinema().toLocalDate()))
     PurchaseStub(redemption.reward.name, until, stringResource(R.string.see_code), null, stringResource(R.string.see_code_description, redemption.reward.name, until), onClick, modifier)
 }
@@ -195,43 +194,11 @@ private fun Levels(level: Level) {
     }
 }
 
-/** Lo que cuesta o, si no alcanza, lo que falta */
-@Composable
-private fun PointsState.status(reward: Reward): String = when {
-    reward.soldOut -> stringResource(R.string.sold_out)
-    balance == null || missing(reward) == 0 -> stringResource(R.string.points_count, reward.points)
-    else -> stringResource(R.string.two_sentences, stringResource(R.string.points_count, reward.points), pluralStringResource(R.plurals.points_missing, missing(reward), missing(reward)))
-}
-
-@Composable
-private fun RewardRow(reward: Reward, state: PointsState, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = ParkyTheme.margin)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            AsyncImage(assetUrl(reward.image), null, Modifier.size(64.dp), contentScale = ContentScale.Fit)
-            Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
-                Text(reward.name, color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleMedium)
-                Text(state.status(reward), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                val left = reward.stock
-                if (left != null && left in 1..FEW) Text(pluralStringResource(R.plurals.rewards_left, left, left), style = MaterialTheme.typography.labelMedium)
-                val balance = state.balance
-                if (balance != null && state.missing(reward) > 0 && !reward.soldOut) LinearProgressIndicator(
-                    { balance.toFloat() / reward.points }, Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics {}, color = scheme.primary, trackColor = scheme.surfaceContainerHigh, drawStopIndicator = {},
-                )
-            }
-            ParkyIcon(ParkyIcon.Next, Modifier.size(20.dp), tint = scheme.onSurfaceVariant)
-        }
-        HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
-    }
-}
-
-/** Con cuántas quedan se avisa, como en la web */
-private const val FEW = 10
-
 @Composable
 private fun RewardDetail(reward: Reward, state: PointsState, model: PointsViewModel) {
     val balance = state.balance
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = ParkyTheme.margin).padding(bottom = 20.dp), Arrangement.spacedBy(12.dp)) {
+        AsyncImage(assetUrl(reward.image), null, Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Brand.Yellow).padding(14.dp).height(150.dp), contentScale = ContentScale.Fit)
         SectionTitle(reward.name)
         reward.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         if (balance != null) Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp), Arrangement.spacedBy(10.dp)) {

@@ -2,25 +2,27 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../core/auth/auth-session';
 import { closeModal, openModal } from '../../../shared/modal';
-import { RevealOnView } from '../../../shared/motion';
+import { ImageFallback } from '../../../shared/poster';
 import { Toaster } from '../../../shared/toast/toaster';
-import { PointsApi } from '../points-api';
-import { RedemptionCode, Reward, RewardApi } from '../reward-api';
+import { TicketCard } from '../../booking/ticket-card/ticket-card';
 import { Confirmer } from '../../../shared/confirm/confirmer';
+import { PointsApi } from '../points-api';
+import { RedemptionCode, Reward, RewardApi, isSoldOut } from '../reward-api';
+import { RewardCard } from '../reward-card/reward-card';
 
 type View = 'catalog' | 'my-rewards';
 type Order = 'puntos-asc' | 'puntos-desc' | 'nombre' | 'categoria';
 
 const CATEGORY_NAMES: Record<string, string> = {
   peliculas: 'Películas',
-  bar: 'Bar & Snacks',
+  bar: 'Bar',
   especial: 'Especiales',
   descuentos: 'Descuentos',
-  todas: 'Todas las categorías'
+  todas: 'Todas'
 };
 
 const SORTERS: Record<Order, (a: Reward, b: Reward) => number> = {
@@ -37,7 +39,7 @@ const MODAL_ID = 'rewardModal';
   templateUrl: './rewards.html',
   styleUrl: './rewards.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RevealOnView, DecimalPipe, CurrencyPipe]
+  imports: [FormsModule, RouterLink, DecimalPipe, CurrencyPipe, ImageFallback, RewardCard, TicketCard]
 })
 export class Rewards implements OnInit {
   private readonly confirmer = inject(Confirmer);
@@ -55,6 +57,7 @@ export class Rewards implements OnInit {
   protected readonly categories = signal<string[]>([]);
   protected readonly redemptions = signal<RedemptionCode[]>([]);
   protected readonly activeRedemptions = computed(() => this.redemptions().filter((r) => this.isActive(r)));
+  protected readonly pastRedemptions = computed(() => this.redemptions().filter((r) => !this.isActive(r)));
   protected readonly view = signal<View>('catalog');
   protected readonly selected = signal<Reward | null>(null);
 
@@ -133,24 +136,8 @@ export class Rewards implements OnInit {
     return this.points() >= reward.puntosRequeridos;
   }
 
-  protected inStock(reward: Reward): boolean {
-    return reward.disponible && !this.isSoldOut(reward);
-  }
-
-  protected isSoldOut(reward: Reward): boolean {
-    return reward.stock != null && reward.stock <= 0;
-  }
-
-  protected isLowStock(reward: Reward): boolean {
-    return reward.stock != null && reward.stock > 0 && reward.stock <= 10;
-  }
-
   protected canRedeem(reward: Reward): boolean {
-    return this.canAfford(reward) && this.inStock(reward) && !this.redeeming();
-  }
-
-  protected progress(reward: Reward): number {
-    return this.canAfford(reward) ? 100 : Math.round((this.points() / reward.puntosRequeridos) * 100);
+    return this.canAfford(reward) && reward.disponible && !isSoldOut(reward) && !this.redeeming();
   }
 
   protected openReward(reward: Reward): void {
@@ -158,18 +145,10 @@ export class Rewards implements OnInit {
     openModal(MODAL_ID);
   }
 
-  protected async confirmRedeem(): Promise<void> {
+  /** La ventana ya dice cuánto cuesta y que no se puede deshacer: no se pregunta dos veces */
+  protected redeem(): void {
     const reward = this.selected();
-    if (!reward) return;
-    const confirmed = await this.confirmer.confirm(
-      `¿Canjear «${reward.nombre}»?`,
-      'Canjear',
-      `Usarás ${reward.puntosRequeridos} puntos. No se puede deshacer.`
-    );
-    if (confirmed) this.redeem(reward);
-  }
-
-  private redeem(reward: Reward): void {
+    if (!reward || !this.canRedeem(reward)) return;
     this.redeeming.set(true);
     this.rewardApi
       .redeemReward(reward.id!)
@@ -180,22 +159,13 @@ export class Rewards implements OnInit {
           this.toaster.showError(result.message);
           return;
         }
-        this.toaster.showSuccess(result.message);
         closeModal(MODAL_ID);
-        this.selected.set(null);
-        if (result.codigo) this.showCode(result.codigo);
+        this.toaster.showSuccess(result.codigo ? `${result.message}. Tu código es ${result.codigo}` : result.message);
+        this.view.set('my-rewards');
         this.loadPoints();
+        this.loadRewards();
         this.loadRedemptions();
-        setTimeout(() => this.view.set('my-rewards'), 2000);
       });
-  }
-
-  private showCode(code: string): void {
-    this.confirmer.tell(
-      'Canje listo',
-      `Tu código es ${code}.`,
-      'Muéstralo en el cine. Lo tienes también en «Mis canjes».'
-    );
   }
 
   protected async markAsUsed(redemption: RedemptionCode): Promise<void> {
@@ -242,8 +212,9 @@ export class Rewards implements OnInit {
   }
 
   protected status(redemption: RedemptionCode): string {
-    if (redemption.usado) return 'Usado';
-    return this.isActive(redemption) ? 'Activo' : 'Expirado';
+    return redemption.usado
+      ? `Usado el ${this.formatDate(redemption.fechaUso ?? redemption.fechaCanje)}`
+      : `Venció el ${this.formatDate(redemption.fechaVencimiento)}`;
   }
 
   protected formatDate(date: string): string {
@@ -252,18 +223,5 @@ export class Rewards implements OnInit {
 
   protected categoryName(category: string): string {
     return CATEGORY_NAMES[category] || category;
-  }
-
-  /** Sin imagen queda el fondo de la tarjeta */
-  protected hideImage(event: Event): void {
-    (event.target as HTMLImageElement).style.visibility = 'hidden';
-  }
-
-  protected goToAdmin(): void {
-    this.router.navigate(['/admin/rewards']);
-  }
-
-  protected goToHistory(): void {
-    this.router.navigate(['/points-history']);
   }
 }

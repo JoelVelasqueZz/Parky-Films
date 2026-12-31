@@ -1,7 +1,8 @@
-import { SlicePipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { ImageFallback } from '../../../shared/poster';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Reward, RewardApi, RewardsStats } from '../../rewards/reward-api';
 import { paging } from '../catalog/paging';
@@ -17,7 +18,7 @@ const PAGE_BUTTONS = 5;
   selector: 'app-admin-rewards',
   templateUrl: './admin-rewards.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [StatCards, FormsModule, RewardForm, SlicePipe]
+  imports: [StatCards, FormsModule, RewardForm, CurrencyPipe, DecimalPipe, ImageFallback]
 })
 export class AdminRewards {
   private readonly confirmer = inject(Confirmer);
@@ -56,7 +57,7 @@ export class AdminRewards {
         label: 'Activas',
         value: stats.recompensasActivas
       },
-      { label: 'Total Canjes', value: stats.totalCanjes },
+      { label: 'Canjes', value: stats.totalCanjes },
       {
         label: 'Categorías',
         value: this.categories().length || CATEGORIES.length
@@ -170,28 +171,16 @@ export class AdminRewards {
   }
 
   protected categoryOf({ categoria }: Reward) {
-    return (
-      CATEGORIES.find((category) => category.value === categoria) ?? {
-        label: categoria,
-        icon: 'fas fa-tag',
-        color: 'bg-info'
-      }
-    );
+    return CATEGORIES.find((category) => category.value === categoria) ?? { label: categoria };
   }
 
   protected typeOf({ tipo }: Reward) {
-    return TYPES.find((type) => type.value === tipo) ?? { label: tipo, icon: 'fas fa-question' };
+    return TYPES.find((type) => type.value === tipo) ?? { label: tipo };
   }
 
   protected statusOf(reward: Reward): { label: string; color: string } {
     if (!reward.disponible) return { label: 'Inactiva', color: 'bg-danger' };
-    if (isOutOfStock(reward)) return { label: 'Sin Stock', color: 'bg-warning text-dark' };
+    if (isOutOfStock(reward)) return { label: 'Agotada', color: 'bg-warning text-dark' };
     return { label: 'Activa', color: 'bg-success' };
-  }
-
-  protected stockColor({ stock }: Reward): string {
-    if (stock === null || stock === undefined) return '';
-    if (stock <= 0) return 'text-danger';
-    return stock <= 5 ? 'text-warning' : 'text-success';
   }
 }

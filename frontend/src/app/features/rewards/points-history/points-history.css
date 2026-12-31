@@ -1,25 +1,6 @@
 :host {
   display: block;
 }
-.saldo {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  background: var(--marquesina);
-  border-radius: 16px;
-  padding: 0.7rem 1.2rem;
-}
-.saldo b {
-  font-stretch: var(--ancho-dato);
-  font-size: 2.2rem;
-  line-height: 1;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.pestanas {
-  margin-bottom: 1.75rem;
-}
 .saldo-final {
   color: var(--niebla);
   font-size: 0.9rem;

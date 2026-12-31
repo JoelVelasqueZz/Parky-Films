@@ -73,6 +73,12 @@ p {
   color: #fff;
   background: var(--tinta);
 }
+.foto {
+  width: min(100%, 13rem);
+  aspect-ratio: 1.15;
+  margin: auto;
+  object-fit: contain;
+}
 .nota {
   margin-top: auto;
   font-size: 0.95rem;

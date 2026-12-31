@@ -2,38 +2,37 @@
   display: block;
 }
 .saldo {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 1rem 3rem;
-  align-items: center;
-  background: var(--marquesina);
-  border-radius: var(--r-panel);
-  padding: 2rem 2.25rem;
-  margin-bottom: 2.5rem;
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin-bottom: 2.25rem;
 }
 .saldo p {
   margin: 0;
 }
 .saldo-num {
   font-stretch: var(--ancho-dato);
-  font-weight: 650;
-  font-size: clamp(3rem, 6vw, 4.8rem);
-  line-height: 0.95;
+  font-weight: 700;
+  font-size: clamp(3.4rem, 7vw, 5.5rem);
+  line-height: 0.85;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 .saldo-num small {
+  margin-left: 0.4rem;
   font-size: 0.3em;
   letter-spacing: 0;
   font-stretch: 100%;
 }
 .saldo-txt {
-  max-width: 44ch;
+  flex: 1 1 18rem;
+  max-width: 46ch;
 }
-.saldo .btn-dark,
-.cupon .btn-dark {
-  --bs-btn-bg: var(--tinta);
-  --bs-btn-border-color: var(--tinta);
+.saldo-txt a {
+  font-weight: 600;
+  color: var(--butaca);
+  white-space: nowrap;
 }
 
 .nav-tabs {
@@ -41,6 +40,7 @@
 }
 .filtros {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.1rem;
   margin-bottom: 2.25rem;
 }
@@ -55,6 +55,7 @@
 }
 .filtros-fin .form-select {
   width: auto;
+  max-width: 100%;
 }
 .alcanza {
   display: inline-flex;
@@ -66,123 +67,41 @@
   margin: 0;
 }
 
-.premios {
+.vales {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-  gap: 2.5rem 1.5rem;
-}
-.premio {
-  display: flex;
-  flex-direction: column;
-}
-.premio-foto {
-  position: relative;
-  aspect-ratio: 1;
-  border-radius: var(--r-panel);
-  overflow: hidden;
-  background: var(--lobby);
-}
-.premio-foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.5s var(--curva);
-}
-.premio:hover .premio-foto img {
-  transform: rotate(-2.5deg) scale(1.09);
-}
-.premio-foto .sello {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-}
-.no-disponible .premio-foto img {
-  opacity: 0.45;
-}
-.premio-puntos {
-  margin: 1rem 0 0.1rem;
-  font-stretch: var(--ancho-dato);
-  font-weight: 650;
-  font-size: 1.35rem;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-.premio h2 {
-  font-size: 1.12rem;
-  font-stretch: 106%;
-  margin: 0 0 0.3rem;
-}
-.premio-desc {
-  margin: 0 0 0.4rem;
-}
-.premio-dato {
-  margin: 0;
-  color: var(--niebla);
-  font-size: 0.93rem;
-}
-.premio-pie {
-  margin-top: auto;
-  padding-top: 1rem;
-}
-.pista {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--lobby-2);
-  overflow: hidden;
-}
-.pista i {
-  display: block;
-  height: 100%;
-  background: var(--marquesina);
-  border-radius: 4px;
-}
-.falta {
-  margin: 0.5rem 0 0;
-  font-weight: 550;
-  font-size: 0.95rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 1.5rem 1.25rem;
 }
 
-.cupones {
+.ayuda {
+  max-width: 60ch;
+  margin-bottom: 1.25rem;
+}
+.canjes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
   gap: 1.25rem;
-  margin-bottom: 3rem;
+  margin: 0 0 3rem;
+  padding: 0;
+  list-style: none;
 }
-.cupon {
-  --corte: 118px;
-  background: var(--butaca-suave);
+.canje-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
 }
-.cupon h2 {
-  font-size: 1.25rem;
-  margin: 0 0 0.2rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cupon p {
-  margin: 0;
-  color: var(--niebla);
-}
-.cupon-talon {
-  display: grid;
-  justify-items: start;
-  gap: 0.8rem;
-  margin-top: 2.4rem;
-  padding-top: 1.4rem;
-  border-top: 2px dashed rgba(11, 92, 63, 0.28);
-}
-code {
-  font-family: var(--f-texto);
-  font-stretch: var(--ancho-dato);
-  font-weight: 650;
+.canje-acciones .enlace-sutil {
   color: var(--tinta);
-  font-size: 1rem;
 }
-.cupon code {
-  font-size: 1.7rem;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
+.mini {
+  width: 56px;
+  height: 56px;
+  padding: 5px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--lobby);
 }
 .historial-t {
   font-size: 1.4rem;
@@ -194,15 +113,19 @@ code {
   margin: 0;
 }
 .modal-foto {
-  float: left;
-  width: 130px;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 14px;
-  margin: 0 1.1rem 1rem 0;
+  display: block;
+  width: 100%;
+  height: 11rem;
+  padding: 0.9rem;
+  object-fit: contain;
+  border-radius: 16px;
+  margin-bottom: 1.1rem;
+  background: var(--marquesina);
 }
-.cuentas {
-  clear: both;
+.modal-nota {
+  margin: 0;
+  color: var(--niebla);
+  font-size: 0.95rem;
 }
 .cuentas {
   margin: 1rem 0;
@@ -226,26 +149,7 @@ code {
 }
 
 @media (max-width: 760px) {
-  .saldo {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.5rem;
-  }
-  .saldo .btn {
-    justify-self: start;
-  }
   .filtros-fin .form-control {
     width: 100%;
-  }
-  .premios {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 1rem;
-  }
-  .premio-desc {
-    font-size: 0.93rem;
-  }
-}
-@media (max-width: 420px) {
-  .premios {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

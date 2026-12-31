@@ -16,4 +16,5 @@ export class TicketCard {
   readonly seats = input<string[]>([]);
   readonly code = input<string | null>(null);
   readonly note = input<string | null>(null);
+  readonly photo = input<string | null | undefined>(null);
 }

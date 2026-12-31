@@ -16,6 +16,9 @@
         }
       </ul>
     }
+    @if (photo()) {
+      <img class="foto" [src]="photo()" alt="" />
+    }
     @if (note()) {
       <p class="nota">{{ note() }}</p>
     }

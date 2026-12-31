@@ -1,0 +1,32 @@
+<article class="vale" [class.agotado]="soldOut()" [appTono]="reward().imagenUrl">
+  <div class="premio">
+    <img appImagen [src]="reward().imagenUrl || 'parky.svg'" alt="" loading="lazy" />
+    <div class="texto">
+      <h2>{{ reward().nombre }}</h2>
+      <p>{{ reward().descripcion }}</p>
+      <p class="dato">
+        @if (reward().valor) {
+          Vale {{ reward().valor | currency: 'USD' }}.
+        }
+        @if (reward().validezDias) {
+          {{ reward().validezDias }} días para usarlo.
+        }
+      </p>
+      @if (lowStock()) {
+        <span class="sello alerta">{{ reward().stock === 1 ? 'Queda 1' : 'Quedan ' + reward().stock }}</span>
+      }
+    </div>
+  </div>
+  <div class="talon" [class.listo]="ready()" [style.--lleno.%]="progress()">
+    <p class="puntos">
+      <b>{{ reward().puntosRequeridos | number }}</b> puntos
+    </p>
+    @if (ready()) {
+      <button type="button" class="btn btn-dark" (click)="choose.emit()">
+        Canjear<span class="visually-hidden"> {{ reward().nombre }}</span>
+      </button>
+    } @else {
+      <p class="estado">{{ soldOut() ? 'Agotado' : 'Te faltan ' + (missing() | number) }}</p>
+    }
+  </div>
+</article>

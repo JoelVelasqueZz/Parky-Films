@@ -5,6 +5,7 @@ const redemptions = require('./redemptions.repository');
 const points = require('../points/points.service');
 const { transaction } = require('../../shared/db');
 const { badRequest, notFound } = require('../../shared/errors');
+const { qrImage } = require('../../shared/ticket-code');
 
 const TYPES_WITH_STOCK = ['producto', 'paquete', 'experiencia'];
 const TYPES_WITH_VALUE = ['producto', 'paquete'];
@@ -77,7 +78,10 @@ const redeem = async (userId, rewardId) => {
   };
 };
 
-const getRedemptions = async (userId, includeUsed) => (await redemptions.findByUser(userId, includeUsed)).map((row) => ({
+/** El QR lleva el código tal cual, igual que el que dibuja la app; solo mientras se puede usar */
+const redemptionQr = (row) => (row.usado || row.fechaExpiracion <= new Date() ? null : qrImage(row.codigoCanje));
+
+const getRedemptions = async (userId, includeUsed) => Promise.all((await redemptions.findByUser(userId, includeUsed)).map(async (row) => ({
   id: row.id,
   codigo: row.codigoCanje,
   recompensa: {
@@ -93,8 +97,9 @@ const getRedemptions = async (userId, includeUsed) => (await redemptions.findByU
   fechaCanje: row.fechaCanje,
   fechaVencimiento: row.fechaExpiracion,
   usado: row.usado,
-  fechaUso: row.fechaUso
-}));
+  fechaUso: row.fechaUso,
+  codigoQr: await redemptionQr(row)
+})));
 
 /** Quien entrega necesita saber qué era y cuándo se entregó, para no darlo dos veces */
 const used = ({ nombre, fechaUso }, user) => {
