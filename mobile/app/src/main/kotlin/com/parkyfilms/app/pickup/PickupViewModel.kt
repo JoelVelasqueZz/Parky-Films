@@ -9,7 +9,6 @@ import com.parkyfilms.app.common.load
 import com.parkyfilms.app.common.problems
 import com.parkyfilms.app.common.text
 import com.parkyfilms.app.common.today
-import com.parkyfilms.app.common.value
 import com.parkyfilms.app.scan.ScanViewModel
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.network.Failure

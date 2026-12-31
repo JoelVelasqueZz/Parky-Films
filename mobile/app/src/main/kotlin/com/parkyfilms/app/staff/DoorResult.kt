@@ -54,8 +54,6 @@ import com.parkyfilms.core.model.clock
 import com.parkyfilms.core.model.dayInText
 import com.parkyfilms.core.model.dayName
 import java.time.Instant
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.map
 
 /** Cada resultado tiene color, ícono, palabras y vibración propios: basta con uno de ellos para entenderlo */
 private enum class Tone(val back: Color, val ink: Color, val icon: ParkyIcon, val buzz: LongArray) {

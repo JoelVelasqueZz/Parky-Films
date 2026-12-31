@@ -20,6 +20,7 @@ import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.data.session.SessionStore
 import com.parkyfilms.core.data.session.user
+import com.parkyfilms.core.model.Account
 import com.parkyfilms.core.model.Billing
 import com.parkyfilms.core.model.CartLine
 import com.parkyfilms.core.model.Customer
@@ -30,6 +31,7 @@ import com.parkyfilms.core.model.PaymentMethod
 import com.parkyfilms.core.model.PaymentRequest
 import com.parkyfilms.core.model.Purchase
 import com.parkyfilms.core.model.Quote
+import com.parkyfilms.core.model.SavedCard
 import com.parkyfilms.core.model.TestCard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
@@ -51,6 +53,14 @@ data class CheckoutState(
     val empty: Boolean = false,
     val cards: List<TestCard> = emptyList(),
     val card: String = "aprobada",
+    /** Las de la cuenta que siguen vigentes */
+    val savedCards: List<SavedCard> = emptyList(),
+    /** La guardada que se eligió, en vez de [card] */
+    val savedCard: Int? = null,
+    /** La factura va con los datos de la persona y no a «Consumidor final» */
+    val ownBilling: Boolean = false,
+    /** Los datos vinieron guardados: basta con mostrarlos */
+    val billingSaved: Boolean = false,
     val usePoints: Boolean = false,
     /** Solo para pedidos sin función: con ella, los snacks se retiran ese día */
     val pickupDays: List<LocalDate> = emptyList(),
@@ -65,6 +75,7 @@ data class CheckoutState(
 ) {
     /** Si los puntos cubren todo, no hace falta tarjeta */
     val coveredByPoints: Boolean get() = quote?.total == 0.0
+    val billed: Boolean get() = ownBilling || quote?.needsBilling == true
 }
 
 private data class Inputs(val usePoints: Boolean = false, val pickup: LocalDate, val round: Int = 0)
@@ -132,9 +143,17 @@ class CheckoutViewModel @Inject constructor(
 
     /** Sin estos datos se puede comprar igual: el servidor revisa todo */
     private suspend fun loadAccount() {
-        val account = (load { accounts.account() } as? Load.Ready)?.value ?: return
-        shown.update { it.copy(needsTerms = !account.termsAccepted, documentType = account.billing?.documentType ?: it.documentType) }
+        val account = refreshAccount() ?: return
+        shown.update { it.copy(savedCard = it.savedCards.firstOrNull()?.id, ownBilling = account.billing != null, billingSaved = account.billing != null, documentType = account.billing?.documentType ?: it.documentType) }
         account.billing?.let { set(DOCUMENT, it.document); set(BILLING_NAME, it.name); set(ADDRESS, it.address.orEmpty()) }
+    }
+
+    /** Lo que pudo cambiar en la web, sin tocar lo que la persona ya escribió o eligió */
+    private suspend fun refreshAccount(): Account? {
+        val account = (load { accounts.account() } as? Load.Ready)?.value ?: return null
+        val cards = account.cards.filterNot { it.expired(today) }
+        shown.update { it.copy(needsTerms = !account.termsAccepted, savedCards = cards, savedCard = it.savedCard?.takeIf { id -> cards.any { card -> card.id == id } }) }
+        return account
     }
 
     private suspend fun loadCards() {
@@ -147,9 +166,18 @@ class CheckoutViewModel @Inject constructor(
     }
 
     fun choose(card: String) {
-        shown.update { it.copy(card = card) }
+        shown.update { it.copy(card = card, savedCard = null) }
         mutable.update { it.copy(failure = null) }
     }
+
+    fun choose(card: SavedCard) {
+        shown.update { it.copy(savedCard = card.id) }
+        mutable.update { it.copy(failure = null) }
+    }
+
+    fun editBilling() = shown.update { it.copy(billingSaved = false) }
+
+    fun bill(own: Boolean) = shown.update { it.copy(ownBilling = own) }
 
     fun usePoints(on: Boolean) = inputs.update { it.copy(usePoints = on) }
 
@@ -176,7 +204,7 @@ class CheckoutViewModel @Inject constructor(
     }
 
     private fun check(form: FormState, now: CheckoutState, quote: Quote): Map<String, UiText> = buildMap {
-        if (quote.needsBilling) putAll(
+        if (now.billed) putAll(
             problems(
                 DOCUMENT to UiText.Res(R.string.check_document).takeIf { form[DOCUMENT].isBlank() },
                 BILLING_NAME to UiText.Res(R.string.check_billing_name).takeIf { form[BILLING_NAME].trim().length < 2 },
@@ -194,10 +222,11 @@ class CheckoutViewModel @Inject constructor(
         return PaymentRequest(
             key = "",
             method = if (now.coveredByPoints) PaymentMethod.POINTS else PaymentMethod.CARD,
-            card = now.card.takeUnless { now.coveredByPoints },
+            card = now.card.takeUnless { now.coveredByPoints || now.savedCard != null },
+            savedCard = now.savedCard.takeUnless { now.coveredByPoints },
             expectedTotal = quote.total,
             customer = Customer(user.name, user.email),
-            billing = if (quote.needsBilling) Billing(now.documentType, form[DOCUMENT].trim(), form[BILLING_NAME].trim(), form[ADDRESS].trim().ifEmpty { null }) else null,
+            billing = if (now.billed) Billing(now.documentType, form[DOCUMENT].trim(), form[BILLING_NAME].trim(), form[ADDRESS].trim().ifEmpty { null }) else null,
             holdId = purchase.holdId, products = purchase.products, points = purchase.points, pickup = purchase.pickup,
         )
     }
@@ -232,7 +261,7 @@ class CheckoutViewModel @Inject constructor(
                 mutable.update {
                     it.copy(failure = if (failure is Failure.Rejected) failure.toUiText() else UiText.Res(if (failure == null) R.string.not_charged else R.string.not_charged_offline), attempt = it.attempt + 1)
                 }
-                if ((failure as? Failure.Rejected)?.code == "TERMS_REQUIRED") loadAccount()
+                if ((failure as? Failure.Rejected)?.code in ACCOUNT_CHANGED) refreshAccount()
                 // La reserva sigue hasta su hora, y el precio pudo cambiar
                 holds.paying = false
                 holds.load()
@@ -249,5 +278,6 @@ class CheckoutViewModel @Inject constructor(
         const val BILLING_NAME = "facturacion.nombre"
         const val ADDRESS = "facturacion.direccion"
         private const val PICKUP_DAYS = 8
+        private val ACCOUNT_CHANGED = setOf("TERMS_REQUIRED", "CARD_NOT_FOUND", "CARD_EXPIRED")
     }
 }

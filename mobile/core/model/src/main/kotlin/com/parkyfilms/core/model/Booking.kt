@@ -181,6 +181,8 @@ data class PaymentRequest(
     @SerialName("productos") val products: List<CartLine> = emptyList(),
     @SerialName("puntos") val points: Int = 0,
     @SerialName("retiro") val pickup: LocalDate? = null,
+    /** Una guardada en la cuenta, en vez de [card] */
+    @SerialName("tarjetaId") val savedCard: Int? = null,
 )
 
 @Serializable

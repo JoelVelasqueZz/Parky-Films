@@ -93,8 +93,9 @@ fun FormViewModel.Field(
     type: ContentType? = null,
     onDone: (() -> Unit)? = null,
     minLines: Int = 1,
+    maxLength: Int = Int.MAX_VALUE,
 ) = ParkyField(
-    state[name], { set(name, it) }, label,
+    state[name], { if (it.length <= maxLength) set(name, it) }, label,
     modifier.fillMaxWidth().focusRequester(focus.getValue(name)).semantics { type?.let { contentType = it } },
     state.errors[name]?.resolve(), help, keyboard, capitalization,
     if (onDone == null) if (minLines > 1) ImeAction.Default else ImeAction.Next else ImeAction.Done, onDone, singleLine = minLines == 1, minLines = minLines,

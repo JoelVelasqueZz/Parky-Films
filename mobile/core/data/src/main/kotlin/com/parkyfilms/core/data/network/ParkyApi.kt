@@ -73,6 +73,9 @@ interface ParkyApi {
 
     // Cuenta
     @GET("account/") suspend fun account(): Account
+    @POST("account/cards") suspend fun addCard(@Body body: NewCard)
+    @DELETE("account/cards/{id}") suspend fun removeCard(@Path("id") id: Int)
+    @PUT("account/billing") suspend fun saveBilling(@Body body: BillingUpdate)
     @PUT("account/") suspend fun updateAccount(@Body body: AccountUpdate)
     @PUT("users/{id}") suspend fun updateUser(@Path("id") id: Int, @Body body: UserUpdate): User
     @POST("account/acceptances") suspend fun acceptTerms(@Body body: TermsAcceptance)

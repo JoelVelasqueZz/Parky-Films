@@ -25,6 +25,7 @@ sealed interface Route : NavKey
 @Serializable data object Pickup : Route
 
 @Serializable data object Personal : Route
+@Serializable data object PaymentData : Route
 @Serializable data object ChangePassword : Route
 @Serializable data object ReminderSettings : Route
 @Serializable data object DeleteAccount : Route
@@ -45,7 +46,7 @@ val NavKey.isAccess: Boolean get() = this is Login || this is Register || this i
 /** Pantallas con datos de una cuenta */
 val NavKey.isPrivate: Boolean
     get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History || this is Pickup ||
-        this is Personal || this is ChangePassword || this is ReminderSettings || this is DeleteAccount || isStaff
+        this is Personal || this is PaymentData || this is ChangePassword || this is ReminderSettings || this is DeleteAccount || isStaff
 
 /** Pantallas del personal del cine */
 val NavKey.isStaff: Boolean get() = this is Staff

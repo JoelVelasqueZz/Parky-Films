@@ -36,6 +36,7 @@ import com.parkyfilms.app.navigation.History
 import com.parkyfilms.app.navigation.LegalText
 import com.parkyfilms.app.navigation.Login
 import com.parkyfilms.app.navigation.OrderView
+import com.parkyfilms.app.navigation.PaymentData
 import com.parkyfilms.app.navigation.Personal
 import com.parkyfilms.app.navigation.Pickup
 import com.parkyfilms.app.navigation.Questions
@@ -78,6 +79,7 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             LinkRow(stringResource(R.string.my_orders), { open(History) }, icon = ParkyIcon.Receipt)
             LinkRow(stringResource(R.string.personal_data), { open(Personal) }, icon = ParkyIcon.Person)
             LinkRow(stringResource(R.string.pickup_title), { open(Pickup) }, icon = ParkyIcon.Snacks)
+            LinkRow(stringResource(R.string.payment_data), { open(PaymentData) }, icon = ParkyIcon.Card)
             if (user.hasPassword) LinkRow(stringResource(R.string.change_password), { open(ChangePassword) }, icon = ParkyIcon.Lock)
             LinkRow(stringResource(R.string.reminders), { open(ReminderSettings) }, icon = ParkyIcon.Bell)
             if (user.staff) {

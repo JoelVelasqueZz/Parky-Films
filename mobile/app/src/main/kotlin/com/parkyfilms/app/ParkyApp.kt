@@ -66,6 +66,7 @@ import com.parkyfilms.app.navigation.Login
 import com.parkyfilms.app.navigation.MovieDetail
 import com.parkyfilms.app.navigation.Navigator
 import com.parkyfilms.app.navigation.OrderView
+import com.parkyfilms.app.navigation.PaymentData
 import com.parkyfilms.app.navigation.Personal
 import com.parkyfilms.app.navigation.Pickup
 import com.parkyfilms.app.navigation.Profile
@@ -91,6 +92,7 @@ import com.parkyfilms.app.orders.OrderScreen
 import com.parkyfilms.app.pickup.PickupScreen
 import com.parkyfilms.app.profile.DeleteAccountScreen
 import com.parkyfilms.app.profile.PasswordScreen
+import com.parkyfilms.app.profile.PaymentDataScreen
 import com.parkyfilms.app.profile.PersonalScreen
 import com.parkyfilms.app.profile.ProfileScreen
 import com.parkyfilms.app.profile.ReminderScreen
@@ -208,6 +210,7 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         entry<Register> { RegisterScreen(navigator::back, onAccess, { navigator.open(LegalText(it)) }) }
                         entry<ForgotPassword> { ForgotPasswordScreen(navigator::back) }
                         entry<Personal> { PersonalScreen(navigator::back) }
+                        entry<PaymentData> { PaymentDataScreen(navigator::back) }
                         entry<ChangePassword> { PasswordScreen(navigator::back) }
                         entry<ReminderSettings> { ReminderScreen(navigator::back) }
                         entry<DeleteAccount> { DeleteAccountScreen(navigator::back) } // Al eliminarla se cierra la sesión, y con ella esta pantalla

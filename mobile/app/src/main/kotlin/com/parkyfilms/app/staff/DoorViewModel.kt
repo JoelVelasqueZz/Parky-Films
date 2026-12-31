@@ -1,6 +1,5 @@
 package com.parkyfilms.app.staff
 
-import androidx.compose.ui.semantics.error
 import androidx.lifecycle.viewModelScope
 import com.parkyfilms.app.R
 import com.parkyfilms.app.common.CinemaClock
@@ -8,14 +7,12 @@ import com.parkyfilms.app.common.Load
 import com.parkyfilms.app.common.UiText
 import com.parkyfilms.app.common.load
 import com.parkyfilms.app.common.problems
-import com.parkyfilms.app.common.value
 import com.parkyfilms.app.scan.ScanViewModel
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.data.network.neverSent
 import com.parkyfilms.core.data.session.SessionStore
-import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.CodeRequest
 import com.parkyfilms.core.model.TicketCheck
 import com.parkyfilms.core.model.TodayShow
@@ -27,7 +24,6 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 

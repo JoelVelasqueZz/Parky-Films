@@ -3,6 +3,7 @@
 package com.parkyfilms.core.model
 
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -70,9 +71,40 @@ data class Account(
     @SerialName("documentoTipo") val documentType: DocumentType? = null,
     @SerialName("documento") val document: String? = null,
     @SerialName("fechaNacimiento") val birthDate: LocalDate? = null,
+    @SerialName("tarjetas") val cards: List<SavedCard> = emptyList(),
     @SerialName("facturacion") val billing: Billing? = null,
     @SerialName("terminosAceptados") val termsAccepted: Boolean = false,
     @SerialName("eliminacion") val deletion: Deletion = Deletion(),
+)
+
+/** Una tarjeta de prueba. Nunca se pide ni se guarda el número completo */
+@Serializable
+data class SavedCard(
+    val id: Int,
+    @SerialName("marca") val brand: String,
+    @SerialName("ultimos4") val last4: String,
+    @SerialName("mes") val month: Int,
+    @SerialName("anio") val year: Int,
+) {
+    /** Sirve hasta el último día del mes que dice */
+    fun expired(today: LocalDate): Boolean = YearMonth.of(year, month) < YearMonth.from(today)
+}
+
+@Serializable
+data class NewCard(
+    @SerialName("marca") val brand: String,
+    @SerialName("ultimos4") val last4: String,
+    @SerialName("mes") val month: Int,
+    @SerialName("anio") val year: Int,
+)
+
+/** Sin datos, las facturas vuelven a «Consumidor final» */
+@Serializable
+data class BillingUpdate(
+    @SerialName("documentoTipo") val documentType: DocumentType? = null,
+    @SerialName("documento") val document: String? = null,
+    @SerialName("nombre") val name: String? = null,
+    @SerialName("direccion") val address: String? = null,
 )
 
 /** Un texto vacío borra el dato */

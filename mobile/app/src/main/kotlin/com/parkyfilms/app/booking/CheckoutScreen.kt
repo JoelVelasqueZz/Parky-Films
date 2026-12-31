@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +49,8 @@ import com.parkyfilms.app.common.FormState
 import com.parkyfilms.app.common.rememberFormFocus
 import com.parkyfilms.app.common.resolve
 import com.parkyfilms.app.profile.DocumentTypes
+import com.parkyfilms.app.profile.expiry
+import com.parkyfilms.app.profile.title
 import com.parkyfilms.core.designsystem.component.AmountRow
 import com.parkyfilms.core.designsystem.component.MessageState
 import com.parkyfilms.core.designsystem.component.Notice
@@ -62,8 +65,10 @@ import com.parkyfilms.core.designsystem.component.Skeleton
 import com.parkyfilms.core.designsystem.component.loadingRegion
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.model.DocumentType
+import com.parkyfilms.core.model.Points
 import com.parkyfilms.core.model.Quote
 import com.parkyfilms.core.model.QuotedProduct
+import com.parkyfilms.core.model.Ticket
 import com.parkyfilms.core.model.dayName
 import com.parkyfilms.core.model.money
 
@@ -138,8 +143,23 @@ private fun ColumnScope.Form(state: CheckoutState, form: FormState, quote: Quote
 
     if (quote.points.max > 0) Points(state, quote, model::usePoints)
 
-    if (quote.needsBilling) Section(stringResource(R.string.billing)) {
-        Text(stringResource(R.string.billing_help), color = muted, style = MaterialTheme.typography.bodyMedium)
+    Section(stringResource(R.string.billing)) {
+        if (quote.needsBilling) Text(stringResource(R.string.billing_help), color = muted, style = MaterialTheme.typography.bodyMedium)
+        else FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+            ParkyChip(stringResource(R.string.final_consumer), !state.ownBilling, { model.bill(own = false) })
+            ParkyChip(stringResource(R.string.with_my_data), state.ownBilling, { model.bill(own = true) })
+        }
+        if (!state.billed) return@Section
+        if (state.billingSaved && form.errors.isEmpty()) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(form[CheckoutViewModel.BILLING_NAME], style = MaterialTheme.typography.titleSmall)
+                    Text(form[CheckoutViewModel.DOCUMENT], color = muted, style = MaterialTheme.typography.bodyMedium)
+                }
+                ParkyTextButton(stringResource(R.string.change), model::editBilling)
+            }
+            return@Section
+        }
         DocumentTypes(state.documentType, model::choose)
         model.Field(form, CheckoutViewModel.DOCUMENT, stringResource(R.string.document_number), focus, keyboard = if (state.documentType == DocumentType.PASSPORT) KeyboardType.Text else KeyboardType.Number)
         model.Field(form, CheckoutViewModel.BILLING_NAME, stringResource(R.string.billing_name), focus, capitalization = KeyboardCapitalization.Words)
@@ -152,7 +172,8 @@ private fun ColumnScope.Form(state: CheckoutState, form: FormState, quote: Quote
         else {
             Text(stringResource(R.string.test_card_help), color = muted, style = MaterialTheme.typography.bodyMedium)
             Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
-                for (card in state.cards) Choice(card.name, card.description, card.id == state.card) { model.choose(card.id) }
+                for (card in state.savedCards) Choice(card.title(), card.expiry(), card.id == state.savedCard) { model.choose(card) }
+                for (card in state.cards) Choice(card.name, card.description, state.savedCard == null && card.id == state.card) { model.choose(card.id) }
             }
         }
     }

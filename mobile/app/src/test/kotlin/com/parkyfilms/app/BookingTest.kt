@@ -206,6 +206,55 @@ class CheckoutTest : BookingTest() {
         assertEquals(Billing(DocumentType.CEDULA, "1710034065", "Ana Vera"), api.paid.single().billing)
     }
 
+    private val visa = SavedCard(5, "Visa", "4242", 8, 2029)
+
+    @Test fun `con una tarjeta guardada se manda solo su identificador`() = runTest {
+        api.savedCards = listOf(visa); approve()
+        val model = checkout()
+        assertEquals(5, model.purchase.value.savedCard)
+        model.pay()
+        assertEquals(null to 5, api.paid.single().let { it.card to it.savedCard })
+    }
+
+    @Test fun `elegir una de prueba deja la guardada, y las vencidas no se ofrecen`() = runTest {
+        api.savedCards = listOf(SavedCard(4, "Visa", "1111", 11, 2026), SavedCard(6, "Visa", "2222", 12, 2026), visa)
+        approve()
+        val model = checkout()
+        assertEquals(listOf(6, 5), model.purchase.value.savedCards.map { it.id })
+        model.choose("aprobada"); model.pay()
+        assertEquals("aprobada" to null, api.paid.single().let { it.card to it.savedCard })
+    }
+
+    @Test fun `si la tarjeta se quitó en la web, se dice y se puede pagar con otra`() = runTest {
+        api.savedCards = listOf(visa)
+        api.payAnswers += { api.savedCards = emptyList(); throw ApiException(404, "CARD_NOT_FOUND", "Tarjeta no encontrada") }
+        approve()
+        val model = checkout().apply { pay() }
+        assertEquals(UiText.Plain("Tarjeta no encontrada"), model.state.value.failure)
+        assertTrue(model.purchase.value.savedCards.isEmpty())
+        model.pay()
+        assertEquals("aprobada" to null, api.paid.last().let { it.card to it.savedCard })
+    }
+
+    @Test fun `la factura va a consumidor final salvo que haya datos guardados o se pidan`() = runTest {
+        approve()
+        checkout().pay()
+        assertNull(api.paid.single().billing)
+        api.current = hold(); holds.load(); approve()
+        val model = checkout().apply { bill(own = true); pay() }
+        assertEquals(setOf("facturacion.documento"), model.state.value.errors.keys)
+        model.bill(own = false); model.pay()
+        assertNull(api.paid.last().billing)
+    }
+
+    @Test fun `los datos de facturación guardados llegan escritos`() = runTest {
+        api.savedBilling = Billing(DocumentType.RUC, "1790011674001", "Cine S.A.", "Quito"); approve()
+        val model = checkout()
+        assertTrue(model.purchase.value.ownBilling)
+        model.pay()
+        assertEquals(api.savedBilling, api.paid.single().billing)
+    }
+
     @Test fun `si el precio cambió, muestra el nuevo antes de cobrar`() = runTest {
         api.payAnswers += { api.available = 0; throw ApiException(409, "PRICE_CHANGED", "El precio cambió") }
         val model = checkout()
