@@ -64,7 +64,7 @@ export interface OrderDetails extends Order {
   codigoQr: string | null;
   cambio?: ShowtimeMove | null;
   /** Cómo va lo del bar; `null` si no hay nada que retirar */
-  pedidoBar?: { estado: BarOrderState; dia: string } | null;
+  pedidoBar?: { estado: BarOrderState; dia: string; codigoQr?: string | null } | null;
   /** Sin datos, la factura fue a «Consumidor final» */
   facturacion?: Billing | null;
   emailCliente: string;

@@ -113,4 +113,88 @@ describe('Bar', () => {
     expect((await avanzar(ordenId, 'listo', 'cliente')).status).toBe(403);
     expect((await c.pedir('get', '/bar-orders', 'temporal')).status).toBe(200);
   });
+
+  test('el historial y los pedidos traen las imágenes de lo comprado', async () => {
+    await c.query("UPDATE productos_bar SET imagen = 'assets/combo.png' WHERE id = $1", [c.ids.producto]);
+    await comprarBar();
+    expect((await mios())[0].imagenes).toEqual(['assets/combo.png']);
+    const { data } = (await c.pedir('get', '/orders?tipo=bar', 'cliente')).body;
+    expect(data[0].imagenes).toEqual(['assets/combo.png']);
+  });
+
+  describe('el personal lee el QR de la compra', () => {
+    const leer = (codigo, usuario = 'temporal') => c.pedir('post', '/bar-orders/scan', usuario, { codigo });
+    const conFuncion = async (dias, productos = [{ productoId: c.ids.producto, cantidad: 2 }]) => {
+      const funcionId = await c.crearFuncion({ minutos: dias * 24 * 60 + 30 });
+      return c.comprar('cliente', { funcionId, productos });
+    };
+    const qrDe = async (ordenId) => (await mios()).find((pedido) => pedido.ordenId === ordenId).qr;
+
+    test('con el QR de la entrada se preparan sus snacks, y la entrada sigue sin usar', async () => {
+      const { ordenId } = await conFuncion(0);
+      const porRetirar = async () => (await c.pedir('get', '/orders/tickets', 'cliente')).body.data.find((t) => t.ordenId === ordenId).snacksPorRetirar;
+      const qr = await qrDe(ordenId);
+      expect(qr).toMatch(/^PF-T1:/);
+      expect(await porRetirar()).toBe(true);
+      const { status, body } = await leer(qr);
+      expect([status, body.data.resultado]).toEqual([200, 'iniciado']);
+      expect(body.data.pedido).toMatchObject({ ordenId, estado: 'preparando', productos: expect.stringContaining('2 × ') });
+      // Leerlo otra vez dice en qué va, sin empezar de nuevo
+      expect((await leer(qr)).body.data.resultado).toBe('preparando');
+      await avanzar(ordenId, 'listo');
+      expect((await leer(qr)).body.data.resultado).toBe('listo');
+      await avanzar(ordenId, 'entregado');
+      const final = (await leer(qr)).body.data;
+      expect(final.resultado).toBe('entregado');
+      expect(final.pedido.entregadoEn).toBeTruthy();
+      expect(await porRetirar()).toBe(false);
+      // En la puerta sigue valiendo, y una vez entregado el pedido ya no ofrece QR
+      expect((await c.pedir('post', '/tickets/validate', 'temporal', { codigo: qr })).body.data.resultado).toBe('valida');
+      expect(await qrDe(ordenId)).toBeNull();
+    });
+
+    test('una compra solo de snacks tiene su propio QR, que en la puerta no sirve', async () => {
+      const { ordenId } = await comprarBar();
+      const qr = await qrDe(ordenId);
+      expect(qr).toMatch(/^PF-S1:[2-9A-Z]{10}$/);
+      expect((await c.pedir('post', '/tickets/validate', 'temporal', { codigo: qr })).body.data).toEqual({ resultado: 'falsa', soloBar: true });
+      const detalle = (await c.pedir('get', `/orders/${ordenId}`, 'cliente')).body.data;
+      expect([detalle.codigoEntrada, detalle.codigoQr]).toEqual([null, null]);
+      expect(detalle.pedidoBar).toMatchObject({ qr, codigoQr: expect.stringMatching(/^data:image/) });
+      // Escrito a mano, sin la marca y en minúsculas
+      expect((await leer(qr.slice(6).toLowerCase())).body.data.resultado).toBe('iniciado');
+    });
+
+    test('una entrada sin snacks, otro día, una cancelada y un código inventado se distinguen', async () => {
+      const sola = await conFuncion(0, []);
+      const entrada = (await c.pedir('get', `/orders/${sola.ordenId}`, 'cliente')).body.data.codigoEntrada;
+      expect((await leer(`PF-T1:${entrada}`)).body.data).toEqual({ resultado: 'sin_snacks' });
+
+      const luego = await comprarBar('cliente', { retiro: await c.hoy(2) });
+      const qr = await qrDe(luego.ordenId);
+      expect((await leer(qr)).body.data).toMatchObject({ resultado: 'otro_dia', pedido: { dia: await c.hoy(2), estado: 'pagado' } });
+      expect((await c.pedir('post', `/orders/${luego.ordenId}/cancel`, 'cliente', {})).status).toBe(200);
+      expect((await leer(qr)).body.data.resultado).toBe('cancelada');
+
+      expect((await leer('PF-S1:ZZZZZZZZZZ')).body.data).toEqual({ resultado: 'falsa' });
+      expect((await leer('http://localhost:4200/retiro?codigo=K7M2QX')).body.data).toEqual({ resultado: 'falsa' });
+      expect((await leer('')).status).toBe(400);
+    });
+
+    test('cuatro lecturas a la vez lo empiezan una vez, y un cliente no puede leer', async () => {
+      const { ordenId } = await comprarBar();
+      const qr = await qrDe(ordenId);
+      expect((await leer(qr, 'cliente')).status).toBe(403);
+      const resultados = (await Promise.all([leer(qr), leer(qr), leer(qr), leer(qr)])).map((r) => r.body.data.resultado);
+      expect(resultados.sort()).toEqual(['iniciado', 'preparando', 'preparando', 'preparando']);
+    });
+
+    test('las compras de antes también reciben su código', async () => {
+      const { ordenId } = await comprarBar();
+      await c.query('UPDATE ordenes SET codigo_entrada = NULL WHERE id = $1', [ordenId]);
+      expect(await qrDe(ordenId)).toBeNull();
+      await require('../../../db/completar-codigos').completarCodigos({ query: c.query });
+      expect(await qrDe(ordenId)).toMatch(/^PF-S1:/);
+    });
+  });
 });

@@ -2,7 +2,8 @@ const orders = require('./orders.repository');
 const cancellation = require('./cancellation.service');
 const changes = require('./changes.repository');
 const barOrders = require('../bar-orders/bar-orders.repository');
-const { qrDataUrl } = require('../../shared/ticket-code');
+const { withQr } = require('../bar-orders/bar-orders.service');
+const { qrDataUrl, qrImage } = require('../../shared/ticket-code');
 const { getSettings } = require('../../shared/settings/settings.service');
 const { asyncHandler } = require('../../shared/middleware/error-handler');
 const { forbidden, notFound } = require('../../shared/errors');
@@ -39,8 +40,12 @@ const getOrderById = asyncHandler(async (req, res) => {
   }
   // Una compra cancelada ya no tiene con qué entrar
   const code = order.estado === 'completada' ? order.codigoEntrada : null;
-  const [cambio, pedidoBar] = await Promise.all([changes.findForOrder(order.id), barOrders.findDay(order.id)]);
-  res.json({ data: { ...order, codigoEntrada: code, codigoQr: code && (await qrDataUrl(code)), cambio, pedidoBar: pedidoBar ?? null } });
+  const [cambio, pickup] = await Promise.all([changes.findForOrder(order.id), barOrders.findDay(order.id)]);
+  // Lo que solo es de snacks no lleva código de entrada: su QR va con el pedido del bar
+  const ticket = order.itemsPeliculas.length > 0 ? code : null;
+  const pedidoBar = pickup ? withQr(pickup) : null;
+  if (pedidoBar) pedidoBar.codigoQr = pedidoBar.qr && (await qrImage(pedidoBar.qr));
+  res.json({ data: { ...order, codigoEntrada: ticket, codigoQr: ticket && (await qrDataUrl(ticket)), cambio, pedidoBar } });
 });
 
 const getCancellation = asyncHandler(async (req, res) => {

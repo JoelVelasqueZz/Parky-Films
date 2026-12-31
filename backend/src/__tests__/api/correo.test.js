@@ -84,11 +84,20 @@ describe('Comprobante de compra', () => {
     }
   });
 
-  test('una compra solo del bar no lleva código', async () => {
+  test('una compra solo del bar lleva el QR del bar, y no habla de la entrada del cine', async () => {
     const res = await comprar();
     await esperar(() => mockSendMail.mock.calls.length > 0);
-    expect(mockSendMail.mock.calls[0][0].html).not.toContain('cid:qr');
+    const correo = mockSendMail.mock.calls[0][0];
     const pedido = (await e.pedir('get', `/orders/${res.body.data.ordenId}`, 'cliente')).body.data;
+    expect(pedido.pedidoBar.qr).toMatch(/^PF-S1:/);
+    for (const version of [correo.html, correo.text]) {
+      expect(version).toContain(pedido.pedidoBar.qr.slice(6));
+      expect(version).toContain('muestra este código QR en el bar');
+      expect(version).not.toMatch(/en la entrada del cine|Código de entrada/);
+    }
+    // El QR dibujado es el del bar, no el de una entrada
+    const dibujo = correo.attachments.find((imagen) => imagen.cid === 'qr').content;
+    expect(`data:image/png;base64,${dibujo.toString('base64')}`).toBe(pedido.pedidoBar.codigoQr);
     expect([pedido.codigoEntrada, pedido.codigoQr]).toEqual([null, null]);
   });
 

@@ -250,6 +250,7 @@ describe('Contrato de la API', () => {
     await acierta('GET /bar-orders/mine', '/bar-orders/mine', 'cliente');
     await acierta('POST /bar-orders/request', '/bar-orders/request', 'cliente', { codigo: pantalla.codigo });
     await acierta('GET /bar-orders/', '/bar-orders', 'admin');
+    await acierta('POST /bar-orders/scan', '/bar-orders/scan', 'admin', { codigo: 'PF-S1:ZZZZZZZZZZ' });
     await acierta('PATCH /bar-orders/:ordenId', `/bar-orders/${pedido}`, 'admin', { estado: 'listo' });
 
     // Puerta

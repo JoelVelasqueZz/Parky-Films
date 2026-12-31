@@ -13,9 +13,18 @@ const METHODS = {
   paypal: 'PayPal (entorno de pruebas)',
   puntos: 'Puntos'
 };
-const SHOW_CODE = 'Muestra este código QR en la entrada del cine. Vale para todo el grupo.';
-const PICK_UP =
-  'Recoge tu pedido en el bar del cine. El día del retiro, escanea el código de la pantalla del bar para que lo preparemos. Si no lo retiras, no se devuelve el dinero.';
+/** Para qué sirve el QR de cada compra */
+const TICKET = {
+  show: 'Muestra este código QR en la entrada del cine. Vale para todo el grupo.',
+  name: 'Código de entrada',
+  alt: 'Código QR de tu entrada'
+};
+const TICKET_AND_SNACKS = { ...TICKET, show: `${TICKET.show} Con él también retiras tus snacks en el bar.` };
+const SNACKS = {
+  show: 'El día del retiro, muestra este código QR en el bar del cine para que preparemos tu pedido. Si no lo retiras, no se devuelve el dinero.',
+  name: 'Código para el bar',
+  alt: 'Código QR para retirar tus snacks'
+};
 const NOT_AN_INVOICE = 'Comprobante simulado: no es una factura del SRI ni tiene valor tributario.';
 const SHOW_ID = 'Compraste entradas con tarifa reducida: te pediremos la identificación en la entrada del cine.';
 
@@ -33,6 +42,7 @@ const summarize = (orderId, code, payment, minutes) => {
   const { funcion: showtime, ...purchase } = payment.compra;
   return {
     code,
+    use: !showtime ? SNACKS : purchase.productos.length > 0 ? TICKET_AND_SNACKS : TICKET,
     movie: showtime?.peliculaTitulo,
     details: showtime
       ? [
@@ -76,11 +86,11 @@ const table = (rows, style) => `<table role="presentation" width="100%" cellpadd
 const CARD = `background:${COLORS.lobby};border-radius:16px;margin:0 0 20px;text-align:left;`;
 const heading = (text) => `<p style="margin:0 0 12px;font-size:17px;font-weight:bold;">${text}</p>`;
 
-const codeCard = (code) =>
+const codeCard = ({ code, use }) =>
   table(
     `<tr><td align="center" style="padding:28px 16px;">
-      <img src="cid:qr" width="220" height="220" alt="Código QR de tu entrada" style="display:block;border-radius:12px;background:#ffffff;">
-      <p style="margin:18px 0 0;font-size:13px;color:${COLORS.mist};">Código de entrada</p>
+      <img src="cid:qr" width="220" height="220" alt="${use.alt}" style="display:block;border-radius:12px;background:#ffffff;">
+      <p style="margin:18px 0 0;font-size:13px;color:${COLORS.mist};">${use.name}</p>
       <p style="margin:2px 0 0;font-family:'Courier New',monospace;font-size:26px;font-weight:bold;letter-spacing:3px;">${code}</p>
     </td></tr>`,
     `background:${COLORS.soft};border-radius:16px;margin:0 0 20px;`
@@ -128,20 +138,20 @@ const purchaseCard = ({ lines, totals, total, reference }) =>
   );
 
 const toHtml = (summary, hasPoster) => {
-  const { code, movie, details, alert, notes } = summary;
+  const { use, movie, details, alert, notes } = summary;
   return `
-<p style="margin:0 0 20px;">${code ? SHOW_CODE : PICK_UP}</p>
-${code ? codeCard(code) : ''}
+<p style="margin:0 0 20px;">${use.show}</p>
+${codeCard(summary)}
 ${alert ? alertCard(alert) : ''}
 ${movie ? ticketCard(movie, details, hasPoster) : ''}
 ${purchaseCard(summary)}
 ${notes.map((note) => `<p style="margin:0 0 8px;font-size:13px;color:${COLORS.mist};">${note}</p>`).join('')}`;
 };
 
-const toText = (title, { code, movie, details, lines, totals, total, reference, alert, notes }) =>
+const toText = (title, { code, use, movie, details, lines, totals, total, reference, alert, notes }) =>
   [
     title,
-    code ? `Tu código de entrada: ${code}. Muéstralo en la entrada del cine; vale para todo el grupo.` : PICK_UP,
+    `${use.name}: ${code}. ${use.show}`,
     ...(alert ? [alert] : []),
     '',
     ...[...(movie ? [['Película', movie]] : []), ...details].map(([label, value]) => `${label}: ${value}`),
@@ -162,7 +172,6 @@ const findPoster = (poster) => {
   return file.startsWith(path.join(PUBLIC, 'assets') + path.sep) && fs.existsSync(file) ? file : null;
 };
 
-/** `code` es null en las compras solo del bar */
 const send = async (orderId, code, payment) => {
   if (!mailer.isConfigured()) return;
   const { cliente: client, funcion: showtime } = payment.compra;
@@ -177,7 +186,7 @@ const send = async (orderId, code, payment) => {
     content: toHtml(summary, Boolean(poster)),
     text: toText(title, summary),
     images: [
-      ...(code ? [{ cid: 'qr', filename: 'entrada-qr.png', content: await qrPng(code) }] : []),
+      { cid: 'qr', filename: showtime ? 'entrada-qr.png' : 'bar-qr.png', content: await qrPng(code, !showtime) },
       ...(poster ? [{ cid: 'poster', filename: path.basename(poster), path: poster }] : [])
     ]
   });

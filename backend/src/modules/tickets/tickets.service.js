@@ -34,6 +34,7 @@ const validate = async (text, staff) => {
   const code = readCode(text);
   const order = code && (await tickets.findByCode(code));
   if (!order) return FAKE;
+  if (order.soloBar) return { ...FAKE, soloBar: true };
 
   return transaction(async (db) => {
     // El mismo orden de bloqueo que cancelar y cambiar una función: primero la función, después la compra

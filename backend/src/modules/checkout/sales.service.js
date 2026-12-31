@@ -26,8 +26,8 @@ const groupTickets = (tickets) => {
 /** `payment.compra` es el desglose que se guardó al empezar a cobrar: se vende exactamente eso. Devuelve la orden y su código de entrada */
 const register = async (payment, capture, db) => {
   const { compra: purchase, usuarioId: userId } = payment;
-  // El código es de la compra entera: el grupo entra junto. Lo del bar no lleva
-  const code = purchase.entradas.length > 0 ? newCode() : null;
+  // El código es de la compra entera: con él entra el grupo y se retiran los snacks
+  const code = newCode();
   const { id } = await sales.insertOrder(
     {
       userId,

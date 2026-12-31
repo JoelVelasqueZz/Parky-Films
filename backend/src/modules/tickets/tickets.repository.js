@@ -9,7 +9,8 @@ const END = `${START} + make_interval(mins => COALESCE(p.duracion_minutos, ${DEF
 const findByCode = (code) =>
   one(
     `SELECT o.id,
-            ARRAY(SELECT DISTINCT funcion_id::text FROM orden_items_peliculas WHERE orden_id = o.id AND funcion_id IS NOT NULL) AS funciones
+            ARRAY(SELECT DISTINCT funcion_id::text FROM orden_items_peliculas WHERE orden_id = o.id AND funcion_id IS NOT NULL) AS funciones,
+            NOT EXISTS (SELECT 1 FROM orden_items_peliculas WHERE orden_id = o.id) AS solo_bar
        FROM ordenes o WHERE o.codigo_entrada = $1`,
     [code]
   );

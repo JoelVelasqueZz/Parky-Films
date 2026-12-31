@@ -79,13 +79,21 @@
 @if (order().itemsBar.length) {
   <h3 class="panel-c-titulo">Bar</h3>
   @if (order().pedidoBar; as pedido) {
+    <!-- Con entradas, el QR de arriba sirve para las dos cosas -->
+    @if (!order().codigoQr && pedido.codigoQr; as qr) {
+      <div class="codigo">
+        <img [src]="qr" width="180" height="180" alt="Código QR para retirar tus snacks" />
+        <p>Muéstralo en el bar para retirar tus snacks.</p>
+      </div>
+    }
     <p class="retiro">
       Retiro: {{ showtimeDate(pedido.dia) }}
       <span class="sello" [class]="barStateClass[pedido.estado]">{{ barStateText[pedido.estado] }}</span>
     </p>
     @if (pedido.estado === 'pagado') {
       <p>
-        Ese día, escanea el QR de la pantalla del bar o entra en <a routerLink="/retiro">Retirar en el bar</a>.
+        Ese día, muestra en el bar el QR de esta compra, o pídelo tú en
+        <a routerLink="/retiro">Retirar en el bar</a>.
         {{ pickupRule }}
       </p>
     }
