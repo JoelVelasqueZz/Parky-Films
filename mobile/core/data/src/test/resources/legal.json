@@ -1,0 +1,30 @@
+{
+ "data": {
+  "version": "2026-12-29",
+  "edad": "Tengo 15 años o más",
+  "terminos": {
+   "titulo": "Términos de compra",
+   "secciones": [
+    {
+     "titulo": "Qué es este sitio",
+     "parrafos": [
+      "Parky Films es un proyecto académico de demostración. No es un cine real: las películas, funciones, pagos y entradas son simulados y no dan derecho a ningún servicio fuera de la aplicación.",
+      "El comprobante de compra es simulado. No es una factura del SRI ni tiene valor tributario."
+     ]
+    }
+   ]
+  },
+  "privacidad": {
+   "titulo": "Política de privacidad",
+   "secciones": [
+    {
+     "id": "responsable",
+     "titulo": "Quién responde por tus datos",
+     "parrafos": [
+      "Parky Films, proyecto académico. Machala, El Oro, Ecuador (dirección de demostración). Escríbenos desde la página de Soporte. El teléfono y el WhatsApp que ves en el sitio son ficticios."
+     ]
+    }
+   ]
+  }
+ }
+}

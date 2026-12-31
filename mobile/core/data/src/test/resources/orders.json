@@ -1,0 +1,56 @@
+{
+ "data": [
+  {
+   "id": "6c1b7b7c-e7bd-42d6-b40d-5353c4e5bcf9",
+   "total": 14.32,
+   "subtotal": 12.63,
+   "estado": "completada",
+   "metodoPago": "Tarjeta de prueba",
+   "fechaCreacion": "2026-12-31T03:40:51.177Z",
+   "reembolsoMonto": null,
+   "reembolsoEstado": null,
+   "totalEntradas": 2,
+   "totalProductosBar": 2,
+   "cancelable": true,
+   "canceladaPorCine": false,
+   "cambioPendiente": false,
+   "peliculaTitulo": "Duna: Parte Tres",
+   "peliculaPoster": "assets/movies/duna-parte-tres.jpg",
+   "funcionFecha": "2026-12-31",
+   "funcionHora": "19:50",
+   "funcionSala": "Sala 4",
+   "proxima": true,
+   "porAsistir": true,
+   "productos": "2 × Agua"
+  },
+  {
+   "id": "a0540957-5b0b-4c3a-af16-0cff03042c64",
+   "total": 25.52,
+   "subtotal": 22.5,
+   "estado": "completada",
+   "metodoPago": "Tarjeta de Crédito",
+   "fechaCreacion": "2026-12-31T03:37:45.000Z",
+   "reembolsoMonto": null,
+   "reembolsoEstado": null,
+   "totalEntradas": 3,
+   "totalProductosBar": 3,
+   "cancelable": true,
+   "canceladaPorCine": false,
+   "cambioPendiente": false,
+   "peliculaTitulo": "Hechizo: Bienvenidos a Hexe",
+   "peliculaPoster": "assets/movies/hechizo.jpg",
+   "funcionFecha": "2027-01-01",
+   "funcionHora": "17:40",
+   "funcionSala": "Sala 5",
+   "proxima": true,
+   "porAsistir": true,
+   "productos": "1 × Pretzel, 2 × Agua"
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "limit": 20,
+  "total": 2,
+  "hasMore": false
+ }
+}

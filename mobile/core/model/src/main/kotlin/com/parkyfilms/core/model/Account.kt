@@ -1,0 +1,147 @@
+@file:UseSerializers(DateSerializer::class)
+
+package com.parkyfilms.core.model
+
+import java.time.LocalDate
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
+
+@Serializable
+data class User(
+    val id: Int,
+    @SerialName("nombre") val name: String,
+    val email: String,
+    val role: String = "cliente",
+    @SerialName("tienePassword") val hasPassword: Boolean = true,
+    val oauthProvider: String? = null,
+)
+
+@Serializable
+data class SessionResponse(
+    val user: User,
+    val token: String,
+    /** Al enlazar Google con una cuenta que ya existía, su contraseña deja de servir */
+    @SerialName("contrasenaAnulada") val passwordRemoved: Boolean = false,
+)
+
+@Serializable
+data class Verified(val user: User)
+
+@Serializable
+data class LoginRequest(val email: String, val password: String, @SerialName("recordar") val remember: Boolean)
+
+@Serializable
+data class RegisterRequest(
+    @SerialName("nombre") val name: String,
+    val email: String,
+    val password: String,
+    @SerialName("confirmarPassword") val passwordAgain: String,
+    @SerialName("aceptaTerminos") val acceptsTerms: Boolean,
+    @SerialName("mayorDe15") val over15: Boolean,
+    @SerialName("recordar") val remember: Boolean,
+)
+
+@Serializable
+data class GoogleNonce(val nonce: String, val clientId: String)
+
+@Serializable
+data class GoogleToken(val idToken: String)
+
+@Serializable
+data class Providers(val google: Boolean = false)
+
+@Serializable
+data class EmailRequest(val email: String)
+
+@Serializable
+data class Deletion(
+    @SerialName("borrado") val removed: List<String> = emptyList(),
+    @SerialName("queda") val kept: List<String> = emptyList(),
+)
+
+@Serializable
+data class Account(
+    @SerialName("apellido") val lastName: String? = null,
+    @SerialName("telefono") val phone: String? = null,
+    @SerialName("documentoTipo") val documentType: DocumentType? = null,
+    @SerialName("documento") val document: String? = null,
+    @SerialName("fechaNacimiento") val birthDate: LocalDate? = null,
+    @SerialName("facturacion") val billing: Billing? = null,
+    @SerialName("terminosAceptados") val termsAccepted: Boolean = false,
+    @SerialName("eliminacion") val deletion: Deletion = Deletion(),
+)
+
+/** Un texto vacío borra el dato */
+@Serializable
+data class AccountUpdate(
+    @SerialName("apellido") val lastName: String,
+    @SerialName("telefono") val phone: String,
+    @SerialName("documentoTipo") val documentType: String,
+    @SerialName("documento") val document: String,
+    @SerialName("fechaNacimiento") val birthDate: String,
+)
+
+@Serializable
+data class UserUpdate(
+    @SerialName("nombre") val name: String? = null,
+    val email: String? = null,
+    @SerialName("passwordActual") val currentPassword: String? = null,
+)
+
+@Serializable
+data class PasswordChange(
+    val currentPassword: String,
+    val newPassword: String,
+    val confirmNewPassword: String,
+)
+
+@Serializable
+data class TermsAcceptance(
+    val version: String,
+    @SerialName("aceptaTerminos") val acceptsTerms: Boolean = true,
+    @SerialName("mayorDe15") val over15: Boolean = true,
+)
+
+@Serializable
+data class DeleteAccountRequest(val password: String? = null, @SerialName("confirmacion") val confirmation: String? = null)
+
+@Serializable
+data class Points(@SerialName("puntosActuales") val current: Int = 0)
+
+@Serializable
+data class LegalSection(
+    @SerialName("titulo") val title: String,
+    @SerialName("parrafos") val paragraphs: List<String>,
+)
+
+@Serializable
+data class LegalText(
+    @SerialName("titulo") val title: String,
+    @SerialName("secciones") val sections: List<LegalSection>,
+)
+
+@Serializable
+data class Legal(
+    val version: String,
+    @SerialName("edad") val ageStatement: String,
+    @SerialName("terminos") val terms: LegalText,
+    @SerialName("privacidad") val privacy: LegalText,
+)
+
+@Serializable
+enum class SupportReason {
+    @SerialName("consulta") QUESTION,
+    @SerialName("acceso") ACCESS,
+    @SerialName("rectificacion") CORRECTION,
+    @SerialName("eliminacion") DELETION,
+    @SerialName("otro") OTHER,
+}
+
+@Serializable
+data class SupportRequest(
+    @SerialName("nombre") val name: String,
+    @SerialName("correo") val email: String,
+    @SerialName("motivo") val reason: SupportReason,
+    @SerialName("mensaje") val message: String,
+)

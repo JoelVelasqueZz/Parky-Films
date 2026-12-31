@@ -1,0 +1,30 @@
+{
+ "data": {
+  "apellido": null,
+  "telefono": null,
+  "documentoTipo": null,
+  "documento": null,
+  "fechaNacimiento": null,
+  "permisos": {
+   "promociones": false,
+   "recomendaciones": false
+  },
+  "tarjetas": [],
+  "facturacion": null,
+  "terminosAceptados": false,
+  "eliminacion": {
+   "borrado": [
+    "Tu nombre, apellido, correo, teléfono, documento y fecha de nacimiento.",
+    "Tu contraseña, el vínculo con Google y tus sesiones abiertas.",
+    "Las tarjetas de prueba, los datos de facturación, tus favoritas y tu historial.",
+    "Tus solicitudes a soporte, y tu nombre, correo, teléfono y datos de facturación en las compras."
+   ],
+   "queda": [
+    "Las compras, con su fecha, importe y productos, sin tu nombre ni tus datos.",
+    "Tus reseñas y comentarios, firmados como «Cuenta eliminada».",
+    "La fecha en que aceptaste los términos.",
+    "Las copias de seguridad hechas antes de hoy."
+   ]
+  }
+ }
+}

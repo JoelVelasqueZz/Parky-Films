@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Parky Films</string>
+
+    <!-- Navegación -->
+    <string name="tab_billboard">Cartelera</string>
+    <string name="tab_snacks">Snacks</string>
+    <string name="tab_profile">Perfil</string>
+    <string name="back">Volver</string>
+    <string name="close">Cerrar</string>
+    <string name="retry">Reintentar</string>
+    <string name="loading">Cargando</string>
+
+    <!-- Fallos -->
+    <string name="error_title">Algo falló en el cine</string>
+    <string name="error_server">No pudimos completar esto. Inténtalo de nuevo en un momento.</string>
+    <string name="error_offline_title">Sin conexión</string>
+    <string name="error_offline">No pudimos conectar con Parky Films. Revisa tu conexión e inténtalo de nuevo.</string>
+</resources>

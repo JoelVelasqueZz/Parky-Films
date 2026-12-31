@@ -1,0 +1,13 @@
+{
+ "data": {
+  "clave": "80e16cb8-6748-4d9a-a266-b3d3b10ab704",
+  "estado": "aprobado",
+  "metodo": "tarjeta",
+  "total": 14.32,
+  "motivo": null,
+  "ordenId": "6c1b7b7c-e7bd-42d6-b40d-5353c4e5bcf9",
+  "paypalOrdenId": null,
+  "puntosUsados": 0,
+  "puntosGanados": 14
+ }
+}

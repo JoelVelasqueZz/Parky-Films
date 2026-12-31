@@ -1,0 +1,70 @@
+package com.parkyfilms.app
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.parkyfilms.app.navigation.Billboard
+import com.parkyfilms.app.navigation.Navigator
+import com.parkyfilms.app.navigation.Profile
+import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.navigation.Snacks
+import com.parkyfilms.app.navigation.rememberNavigator
+import com.parkyfilms.core.designsystem.component.MessageState
+import com.parkyfilms.core.designsystem.component.ParkyIcon
+
+@Composable
+fun ParkyApp(navigator: Navigator = rememberNavigator()) {
+    Scaffold(
+        bottomBar = { if (navigator.atRoot) TabBar(navigator.tab, navigator::openTab) },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { padding ->
+        NavDisplay(
+            backStack = navigator.visible,
+            modifier = Modifier.fillMaxSize(),
+            onBack = navigator::back,
+            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+            entryProvider = entryProvider {
+                val inside = Modifier.padding(padding).statusBarsPadding()
+                entry<Billboard> { MessageState(ParkyIcon.Billboard, stringResource(R.string.tab_billboard), "", inside) }
+                entry<Snacks> { MessageState(ParkyIcon.Snacks, stringResource(R.string.tab_snacks), "", inside) }
+                entry<Profile> { MessageState(ParkyIcon.Person, stringResource(R.string.tab_profile), "", inside) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun TabBar(selected: Route, onSelect: (Route) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    NavigationBar(containerColor = scheme.surfaceContainer) {
+        for ((route, icon, label) in listOf(
+            Triple(Billboard, ParkyIcon.Billboard, R.string.tab_billboard),
+            Triple(Snacks, ParkyIcon.Snacks, R.string.tab_snacks),
+            Triple(Profile, ParkyIcon.Person, R.string.tab_profile),
+        )) {
+            NavigationBarItem(
+                selected = route == selected,
+                onClick = { onSelect(route) },
+                icon = { ParkyIcon(icon) },
+                label = { Text(stringResource(label), style = MaterialTheme.typography.labelMedium) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = scheme.onPrimary, indicatorColor = scheme.primary, selectedTextColor = scheme.onSurface,
+                    unselectedIconColor = scheme.onSurfaceVariant, unselectedTextColor = scheme.onSurfaceVariant,
+                ),
+            )
+        }
+    }
+}

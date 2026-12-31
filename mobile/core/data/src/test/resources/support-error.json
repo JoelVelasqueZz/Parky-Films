@@ -1,0 +1,18 @@
+{
+ "code": "INVALID_DATA",
+ "error": "Datos de entrada inválidos",
+ "fields": [
+  {
+   "field": "nombre",
+   "message": "Escribe tu nombre (de 2 a 150 caracteres)"
+  },
+  {
+   "field": "correo",
+   "message": "Escribe un correo válido"
+  },
+  {
+   "field": "mensaje",
+   "message": "Escribe tu mensaje (de 10 a 2000 caracteres)"
+  }
+ ]
+}

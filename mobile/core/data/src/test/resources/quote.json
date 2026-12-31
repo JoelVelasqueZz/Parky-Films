@@ -1,0 +1,66 @@
+{
+ "data": {
+  "funcion": {
+   "id": "59697975-15ca-4439-8c8b-3bd73bcc4acb",
+   "fecha": "2026-12-31",
+   "hora": "19:50",
+   "sala": "Sala 4",
+   "formato": "2D",
+   "precio": 5.5,
+   "peliculaId": 2,
+   "peliculaTitulo": "Duna: Parte Tres",
+   "peliculaPoster": "assets/movies/duna-parte-tres.jpg",
+   "idioma": "doblada",
+   "clasificacion": "12+",
+   "aLaVenta": true
+  },
+  "vence": "2026-12-31T03:50:51.021Z",
+  "horaServidor": "2026-12-31T03:40:51.063Z",
+  "entradas": [
+   {
+    "asientoId": 4324,
+    "asiento": "C10",
+    "esVip": false,
+    "tipoEntrada": "adulto",
+    "tipoNombre": "Adulto",
+    "precio": 5.5
+   },
+   {
+    "asientoId": 4325,
+    "asiento": "D1",
+    "esVip": false,
+    "tipoEntrada": "nino",
+    "tipoNombre": "Niño",
+    "precio": 4.13
+   }
+  ],
+  "productos": [
+   {
+    "productoId": 8,
+    "nombre": "Agua",
+    "categoria": "Bebidas",
+    "imagen": "assets/bar/agua.png",
+    "esCombo": false,
+    "cantidad": 2,
+    "tamano": null,
+    "extras": [],
+    "notas": null,
+    "precioUnitario": 1.5,
+    "subtotal": 3
+   }
+  ],
+  "subtotal": 12.63,
+  "cargoServicio": 0.63,
+  "impuestos": 1.06,
+  "totalSinDescuento": 14.32,
+  "puntos": {
+   "disponibles": 545,
+   "maximo": 545,
+   "usados": 0,
+   "descuento": 0,
+   "porGanar": 14
+  },
+  "total": 14.32,
+  "pideFacturacion": false
+ }
+}

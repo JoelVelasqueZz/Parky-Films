@@ -1,0 +1,38 @@
+{
+ "data": {
+  "id": "1ba10d1a-ee25-464e-b97d-4303252d9b8e",
+  "estado": "activa",
+  "vence": "2026-12-31T03:50:51.021Z",
+  "horaServidor": "2026-12-31T03:40:51.047Z",
+  "funcion": {
+   "id": "59697975-15ca-4439-8c8b-3bd73bcc4acb",
+   "fecha": "2026-12-31",
+   "hora": "19:50",
+   "sala": "Sala 4",
+   "formato": "2D",
+   "precio": 5.5,
+   "peliculaId": 2,
+   "peliculaTitulo": "Duna: Parte Tres",
+   "peliculaPoster": "assets/movies/duna-parte-tres.jpg",
+   "idioma": "doblada",
+   "clasificacion": "12+",
+   "aLaVenta": true
+  },
+  "asientos": [
+   {
+    "asientoId": 4324,
+    "asiento": "C10",
+    "esVip": false,
+    "tipoEntrada": "adulto",
+    "precio": 5.5
+   },
+   {
+    "asientoId": 4325,
+    "asiento": "D1",
+    "esVip": false,
+    "tipoEntrada": "nino",
+    "precio": 4.13
+   }
+  ]
+ }
+}

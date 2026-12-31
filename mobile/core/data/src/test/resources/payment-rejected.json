@@ -1,0 +1,4 @@
+{
+ "code": "PAYMENT_REJECTED",
+ "error": "El banco rechazó la tarjeta. No se hizo ningún cobro."
+}
