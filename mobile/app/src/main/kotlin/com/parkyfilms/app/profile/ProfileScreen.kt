@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -36,15 +37,18 @@ import com.parkyfilms.app.navigation.LegalText
 import com.parkyfilms.app.navigation.Login
 import com.parkyfilms.app.navigation.OrderView
 import com.parkyfilms.app.navigation.Personal
+import com.parkyfilms.app.navigation.Pickup
 import com.parkyfilms.app.navigation.Questions
 import com.parkyfilms.app.navigation.Register
 import com.parkyfilms.app.navigation.ReminderSettings
 import com.parkyfilms.app.navigation.Route
+import com.parkyfilms.app.navigation.Snacks
 import com.parkyfilms.app.navigation.Support
 import com.parkyfilms.app.navigation.TicketView
 import com.parkyfilms.app.tickets.TicketStub
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
+import com.parkyfilms.core.data.storage.Document
 import com.parkyfilms.core.designsystem.component.ButtonKind
 import com.parkyfilms.core.designsystem.component.LinkRow
 import com.parkyfilms.core.designsystem.component.ParkyButton
@@ -54,6 +58,7 @@ import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.model.Points
 import com.parkyfilms.core.model.User
 import com.parkyfilms.core.model.money
+import kotlinx.coroutines.cancel
 
 @Composable
 fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileViewModel = hiltViewModel()) {
@@ -71,6 +76,7 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             for (ticket in tickets.sortedBy { it.usedAt != null }.take(3)) TicketStub(ticket, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(if (ticket.changePending) OrderView(ticket.orderId) else TicketView(ticket.orderId)) }
             LinkRow(stringResource(R.string.my_orders), { open(History) }, icon = ParkyIcon.Receipt)
             LinkRow(stringResource(R.string.personal_data), { open(Personal) }, icon = ParkyIcon.Person)
+            LinkRow(stringResource(R.string.pickup_title), { open(Pickup) }, icon = ParkyIcon.Snacks)
             if (user.hasPassword) LinkRow(stringResource(R.string.change_password), { open(ChangePassword) }, icon = ParkyIcon.Lock)
             LinkRow(stringResource(R.string.reminders), { open(ReminderSettings) }, icon = ParkyIcon.Bell)
         }

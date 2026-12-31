@@ -22,6 +22,7 @@ sealed interface Route : NavKey
 @Serializable data class TicketView(val orderId: String, val pointsEarned: Int? = null) : Route
 @Serializable data class OrderView(val orderId: String, val pointsEarned: Int? = null) : Route
 @Serializable data object History : Route
+@Serializable data object Pickup : Route
 
 @Serializable data object Personal : Route
 @Serializable data object ChangePassword : Route
@@ -40,7 +41,7 @@ val NavKey.isAccess: Boolean get() = this is Login || this is Register || this i
 
 /** Pantallas con datos de una cuenta */
 val NavKey.isPrivate: Boolean
-    get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History ||
+    get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History || this is Pickup ||
         this is Personal || this is ChangePassword || this is ReminderSettings || this is DeleteAccount
 
 /** Pantallas que empiezan con la sala: arriba, íconos claros */

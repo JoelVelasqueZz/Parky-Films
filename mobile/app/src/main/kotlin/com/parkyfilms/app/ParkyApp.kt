@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -66,6 +67,7 @@ import com.parkyfilms.app.navigation.MovieDetail
 import com.parkyfilms.app.navigation.Navigator
 import com.parkyfilms.app.navigation.OrderView
 import com.parkyfilms.app.navigation.Personal
+import com.parkyfilms.app.navigation.Pickup
 import com.parkyfilms.app.navigation.Profile
 import com.parkyfilms.app.navigation.Questions
 import com.parkyfilms.app.navigation.Register
@@ -85,6 +87,7 @@ import com.parkyfilms.app.navigation.isPurchase
 import com.parkyfilms.app.navigation.rememberNavigator
 import com.parkyfilms.app.orders.HistoryScreen
 import com.parkyfilms.app.orders.OrderScreen
+import com.parkyfilms.app.pickup.PickupScreen
 import com.parkyfilms.app.profile.DeleteAccountScreen
 import com.parkyfilms.app.profile.PasswordScreen
 import com.parkyfilms.app.profile.PersonalScreen
@@ -106,6 +109,7 @@ import com.parkyfilms.core.designsystem.theme.SystemBarIcons
 import com.parkyfilms.core.model.OrderKind
 import com.parkyfilms.core.model.Ticket
 import com.parkyfilms.core.model.money
+import kotlin.coroutines.resume
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -186,7 +190,8 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         entry<TicketView> {
                             TicketScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(OrderView(it.orderId)) }, { navigator.replace(OrderView(it.orderId, it.pointsEarned)) })
                         }
-                        entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, navigator::back) { navigator.open(TicketView(it.orderId)) } }
+                        entry<Pickup> { PickupScreen(navigator::back) { navigator.openTab(Snacks) } }
+                        entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(Pickup) }) { navigator.open(TicketView(it.orderId)) } }
                         entry<History> {
                             HistoryScreen(navigator::back, { id -> navigator.open(OrderView(id)) }, { id -> navigator.open(TicketView(id)) }, { kind -> navigator.openTab(if (kind == OrderKind.TICKETS) Billboard else Snacks) })
                         }

@@ -42,6 +42,7 @@ enum class ParkyIcon(private val path: String) {
     Mail("M3.500 5.500h17v13h-17z M4 6.500l8 6.500l8-6.500"),
     Document("M6 3.500h8l4 4v13H6z M9 12h6 M9 16h6"),
     Exit("M14 4.500H5v15h9 M10 12h10 M16.500 8.500L20 12l-3.500 3.500"),
+    Scan("M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M4 12h16"),
     Card("M3 6h18v12.500H3z M3 10.300h18 M6.500 15h3"),
     ;
 

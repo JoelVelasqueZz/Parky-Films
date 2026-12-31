@@ -148,7 +148,17 @@ data class BarOrder(
     @SerialName("estado") val state: BarOrderState,
     @SerialName("dia") val day: LocalDate,
     @SerialName("productos") val products: String,
-)
+) {
+    /** Por el que se identifica en el mostrador */
+    val number: String get() = orderNumber(orderId)
+}
+
+/** Lo que se dice de una compra: el principio de su identificador */
+fun orderNumber(orderId: String): String = orderId.take(8)
+
+/** Pide que preparen lo de hoy. [code]: el de la pantalla del bar, que cambia cada 30 segundos */
+@Serializable
+data class BarRequest(@SerialName("codigo") val code: String)
 
 /** [expectedRefund]: el reembolso que se mostró. Si cambió, el servidor no cancela y avisa */
 @Serializable

@@ -65,6 +65,7 @@ interface ParkyApi {
     @POST("orders/{id}/cancel") suspend fun cancel(@Path("id") id: String, @Body body: CancelRequest)
     @POST("orders/{id}/change-response") suspend fun answerChange(@Path("id") id: String, @Body body: ChangeAnswer)
     @GET("bar-orders/mine") suspend fun barOrders(): List<BarOrder>
+    @POST("bar-orders/request") suspend fun requestBarOrders(@Body body: BarRequest)
 
     // Cuenta
     @GET("account/") suspend fun account(): Account
