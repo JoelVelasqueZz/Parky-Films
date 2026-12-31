@@ -48,7 +48,9 @@
               class="peli-marco"
               appViajaPoster
               [routerLink]="['/coming-soon', movie.id]"
-              [attr.aria-label]="movie.titulo + ', se estrena el ' + longDate(movie.fechaEstreno)"
+              [attr.aria-label]="
+                weekday(movie.fechaEstreno) + ' ' + dayOfMonth(movie.fechaEstreno) + ', ' + movie.titulo
+              "
             >
               <img class="poster" [src]="movie.poster" alt="" loading="lazy" />
               <span class="hoja-dia" aria-hidden="true"

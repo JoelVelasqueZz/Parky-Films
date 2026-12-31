@@ -1,6 +1,11 @@
+<a class="btn btn-primary saltar" href="#contenido" (click)="$event.preventDefault(); focusContent()"
+  >Saltar al contenido</a
+>
 <app-navbar></app-navbar>
 <app-hold-bar></app-hold-bar>
-<router-outlet></router-outlet>
+<main #content id="contenido" tabindex="-1">
+  <router-outlet></router-outlet>
+</main>
 <app-toast></app-toast>
 <app-confirm-dialog></app-confirm-dialog>
 <app-footer></app-footer>

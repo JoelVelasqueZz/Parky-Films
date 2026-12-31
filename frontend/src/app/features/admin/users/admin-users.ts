@@ -5,7 +5,7 @@ import { catchError, tap } from 'rxjs/operators';
 
 import { AuthSession, Role, ROLE_LABELS, User } from '../../../core/auth/auth-session';
 import { openModal } from '../../../shared/modal';
-import { ImageFallback } from '../../../shared/poster';
+import { Avatar } from '../../../shared/avatar/avatar';
 import { Toaster } from '../../../shared/toast/toaster';
 import { FavoritesApi } from '../../account/favorites-api';
 import { HistoryApi } from '../../account/history-api';
@@ -25,7 +25,7 @@ const HISTORY_LIMIT = 50;
   templateUrl: './admin-users.html',
   styleUrls: ['./admin-users.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, ImageFallback, UserDetailsDialog, UserEditDialog]
+  imports: [FormsModule, Avatar, UserDetailsDialog, UserEditDialog]
 })
 export class AdminUsers {
   private readonly session = inject(AuthSession);

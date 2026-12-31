@@ -1,0 +1,49 @@
+.talon {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  max-width: 820px;
+  margin: var(--s-5) auto;
+  border-radius: var(--r-panel);
+  background: var(--lobby);
+  /* Muescas en el corte entre el número y el texto */
+  --muesca: 11px;
+  mask:
+    radial-gradient(circle var(--muesca) at 260px 0, #0000 calc(100% - 1px), #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca) at 260px 100%, #0000 calc(100% - 1px), #000) bottom / 100% 51% no-repeat;
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  width: 260px;
+  margin: 0;
+  border-right: 2px dashed var(--linea);
+  font-size: 6rem;
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.talon > div {
+  padding: var(--s-5);
+}
+
+h1 {
+  font-size: var(--t-4);
+}
+
+@media (max-width: 700px) {
+  .talon {
+    grid-template-columns: 1fr;
+    mask: none;
+  }
+  .numero {
+    width: auto;
+    padding: var(--s-4) 0;
+    border-right: 0;
+    border-bottom: 2px dashed var(--linea);
+  }
+  .talon > div {
+    padding: var(--s-4);
+  }
+}

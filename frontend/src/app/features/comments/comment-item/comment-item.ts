@@ -15,6 +15,7 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { formatDateTime } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Comment, CommentApi, CommentReply, Reaction } from '../comment-api';
+import { Avatar } from '../../../shared/avatar/avatar';
 
 /** Los mismos límites que pide el servidor */
 const MIN_REPLY_LENGTH = 5;
@@ -26,7 +27,7 @@ const REPLIES_PAGE = 10;
   templateUrl: './comment-item.html',
   styleUrls: ['../comments-shared.css', './comment-item.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink]
+  imports: [FormsModule, RouterLink, Avatar]
 })
 export class CommentItem {
   private commentApi = inject(CommentApi);

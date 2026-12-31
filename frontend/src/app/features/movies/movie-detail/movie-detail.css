@@ -103,11 +103,6 @@
 .bloque > h2 {
   margin-bottom: 1.5rem;
 }
-.trailer {
-  border-radius: var(--r-panel);
-  overflow: hidden;
-  background: var(--lobby-2);
-}
 
 .admin-caja {
   background: var(--lobby);

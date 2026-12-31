@@ -21,26 +21,6 @@
 .comentario:first-of-type {
   border-top: 0;
 }
-.comentario-avatar {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex: none;
-  display: grid;
-  place-items: center;
-  background: var(--butaca);
-  color: #fff;
-  font-weight: 650;
-}
-.comentario-avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .comentario-cuerpo {
   flex: 1;
   min-width: 0;

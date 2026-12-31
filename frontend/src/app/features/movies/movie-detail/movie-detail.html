@@ -67,19 +67,10 @@
       </section>
     }
     <!-- Tráiler -->
-    @if (trailerUrl(); as url) {
+    @if (movie.trailer; as video) {
       <section class="bloque">
         <h2>Tráiler</h2>
-        <div class="ratio ratio-16x9 trailer">
-          <iframe
-            [src]="url"
-            [title]="'Tráiler de ' + movie.titulo"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          ></iframe>
-        </div>
+        <app-trailer [video]="video" [title]="movie.titulo" [poster]="movie.poster" />
       </section>
     }
     <!-- Comentarios -->

@@ -2,12 +2,7 @@
 <article class="comentario">
   @if (!editing()) {
     <header>
-      @if (item.usuarioAvatar) {
-        <img class="avatar" [src]="item.usuarioAvatar" alt="" />
-      }
-      @if (!item.usuarioAvatar) {
-        <span class="avatar" aria-hidden="true">{{ (item.usuarioNombre || '?').charAt(0) }}</span>
-      }
+      <app-avatar [name]="item.usuarioNombre" [avatar]="item.usuarioAvatar" />
       <div>
         <b>{{ item.usuarioNombre }}</b>
         <small class="tenue"
@@ -23,7 +18,7 @@
         </span>
       }
     </header>
-    <h4>{{ item.titulo }}</h4>
+    <h3>{{ item.titulo }}</h3>
     <p class="texto">{{ item.contenido }}</p>
     @if (item.peliculaTitulo && showMovie()) {
       <p class="tenue">Sobre {{ item.peliculaTitulo }}</p>
@@ -36,7 +31,7 @@
         (click)="react('like')"
         [disabled]="!auth.isLoggedIn() || reacting()"
         [attr.aria-pressed]="isActive('like')"
-        aria-label="Me gusta"
+        [attr.aria-label]="'Me gusta: ' + (item.totalLikes || 0)"
       >
         <i class="fas fa-thumbs-up" aria-hidden="true"></i> {{ item.totalLikes || 0 }}
       </button>
@@ -47,7 +42,7 @@
         (click)="react('dislike')"
         [disabled]="!auth.isLoggedIn() || reacting()"
         [attr.aria-pressed]="isActive('dislike')"
-        aria-label="No me gusta"
+        [attr.aria-label]="'No me gusta: ' + (item.totalDislikes || 0)"
       >
         <i class="fas fa-thumbs-down" aria-hidden="true"></i> {{ item.totalDislikes || 0 }}
       </button>
@@ -111,12 +106,7 @@
         @for (respuesta of replies(); track respuesta.id) {
           <div class="respuesta">
             <header>
-              @if (respuesta.usuarioAvatar) {
-                <img class="avatar" [src]="respuesta.usuarioAvatar" alt="" />
-              }
-              @if (!respuesta.usuarioAvatar) {
-                <span class="avatar" aria-hidden="true">{{ (respuesta.usuarioNombre || '?').charAt(0) }}</span>
-              }
+              <app-avatar [name]="respuesta.usuarioNombre" [avatar]="respuesta.usuarioAvatar" />
               <div>
                 <b>{{ respuesta.usuarioNombre }}</b><small class="tenue">{{
                   formatDate(respuesta.fechaCreacion)

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../../core/auth/auth-session';
+import { Avatar } from '../../../../shared/avatar/avatar';
 import { formatDateTime } from '../../../../shared/dates';
 import { Toaster } from '../../../../shared/toast/toaster';
 import { Comment, CommentApi, Reaction } from '../../../comments/comment-api';
@@ -34,7 +35,7 @@ function withReaction(comment: Comment, reaction: Reaction): Comment {
   templateUrl: './my-comments.html',
   styleUrls: ['../panel.css', './my-comments.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink]
+  imports: [RouterLink, Avatar]
 })
 export class MyComments {
   private commentApi = inject(CommentApi);

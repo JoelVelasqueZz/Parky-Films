@@ -8,8 +8,6 @@ const { VERSION } = require('../legal/legal.texts');
 const validation = require('./auth.validation');
 const { conflict, notFound, unauthorized } = require('../../shared/errors');
 
-const COLORES_DE_AVATAR = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4', 'FFC107', '795548'];
-
 const emailTaken = () => conflict('Ese correo no está disponible', 'EMAIL_TAKEN');
 const wrongPassword = () => unauthorized('Contraseña actual incorrecta', 'WRONG_PASSWORD');
 
@@ -25,17 +23,6 @@ const userData = (user) => ({
   tienePassword: user.tienePassword ?? Boolean(user.passwordHash)
 });
 
-/** Avatar con las iniciales del nombre sobre un color al azar */
-const initialsAvatar = (name) => {
-  const initials = name
-    .split(' ')
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
-    .substring(0, 2);
-  const color = COLORES_DE_AVATAR[Math.floor(Math.random() * COLORES_DE_AVATAR.length)];
-  return `https://ui-avatars.com/api/?name=${initials}&background=${color}&color=fff&size=128&bold=true`;
-};
-
 const register = async (data) => {
   validation.assertRegistration(data);
   const { email } = data;
@@ -47,7 +34,7 @@ const register = async (data) => {
       nombre,
       email: email.toLowerCase(),
       passwordHash: await password.hashPassword(data.password),
-      avatar: initialsAvatar(nombre),
+      avatar: null,
       role: 'cliente'
     })
     .catch((error) => {

@@ -82,7 +82,7 @@ export class AdminComingSoon {
     }).length;
 
     return [
-      { label: 'Total Estrenos', value: releases.length, icon: 'fas fa-calendar-star', style: 'bg-primary text-white' },
+      { label: 'Total Estrenos', value: releases.length, icon: 'fas fa-calendar-day', style: 'bg-primary text-white' },
       {
         label: 'Géneros Diferentes',
         value: new Set(releases.map((release) => release.genero)).size,

@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { CartStore } from '../../../features/booking/cart-store';
 import { HoldStore } from '../../../features/booking/hold-store';
 import { TicketStore, shortDay } from '../../../features/booking/ticket-store';
 import { Movie, MovieApi } from '../../../features/movies/movie-api';
 import { PointsApi } from '../../../features/rewards/points-api';
+import { Avatar } from '../../../shared/avatar/avatar';
 import { Hop } from '../../../shared/motion';
 import { AuthSession } from '../../auth/auth-session';
 
@@ -15,7 +17,7 @@ import { AuthSession } from '../../auth/auth-session';
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, FormsModule, Hop]
+  imports: [RouterLink, RouterLinkActive, FormsModule, Hop, Avatar]
 })
 export class Navbar {
   private router = inject(Router);
@@ -45,6 +47,15 @@ export class Navbar {
 
   protected readonly suggestions = signal<Movie[]>([]);
   protected readonly suggestionsOpen = signal(false);
+
+  /** El menú del teléfono; se cierra al llegar a otra página */
+  protected readonly menuOpen = signal(false);
+
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd) this.menuOpen.set(false);
+    });
+  }
 
   protected suggest(event: Event): void {
     const term = (event.target as HTMLInputElement).value.trim();

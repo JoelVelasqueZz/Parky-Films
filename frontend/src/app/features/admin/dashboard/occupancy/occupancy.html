@@ -9,7 +9,7 @@
       {{ data.resumen.ingresos | currency: 'USD' }} en entradas.
     </p>
     @if (rows(data).length) {
-      <div class="tabla-scroll">
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de ocupación">
         <table class="tabla">
           <thead>
             <tr>

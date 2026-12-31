@@ -26,8 +26,8 @@
   --peligro-suave: #fbe9e7;
 
   /* Tipografía: una familia, tres anchos */
-  --f-titulo: 'Archivo', 'Segoe UI', system-ui, sans-serif;
-  --f-texto: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  --f-titulo: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
+  --f-texto: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
   --ancho-titulo: 116%;
   --ancho-dato: 84%;
 
@@ -172,6 +172,21 @@ img {
 }
 button {
   font-family: inherit;
+}
+
+/* Lo primero que alcanza el teclado: salta el menú */
+.saltar {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2000;
+  transform: translateY(-200%);
+}
+.saltar:focus {
+  transform: none;
+}
+main:focus {
+  outline: none;
 }
 
 /* Foco visible para teclado */

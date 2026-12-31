@@ -1,4 +1,4 @@
-/** Ventanas de Bootstrap. Bootstrap se carga como script en `index.html` */
+/** Ventanas de Bootstrap. Su script se incluye desde `angular.json` */
 interface BootstrapModal {
   show(): void;
   hide(): void;

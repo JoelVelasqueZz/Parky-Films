@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { AuthSession, ROLE_LABELS } from '../../../core/auth/auth-session';
+import { AVATAR_COLORS, Avatar } from '../../../shared/avatar/avatar';
 import { Toaster } from '../../../shared/toast/toaster';
 import { MyTickets } from '../../booking/my-tickets/my-tickets';
 import { Pricing } from '../../booking/pricing';
@@ -21,7 +22,6 @@ import { PersonalData } from './personal-data/personal-data';
 import { PrivacySettings } from './privacy-settings/privacy-settings';
 import { TasteSettings } from './taste-settings/taste-settings';
 
-const AVATAR_COLORS = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
 /** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
 const REWARD_STEPS = [200, 300, 450, 650, 850];
 
@@ -41,6 +41,7 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
   styleUrls: ['./panel.css', './profile.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Avatar,
     LevelCard,
     FormsModule,
     RouterLink,
@@ -86,7 +87,6 @@ export class Profile implements OnInit {
 
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
-  protected readonly showAvatars = signal(false);
   protected readonly name = signal('');
   protected readonly email = signal('');
   protected readonly avatar = signal('');
@@ -95,12 +95,7 @@ export class Profile implements OnInit {
   protected readonly emailChanged = computed(
     () => this.email().trim().toLowerCase() !== this.user()?.email.toLowerCase()
   );
-  protected readonly avatarOptions = computed(() => {
-    const name = encodeURIComponent(this.user()?.nombre || 'Usuario');
-    return AVATAR_COLORS.map(
-      (color) => `https://ui-avatars.com/api/?name=${name}&background=${color}&color=fff&size=128`
-    );
-  });
+  protected readonly avatarColors = AVATAR_COLORS;
 
   ngOnInit(): void {
     const user = this.user();
@@ -118,7 +113,6 @@ export class Profile implements OnInit {
 
   protected toggleEdit(): void {
     this.editing.update((editing) => !editing);
-    this.showAvatars.set(false);
 
     const user = this.user();
     if (this.editing() && user) {
@@ -127,11 +121,6 @@ export class Profile implements OnInit {
       this.avatar.set(user.avatar || '');
       this.currentPassword.set('');
     }
-  }
-
-  protected chooseAvatar(url: string): void {
-    this.avatar.set(url);
-    this.showAvatars.set(false);
   }
 
   protected save(): void {

@@ -36,7 +36,7 @@ export async function downloadTicket(ticket: TicketImage): Promise<void> {
   canvas.height = HEIGHT;
   const draw = canvas.getContext('2d')!;
   const write = (text: string, y: number, font: string, color: string) => {
-    draw.font = `${font} Archivo, 'Segoe UI', sans-serif`;
+    draw.font = `${font} 'Archivo Variable', 'Segoe UI', sans-serif`;
     draw.fillStyle = color;
     draw.fillText(text, WIDTH / 2, y, WIDTH - 80);
   };
@@ -46,7 +46,7 @@ export async function downloadTicket(ticket: TicketImage): Promise<void> {
   draw.textAlign = 'center';
 
   write('Parky Films', 70, '700 30px', '#ffd23f');
-  draw.font = `700 44px Archivo, 'Segoe UI', sans-serif`;
+  draw.font = `700 44px 'Archivo Variable', 'Segoe UI', sans-serif`;
   const title = wrap(ticket.titulo, 2, (line) => draw.measureText(line).width <= WIDTH - 100);
   title.forEach((line, index) => write(line, (title.length > 1 ? 130 : 155) + index * 50, '700 44px', '#ffffff'));
   write(ticket.cuando, 245, '650 40px', '#ffffff');

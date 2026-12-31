@@ -10,25 +10,7 @@
   margin-bottom: var(--s-4);
 }
 .pf .perfil-avatar {
-  position: relative;
-  width: 104px;
-  height: 104px;
-  flex: none;
-  border-radius: 50%;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: var(--butaca);
-  color: #fff;
-  font-size: 2.6rem;
-  font-weight: 650;
-}
-.pf .perfil-avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  --lado: 104px;
 }
 .pf .perfil-quien {
   flex: 1;
@@ -112,14 +94,7 @@
   margin-right: 0.45rem;
 }
 
-/* Avatar en edición */
-.avatar-vista {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--lobby);
-}
+/* Color del avatar */
 .avatar-opciones {
   display: flex;
   flex-wrap: wrap;
@@ -131,13 +106,6 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
-}
-.avatar-opcion img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
 }
 .avatar-opcion.activo {
   border-color: var(--butaca);
