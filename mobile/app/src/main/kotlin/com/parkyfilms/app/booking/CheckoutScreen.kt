@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +48,7 @@ import com.parkyfilms.app.common.FailureState
 import com.parkyfilms.app.common.FormState
 import com.parkyfilms.app.common.rememberFormFocus
 import com.parkyfilms.app.common.resolve
+import com.parkyfilms.app.profile.DocumentTypes
 import com.parkyfilms.core.designsystem.component.AmountRow
 import com.parkyfilms.core.designsystem.component.MessageState
 import com.parkyfilms.core.designsystem.component.Notice
@@ -140,11 +140,7 @@ private fun ColumnScope.Form(state: CheckoutState, form: FormState, quote: Quote
 
     if (quote.needsBilling) Section(stringResource(R.string.billing)) {
         Text(stringResource(R.string.billing_help), color = muted, style = MaterialTheme.typography.bodyMedium)
-        FlowRow(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
-            for ((type, name) in listOf(DocumentType.CEDULA to R.string.cedula, DocumentType.RUC to R.string.ruc, DocumentType.PASSPORT to R.string.passport)) {
-                FilterChip(state.documentType == type, { model.choose(type) }, { Text(stringResource(name)) }, Modifier.heightIn(min = 48.dp))
-            }
-        }
+        DocumentTypes(state.documentType, model::choose)
         model.Field(form, CheckoutViewModel.DOCUMENT, stringResource(R.string.document_number), focus, keyboard = if (state.documentType == DocumentType.PASSPORT) KeyboardType.Text else KeyboardType.Number)
         model.Field(form, CheckoutViewModel.BILLING_NAME, stringResource(R.string.billing_name), focus, capitalization = KeyboardCapitalization.Words)
         model.Field(form, CheckoutViewModel.ADDRESS, stringResource(R.string.address_optional), focus, capitalization = KeyboardCapitalization.Sentences, onDone = {})

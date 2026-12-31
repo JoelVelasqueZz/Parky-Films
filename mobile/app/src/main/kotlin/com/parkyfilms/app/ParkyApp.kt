@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -47,25 +46,35 @@ import com.parkyfilms.app.booking.SeatsScreen
 import com.parkyfilms.app.booking.timeLeft
 import com.parkyfilms.app.common.LocalSharedScope
 import com.parkyfilms.app.info.LegalScreen
+import com.parkyfilms.app.info.QuestionsScreen
+import com.parkyfilms.app.info.SupportScreen
 import com.parkyfilms.app.movies.BillboardScreen
 import com.parkyfilms.app.movies.MovieLinks
 import com.parkyfilms.app.movies.MovieScreen
 import com.parkyfilms.app.movies.SearchScreen
 import com.parkyfilms.app.movies.UpcomingScreen
 import com.parkyfilms.app.navigation.Billboard
+import com.parkyfilms.app.navigation.ChangePassword
 import com.parkyfilms.app.navigation.Checkout
+import com.parkyfilms.app.navigation.DeleteAccount
 import com.parkyfilms.app.navigation.ForgotPassword
+import com.parkyfilms.app.navigation.History
 import com.parkyfilms.app.navigation.LegalText
 import com.parkyfilms.app.navigation.Login
 import com.parkyfilms.app.navigation.MovieDetail
 import com.parkyfilms.app.navigation.Navigator
+import com.parkyfilms.app.navigation.OrderView
+import com.parkyfilms.app.navigation.Personal
 import com.parkyfilms.app.navigation.Profile
+import com.parkyfilms.app.navigation.Questions
 import com.parkyfilms.app.navigation.Register
+import com.parkyfilms.app.navigation.ReminderSettings
 import com.parkyfilms.app.navigation.Route
 import com.parkyfilms.app.navigation.Search
 import com.parkyfilms.app.navigation.Seats
 import com.parkyfilms.app.navigation.SnackStep
 import com.parkyfilms.app.navigation.Snacks
+import com.parkyfilms.app.navigation.Support
 import com.parkyfilms.app.navigation.TicketView
 import com.parkyfilms.app.navigation.UpcomingDetail
 import com.parkyfilms.app.navigation.darkAll
@@ -73,17 +82,28 @@ import com.parkyfilms.app.navigation.darkTop
 import com.parkyfilms.app.navigation.isAccess
 import com.parkyfilms.app.navigation.isPurchase
 import com.parkyfilms.app.navigation.rememberNavigator
+import com.parkyfilms.app.orders.HistoryScreen
+import com.parkyfilms.app.orders.OrderScreen
+import com.parkyfilms.app.profile.DeleteAccountScreen
+import com.parkyfilms.app.profile.PasswordScreen
+import com.parkyfilms.app.profile.PersonalScreen
 import com.parkyfilms.app.profile.ProfileScreen
+import com.parkyfilms.app.profile.ReminderScreen
 import com.parkyfilms.app.snacks.SnackStepScreen
 import com.parkyfilms.app.snacks.SnacksScreen
+import com.parkyfilms.app.tickets.TicketScreen
+import com.parkyfilms.app.tickets.nextTicket
+import com.parkyfilms.app.tickets.rememberNow
+import com.parkyfilms.app.tickets.startsIn
 import com.parkyfilms.core.data.booking.HoldEvent
 import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.user
-import com.parkyfilms.core.designsystem.component.MessageState
 import com.parkyfilms.core.designsystem.component.ParkyIcon
 import com.parkyfilms.core.designsystem.component.PurchaseStub
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.designsystem.theme.SystemBarIcons
+import com.parkyfilms.core.model.OrderKind
+import com.parkyfilms.core.model.Ticket
 import com.parkyfilms.core.model.money
 import kotlinx.coroutines.launch
 
@@ -115,12 +135,18 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
         }
     }
     LifecycleResumeEffect(session.user?.id) { app.resume(); onPauseOrDispose {} }
+    val asked by app.ticketToShow.collectAsStateWithLifecycle()
+    LaunchedEffect(asked) { asked?.let { navigator.open(TicketView(it)); app.showTicket(null) } }
     val duration = if (ParkyTheme.reduceMotion) 0 else 350
     val fade: ContentTransform = fadeIn(tween(duration)) togetherWith fadeOut(tween(duration))
     Scaffold(
         bottomBar = {
             if (navigator.atRoot) Column {
-                if (navigator.tab != Snacks) PendingPurchase(app, onPayment = { navigator.open(Checkout) }, onHold = { navigator.open(Seats(it)); navigator.open(SnackStep) })
+                if (navigator.tab != Snacks) AtHand(
+                    app, showTicket = navigator.tab == Billboard,
+                    onPayment = { navigator.open(Checkout) }, onHold = { navigator.open(Seats(it)); navigator.open(SnackStep) },
+                    onTicket = { navigator.open(if (it.changePending) OrderView(it.orderId) else TicketView(it.orderId)) },
+                )
                 TabBar(navigator.tab, navigator::openTab)
             }
         },
@@ -139,7 +165,6 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                     popTransitionSpec = { fade },
                     predictivePopTransitionSpec = { fade },
                     entryProvider = entryProvider {
-                        val inside = Modifier.padding(padding).statusBarsPadding()
                         entry<Billboard> { BillboardScreen(links, padding) }
                         entry<Search> { SearchScreen(links, navigator::back) }
                         entry<MovieDetail> { MovieScreen(it.id, navigator::back, links.onShowtime) }
@@ -149,7 +174,13 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         entry<Checkout> {
                             CheckoutScreen(navigator::back, onApproved = { id, points -> navigator.replace(TicketView(id, points)) { !it.isPurchase } }, onLegal = { navigator.open(LegalText(it)) })
                         }
-                        entry<TicketView> { MessageState(ParkyIcon.Ticket, "Entrada", it.orderId, inside) }
+                        entry<TicketView> {
+                            TicketScreen(it.orderId, it.pointsEarned, navigator::back, { navigator.open(OrderView(it.orderId)) }) { navigator.replace(OrderView(it.orderId, it.pointsEarned)) }
+                        }
+                        entry<OrderView> { OrderScreen(it.orderId, it.pointsEarned, navigator::back) { navigator.open(TicketView(it.orderId)) } }
+                        entry<History> {
+                            HistoryScreen(navigator::back, { id -> navigator.open(OrderView(id)) }, { id -> navigator.open(TicketView(id)) }, { kind -> navigator.openTab(if (kind == OrderKind.TICKETS) Billboard else Snacks) })
+                        }
                         entry<Snacks> { SnacksScreen(padding, onContinue = { navigator.open(if (session.user == null) Login else Checkout) }) }
                         entry<Profile> { ProfileScreen(navigator::open, padding) }
                         entry<Login> {
@@ -157,6 +188,12 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         }
                         entry<Register> { RegisterScreen(navigator::back, onAccess, { navigator.open(LegalText(it)) }) }
                         entry<ForgotPassword> { ForgotPasswordScreen(navigator::back) }
+                        entry<Personal> { PersonalScreen(navigator::back) }
+                        entry<ChangePassword> { PasswordScreen(navigator::back) }
+                        entry<ReminderSettings> { ReminderScreen(navigator::back) }
+                        entry<DeleteAccount> { DeleteAccountScreen(navigator::back) }
+                        entry<Support> { SupportScreen(navigator::back) }
+                        entry<Questions> { QuestionsScreen(navigator::back) { navigator.open(Support) } }
                         entry<LegalText> { LegalScreen(it.privacy, navigator::back) }
                     },
                 )
@@ -165,9 +202,11 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
     }
 }
 
-/** Lo que quedó a medias, siempre a la vista: un pago por confirmar o asientos apartados */
+/** Lo que la persona necesita tener a mano: un pago por confirmar, asientos apartados o su próxima entrada */
 @Composable
-private fun PendingPurchase(app: AppViewModel, onPayment: () -> Unit, onHold: (showtimeId: String) -> Unit) {
+private fun AtHand(app: AppViewModel, showTicket: Boolean, onPayment: () -> Unit, onHold: (showtimeId: String) -> Unit, onTicket: (Ticket) -> Unit) {
+    val tickets by app.savedTickets.collectAsStateWithLifecycle()
+    val now by rememberNow()
     val payment by app.paymentPending.collectAsStateWithLifecycle()
     val hold by app.hold.collectAsStateWithLifecycle()
     val seconds by app.secondsLeft.collectAsStateWithLifecycle()
@@ -176,6 +215,14 @@ private fun PendingPurchase(app: AppViewModel, onPayment: () -> Unit, onHold: (s
     if (payment) {
         val text = stringResource(R.string.payment_pending)
         PurchaseStub(text, stringResource(R.string.unconfirmed_title), stringResource(R.string.check_short), null, stringResource(R.string.unconfirmed_title), onPayment, margins)
+    } else if (hold == null) {
+        // Un cambio del cine se avisa aunque falten días
+        val ticket = (tickets.find { it.changePending } ?: nextTicket(tickets, now))?.takeIf { showTicket } ?: return
+        val status = if (ticket.changePending) stringResource(R.string.showtime_moved) else startsIn(ticket)
+        PurchaseStub(
+            ticket.seats.joinToString(", "), ticket.movieTitle, stringResource(if (ticket.changePending) R.string.review else R.string.open_ticket), null,
+            stringResource(R.string.open_ticket_description, ticket.movieTitle, ticket.seats.joinToString(", "), status), { onTicket(ticket) }, margins, time = status,
+        )
     } else hold?.let {
         val total = money(it.seats.sumOf { seat -> seat.price })
         PurchaseStub(

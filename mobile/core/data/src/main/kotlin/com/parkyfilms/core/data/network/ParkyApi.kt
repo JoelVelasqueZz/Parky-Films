@@ -73,5 +73,6 @@ interface ParkyApi {
     @POST("account/acceptances") suspend fun acceptTerms(@Body body: TermsAcceptance)
     @POST("account/delete") suspend fun deleteAccount(@Body body: DeleteAccountRequest)
     @GET("points/") suspend fun points(): Points
+    @GET("support/mine") suspend fun supportRequests(): List<SupportCase>
     @POST("support/") suspend fun support(@Body body: SupportRequest)
 }

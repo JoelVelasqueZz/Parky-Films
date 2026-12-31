@@ -1,0 +1,148 @@
+package com.parkyfilms.app
+
+import com.parkyfilms.app.common.UiText
+import com.parkyfilms.app.info.SupportViewModel
+import com.parkyfilms.app.profile.DeleteAccountViewModel
+import com.parkyfilms.app.profile.PasswordViewModel
+import com.parkyfilms.app.profile.PersonalViewModel
+import com.parkyfilms.core.data.booking.PaymentFlow
+import com.parkyfilms.core.data.network.ApiException
+import com.parkyfilms.core.data.session.SessionState
+import com.parkyfilms.core.data.session.user
+import com.parkyfilms.core.model.*
+import java.time.LocalDate
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class ProfileTest {
+    @get:Rule val main = MainDispatcherRule()
+    private val ana = User(7, "Ana Vera", "ana@cine.test")
+
+    private inner class ProfileApi : FakeApi() {
+        var account = Account(lastName = "Vera", phone = "0991234567", documentType = DocumentType.CEDULA, document = "1710034065", birthDate = LocalDate.of(2000, 5, 9))
+        val saved = mutableListOf<AccountUpdate>()
+        val users = mutableListOf<UserUpdate>()
+        val passwords = mutableListOf<PasswordChange>()
+        val deletions = mutableListOf<DeleteAccountRequest>()
+        val messages = mutableListOf<SupportRequest>()
+        var failure: ApiException? = null
+
+        private fun check() { failure?.let { throw it } }
+        override suspend fun account() = answer(account)
+        override suspend fun updateAccount(body: AccountUpdate) { check(); saved += body }
+        override suspend fun updateUser(id: Int, body: UserUpdate): User { check(); users += body; return ana.copy(name = body.name ?: ana.name, email = body.email ?: ana.email) }
+        override suspend fun changePassword(body: PasswordChange) { check(); passwords += body }
+        override suspend fun deleteAccount(body: DeleteAccountRequest) { check(); deletions += body }
+        override suspend fun supportRequests() = answer(listOf(SupportCase(1, SupportReason.QUESTION, "¿Abren el 1 de enero?", answer = "Sí")))
+        override suspend fun support(body: SupportRequest) { check(); messages += body }
+    }
+
+    private val api = ProfileApi()
+    private val session = testSession()
+    private fun personal() = PersonalViewModel(api, session)
+
+    @Test fun `los datos llegan escritos y se guardan solo si cambian`() = runTest {
+        session.signIn(ana, "token")
+        val model = personal()
+        assertEquals("09/05/2000", model.state.value["fechaNacimiento"])
+        model.set("nombre", "Ana María"); model.set("telefono", "")
+        model.save()
+        assertEquals("Ana María", session.state.value.user?.name)
+        assertEquals(AccountUpdate("Vera", "", "cedula", "1710034065", "2000-05-09"), api.saved.single())
+        // El correo no se tocó: no hace falta la contraseña
+        assertEquals(UserUpdate(name = "Ana María"), api.users.single())
+        assertTrue(model.state.value.done)
+    }
+
+    @Test fun `una fecha imposible o un documento sin número no se envían`() = runTest {
+        session.signIn(ana, "token")
+        val model = personal()
+        model.set("fechaNacimiento", "31/02/2000"); model.set("telefono", "12")
+        model.save()
+        assertEquals(setOf("fechaNacimiento", "telefono"), model.state.value.errors.keys)
+        assertTrue(api.saved.isEmpty())
+    }
+
+    @Test fun `sin número de documento tampoco se guarda su tipo`() = runTest {
+        session.signIn(ana, "token")
+        val model = personal()
+        model.set("documento", " ")
+        model.save()
+        assertEquals("" to "", api.saved.single().run { documentType to document })
+    }
+
+    @Test fun `cambiar el correo pide la contraseña`() = runTest {
+        session.signIn(ana, "token")
+        val model = personal()
+        model.set("email", "nueva@cine.test")
+        model.save()
+        assertEquals(setOf("passwordActual"), model.state.value.errors.keys)
+        model.set("passwordActual", "clave-buena")
+        model.save()
+        assertEquals(UserUpdate("Ana Vera", "nueva@cine.test", "clave-buena"), api.users.single())
+        assertEquals("nueva@cine.test", session.state.value.user?.email)
+    }
+
+    @Test fun `una contraseña equivocada se señala y la sesión sigue`() = runTest {
+        session.signIn(ana, "token")
+        api.failure = ApiException(401, "WRONG_PASSWORD", "Contraseña actual incorrecta")
+        val model = PasswordViewModel(api).apply { set("currentPassword", "mala"); set("newPassword", "clave-nueva") }
+        model.save()
+        assertEquals(UiText.Plain("Contraseña actual incorrecta"), model.state.value.errors["currentPassword"])
+        assertTrue(session.state.value is SessionState.SignedIn)
+        api.failure = null
+        model.save()
+        assertEquals(PasswordChange("mala", "clave-nueva", "clave-nueva"), api.passwords.single())
+        assertTrue(model.state.value.done)
+    }
+
+    @Test fun `eliminar la cuenta pide contraseña, o la palabra si entra con Google, y cierra la sesión`() = runTest {
+        session.signIn(ana, "token")
+        val model = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments()))
+        model.delete()
+        assertEquals(setOf("password"), model.state.value.errors.keys)
+        model.set("password", "clave-buena")
+        model.delete()
+        assertEquals(DeleteAccountRequest(password = "clave-buena"), api.deletions.single())
+        assertEquals(SessionState.SignedOut(), session.state.value)
+
+        session.signIn(ana.copy(hasPassword = false), "token")
+        val google = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments()))
+        google.set("confirmacion", "eliminar")
+        google.delete()
+        assertEquals(DeleteAccountRequest(confirmation = "ELIMINAR"), api.deletions.last())
+    }
+
+    @Test fun `si la cuenta está en uso, se explica y no se cierra`() = runTest {
+        session.signIn(ana, "token")
+        api.failure = ApiException(409, "ACCOUNT_IN_USE", "Todavía tienes entradas por usar")
+        val model = DeleteAccountViewModel(api, session, PaymentFlow(api, FakeDocuments())).apply { set("password", "clave-buena"); delete() }
+        assertEquals(UiText.Plain("Todavía tienes entradas por usar"), model.state.value.failure)
+        assertTrue(session.state.value is SessionState.SignedIn)
+    }
+
+    @Test fun `soporte se puede escribir con o sin cuenta`() = runTest {
+        val visitor = SupportViewModel(api, session)
+        assertEquals("", visitor.state.value["correo"])
+        visitor.set("mensaje", "Corto")
+        visitor.send()
+        assertEquals(setOf("nombre", "correo", "mensaje"), visitor.state.value.errors.keys)
+
+        session.signIn(ana, "token")
+        val model = SupportViewModel(api, session)
+        assertEquals("ana@cine.test", model.state.value["correo"])
+        assertEquals("Sí", model.requests.value.single().answer)
+        model.choose(SupportReason.CORRECTION)
+        model.set("mensaje", "  Mi apellido está mal escrito.  ")
+        model.send()
+        assertEquals(SupportRequest("Ana Vera", "ana@cine.test", SupportReason.CORRECTION, "Mi apellido está mal escrito."), api.messages.single())
+        assertTrue(model.state.value.done)
+        assertNull(model.state.value.failure)
+        assertFalse(model.state.value.busy)
+    }
+}

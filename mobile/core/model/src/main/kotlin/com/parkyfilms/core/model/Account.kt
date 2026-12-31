@@ -145,3 +145,12 @@ data class SupportRequest(
     @SerialName("motivo") val reason: SupportReason,
     @SerialName("mensaje") val message: String,
 )
+
+/** Algo que la persona escribió a soporte, con su respuesta si ya la hay */
+@Serializable
+data class SupportCase(
+    val id: Int,
+    @SerialName("motivo") val reason: SupportReason,
+    @SerialName("mensaje") val message: String,
+    @SerialName("respuesta") val answer: String? = null,
+)

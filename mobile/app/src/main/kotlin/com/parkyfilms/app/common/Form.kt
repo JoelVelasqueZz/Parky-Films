@@ -56,7 +56,7 @@ abstract class FormViewModel(initial: Map<String, String> = emptyMap()) : ViewMo
     val state: StateFlow<FormState> = mutable.asStateFlow()
     private var job: Job? = null
 
-    fun set(field: String, value: String) = mutable.update { it.copy(values = it.values + (field to value), errors = it.errors - field, failure = null) }
+    fun set(field: String, value: String) = mutable.update { it.copy(values = it.values + (field to value), errors = it.errors - field, failure = null, done = false) }
 
     /** @param check los campos que no se pueden enviar, con su motivo */
     protected fun submit(check: (FormState) -> Map<String, UiText>, action: suspend (FormState) -> Boolean) {
@@ -80,9 +80,13 @@ abstract class FormViewModel(initial: Map<String, String> = emptyMap()) : ViewMo
         }
     }
 
+    /** El campo del que habla un error que el servidor no asocia a ninguno */
+    protected open fun fieldOf(code: String?): String? = null
+
     /** Los errores de campos que la pantalla no tiene se muestran arriba */
     private fun FormState.with(failure: Failure): FormState {
-        val fields = (failure as? Failure.Rejected)?.fields.orEmpty().filterKeys { it in values }
+        val rejected = failure as? Failure.Rejected
+        val fields = rejected?.fields.orEmpty().filterKeys { it in values }.ifEmpty { fieldOf(rejected?.code)?.let { mapOf(it to rejected!!.message) }.orEmpty() }
         return if (fields.isEmpty()) copy(failure = failure.toUiText()) else copy(errors = fields.mapValues { UiText.Plain(it.value) })
     }
 }

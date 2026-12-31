@@ -33,6 +33,10 @@ data class Ticket(
     @SerialName("asientos") val seats: List<String>,
     @SerialName("empiezaEn") val startsAt: Instant,
     @SerialName("usadaEn") val usedAt: Instant? = null,
+    @SerialName("formato") val format: String? = null,
+    @SerialName("idioma") val language: String? = null,
+    /** El cine movió la función y falta que la persona diga si le sirve */
+    @SerialName("cambioPendiente") val changePending: Boolean = false,
 ) {
     val qrContent: String get() = "PF-T1:$code"
 }

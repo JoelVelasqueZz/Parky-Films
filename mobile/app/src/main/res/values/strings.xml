@@ -89,14 +89,106 @@
     <string name="check_password_empty">Escribe tu contraseña</string>
     <string name="check_password_short">Usa al menos 8 caracteres</string>
     <string name="check_password_long">Es demasiado larga: usa hasta 72 caracteres</string>
+    <string name="check_phone">Escribe entre 7 y 20 números, como 099 123 4567</string>
+    <string name="check_date">Escríbela como día/mes/año: 09/05/2000</string>
+    <string name="check_current_password">Escribe tu contraseña actual</string>
+    <string name="check_word">Escribe ELIMINAR para confirmar</string>
+    <string name="check_message">Cuéntanos un poco más: entre 10 y 2000 caracteres</string>
     <string name="check_terms">Para crear la cuenta hay que aceptarlos</string>
     <string name="check_age">Parky Films es para personas de 15 años o más</string>
 
     <!-- Perfil -->
+    <plurals name="points_balance">
+        <item quantity="one">Tienes %1$d punto. Vale %2$s.</item>
+        <item quantity="many">Tienes %1$d puntos. Valen %2$s.</item>
+        <item quantity="other">Tienes %1$d puntos. Valen %2$s.</item>
+    </plurals>
     <string name="visitor_title">Tu cuenta de Parky Films</string>
     <string name="visitor_text">Compra entradas, tenlas siempre a mano y suma puntos en cada visita.</string>
     <string name="terms">Términos de compra</string>
     <string name="privacy_policy">Política de privacidad</string>
+
+    <string name="personal_data">Datos personales</string>
+    <string name="personal_help">Solo el nombre y el correo son obligatorios. La fecha de nacimiento sirve para tu regalo de cumpleaños.</string>
+    <string name="last_name_optional">Apellido (opcional)</string>
+    <string name="phone_optional">Teléfono (opcional)</string>
+    <string name="document_optional">Número de documento (opcional)</string>
+    <string name="birth_date_optional">Fecha de nacimiento (opcional)</string>
+    <string name="birth_date_help">Día/mes/año</string>
+    <string name="email_needs_password">Entras con Google. Para cambiar el correo, primero crea una contraseña desde «Olvidé mi contraseña».</string>
+    <string name="password_for_email">Contraseña actual, para cambiar el correo</string>
+    <string name="save">Guardar</string>
+    <string name="saved">Guardado</string>
+    <string name="change_password">Cambiar contraseña</string>
+    <string name="current_password">Contraseña actual</string>
+    <string name="new_password">Contraseña nueva</string>
+    <string name="change_password_help">Al cambiarla se cierran las sesiones abiertas en otros dispositivos. Esta sigue abierta.</string>
+    <string name="password_changed_help">Se cerraron las sesiones abiertas en otros dispositivos. Esta sigue abierta.</string>
+    <string name="password_changed">Contraseña cambiada</string>
+    <string name="reminders">Recordatorios</string>
+    <string name="reminders_question">¿Cuándo te avisamos?</string>
+    <string name="reminders_help">Un aviso antes de cada función. Puede llegar unos minutos después de la hora elegida: así gasta menos batería.</string>
+    <string name="reminder_before">%1$s antes</string>
+    <string name="reminder_never">No avisarme</string>
+    <string name="reminders_blocked">Las notificaciones de Parky Films están apagadas en este teléfono.</string>
+    <string name="reminders_allow">Permitir</string>
+    <string name="sign_out_title">¿Cerrar sesión?</string>
+    <string name="sign_out_text">Tus entradas se borran de este teléfono. Las verás de nuevo al iniciar sesión.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete_account">Eliminar cuenta</string>
+    <string name="delete_removed">Qué se borra</string>
+    <string name="delete_kept">Qué queda</string>
+    <string name="delete_warning">No se puede deshacer. Si tienes entradas por usar o un pedido por retirar, úsalos o cancélalos primero.</string>
+    <string name="delete_word">Escribe ELIMINAR</string>
+    <string name="delete_confirm">Eliminar mi cuenta</string>
+    <string name="support">Soporte</string>
+    <string name="support_help">Pregunta lo que necesites, o pide los datos que tenemos de ti. Respondemos en un máximo de 15 días y verás la respuesta aquí.</string>
+    <string name="support_reason">Motivo</string>
+    <string name="reason_question">Consulta</string>
+    <string name="reason_access">Ver mis datos</string>
+    <string name="reason_correction">Corregir mis datos</string>
+    <string name="reason_deletion">Borrar mis datos</string>
+    <string name="reason_other">Otro</string>
+    <string name="message">Mensaje</string>
+    <string name="name">Nombre</string>
+    <string name="send">Enviar</string>
+    <string name="support_sent">Recibimos tu mensaje</string>
+    <string name="your_requests">Lo que nos escribiste</string>
+    <string name="request_waiting">Sin respuesta todavía</string>
+    <string name="request_answer">Respuesta: %1$s</string>
+    <string name="questions">Preguntas frecuentes</string>
+    <string name="no_answer_here">¿No está tu pregunta?</string>
+    <string name="write_support">Escribir a soporte</string>
+    <string name="about">Parky Films %1$s. Proyecto académico: no es un cine real y los pagos son de prueba.</string>
+
+    <string-array name="question_titles">
+        <item>¿Cuándo puedo entrar con mi entrada?</item>
+        <item>Compré varios asientos. ¿Entramos todos con el mismo QR?</item>
+        <item>¿Puedo mostrar mi entrada sin internet?</item>
+        <item>¿Puedo cancelar mi compra?</item>
+        <item>¿Qué pasa si el cine cambia o cancela mi función?</item>
+        <item>¿Cómo retiro mis snacks?</item>
+        <item>¿Qué pasa si no retiro mis snacks?</item>
+        <item>¿Cómo funcionan los puntos?</item>
+        <item>¿Quién puede usar las tarifas reducidas?</item>
+        <item>¿Por qué no puedo comprar una entrada de niño?</item>
+        <item>¿Me cobran de verdad?</item>
+        <item>Se cortó la conexión mientras pagaba. ¿Pago otra vez?</item>
+    </string-array>
+    <string-array name="question_answers">
+        <item>Desde 60 minutos antes de la función y hasta que termina.</item>
+        <item>Sí. El QR vale para todo el grupo y se usa una sola vez, así que lleguen juntos a la puerta.</item>
+        <item>Sí. Se guarda en el teléfono cuando la app la carga con conexión. Si el lector falla, dicta el código escrito debajo del QR.</item>
+        <item>Sí, hasta la hora que aparece en tu compra, si no has usado la entrada y el bar no ha empezado tu pedido. El dinero vuelve al mismo medio de pago. Si ya gastaste los puntos que ganaste, su valor se descuenta.</item>
+        <item>Si cambia el horario, tu entrada sigue valiendo: puedes aceptarlo o pedir el reembolso total hasta que empiece. Si se cancela, te devolvemos lo pagado y los puntos usados, menos los snacks que ya te entregaron.</item>
+        <item>El día de tu función, en el cine, escanea con tu teléfono el QR de la pantalla del bar. Se abre la web de Parky Films, eliges tu pedido y lo preparamos.</item>
+        <item>Al terminar ese día, o tu función, el pedido pasa a «No retirado» y no se devuelve el dinero.</item>
+        <item>Ganas puntos con cada compra y 100 puntos descuentan $1 al pagar. No se cambian por dinero.</item>
+        <item>Niños de hasta 12 años, personas desde 65 años y personas con discapacidad. En la entrada del cine se pide un documento.</item>
+        <item>Las películas 15+ y 18+ no admiten entradas de niño.</item>
+        <item>No. Parky Films es un proyecto académico: las tarjetas son de prueba y la app nunca pide el número de una tarjeta.</item>
+        <item>No. Abre la app y toca «Comprobar»: le pregunta al servidor si se cobró. Si no, te lo dice y puedes pagar otra vez.</item>
+    </string-array>
 
     <!-- Compra -->
     <string name="choose_seats">Elige tus asientos</string>
@@ -176,7 +268,7 @@
     <string name="confirm_purchase">Confirmar</string>
     <string name="pay_description">%1$s %2$s. %3$s</string>
     <string name="ticket_line">%1$s, %2$s</string>
-    <string name="product_line">%1$d de %2$s</string>
+    <string name="product_line">%1$d %2$s</string>
     <string name="service_fee">Cargo por servicio</string>
     <string name="taxes">Impuestos</string>
     <string name="total">Total</string>
@@ -220,4 +312,114 @@
     <string name="check_terms_purchase">Para comprar hay que aceptarlos</string>
     <string name="not_charged">El pago no se completó y no se hizo ningún cobro. Inténtalo otra vez.</string>
     <string name="not_charged_offline">No pudimos conectar y no se hizo ningún cobro. Inténtalo otra vez.</string>
+
+    <!-- Entradas -->
+    <string name="ticket_title">Tu entrada</string>
+    <string name="starts_in">Empieza en %1$s</string>
+    <string name="minutes_count">%1$d min</string>
+    <string name="hours_count">%1$d h</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="already_started">Tu función ya empezó</string>
+    <string name="ticket_place">Sala</string>
+    <string name="ticket_time">Hora</string>
+    <plurals name="ticket_seats">
+        <item quantity="one">Asiento</item>
+        <item quantity="many">Asientos</item>
+        <item quantity="other">Asientos</item>
+    </plurals>
+    <string name="qr_label">Código QR de tu entrada. Si no se puede leer, dicta el código %1$s</string>
+    <plurals name="show_at_door">
+        <item quantity="one">Muéstrala en la puerta de la sala.</item>
+        <item quantity="many">Muéstrala una sola vez en la puerta: vale para las %1$d personas.</item>
+        <item quantity="other">Muéstrala una sola vez en la puerta: vale para las %1$d personas.</item>
+    </plurals>
+    <string name="ticket_used">Ya entraste con ella a las %1$s</string>
+    <string name="cancel_until">Puedes cancelar hasta %1$s a las %2$s.</string>
+    <string name="see_order">Ver compra</string>
+    <string name="purchase_ready">Compra lista</string>
+    <plurals name="points_earned">
+        <item quantity="one">Compra lista. Ganaste %1$d punto.</item>
+        <item quantity="many">Compra lista. Ganaste %1$d puntos.</item>
+        <item quantity="other">Compra lista. Ganaste %1$d puntos.</item>
+    </plurals>
+    <string name="open_ticket">Ver entrada</string>
+    <string name="open_ticket_description">Ver tu entrada para %1$s. Asientos %2$s. %3$s</string>
+    <string name="showtime_moved">El cine movió tu función</string>
+    <string name="review">Revisar</string>
+    <string name="ticket_gone">Esta entrada ya no está vigente</string>
+    <string name="ticket_gone_help">En la compra está el detalle.</string>
+
+    <!-- Recordatorio -->
+    <string name="reminder_channel">Recordatorio de tu función</string>
+    <string name="reminder_channel_help">Un aviso antes de que empiece cada función.</string>
+    <string name="reminder_offer">¿Te avisamos antes de la función?</string>
+    <string name="reminder_accept">Avisarme</string>
+    <string name="reminder_on">Te avisamos %1$s antes de la función.</string>
+    <string name="reminder_title">%1$s empieza en %2$s</string>
+    <string name="reminder_text">A las %1$s en %2$s. Asientos: %3$s</string>
+
+    <!-- Compras -->
+    <string name="my_orders">Mis compras</string>
+    <string name="order_title">Tu compra</string>
+    <string name="kind_tickets">Entradas</string>
+    <string name="kind_snacks">Snacks</string>
+    <string name="no_orders_tickets">Aún no tienes entradas</string>
+    <string name="no_orders_tickets_help">Cuando compres, aquí quedan todas tus funciones.</string>
+    <string name="no_orders_snacks">Aún no pides snacks</string>
+    <string name="no_orders_snacks_help">Cuando pidas algo del bar, aquí verás en qué va.</string>
+    <string name="see_billboard">Ver cartelera</string>
+    <string name="see_snacks">Ver snacks</string>
+    <string name="upcoming_section">Por asistir</string>
+    <string name="past_section">Anteriores</string>
+    <string name="day_time_room">%1$s, %2$s, %3$s</string>
+    <string name="day_at">%1$s a las %2$s</string>
+    <string name="load_more">Ver más</string>
+    <string name="state_completed">Pagada</string>
+    <string name="state_pending">Pendiente</string>
+    <string name="state_cancelled">Cancelada</string>
+    <string name="state_refunded">Reembolsada</string>
+    <string name="cancelled_by_cinema">La canceló el cine</string>
+    <string name="bar_paid">Pagado</string>
+    <string name="bar_preparing">Preparando</string>
+    <string name="bar_ready">Listo para retirar</string>
+    <string name="bar_delivered">Entregado</string>
+    <string name="bar_not_collected">No retirado</string>
+    <string name="bar_cancelled">Cancelado</string>
+    <string name="order_number">Compra %1$s</string>
+    <string name="paid_with">Pagada con %1$s</string>
+    <string name="refund_done">Te devolvimos %1$s</string>
+    <string name="refund_pending">Tu reembolso de %1$s está en camino</string>
+    <string name="change_before">Antes: %1$s</string>
+    <string name="change_after">Ahora: %1$s</string>
+    <string name="change_reason">Motivo: %1$s</string>
+    <string name="change_help">Tu entrada sigue valiendo. Si no te sirve, puedes pedir el reembolso total hasta que empiece.</string>
+    <string name="change_accept">Me sirve el nuevo horario</string>
+    <string name="change_refund">Pedir el reembolso</string>
+    <string name="change_accepted">Listo: tu entrada vale para el nuevo horario.</string>
+    <string name="cancel_order">Cancelar compra</string>
+    <string name="cancel_title">¿Cancelar esta compra?</string>
+    <string name="refund_title">¿Pedir el reembolso?</string>
+    <string name="cancel_refund">Te devolvemos %1$s.</string>
+    <plurals name="cancel_points_back">
+        <item quantity="one">Vuelve %1$d punto a tu cuenta.</item>
+        <item quantity="many">Vuelven %1$d puntos a tu cuenta.</item>
+        <item quantity="other">Vuelven %1$d puntos a tu cuenta.</item>
+    </plurals>
+    <plurals name="cancel_points_lost">
+        <item quantity="one">Se retira %1$d punto que ganaste con esta compra.</item>
+        <item quantity="many">Se retiran %1$d puntos que ganaste con esta compra.</item>
+        <item quantity="other">Se retiran %1$d puntos que ganaste con esta compra.</item>
+    </plurals>
+    <string name="cancel_points_missing">Ya gastaste %1$d de los puntos que ganaste: %2$s se descuentan del reembolso.</string>
+    <string name="cancel_seats">Tus entradas dejan de valer.</string>
+    <string name="ticket_used_short">Ya entraste con ella</string>
+    <string name="cancel_keep">Conservarla</string>
+    <string name="cancelled">Compra cancelada.</string>
+    <string name="cancelled_refund">Compra cancelada. Te devolvemos %1$s.</string>
+    <string name="cannot_cancel">Esta compra ya no se puede cancelar.</string>
 </resources>
