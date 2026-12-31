@@ -25,6 +25,8 @@ module.exports = {
   // Por equipo: frena a quien prueba muchos correos
   loginPorEquipo: limite(15, 30, soloFallos),
   registro: limite(15, 30),
+  googleNonce: limite(15, 60),
+  googleToken: limite(15, 30, soloFallos),
   recuperacionPorCorreo: limite(60, 3, { keyGenerator: correo }),
   recuperacionPorEquipo: limite(60, 10),
   enlace: limite(15, 30, soloFallos),

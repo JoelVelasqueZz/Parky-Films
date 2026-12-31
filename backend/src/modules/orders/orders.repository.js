@@ -105,7 +105,8 @@ const countByUser = async (userId, kind, state) =>
 /** Entradas de funciones que no han terminado */
 const findUpcomingTickets = (userId) =>
   many(
-    `SELECT o.id AS orden_id, o.codigo_entrada, p.titulo AS pelicula_titulo, f.fecha, to_char(f.hora, 'HH24:MI') AS hora, f.sala,
+    `SELECT o.id AS orden_id, o.codigo_entrada, p.titulo AS pelicula_titulo, p.poster AS pelicula_poster,
+            f.fecha, to_char(f.hora, 'HH24:MI') AS hora, f.sala, f.formato, f.idioma, (f.fecha + f.hora)::timestamptz AS empieza_en,
             array_agg(a.fila || a.numero ORDER BY a.fila, a.numero) AS asientos,
             EXTRACT(EPOCH FROM f.fecha + f.hora - LOCALTIMESTAMP)::int AS segundos_para_empezar,
             (SELECT usado_en FROM entrada_usos u WHERE u.orden_id = o.id AND u.funcion_id = f.id) AS usada_en

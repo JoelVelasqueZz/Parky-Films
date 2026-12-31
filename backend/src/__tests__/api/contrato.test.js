@@ -12,6 +12,8 @@ const REDIRECCIONES = ['GET /auth/google', 'GET /auth/google/callback'];
 // Para acertar necesita la cookie que deja Google al volver; su forma correcta se cubre en google.test.js
 const SOLO_FALLO = [
   'POST /auth/oauth/complete',
+  // Necesita un token firmado por Google: se cubre en google-app.test.js
+  'POST /auth/google/token',
   // Necesita a PayPal: se cubre en paypal.test.js
   'POST /checkout/payments/:clave/capture'
 ];
@@ -105,6 +107,7 @@ describe('Contrato de la API', () => {
     await acierta('GET /config/tarifas', '/config/tarifas');
     await acierta('GET /legal/', '/legal');
     await acierta('GET /auth/providers', '/auth/providers');
+    await acierta('POST /auth/google/nonce', '/auth/google/nonce');
     const nueva = { nombre: 'Persona Nueva', email: 'nueva@cine.test', password: 'clave-nueva-1' };
     await acierta('POST /auth/register', '/auth/register', null, { ...nueva, confirmarPassword: nueva.password, aceptaTerminos: true, mayorDe15: true });
     await acierta('POST /auth/login', '/auth/login', null, nueva);

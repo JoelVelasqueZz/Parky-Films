@@ -61,7 +61,7 @@ const register = async (data) => {
     .giveWelcomePoints(user.id)
     .catch((error) => console.error('Error al otorgar puntos de bienvenida:', error));
 
-  return { user: userData({ ...user, tienePassword: true }), token: await sessions.open(user.id) };
+  return { user: userData({ ...user, tienePassword: true }), token: await sessions.open(user.id, { remember: data.recordar === true }) };
 };
 
 const login = async (data) => {
