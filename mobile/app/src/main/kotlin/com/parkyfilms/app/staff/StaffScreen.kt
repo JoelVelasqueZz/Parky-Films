@@ -5,14 +5,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -27,10 +35,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.parkyfilms.app.R
 import com.parkyfilms.app.auth.Field
 import com.parkyfilms.app.auth.FormFailure
-import com.parkyfilms.app.auth.FormPage
 import com.parkyfilms.app.common.FailureState
 import com.parkyfilms.app.common.rememberFormFocus
 import com.parkyfilms.app.common.text
+import com.parkyfilms.app.movies.ParkyTabs
 import com.parkyfilms.app.orders.StateText
 import com.parkyfilms.app.scan.CodeScanner
 import com.parkyfilms.app.scan.Scan
@@ -41,6 +49,7 @@ import com.parkyfilms.core.designsystem.component.Notice
 import com.parkyfilms.core.designsystem.component.NoticeKind
 import com.parkyfilms.core.designsystem.component.ParkyButton
 import com.parkyfilms.core.designsystem.component.ParkyIcon
+import com.parkyfilms.core.designsystem.component.ParkyTopBar
 import com.parkyfilms.core.designsystem.component.SectionTitle
 import com.parkyfilms.core.designsystem.component.Skeleton
 import com.parkyfilms.core.designsystem.component.loadingRegion
@@ -57,7 +66,17 @@ fun StaffScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner()
     if (shown != null) {
         BackHandler(onBack = door::close)
         DoorResultPage(shown, door::close, door::again) { door.close(); door.scan(scanner) }
-    } else FormPage(stringResource(R.string.staff_mode), onBack) { Door(door, scanner) }
+        return
+    }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        ParkyTopBar(stringResource(R.string.staff_mode), onBack, stringResource(R.string.back))
+        ParkyTabs(listOf(R.string.staff_door, R.string.staff_bar), tab) { tab = it }
+        when (tab) {
+            0 -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = ParkyTheme.margin, vertical = 16.dp), Arrangement.spacedBy(12.dp)) { Door(door, scanner) }
+            else -> BarQueue()
+        }
+    }
 }
 
 @Composable

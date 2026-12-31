@@ -133,7 +133,7 @@ fun BillboardContent(state: BillboardState, links: MovieLinks, padding: PaddingV
                         }
                     }
                     if (state.failure != null) item(key = "stale") { StaleNotice(state.failure, catalog, today) }
-                    item(key = "tabs") { Tabs(tab) { tab = it } }
+                    item(key = "tabs") { ParkyTabs(listOf(R.string.now_showing, R.string.coming_soon), tab) { tab = it } }
                     if (tab == 0) {
                         entries(entries.filter { it != featured }, catalog, today, links, featured?.day)
                         if (state.picks.isNotEmpty()) item(key = "picks") { Picks(state.picks, links) }
@@ -228,9 +228,9 @@ fun Stub(showtime: Showtime, detail: String, onClick: () -> Unit, modifier: Modi
 }
 
 @Composable
-private fun Tabs(selected: Int, onSelect: (Int) -> Unit) {
+fun ParkyTabs(labels: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
     PrimaryTabRow(selected, Modifier.padding(top = 8.dp), containerColor = Color.Transparent, divider = {}) {
-        listOf(R.string.now_showing, R.string.coming_soon).forEachIndexed { i, label ->
+        labels.forEachIndexed { i, label ->
             Tab(
                 i == selected, { onSelect(i) },
                 selectedContentColor = ParkyTheme.colors.title, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

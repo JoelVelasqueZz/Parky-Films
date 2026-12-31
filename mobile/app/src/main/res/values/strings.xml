@@ -216,6 +216,21 @@
 
     <!-- Modo empleado -->
     <string name="staff_mode">Modo empleado</string>
+    <string name="staff_door">Puerta</string>
+    <string name="staff_bar">Bar</string>
+    <string name="queue_preparing">Por preparar (%1$d)</string>
+    <string name="queue_ready">Listos para entregar (%1$d)</string>
+    <string name="queue_paid">Pagados, sin pedir todavía (%1$d)</string>
+    <string name="queue_delivered">Entregados hoy (%1$d)</string>
+    <string name="queue_prepare">Preparar</string>
+    <string name="queue_mark_ready">Marcar listo</string>
+    <string name="queue_deliver">Entregar</string>
+    <string name="queue_late">Atrasado: era para ayer o antes</string>
+    <string name="queue_empty">Hoy no hay pedidos del bar</string>
+    <string name="queue_empty_help">Los que se paguen aparecerán aquí solos.</string>
+    <string name="order_moved">Otra persona ya cambió ese pedido. Abajo se ve cómo está ahora.</string>
+    <string name="order_not_changed">El pedido no cambió. Inténtalo otra vez.</string>
+    <string name="order_unsure">No sabemos si quedó registrado. Espera a tener conexión y mira la lista antes de entregar.</string>
     <string name="scan_ticket">Escanear una entrada</string>
     <string name="ticket_code">Código de la entrada</string>
     <string name="ticket_code_help">Está debajo del QR</string>
