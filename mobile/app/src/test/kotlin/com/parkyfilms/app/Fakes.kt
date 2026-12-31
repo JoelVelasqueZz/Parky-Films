@@ -64,6 +64,7 @@ class FakeDocuments : DocumentDao {
     override suspend fun find(name: String) = saved[name]
     override suspend fun save(document: Document) { saved[document.name] = document }
     override suspend fun delete(name: String) { saved.remove(name) }
+    fun everything() = saved.values.joinToString { it.json }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

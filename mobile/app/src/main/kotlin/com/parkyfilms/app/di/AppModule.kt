@@ -1,11 +1,13 @@
 package com.parkyfilms.app.di
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.parkyfilms.app.BuildConfig
 import com.parkyfilms.app.common.CinemaClock
 import com.parkyfilms.app.common.SystemCinemaClock
+import com.parkyfilms.core.data.booking.Uptime
 import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.data.network.createParkyApi
 import com.parkyfilms.core.data.session.KeystoreCipher
@@ -45,6 +47,9 @@ object AppModule {
 
     @Provides
     fun documents(database: ParkyDatabase): DocumentDao = database.documents()
+
+    @Provides
+    fun uptime(): Uptime = Uptime(SystemClock::elapsedRealtime)
 
     @Provides
     fun clock(): CinemaClock = SystemCinemaClock

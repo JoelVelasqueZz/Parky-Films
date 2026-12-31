@@ -64,6 +64,26 @@ data class Showtime(
     }
 }
 
+/** Una función con lo que hace falta para vender sus asientos */
+@Serializable
+data class ShowtimeDetail(
+    val id: String,
+    @SerialName("peliculaId") val movieId: Int,
+    @SerialName("peliculaTitulo") val movieTitle: String,
+    @SerialName("peliculaPoster") val poster: String? = null,
+    @SerialName("fecha") val date: LocalDate,
+    @SerialName("hora") val time: LocalTime,
+    @SerialName("sala") val room: String,
+    @SerialName("precio") val price: Double,
+    @SerialName("formato") val format: String,
+    @SerialName("idioma") val language: String? = null,
+    @SerialName("clasificacion") val ageRating: String? = null,
+    @SerialName("empezada") val started: Boolean = false,
+) {
+    /** El servidor no vende entradas de niño para estas películas */
+    val adultsOnly: Boolean get() = ageRating == "15+" || ageRating == "18+"
+}
+
 @Serializable
 data class AgeRating(
     val id: String,

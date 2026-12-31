@@ -33,7 +33,13 @@ data class Product(
     val soldOut: Boolean get() = !available || stock == 0
     val hasOptions: Boolean get() = sizes.isNotEmpty() || extras.isNotEmpty()
     /** Solo los combos llevan descuento */
-    val finalPrice: Double get() = if (combo) price - (discount ?: 0.0) else price
+    val finalPrice: Double get() = if (combo) (price - (discount ?: 0.0)).coerceAtLeast(0.0) else price
+
+    /** Lo que suma [line], para mostrar: lo que se cobra lo calcula el servidor */
+    fun priceOf(line: CartLine): Double {
+        val base = sizes.find { it.id == line.sizeId }?.price ?: finalPrice
+        return (base + extras.filter { it.id in line.extraIds }.sumOf { it.price }) * line.quantity
+    }
 }
 
 @Serializable

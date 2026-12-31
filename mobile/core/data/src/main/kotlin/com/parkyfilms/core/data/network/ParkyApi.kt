@@ -31,6 +31,7 @@ interface ParkyApi {
     @GET("functions/movie/{id}") suspend fun showtimesOf(@Path("id") movieId: Int): List<Showtime>
     @GET("coming-soon/") suspend fun upcoming(): List<UpcomingMovie>
     @GET("functions/catalog") suspend fun catalogInfo(): CatalogInfo
+    @GET("functions/{id}") suspend fun showtime(@Path("id") id: String): ShowtimeDetail
     @GET("functions/{id}/seats") suspend fun seats(@Path("id") showtimeId: String): List<Seat>
     @GET("bar/") suspend fun products(): List<Product>
     @GET("config/tarifas") suspend fun rates(): Rates

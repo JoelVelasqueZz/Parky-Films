@@ -19,13 +19,15 @@ import kotlinx.coroutines.launch
 
 /** Un texto de la app o uno que ya vino escrito del servidor */
 sealed interface UiText {
-    data class Res(@StringRes val id: Int) : UiText
+    data class Res(@StringRes val id: Int, val args: List<Any>) : UiText {
+        constructor(@StringRes id: Int, vararg args: Any) : this(id, args.toList())
+    }
     data class Plain(val text: String) : UiText
 }
 
 @Composable
 fun UiText.resolve(): String = when (this) {
-    is UiText.Res -> stringResource(id)
+    is UiText.Res -> stringResource(id, *args.toTypedArray())
     is UiText.Plain -> text
 }
 

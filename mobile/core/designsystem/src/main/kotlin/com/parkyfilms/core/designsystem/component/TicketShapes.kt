@@ -1,12 +1,16 @@
 package com.parkyfilms.core.designsystem.component
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
@@ -33,4 +37,26 @@ class TicketShape(
         }
         Outline.Generic(Path().apply { op(body, holes, PathOperation.Difference) })
     }
+}
+
+/** Un talón que se arranca por la derecha: las muescas van arriba y abajo, a [tear] del final */
+class TearShape(private val corner: Dp, private val notch: Dp, private val tear: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
+        val body = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(corner.toPx()))) }
+        val x = if (layoutDirection == LayoutDirection.Ltr) size.width - tear.toPx() else tear.toPx()
+        val holes = Path().apply { for (y in listOf(0f, size.height)) addOval(Rect(Offset(x, y), notch.toPx())) }
+        Outline.Generic(Path().apply { op(body, holes, PathOperation.Difference) })
+    }
+}
+
+/** La línea por donde se corta */
+fun Modifier.perforation(color: Color, vertical: Boolean, inset: Dp = 10.dp): Modifier = drawBehind {
+    val start = inset.toPx()
+    drawLine(
+        color,
+        if (vertical) Offset(0f, start) else Offset(start, 0f),
+        if (vertical) Offset(0f, size.height - start) else Offset(size.width - start, 0f),
+        1.5.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+    )
 }

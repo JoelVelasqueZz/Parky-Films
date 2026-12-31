@@ -15,6 +15,9 @@ sealed interface Route : NavKey
 @Serializable data class MovieDetail(val id: Int) : Route
 @Serializable data class UpcomingDetail(val id: Int) : Route
 @Serializable data class Seats(val showtimeId: String) : Route
+@Serializable data object SnackStep : Route
+@Serializable data object Checkout : Route
+@Serializable data class TicketView(val orderId: String, val pointsEarned: Int? = null) : Route
 
 @Serializable data object Login : Route
 @Serializable data object Register : Route
@@ -28,6 +31,9 @@ val NavKey.isAccess: Boolean get() = this is Login || this is Register || this i
 val NavKey.darkTop: Boolean get() = this is Billboard || this is MovieDetail || this is UpcomingDetail || darkAll
 
 /** Pantallas que son toda sala */
-val NavKey.darkAll: Boolean get() = this is Seats
+val NavKey.darkAll: Boolean get() = isPurchase || this is TicketView
+
+/** Los pasos de una compra: al pagar se cierran juntos */
+val NavKey.isPurchase: Boolean get() = this is Seats || this is SnackStep || this is Checkout
 
 val TABS: List<Route> = listOf(Billboard, Snacks, Profile)
