@@ -517,6 +517,79 @@
     <string name="cancelled_refund">Compra cancelada. Te devolvemos %1$s.</string>
     <string name="cannot_cancel">Esta compra ya no se puede cancelar.</string>
 
+    <!-- Favoritas y reseñas -->
+    <string name="favorites">Películas favoritas</string>
+    <string name="favorite_add">Guardar %1$s en favoritas</string>
+    <string name="favorite_remove">Quitar %1$s de favoritas</string>
+    <string name="no_favorites">Aún no guardas ninguna</string>
+    <string name="no_favorites_help">Toca el corazón de una película y la encontrarás aquí y en la web.</string>
+    <string name="reviews">Reseñas</string>
+    <string name="my_reviews">Mis reseñas</string>
+    <string name="reviews_summary">%1$s de 5, %2$s</string>
+    <plurals name="review_count">
+        <item quantity="one">%1$d reseña</item>
+        <item quantity="many">%1$d reseñas</item>
+        <item quantity="other">%1$d reseñas</item>
+    </plurals>
+    <string name="stars_of_five">%1$s de 5 estrellas</string>
+    <plurals name="star_row">
+        <item quantity="one">%1$d estrella: %2$d</item>
+        <item quantity="many">%1$d estrellas: %2$d</item>
+        <item quantity="other">%1$d estrellas: %2$d</item>
+    </plurals>
+    <plurals name="pick_stars">
+        <item quantity="one">%1$d estrella</item>
+        <item quantity="many">%1$d estrellas</item>
+        <item quantity="other">%1$d estrellas</item>
+    </plurals>
+    <string name="no_reviews">Todavía no tiene reseñas.</string>
+    <string name="no_my_reviews">Aún no has reseñado nada</string>
+    <string name="no_my_reviews_help">Después de ir a una función podrás reseñarla desde la ficha de la película.</string>
+    <string name="write_review">Escribir reseña</string>
+    <string name="edit_review">Cambiar mi reseña</string>
+    <string name="sign_in_to_review">Entrar para reseñar</string>
+    <string name="sign_in_to_reply">Entrar para responder</string>
+    <string name="review_not_seen">Podrás reseñarla cuando hayas ido a una función.</string>
+    <string name="review_done">Ya escribiste tu reseña de esta película.</string>
+    <string name="your_rating">Tu puntuación</string>
+    <string name="review_title">Título</string>
+    <string name="review_text">Tu reseña</string>
+    <string name="review_text_help">Entre 10 y 2000 caracteres</string>
+    <string name="publish">Publicar</string>
+    <string name="save_changes">Guardar cambios</string>
+    <string name="check_stars">Elige de 1 a 5 estrellas</string>
+    <string name="check_review_title">Escribe un título de al menos 3 letras</string>
+    <string name="check_review_text">Escribe al menos 10 caracteres</string>
+    <string name="check_reply">La respuesta necesita al menos 5 caracteres</string>
+    <string name="edited">%1$s, editada</string>
+    <string name="someone">Alguien</string>
+    <plurals name="like_count">
+        <item quantity="one">Me gusta, %1$d persona</item>
+        <item quantity="many">Me gusta, %1$d personas</item>
+        <item quantity="other">Me gusta, %1$d personas</item>
+    </plurals>
+    <plurals name="dislike_count">
+        <item quantity="one">No me gusta, %1$d persona</item>
+        <item quantity="many">No me gusta, %1$d personas</item>
+        <item quantity="other">No me gusta, %1$d personas</item>
+    </plurals>
+    <plurals name="reply_count">
+        <item quantity="one">Ver %1$d respuesta</item>
+        <item quantity="many">Ver %1$d respuestas</item>
+        <item quantity="other">Ver %1$d respuestas</item>
+    </plurals>
+    <string name="reply">Responder</string>
+    <string name="hide_replies">Ocultar respuestas</string>
+    <string name="your_reply">Tu respuesta</string>
+    <string name="send_reply">Enviar respuesta</string>
+    <string name="edit">Editar</string>
+    <string name="delete">Eliminar</string>
+    <string name="delete_reply">Eliminar mi respuesta</string>
+    <string name="remove_review_title">¿Eliminar tu reseña?</string>
+    <string name="remove_review_text">También se borran sus respuestas y me gusta. No se puede deshacer.</string>
+    <string name="remove_reply_title">¿Eliminar tu respuesta?</string>
+    <string name="unsure_saved">No sabemos si quedó registrada. Comprueba tu conexión y mira la lista antes de repetir.</string>
+
     <!-- Preferencias -->
     <string name="preferences">Preferencias</string>
     <string name="tastes_genres">¿Qué te gusta ver?</string>

@@ -11,6 +11,7 @@ import kotlin.math.roundToLong
 
 private val SPANISH: Locale = Locale.forLanguageTag("es-EC")
 private val DAY = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", SPANISH)
+private val DATE = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", SPANISH)
 private val WEEKDAY = DateTimeFormatter.ofPattern("EEE", SPANISH)
 private val MONTH = DateTimeFormatter.ofPattern("MMM", SPANISH)
 private val CLOCK = DateTimeFormatter.ofPattern("HH:mm", SPANISH)
@@ -26,6 +27,9 @@ fun clock(time: LocalTime): String = CLOCK.format(time)
 
 /** «jueves 31 de diciembre» */
 fun longDay(day: LocalDate): String = DAY.format(day)
+
+/** «31 de diciembre de 2026», para lo que pudo ser hace tiempo */
+fun dateWithYear(day: LocalDate): String = DATE.format(day)
 
 fun shortWeekday(day: LocalDate): String = WEEKDAY.format(day).trimEnd('.')
 

@@ -73,7 +73,7 @@ private data class ErrorField(val field: String, val message: String)
 
 /** La API envuelve todo en `{ data }`: aquí se quita, salvo en los tipos que lo necesitan entero */
 private object ParkyConverter : Converter.Factory() {
-    private val whole = setOf(Envelope::class.java, Page::class.java)
+    private val whole = setOf(Envelope::class.java, Page::class.java, ReviewPage::class.java)
 
     override fun responseBodyConverter(type: Type, annotations: Array<out Annotation>, retrofit: Retrofit): Converter<ResponseBody, *> {
         val content = ParkyJson.serializersModule.serializer(type)

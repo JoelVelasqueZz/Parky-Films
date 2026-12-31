@@ -53,6 +53,7 @@ import com.parkyfilms.app.info.LegalScreen
 import com.parkyfilms.app.info.QuestionsScreen
 import com.parkyfilms.app.info.SupportScreen
 import com.parkyfilms.app.movies.BillboardScreen
+import com.parkyfilms.app.movies.FavoritesScreen
 import com.parkyfilms.app.movies.MovieLinks
 import com.parkyfilms.app.movies.MovieScreen
 import com.parkyfilms.app.movies.SearchScreen
@@ -61,24 +62,28 @@ import com.parkyfilms.app.navigation.Billboard
 import com.parkyfilms.app.navigation.ChangePassword
 import com.parkyfilms.app.navigation.Checkout
 import com.parkyfilms.app.navigation.DeleteAccount
+import com.parkyfilms.app.navigation.Favorites
 import com.parkyfilms.app.navigation.ForgotPassword
 import com.parkyfilms.app.navigation.History
 import com.parkyfilms.app.navigation.LegalText
 import com.parkyfilms.app.navigation.Login
 import com.parkyfilms.app.navigation.MovieDetail
+import com.parkyfilms.app.navigation.MyReviews
 import com.parkyfilms.app.navigation.Navigator
 import com.parkyfilms.app.navigation.OrderView
 import com.parkyfilms.app.navigation.PaymentData
-import com.parkyfilms.app.navigation.PreferenceSettings
 import com.parkyfilms.app.navigation.Personal
 import com.parkyfilms.app.navigation.Pickup
 import com.parkyfilms.app.navigation.PointsHistory
+import com.parkyfilms.app.navigation.PreferenceSettings
 import com.parkyfilms.app.navigation.Profile
 import com.parkyfilms.app.navigation.Questions
 import com.parkyfilms.app.navigation.RedemptionView
 import com.parkyfilms.app.navigation.Redemptions
 import com.parkyfilms.app.navigation.Register
 import com.parkyfilms.app.navigation.ReminderSettings
+import com.parkyfilms.app.navigation.ReviewForm
+import com.parkyfilms.app.navigation.Reviews
 import com.parkyfilms.app.navigation.Rewards
 import com.parkyfilms.app.navigation.Route
 import com.parkyfilms.app.navigation.Search
@@ -108,6 +113,8 @@ import com.parkyfilms.app.profile.PersonalScreen
 import com.parkyfilms.app.profile.PreferencesScreen
 import com.parkyfilms.app.profile.ProfileScreen
 import com.parkyfilms.app.profile.ReminderScreen
+import com.parkyfilms.app.reviews.ReviewFormScreen
+import com.parkyfilms.app.reviews.ReviewsScreen
 import com.parkyfilms.app.snacks.SnackStepScreen
 import com.parkyfilms.app.snacks.SnacksScreen
 import com.parkyfilms.app.staff.StaffScreen
@@ -199,7 +206,11 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                     entryProvider = entryProvider {
                         entry<Billboard> { BillboardScreen(links, padding) }
                         entry<Search> { SearchScreen(links, navigator::back) }
-                        entry<MovieDetail> { MovieScreen(it.id, navigator::back, links.onShowtime) }
+                        entry<MovieDetail> { MovieScreen(it.id, navigator::back, links.onShowtime, navigator::open) }
+                        entry<Reviews> { ReviewsScreen(it.movieId, navigator::back, navigator::open) }
+                        entry<MyReviews> { ReviewsScreen(null, navigator::back, navigator::open) }
+                        entry<ReviewForm> { ReviewFormScreen(it, navigator::back) }
+                        entry<Favorites> { FavoritesScreen(navigator::back, links.onMovie, { navigator.openTab(Billboard) }) }
                         entry<UpcomingDetail> { UpcomingScreen(it.id, navigator::back) }
                         entry<Seats> { SeatsScreen(it.showtimeId, navigator::back, { navigator.open(Login) }, { navigator.open(SnackStep) }) }
                         entry<SnackStep> { SnackStepScreen(navigator::back, { navigator.open(Checkout) }) }

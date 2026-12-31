@@ -7,7 +7,10 @@ import com.parkyfilms.app.movies.BillboardViewModel
 import com.parkyfilms.app.movies.MovieViewModel
 import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.network.Failure
+import com.parkyfilms.core.data.network.ReviewPage
 import com.parkyfilms.core.model.Movie
+import com.parkyfilms.core.model.ReviewList
+import com.parkyfilms.core.model.ReviewStats
 import java.io.IOException
 import java.time.LocalDateTime
 import kotlinx.coroutines.test.runTest
@@ -22,6 +25,7 @@ class MoviesTest {
     private class PicksApi : FakeApi() {
         var picks = listOf(movie(2, "Hechizo"), movie(99, "Fuera de cartelera"), movie(1, "Duna"))
         override suspend fun recommendations() = answer(picks)
+        override suspend fun reviews(movieId: Int, page: Int, limit: Int) = ReviewPage(ReviewList(stats = ReviewStats(12, 4.3)))
     }
 
     private val api = PicksApi()
@@ -90,8 +94,9 @@ class MoviesTest {
     @Test fun `la ficha abre en el primer día con funciones y deja cambiarlo`() = runTest {
         api.showtimes = listOf(showtime("a"), showtime("b", day = TODAY.plusDays(2), format = "3D"))
         catalog.refresh()
-        val model = MovieViewModel(1, catalog, clock)
+        val model = MovieViewModel(1, catalog, clock, api)
         assertEquals("Duna", model.state.value.movie?.title)
+        assertEquals(12, model.state.value.rating?.count)
         assertEquals(TODAY, model.state.value.day)
         model.select(TODAY.plusDays(2))
         assertEquals(listOf("3D"), model.state.value.groups.map { it.format })
@@ -100,6 +105,6 @@ class MoviesTest {
     @Test fun `una función que ya empezó desaparece de la ficha`() = runTest {
         catalog.refresh()
         now = TODAY.atTime(19, 51)
-        assertTrue(MovieViewModel(1, catalog, clock).state.value.days.isEmpty())
+        assertTrue(MovieViewModel(1, catalog, clock, api).state.value.days.isEmpty())
     }
 }

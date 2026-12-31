@@ -87,12 +87,21 @@ const react = async (comentarioId, user, tipo) => {
   return { action, reaction, stats: await comments.reactionStats(comentarioId) };
 };
 
+/** Si quien mira puede reseñar: `puede`, `hecha` o `sin_ver`. Sin sesión, `null` */
+const reviewPermission = async (userId, peliculaId) => {
+  if (!userId) return null;
+  if (await comments.hasReviewed(userId, peliculaId)) return 'hecha';
+  return (await comments.hasAttended(userId, peliculaId)) ? 'puede' : 'sin_ver';
+};
+
 const getByMovie = async (peliculaId, userId, limit, offset) => {
-  const [list, stats] = await Promise.all([
+  const [list, stats, permission] = await Promise.all([
     comments.findByMovie(peliculaId, userId, limit, offset),
-    comments.movieStats(peliculaId)
+    comments.movieStats(peliculaId),
+    reviewPermission(userId, peliculaId)
   ]);
   return {
+    permisoResena: permission,
     comentarios: list,
     estadisticas: {
       peliculaId: parseInt(peliculaId),

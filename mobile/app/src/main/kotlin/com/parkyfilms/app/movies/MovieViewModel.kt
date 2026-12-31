@@ -6,11 +6,14 @@ import com.parkyfilms.app.common.CinemaClock
 import com.parkyfilms.app.common.Load
 import com.parkyfilms.app.common.load
 import com.parkyfilms.app.common.today
+import com.parkyfilms.app.common.value
 import com.parkyfilms.core.data.catalog.CatalogRepository
 import com.parkyfilms.core.data.network.Failure
+import com.parkyfilms.core.data.network.ParkyApi
 import com.parkyfilms.core.model.AgeRating
 import com.parkyfilms.core.model.FormatGroup
 import com.parkyfilms.core.model.Movie
+import com.parkyfilms.core.model.ReviewStats
 import com.parkyfilms.core.model.Showtime
 import com.parkyfilms.core.model.formatGroups
 import dagger.assisted.Assisted
@@ -35,6 +38,8 @@ data class MovieState(
     val loading: Boolean = true,
     /** Los horarios son los últimos que se conocen */
     val failure: Failure? = null,
+    /** Lo que opinan quienes ya la vieron. `null` si no se pudo saber */
+    val rating: ReviewStats? = null,
 )
 
 @HiltViewModel(assistedFactory = MovieViewModel.Factory::class)
@@ -42,11 +47,12 @@ class MovieViewModel @AssistedInject constructor(
     @Assisted private val movieId: Int,
     private val catalog: CatalogRepository,
     private val clock: CinemaClock,
+    private val api: ParkyApi,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory { fun create(movieId: Int): MovieViewModel }
 
-    private data class Inputs(val showtimes: List<Showtime>? = null, val day: LocalDate? = null, val loading: Boolean = true, val failure: Failure? = null)
+    private data class Inputs(val showtimes: List<Showtime>? = null, val day: LocalDate? = null, val loading: Boolean = true, val failure: Failure? = null, val rating: ReviewStats? = null)
 
     private val inputs = MutableStateFlow(Inputs())
 
@@ -57,7 +63,7 @@ class MovieViewModel @AssistedInject constructor(
         val day = input.day?.takeIf { it in days } ?: days.firstOrNull()
         MovieState(
             movie, known?.ageRating(movie?.ageRating), clock.today, days, day,
-            formatGroups(showtimes.filter { it.date == day }), input.loading, input.failure,
+            formatGroups(showtimes.filter { it.date == day }), input.loading, input.failure, input.rating,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, MovieState())
 
@@ -65,6 +71,7 @@ class MovieViewModel @AssistedInject constructor(
 
     /** Los asientos libres cambian a cada rato: se piden al entrar y al volver */
     fun refresh() {
+        viewModelScope.launch { load { api.reviews(movieId, 1, 1).data.stats }.value?.let { rating -> inputs.update { it.copy(rating = rating) } } }
         viewModelScope.launch {
             val result = load { catalog.showtimesOf(movieId) }
             inputs.update {

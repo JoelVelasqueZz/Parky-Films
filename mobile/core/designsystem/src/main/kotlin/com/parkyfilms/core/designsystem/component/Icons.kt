@@ -12,8 +12,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
+private const val HEART = "M12 20.300C7.500 16.700 3.500 13.300 3.500 9a4.500 4.500 0 0 1 8.500-2a4.500 4.500 0 0 1 8.500 2c0 4.300-4 7.700-8.500 11.300z"
+private const val STAR = "M12 3.500l2.600 5.400l5.900.8l-4.300 4.100l1.100 5.900l-5.300-2.900l-5.300 2.900l1.100-5.900l-4.300-4.100l5.900-.8z"
+
 /** Íconos de trazo, dibujados para la app en una cuadrícula de 24 */
-enum class ParkyIcon(private val path: String) {
+enum class ParkyIcon(private val path: String, private val filled: Boolean = false) {
     Billboard("M5 4h14v16H5z M9 4v16 M15 4v16 M5 9.3h4 M5 14.7h4 M15 9.3h4 M15 14.7h4"),
     Snacks("M6 10h12l-1.5 10.5h-9z M10.2 10l.6 10.5 M13.8 10l-.6 10.5 M6 10a2.6 2.6 0 0 1 1.4-4.4a3 3 0 0 1 4.6-1.8a3 3 0 0 1 4.6 1.8A2.6 2.6 0 0 1 18 10"),
     Person("M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4.5 20.5a7.5 7.5 0 0 1 15 0"),
@@ -46,12 +49,19 @@ enum class ParkyIcon(private val path: String) {
     Scan("M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M4 12h16"),
     Gift("M4 9.500h16v4H4z M5.500 13.500h13v7h-13z M12 9.500v11 M12 9.500c-1-3.500-5.500-5.500-5.500-2.500c0 1.900 3 2.500 5.500 2.500c2.500 0 5.500-.6 5.500-2.500c0-3-4.500-1-5.500 2.500"),
     Sliders("M4 8h9 M18 8h2 M15.500 10.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5z M4 16h2 M11 16h9 M8.500 18.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5z"),
+    Heart(HEART),
+    HeartFull(HEART, filled = true),
+    Star(STAR),
+    StarFull(STAR, filled = true),
+    ThumbUp("M7.500 10.500v9.500H4v-9.500z M7.500 11l3.800-7.500c1.700 0 2.700 1.200 2.400 2.900l-.6 3.100h4.700c1.400 0 2.300 1.200 1.900 2.500l-1.900 6.400c-.3 1-1.100 1.600-2.100 1.600H7.500"),
+    ThumbDown("M7.500 13.500V4H4v9.500z M7.500 13l3.800 7.500c1.700 0 2.700-1.200 2.400-2.900l-.6-3.100h4.700c1.400 0 2.300-1.200 1.900-2.500l-1.900-6.400C17.500 4.600 16.700 4 15.700 4H7.500"),
     Card("M3 6h18v12.500H3z M3 10.300h18 M6.500 15h3"),
     ;
 
     val image: ImageVector by lazy {
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
             pathData = addPathNodes(path),
+            fill = if (filled) SolidColor(Color.Black) else null,
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 1.8f,
             strokeLineCap = StrokeCap.Round,

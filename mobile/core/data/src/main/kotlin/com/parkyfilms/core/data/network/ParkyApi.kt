@@ -15,10 +15,16 @@ import retrofit2.http.Query
 data class Envelope<T>(val data: T? = null)
 
 @Serializable
-data class Pagination(val page: Int = 1, val hasMore: Boolean = false)
+data class Pagination(val page: Int = 1, val hasMore: Boolean = false, val totalPages: Int = 1) {
+    /** Unas rutas dicen si hay más y otras cuántas páginas son */
+    val more: Boolean get() = hasMore || page < totalPages
+}
 
 @Serializable
 data class Page<T>(val data: List<T>, val pagination: Pagination = Pagination())
+
+@Serializable
+data class ReviewPage(val data: ReviewList, val pagination: Pagination = Pagination())
 
 /**
  * Todo lo que la app le pide a Parky Films. Un fallo llega como [ApiException] si el servidor
@@ -92,6 +98,21 @@ interface ParkyApi {
     @GET("rewards/") suspend fun rewards(): List<Reward>
     @GET("rewards/my/redemptions?incluirUsados=true") suspend fun redemptions(): List<Redemption>
     @POST("rewards/redeem/{id}") suspend fun redeem(@Path("id") rewardId: Int): Redeemed
+
+    // Favoritas y reseñas
+    @GET("favorites/") suspend fun favorites(): List<Favorite>
+    @POST("favorites/") suspend fun addFavorite(@Body body: FavoriteRequest)
+    @DELETE("favorites/{id}") suspend fun removeFavorite(@Path("id") movieId: Int)
+    @GET("comments/movie/{id}/with-reactions") suspend fun reviews(@Path("id") movieId: Int, @Query("page") page: Int, @Query("limit") limit: Int): ReviewPage
+    @GET("comments/user/my-comments-with-reactions") suspend fun myReviews(@Query("page") page: Int, @Query("limit") limit: Int): Page<Review>
+    @POST("comments/") suspend fun publishReview(@Body body: NewReview)
+    @PUT("comments/{id}") suspend fun updateReview(@Path("id") id: Int, @Body body: ReviewUpdate)
+    @DELETE("comments/{id}") suspend fun removeReview(@Path("id") id: Int)
+    /** Repetir la misma la quita */
+    @POST("comments/{id}/reactions") suspend fun react(@Path("id") reviewId: Int, @Body body: ReactionRequest): ReactionResult
+    @GET("comments/{id}/replies") suspend fun replies(@Path("id") reviewId: Int, @Query("page") page: Int, @Query("limit") limit: Int): Page<Reply>
+    @POST("comments/{id}/replies") suspend fun reply(@Path("id") reviewId: Int, @Body body: ReplyRequest)
+    @DELETE("comments/replies/{id}") suspend fun removeReply(@Path("id") id: Int)
 
     // Ayuda
     @GET("support/mine") suspend fun supportRequests(): List<SupportCase>

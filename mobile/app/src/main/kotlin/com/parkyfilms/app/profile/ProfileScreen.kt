@@ -32,14 +32,16 @@ import com.parkyfilms.app.BuildConfig
 import com.parkyfilms.app.R
 import com.parkyfilms.app.navigation.ChangePassword
 import com.parkyfilms.app.navigation.DeleteAccount
+import com.parkyfilms.app.navigation.Favorites
 import com.parkyfilms.app.navigation.History
 import com.parkyfilms.app.navigation.LegalText
 import com.parkyfilms.app.navigation.Login
+import com.parkyfilms.app.navigation.MyReviews
 import com.parkyfilms.app.navigation.OrderView
 import com.parkyfilms.app.navigation.PaymentData
-import com.parkyfilms.app.navigation.PreferenceSettings
 import com.parkyfilms.app.navigation.Personal
 import com.parkyfilms.app.navigation.Pickup
+import com.parkyfilms.app.navigation.PreferenceSettings
 import com.parkyfilms.app.navigation.Questions
 import com.parkyfilms.app.navigation.Register
 import com.parkyfilms.app.navigation.ReminderSettings
@@ -81,6 +83,8 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             LinkRow(stringResource(R.string.personal_data), { open(Personal) }, icon = ParkyIcon.Person)
             LinkRow(stringResource(R.string.pickup_title), { open(Pickup) }, icon = ParkyIcon.Snacks)
             LinkRow(stringResource(R.string.payment_data), { open(PaymentData) }, icon = ParkyIcon.Card)
+            LinkRow(stringResource(R.string.favorites), { open(Favorites) }, icon = ParkyIcon.Heart)
+            LinkRow(stringResource(R.string.my_reviews), { open(MyReviews) }, icon = ParkyIcon.Star)
             LinkRow(stringResource(R.string.preferences), { open(PreferenceSettings) }, icon = ParkyIcon.Sliders)
             if (user.hasPassword) LinkRow(stringResource(R.string.change_password), { open(ChangePassword) }, icon = ParkyIcon.Lock)
             LinkRow(stringResource(R.string.reminders), { open(ReminderSettings) }, icon = ParkyIcon.Bell)

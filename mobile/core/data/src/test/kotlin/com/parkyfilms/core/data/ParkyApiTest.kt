@@ -19,6 +19,8 @@ import com.parkyfilms.core.model.PaymentRequest
 import com.parkyfilms.core.model.PaymentState
 import com.parkyfilms.core.model.PointsKind
 import com.parkyfilms.core.model.Purchase
+import com.parkyfilms.core.model.Reaction
+import com.parkyfilms.core.model.ReviewPermission
 import com.parkyfilms.core.model.TermsAcceptance
 import com.parkyfilms.core.model.TicketType
 import java.io.IOException
@@ -94,6 +96,19 @@ class ParkyApiTest {
         val moves = api.pointsHistory(1, 3)
         assertEquals(PointsKind.USED to 200, moves.data.first().let { it.kind to it.points })
         assertEquals(true, moves.pagination.hasMore)
+    }
+
+    @Test fun `lee favoritas, reseñas y respuestas`() = runBlocking {
+        for (name in listOf("reviews", "my-reviews", "replies", "favorites")) respond(name)
+        val page = api.reviews(1, 1, 2)
+        assertEquals(ReviewPermission.DONE, page.data.permission)
+        assertEquals(4 to 4.3, page.data.stats.count to page.data.stats.average)
+        assertEquals(listOf(2, 1, 1, 0, 0), page.data.stats.stars.all)
+        assertEquals(listOf(null, Reaction.LIKE), page.data.reviews.map { it.reaction })
+        assertTrue(page.pagination.more)
+        assertEquals("Avengers: Doomsday", api.myReviews(1, 1).data.single().movie)
+        assertEquals("Admin Local", api.replies(1, 1, 50).data.single().author)
+        assertEquals(listOf(13, 16), api.favorites().map { it.movieId })
     }
 
     @Test fun `lee lo que responde la puerta`() = runBlocking {
