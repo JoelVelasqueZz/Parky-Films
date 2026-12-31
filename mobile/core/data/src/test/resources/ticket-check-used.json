@@ -1,0 +1,24 @@
+{
+  "data": {
+    "resultado": "ya_usada",
+    "usadaEn": "2026-12-31T15:20:45.892Z",
+    "personas": 2,
+    "tipos": {
+      "adulto": 1,
+      "nino": 1
+    },
+    "asientos": [
+      "A3",
+      "A4"
+    ],
+    "funcion": {
+      "titulo": "Hechizo: Bienvenidos a Hexe",
+      "clasificacion": "TP",
+      "fecha": "2026-12-31",
+      "hora": "11:20",
+      "sala": "Sala 1",
+      "formato": "2D",
+      "idioma": "doblada"
+    }
+  }
+}

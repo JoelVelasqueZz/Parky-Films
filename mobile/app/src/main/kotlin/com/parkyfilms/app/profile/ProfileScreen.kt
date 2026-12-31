@@ -43,6 +43,7 @@ import com.parkyfilms.app.navigation.Register
 import com.parkyfilms.app.navigation.ReminderSettings
 import com.parkyfilms.app.navigation.Route
 import com.parkyfilms.app.navigation.Snacks
+import com.parkyfilms.app.navigation.Staff
 import com.parkyfilms.app.navigation.Support
 import com.parkyfilms.app.navigation.TicketView
 import com.parkyfilms.app.tickets.TicketStub
@@ -79,6 +80,10 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
             LinkRow(stringResource(R.string.pickup_title), { open(Pickup) }, icon = ParkyIcon.Snacks)
             if (user.hasPassword) LinkRow(stringResource(R.string.change_password), { open(ChangePassword) }, icon = ParkyIcon.Lock)
             LinkRow(stringResource(R.string.reminders), { open(ReminderSettings) }, icon = ParkyIcon.Bell)
+            if (user.staff) {
+                HorizontalDivider(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                LinkRow(stringResource(R.string.staff_mode), { open(Staff) }, icon = ParkyIcon.Badge)
+            }
         }
         HorizontalDivider(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         LinkRow(stringResource(R.string.questions), { open(Questions) }, icon = ParkyIcon.Help)

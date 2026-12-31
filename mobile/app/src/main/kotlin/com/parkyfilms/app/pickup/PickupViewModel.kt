@@ -3,7 +3,6 @@ package com.parkyfilms.app.pickup
 import androidx.lifecycle.viewModelScope
 import com.parkyfilms.app.R
 import com.parkyfilms.app.common.CinemaClock
-import com.parkyfilms.app.common.FormViewModel
 import com.parkyfilms.app.common.Load
 import com.parkyfilms.app.common.UiText
 import com.parkyfilms.app.common.load
@@ -11,8 +10,7 @@ import com.parkyfilms.app.common.problems
 import com.parkyfilms.app.common.text
 import com.parkyfilms.app.common.today
 import com.parkyfilms.app.common.value
-import com.parkyfilms.app.scan.CodeScanner
-import com.parkyfilms.app.scan.Scan
+import com.parkyfilms.app.scan.ScanViewModel
 import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.network.Failure
 import com.parkyfilms.core.data.network.ParkyApi
@@ -47,7 +45,7 @@ fun screenCode(text: String): String? {
 }
 
 @HiltViewModel
-class PickupViewModel @Inject constructor(private val api: ParkyApi, private val clock: CinemaClock) : FormViewModel(mapOf(CODE to "")) {
+class PickupViewModel @Inject constructor(private val api: ParkyApi, private val clock: CinemaClock) : ScanViewModel() {
     private val shown = MutableStateFlow(PickupState())
     val pickup = shown.asStateFlow()
 
@@ -73,19 +71,9 @@ class PickupViewModel @Inject constructor(private val api: ParkyApi, private val
         }
     }
 
-    fun scan(scanner: CodeScanner) {
-        viewModelScope.launch {
-            when (val scan = scanner.scan()) {
-                is Scan.Read -> screenCode(scan.text)?.let(::request) ?: say(R.string.not_the_bar_screen)
-                Scan.Unavailable -> say(R.string.scanner_unavailable)
-                Scan.Cancelled -> Unit
-            }
-        }
-    }
+    override fun read(text: String) { screenCode(text)?.let(::request) ?: say(R.string.not_the_bar_screen) }
 
     fun send() = request(mutable.value[CODE].trim().uppercase())
-
-    private fun say(text: Int) = mutable.update { it.copy(failure = UiText.Res(text)) }
 
     private fun request(code: String) = submit({ problems(CODE to UiText.Res(R.string.check_bar_code).takeIf { code.isEmpty() }) }) {
         try {
@@ -100,8 +88,7 @@ class PickupViewModel @Inject constructor(private val api: ParkyApi, private val
         true
     }
 
-    companion object {
-        const val CODE = "codigo"
-        private const val EVERY = 10_000L
+    private companion object {
+        const val EVERY = 10_000L
     }
 }

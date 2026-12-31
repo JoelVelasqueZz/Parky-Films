@@ -8,6 +8,8 @@ import com.parkyfilms.core.data.session.SessionState
 import com.parkyfilms.core.data.session.SessionStore
 import com.parkyfilms.core.data.session.dataStoreIn
 import com.parkyfilms.core.model.BarOrderState
+import com.parkyfilms.core.model.CheckResult
+import com.parkyfilms.core.model.CodeRequest
 import com.parkyfilms.core.model.Customer
 import com.parkyfilms.core.model.HoldRequest
 import com.parkyfilms.core.model.LoginRequest
@@ -19,6 +21,7 @@ import com.parkyfilms.core.model.Purchase
 import com.parkyfilms.core.model.TermsAcceptance
 import com.parkyfilms.core.model.TicketType
 import java.io.IOException
+import java.time.Instant
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +77,24 @@ class ParkyApiTest {
         assertEquals("Agua", quote.products.single().name)
         val payment = api.pay(request())
         assertEquals(PaymentState.APPROVED, payment.state)
+    }
+
+    @Test fun `lee lo que responde la puerta`() = runBlocking {
+        respond("ticket-check"); respond("ticket-check-used"); respond("today")
+        val check = api.validateTicket(CodeRequest("PF-T1:X"))
+        assertEquals(CheckResult.VALID, check.result)
+        assertEquals(2, check.people)
+        assertEquals(mapOf(TicketType.ADULT to 1, TicketType.CHILD to 1), check.types)
+        assertEquals("Sala 1", check.show?.room)
+        val again = api.validateTicket(CodeRequest("PF-T1:X"))
+        assertEquals(CheckResult.USED, again.result)
+        assertEquals(Instant.parse("2026-12-31T15:20:45.892Z"), again.usedAt)
+        assertEquals(2, api.todayShows().size)
+    }
+
+    @Test fun `un resultado desconocido en la puerta nunca deja pasar`() = runBlocking {
+        server.enqueue(json("""{"data":{"resultado":"otra_cosa"}}"""))
+        assertEquals(CheckResult.FAKE, api.validateTicket(CodeRequest("X")).result)
     }
 
     @Test fun `lee las compras y las entradas reales`() = runBlocking {

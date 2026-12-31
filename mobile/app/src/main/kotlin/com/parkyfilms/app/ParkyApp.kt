@@ -77,6 +77,7 @@ import com.parkyfilms.app.navigation.Search
 import com.parkyfilms.app.navigation.Seats
 import com.parkyfilms.app.navigation.SnackStep
 import com.parkyfilms.app.navigation.Snacks
+import com.parkyfilms.app.navigation.Staff
 import com.parkyfilms.app.navigation.Support
 import com.parkyfilms.app.navigation.TicketView
 import com.parkyfilms.app.navigation.UpcomingDetail
@@ -95,6 +96,7 @@ import com.parkyfilms.app.profile.ProfileScreen
 import com.parkyfilms.app.profile.ReminderScreen
 import com.parkyfilms.app.snacks.SnackStepScreen
 import com.parkyfilms.app.snacks.SnacksScreen
+import com.parkyfilms.app.staff.StaffScreen
 import com.parkyfilms.app.tickets.TicketScreen
 import com.parkyfilms.app.tickets.TicketStub
 import com.parkyfilms.app.tickets.nextTicket
@@ -138,6 +140,8 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
             app.sessionNoticeShown()
         }
     }
+    val staff = session.user?.staff == true
+    LaunchedEffect(session, staff) { if (session != SessionState.Loading && !staff) navigator.closeStaff() }
     val oneMinute = stringResource(R.string.one_minute_left)
     val timeOver = stringResource(R.string.hold_expired)
     LaunchedEffect(Unit) {
@@ -197,6 +201,7 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                         }
                         entry<Snacks> { SnacksScreen(padding, onContinue = { navigator.open(if (session.user == null) Login else Checkout) }) }
                         entry<Profile> { ProfileScreen(navigator::open, padding) }
+                        entry<Staff> { StaffScreen(navigator::back) }
                         entry<Login> {
                             LoginScreen(navigator::back, onAccess, { navigator.open(Register) }, { navigator.open(ForgotPassword) })
                         }

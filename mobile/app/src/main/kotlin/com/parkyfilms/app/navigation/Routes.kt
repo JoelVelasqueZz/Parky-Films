@@ -31,6 +31,9 @@ sealed interface Route : NavKey
 @Serializable data object Support : Route
 @Serializable data object Questions : Route
 
+/** Modo empleado */
+@Serializable data object Staff : Route
+
 @Serializable data object Login : Route
 @Serializable data object Register : Route
 @Serializable data object ForgotPassword : Route
@@ -42,7 +45,10 @@ val NavKey.isAccess: Boolean get() = this is Login || this is Register || this i
 /** Pantallas con datos de una cuenta */
 val NavKey.isPrivate: Boolean
     get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History || this is Pickup ||
-        this is Personal || this is ChangePassword || this is ReminderSettings || this is DeleteAccount
+        this is Personal || this is ChangePassword || this is ReminderSettings || this is DeleteAccount || isStaff
+
+/** Pantallas del personal del cine */
+val NavKey.isStaff: Boolean get() = this is Staff
 
 /** Pantallas que empiezan con la sala: arriba, íconos claros */
 val NavKey.darkTop: Boolean get() = this is Billboard || this is MovieDetail || this is UpcomingDetail || darkAll

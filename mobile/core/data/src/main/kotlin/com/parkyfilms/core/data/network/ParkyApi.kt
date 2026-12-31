@@ -67,6 +67,10 @@ interface ParkyApi {
     @GET("bar-orders/mine") suspend fun barOrders(): List<BarOrder>
     @POST("bar-orders/request") suspend fun requestBarOrders(@Body body: BarRequest)
 
+    // Personal del cine
+    @GET("tickets/today") suspend fun todayShows(): List<TodayShow>
+    @POST("tickets/validate") suspend fun validateTicket(@Body body: CodeRequest): TicketCheck
+
     // Cuenta
     @GET("account/") suspend fun account(): Account
     @PUT("account/") suspend fun updateAccount(@Body body: AccountUpdate)

@@ -15,7 +15,10 @@ data class User(
     val role: String = "cliente",
     @SerialName("tienePassword") val hasPassword: Boolean = true,
     val oauthProvider: String? = null,
-)
+) {
+    /** Muestra el modo empleado. El permiso lo comprueba el servidor en cada acción */
+    val staff: Boolean get() = role == "empleado" || role == "admin"
+}
 
 @Serializable
 data class SessionResponse(

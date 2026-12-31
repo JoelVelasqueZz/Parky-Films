@@ -40,6 +40,7 @@ import com.parkyfilms.app.orders.StateText
 import com.parkyfilms.app.orders.text
 import com.parkyfilms.app.scan.CodeScanner
 import com.parkyfilms.app.scan.Scan
+import com.parkyfilms.app.scan.ScanViewModel
 import com.parkyfilms.app.scan.rememberCodeScanner
 import com.parkyfilms.core.designsystem.component.ButtonKind
 import com.parkyfilms.core.designsystem.component.MessageState
@@ -85,12 +86,12 @@ fun PickupScreen(onBack: () -> Unit, scanner: CodeScanner = rememberCodeScanner(
 
 @Composable
 private fun Ask(form: FormState, model: PickupViewModel, scanner: CodeScanner) {
-    val focus = rememberFormFocus(form, PickupViewModel.CODE)
+    val focus = rememberFormFocus(form, ScanViewModel.CODE)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Text(stringResource(R.string.pickup_help), style = MaterialTheme.typography.bodyLarge)
     ParkyButton(stringResource(R.string.scan_bar), { model.scan(scanner) }, Modifier.fillMaxWidth(), busy = form.busy, busyLabel = stringResource(R.string.working), icon = ParkyIcon.Scan)
     Text(stringResource(R.string.or_write_code), Modifier.padding(top = 8.dp), muted, style = MaterialTheme.typography.bodyMedium)
-    model.Field(form, PickupViewModel.CODE, stringResource(R.string.bar_code), focus, capitalization = KeyboardCapitalization.Characters, onDone = model::send)
+    model.Field(form, ScanViewModel.CODE, stringResource(R.string.bar_code), focus, capitalization = KeyboardCapitalization.Characters, onDone = model::send)
     ParkyButton(stringResource(R.string.prepare_order), model::send, Modifier.fillMaxWidth(), ButtonKind.Secondary, enabled = !form.busy)
 }
 

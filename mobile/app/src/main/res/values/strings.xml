@@ -191,6 +191,59 @@
         <item>No. Abre la app y toca «Comprobar»: le pregunta al servidor si se cobró. Si no, te lo dice y puedes pagar otra vez.</item>
     </string-array>
 
+    <!-- Modo empleado -->
+    <string name="staff_mode">Modo empleado</string>
+    <string name="scan_ticket">Escanear una entrada</string>
+    <string name="ticket_code">Código de la entrada</string>
+    <string name="ticket_code_help">Está debajo del QR</string>
+    <string name="check_ticket">Comprobar entrada</string>
+    <string name="check_ticket_code">Escribe el código que está debajo del QR</string>
+    <string name="shows_today">Funciones de hoy</string>
+    <string name="no_shows_today">Hoy no hay funciones.</string>
+    <string name="entered_count">%1$d de %2$d</string>
+    <string name="have_entered">han entrado</string>
+    <string name="show_finished">Terminada</string>
+    <string name="show_cancelled">Función cancelada</string>
+    <plurals name="can_enter">
+        <item quantity="one">Puede pasar</item>
+        <item quantity="many">Pueden pasar</item>
+        <item quantity="other">Pueden pasar</item>
+    </plurals>
+    <plurals name="can_enter_people">
+        <item quantity="one">Puede pasar %1$d persona</item>
+        <item quantity="many">Pueden pasar %1$d personas</item>
+        <item quantity="other">Pueden pasar %1$d personas</item>
+    </plurals>
+    <plurals name="count_adult">
+        <item quantity="one">%1$d adulto</item>
+        <item quantity="many">%1$d adultos</item>
+        <item quantity="other">%1$d adultos</item>
+    </plurals>
+    <plurals name="count_child">
+        <item quantity="one">%1$d niño</item>
+        <item quantity="many">%1$d niños</item>
+        <item quantity="other">%1$d niños</item>
+    </plurals>
+    <string name="count_senior">%1$d de tercera edad</string>
+    <string name="count_disability">%1$d con discapacidad</string>
+    <string name="already_used">Ya se usó</string>
+    <string name="used_at">Entró %1$s a las %2$s.</string>
+    <string name="maybe_ours">Pudo ser el intento que se cortó hace un momento. Si acabas de leerla, puede pasar.</string>
+    <string name="not_valid">No es válida</string>
+    <string name="not_open_yet">Todavía es temprano: se entra desde 60 minutos antes de la función.</string>
+    <string name="show_is_over">La función ya terminó.</string>
+    <string name="ticket_cancelled">La compra o la función está cancelada.</string>
+    <string name="ticket_fake">No es una entrada de Parky Films.</string>
+    <string name="not_checked">Sin conexión</string>
+    <string name="not_checked_help">Esta entrada no se ha comprobado. Para validarla hace falta conexión.</string>
+    <string name="not_sure">No sabemos si quedó registrada</string>
+    <string name="not_sure_help">Se cortó la conexión. Compruébala otra vez antes de dejar pasar.</string>
+    <string name="ask_age">Pide un documento: desde %1$d años.</string>
+    <string name="ask_fares">Hay tarifas reducidas: pide el documento.</string>
+    <string name="check_again">Comprobar otra vez</string>
+    <string name="scan_next">Escanear otra</string>
+    <string name="done">Listo</string>
+
     <!-- Compra -->
     <string name="choose_seats">Elige tus asientos</string>
     <string name="place_time">%1$s, %2$s</string>
