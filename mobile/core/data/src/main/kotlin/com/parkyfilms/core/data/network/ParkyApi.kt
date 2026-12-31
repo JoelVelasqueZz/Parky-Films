@@ -80,7 +80,17 @@ interface ParkyApi {
     @PUT("users/{id}") suspend fun updateUser(@Path("id") id: Int, @Body body: UserUpdate): User
     @POST("account/acceptances") suspend fun acceptTerms(@Body body: TermsAcceptance)
     @POST("account/delete") suspend fun deleteAccount(@Body body: DeleteAccountRequest)
+
+    // Puntos
     @GET("points/") suspend fun points(): Points
+    @GET("points/history") suspend fun pointsHistory(@Query("page") page: Int, @Query("limit") limit: Int): Page<PointsMove>
+    /** En la semana del cumpleaños, pedirlo entrega el regalo */
+    @GET("account/level") suspend fun level(): Level
+    @GET("rewards/") suspend fun rewards(): List<Reward>
+    @GET("rewards/my/redemptions?incluirUsados=true") suspend fun redemptions(): List<Redemption>
+    @POST("rewards/redeem/{id}") suspend fun redeem(@Path("id") rewardId: Int): Redeemed
+
+    // Ayuda
     @GET("support/mine") suspend fun supportRequests(): List<SupportCase>
     @POST("support/") suspend fun support(@Body body: SupportRequest)
 }

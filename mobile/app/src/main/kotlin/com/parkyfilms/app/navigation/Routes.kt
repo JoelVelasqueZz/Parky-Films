@@ -6,9 +6,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface Route : NavKey
 
-/** Las tres pestañas de la barra inferior */
+/** Las pestañas de la barra inferior */
 @Serializable data object Billboard : Route
 @Serializable data object Snacks : Route
+@Serializable data object Rewards : Route
 @Serializable data object Profile : Route
 
 @Serializable data object Search : Route
@@ -23,6 +24,11 @@ sealed interface Route : NavKey
 @Serializable data class OrderView(val orderId: String, val pointsEarned: Int? = null) : Route
 @Serializable data object History : Route
 @Serializable data object Pickup : Route
+
+/** [pointsUsed]: solo al terminar de canjear */
+@Serializable data class RedemptionView(val code: String, val pointsUsed: Int? = null) : Route
+@Serializable data object Redemptions : Route
+@Serializable data object PointsHistory : Route
 
 @Serializable data object Personal : Route
 @Serializable data object PaymentData : Route
@@ -45,7 +51,7 @@ val NavKey.isAccess: Boolean get() = this is Login || this is Register || this i
 
 /** Pantallas con datos de una cuenta */
 val NavKey.isPrivate: Boolean
-    get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History || this is Pickup ||
+    get() = this is SnackStep || this is Checkout || this is TicketView || this is OrderView || this is History || this is Pickup || this is RedemptionView || this is Redemptions || this is PointsHistory ||
         this is Personal || this is PaymentData || this is ChangePassword || this is ReminderSettings || this is DeleteAccount || isStaff
 
 /** Pantallas del personal del cine */
@@ -55,9 +61,9 @@ val NavKey.isStaff: Boolean get() = this is Staff
 val NavKey.darkTop: Boolean get() = this is Billboard || this is MovieDetail || this is UpcomingDetail || darkAll
 
 /** Pantallas que son toda sala */
-val NavKey.darkAll: Boolean get() = isPurchase || this is TicketView
+val NavKey.darkAll: Boolean get() = isPurchase || this is TicketView || this is RedemptionView
 
 /** Los pasos de una compra: al pagar se cierran juntos */
 val NavKey.isPurchase: Boolean get() = this is Seats || this is SnackStep || this is Checkout
 
-val TABS: List<Route> = listOf(Billboard, Snacks, Profile)
+val TABS: List<Route> = listOf(Billboard, Snacks, Rewards, Profile)

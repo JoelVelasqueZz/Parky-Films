@@ -15,6 +15,7 @@ import com.parkyfilms.core.data.network.ApiException
 import com.parkyfilms.core.data.orders.TicketsRepository
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.*
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,8 +30,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-
-private val ANA = User(7, "Ana Vera", "ana@cine.test")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class BookingTest {

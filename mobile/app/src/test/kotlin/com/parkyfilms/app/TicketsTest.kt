@@ -37,7 +37,6 @@ import org.junit.Rule
 import org.junit.Test
 
 private val NOW: Instant = Instant.parse("2026-12-31T20:00:00Z")
-private val ANA = User(7, "Ana Vera", "ana@cine.test")
 
 private fun ticket(id: String, startsIn: Duration, usedAt: Instant? = null) =
     Ticket(id, "CODIGO$id", "Duna", null, TODAY, LocalTime.of(19, 50), "Sala 4", listOf("C1", "C2"), NOW.plus(startsIn), usedAt)

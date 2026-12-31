@@ -13,6 +13,7 @@ import com.parkyfilms.core.model.CatalogInfo
 import com.parkyfilms.core.model.Movie
 import com.parkyfilms.core.model.Showtime
 import com.parkyfilms.core.model.UpcomingMovie
+import com.parkyfilms.core.model.User
 import java.io.IOException
 import java.lang.reflect.Proxy
 import java.time.LocalDate
@@ -33,6 +34,8 @@ import org.junit.runner.Description
 private val unprepared = Proxy.newProxyInstance(ParkyApi::class.java.classLoader, arrayOf(ParkyApi::class.java)) { _, method, _ ->
     error("La prueba no preparó ${method.name}")
 } as ParkyApi
+
+val ANA = User(7, "Ana Vera", "ana@cine.test")
 
 val TODAY: LocalDate = LocalDate.of(2026, 12, 30)
 

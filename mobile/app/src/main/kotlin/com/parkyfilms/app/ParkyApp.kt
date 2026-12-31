@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -32,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,10 +71,14 @@ import com.parkyfilms.app.navigation.OrderView
 import com.parkyfilms.app.navigation.PaymentData
 import com.parkyfilms.app.navigation.Personal
 import com.parkyfilms.app.navigation.Pickup
+import com.parkyfilms.app.navigation.PointsHistory
 import com.parkyfilms.app.navigation.Profile
 import com.parkyfilms.app.navigation.Questions
+import com.parkyfilms.app.navigation.RedemptionView
+import com.parkyfilms.app.navigation.Redemptions
 import com.parkyfilms.app.navigation.Register
 import com.parkyfilms.app.navigation.ReminderSettings
+import com.parkyfilms.app.navigation.Rewards
 import com.parkyfilms.app.navigation.Route
 import com.parkyfilms.app.navigation.Search
 import com.parkyfilms.app.navigation.Seats
@@ -90,6 +96,10 @@ import com.parkyfilms.app.navigation.rememberNavigator
 import com.parkyfilms.app.orders.HistoryScreen
 import com.parkyfilms.app.orders.OrderScreen
 import com.parkyfilms.app.pickup.PickupScreen
+import com.parkyfilms.app.points.PointsHistoryScreen
+import com.parkyfilms.app.points.PointsScreen
+import com.parkyfilms.app.points.RedemptionScreen
+import com.parkyfilms.app.points.RedemptionsScreen
 import com.parkyfilms.app.profile.DeleteAccountScreen
 import com.parkyfilms.app.profile.PasswordScreen
 import com.parkyfilms.app.profile.PaymentDataScreen
@@ -202,6 +212,10 @@ fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hil
                             HistoryScreen(navigator::back, { id -> navigator.open(OrderView(id)) }, { id -> navigator.open(TicketView(id)) }, { kind -> navigator.openTab(if (kind == OrderKind.TICKETS) Billboard else Snacks) })
                         }
                         entry<Snacks> { SnacksScreen(padding, onContinue = { navigator.open(if (session.user == null) Login else Checkout) }) }
+                        entry<Rewards> { PointsScreen(navigator::open, padding) }
+                        entry<RedemptionView> { RedemptionScreen(it.code, it.pointsUsed, navigator::back) }
+                        entry<Redemptions> { RedemptionsScreen(navigator::back, navigator::open) }
+                        entry<PointsHistory> { PointsHistoryScreen(navigator::back) }
                         entry<Profile> { ProfileScreen(navigator::open, padding) }
                         entry<Staff> { StaffScreen(navigator::back) }
                         entry<Login> {
@@ -258,13 +272,15 @@ private fun TabBar(selected: Route, onSelect: (Route) -> Unit) {
         for ((route, icon, label) in listOf(
             Triple(Billboard, ParkyIcon.Billboard, R.string.tab_billboard),
             Triple(Snacks, ParkyIcon.Snacks, R.string.tab_snacks),
+            Triple(Rewards, ParkyIcon.Gift, R.string.tab_points),
             Triple(Profile, ParkyIcon.Person, R.string.tab_profile),
         )) {
             NavigationBarItem(
                 selected = route == selected,
                 onClick = { onSelect(route) },
                 icon = { ParkyIcon(icon) },
-                label = { Text(stringResource(label), style = MaterialTheme.typography.labelMedium) },
+                // Con la letra muy grande baja lo justo para que el nombre no se parta
+                label = { Text(stringResource(label), softWrap = false, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, MaterialTheme.typography.labelMedium.fontSize), style = MaterialTheme.typography.labelMedium) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = scheme.onPrimary, indicatorColor = scheme.primary, selectedTextColor = scheme.onSurface,
                     unselectedIconColor = scheme.onSurfaceVariant, unselectedTextColor = scheme.onSurfaceVariant,

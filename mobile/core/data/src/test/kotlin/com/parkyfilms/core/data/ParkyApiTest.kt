@@ -17,6 +17,7 @@ import com.parkyfilms.core.model.OrderState
 import com.parkyfilms.core.model.PaymentMethod
 import com.parkyfilms.core.model.PaymentRequest
 import com.parkyfilms.core.model.PaymentState
+import com.parkyfilms.core.model.PointsKind
 import com.parkyfilms.core.model.Purchase
 import com.parkyfilms.core.model.TermsAcceptance
 import com.parkyfilms.core.model.TicketType
@@ -77,6 +78,22 @@ class ParkyApiTest {
         assertEquals("Agua", quote.products.single().name)
         val payment = api.pay(request())
         assertEquals(PaymentState.APPROVED, payment.state)
+    }
+
+    @Test fun `lee el nivel, las recompensas, los canjes y los movimientos`() = runBlocking {
+        for (name in listOf("level", "rewards", "redeemed", "redemptions", "points-history")) respond(name)
+        val level = api.level()
+        assertEquals("extra" to 5, level.current to level.next?.missing)
+        assertEquals(listOf(100, 200, 300), level.levels.map { it.gift })
+        assertEquals(listOf(200, 300, 800), api.rewards().map { it.points })
+        val redeemed = api.redeem(2)
+        val saved = api.redemptions().single()
+        assertEquals(redeemed.code, saved.code)
+        assertEquals("Combo de dulces" to 2, saved.reward.name to saved.reward.id)
+        assertEquals(false, saved.used)
+        val moves = api.pointsHistory(1, 3)
+        assertEquals(PointsKind.USED to 200, moves.data.first().let { it.kind to it.points })
+        assertEquals(true, moves.pagination.hasMore)
     }
 
     @Test fun `lee lo que responde la puerta`() = runBlocking {

@@ -120,8 +120,8 @@ class ScreensTest {
         api.offline = true
         val model = TicketViewModel("o1", api, tickets, Reminders(rule.activity, tickets, FakePreferences(), scope))
         show { TicketScreen("o1", null, {}, {}, {}, model) }
-        waitFor("Código QR de tu entrada")
-        val qr = rule.onNode(hasContentDescription("Código QR de tu entrada", substring = true) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Image))
+        waitFor("Código QR")
+        val qr = rule.onNode(hasContentDescription("Código QR", substring = true) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Image))
         val image = qr.performScrollTo().captureToImage().asAndroidBitmap()
         val pixels = IntArray(image.width * image.height).also { image.getPixels(it, 0, image.width, 0, 0, image.width, image.height) }
         val read = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(image.width, image.height, pixels))))

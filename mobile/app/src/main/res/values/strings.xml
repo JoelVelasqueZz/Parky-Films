@@ -5,6 +5,7 @@
     <!-- Navegación -->
     <string name="tab_billboard">Cartelera</string>
     <string name="tab_snacks">Snacks</string>
+    <string name="tab_points">Puntos</string>
     <string name="tab_profile">Perfil</string>
     <string name="back">Volver</string>
     <string name="close">Cerrar</string>
@@ -424,7 +425,7 @@
         <item quantity="many">Asientos</item>
         <item quantity="other">Asientos</item>
     </plurals>
-    <string name="qr_label">Código QR de tu entrada. Si no se puede leer, dicta el código %1$s</string>
+    <string name="qr_label">Código QR. Si no se puede leer, dicta el código %1$s</string>
     <plurals name="show_at_door">
         <item quantity="one">Muéstrala en la puerta de la sala.</item>
         <item quantity="many">Muéstrala una sola vez en la puerta: vale para las %1$d personas.</item>
@@ -515,4 +516,87 @@
     <string name="cancelled">Compra cancelada.</string>
     <string name="cancelled_refund">Compra cancelada. Te devolvemos %1$s.</string>
     <string name="cannot_cancel">Esta compra ya no se puede cancelar.</string>
+
+    <!-- Puntos -->
+    <string name="your_points">Tus puntos</string>
+    <string name="points_worth">Valen %1$s al pagar</string>
+    <string name="points_visitor_title">Suma puntos en cada visita</string>
+    <string name="points_visitor_text">Cada compra te da puntos. Úsalos para pagar menos o cámbialos por recompensas.</string>
+    <string name="points_count">%1$d puntos</string>
+    <plurals name="points_missing">
+        <item quantity="one">Te falta %1$d.</item>
+        <item quantity="many">Te faltan %1$d.</item>
+        <item quantity="other">Te faltan %1$d.</item>
+    </plurals>
+    <string name="two_sentences">%1$s. %2$s</string>
+    <string name="level_name">Nivel %1$s</string>
+    <string name="no_level">Todavía sin nivel</string>
+    <plurals name="visits_this_year">
+        <item quantity="one">%1$d visita en 12 meses</item>
+        <item quantity="many">%1$d visitas en 12 meses</item>
+        <item quantity="other">%1$d visitas en 12 meses</item>
+    </plurals>
+    <plurals name="visits_to_level">
+        <item quantity="one">Te falta %1$d para %2$s.</item>
+        <item quantity="many">Te faltan %1$d para %2$s.</item>
+        <item quantity="other">Te faltan %1$d para %2$s.</item>
+    </plurals>
+    <string name="levels_title">Niveles</string>
+    <string name="levels_help">Cuentan los días que viniste al cine en los últimos 12 meses.</string>
+    <string name="level_yours">%1$s, el tuyo</string>
+    <string name="level_terms">Desde %1$s. %2$d puntos en tu cumpleaños.</string>
+    <plurals name="visits">
+        <item quantity="one">%1$d visita</item>
+        <item quantity="many">%1$d visitas</item>
+        <item quantity="other">%1$d visitas</item>
+    </plurals>
+    <string name="birthday_gift_received">Este año ya recibiste %1$d puntos por tu cumpleaños.</string>
+    <string name="birthday_help">Para el regalo, guarda tu fecha de nacimiento al menos 30 días antes y abre esta pestaña el día de tu cumpleaños o los 6 siguientes.</string>
+    <string name="rewards_title">Cambia tus puntos</string>
+    <string name="no_rewards">No hay recompensas por ahora.</string>
+    <plurals name="rewards_left">
+        <item quantity="one">Queda %1$d</item>
+        <item quantity="many">Quedan %1$d</item>
+        <item quantity="other">Quedan %1$d</item>
+    </plurals>
+    <string name="points_have">Tienes</string>
+    <string name="points_cost">Cuesta</string>
+    <string name="points_after">Te quedan</string>
+    <string name="points_need">Te faltan</string>
+    <plurals name="reward_days">
+        <item quantity="one">Tendrás %1$d día para usarla.</item>
+        <item quantity="many">Tendrás %1$d días para usarla.</item>
+        <item quantity="other">Tendrás %1$d días para usarla.</item>
+    </plurals>
+    <plurals name="redeem_for">
+        <item quantity="one">Canjear por %1$d punto</item>
+        <item quantity="many">Canjear por %1$d puntos</item>
+        <item quantity="other">Canjear por %1$d puntos</item>
+    </plurals>
+    <string name="redeem_unsure">No sabemos si quedó canjeada. Comprueba tu conexión antes de seguir.</string>
+    <string name="redeem_not_done">No se canjeó y conservas tus puntos. Puedes intentarlo otra vez.</string>
+    <string name="my_redemptions">Mis canjes</string>
+    <string name="points_history">Movimientos de puntos</string>
+    <string name="see_code">Ver código</string>
+    <string name="see_code_description">Ver el código de %1$s. %2$s</string>
+    <string name="valid_until">Vence el %1$s</string>
+    <string name="expired_on">Venció el %1$s</string>
+    <string name="your_reward">Tu recompensa</string>
+    <plurals name="redeemed_with">
+        <item quantity="one">Listo. Usaste %1$d punto.</item>
+        <item quantity="many">Listo. Usaste %1$d puntos.</item>
+        <item quantity="other">Listo. Usaste %1$d puntos.</item>
+    </plurals>
+    <string name="reward_show">Enséñalo en el cine para usarla</string>
+    <string name="reward_enjoy">Ya te la entregamos. ¡Que la disfrutes!</string>
+    <string name="reward_expired_help">Este código ya no se puede usar.</string>
+    <string name="reward_used">Entregada</string>
+    <string name="reward_used_at">Entregada el %1$s a las %2$s</string>
+    <string name="reward_to_use">Por usar</string>
+    <string name="no_redemptions">Aún no has canjeado nada</string>
+    <string name="no_redemptions_help">Elige una recompensa y aquí verás su código.</string>
+    <string name="see_rewards">Ver recompensas</string>
+    <string name="no_moves">Todavía no hay movimientos</string>
+    <string name="no_moves_help">Cuando compres o canjees una recompensa, lo verás aquí.</string>
+    <string name="balance_after">Saldo %1$d</string>
 </resources>

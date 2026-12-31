@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
@@ -109,45 +111,49 @@ fun TicketScreen(
     val now by rememberNow()
     // Una compra solo de snacks no tiene entrada: se muestra la compra
     LaunchedEffect(state) { if (pointsEarned != null && ticket == null && !state.loading && state.failure == null) onNoTicket() }
-    ParkyTheme(dark = true) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-            Column(Modifier.fillMaxSize().background(Brand.Night).statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 6.dp, end = ParkyTheme.margin), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-                    IconButton(onClose) { ParkyIcon(ParkyIcon.Close, label = stringResource(R.string.close)) }
-                    Text(ticket?.let { startsIn(it) } ?: stringResource(R.string.ticket_title), Modifier.weight(1f).semantics { heading() }, ParkyTheme.colors.title, style = MaterialTheme.typography.titleLarge)
+    ShowPage(ticket?.let { startsIn(it) } ?: stringResource(R.string.ticket_title), onClose) {
+        when {
+            ticket != null -> {
+                FullBrightness()
+                pointsEarned?.let {
+                    val text = if (it > 0) pluralStringResource(R.plurals.points_earned, it, it) else stringResource(R.string.purchase_ready)
+                    Text(text, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Brand.Yellow, style = MaterialTheme.typography.titleMedium)
                 }
-                when {
-                    ticket != null -> {
-                        FullBrightness()
-                        Column(Modifier.padding(horizontal = ParkyTheme.margin), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
-                            pointsEarned?.let {
-                                val text = if (it > 0) pluralStringResource(R.plurals.points_earned, it, it) else stringResource(R.string.purchase_ready)
-                                Text(text, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Brand.Yellow, style = MaterialTheme.typography.titleMedium)
-                            }
-                            if (ticket.changePending) Notice(stringResource(R.string.change_help), kind = NoticeKind.Attention, title = stringResource(R.string.showtime_moved)) {
-                                ParkyTextButton(stringResource(R.string.review), onOrder, Modifier.offset(x = (-12).dp))
-                            }
-                            TornTicket(ticket, justBought = pointsEarned != null)
-                            Text(
-                                ticket.usedAt?.let { stringResource(R.string.ticket_used, clock(it.atCinema().toLocalTime())) } ?: pluralStringResource(R.plurals.show_at_door, ticket.seats.size, ticket.seats.size),
-                                textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
-                            )
-                            if (ticket.usedAt == null) Reminder(model, ticket)
-                            state.cancelUntil?.let {
-                                val until = it.atCinema()
-                                Text(
-                                    stringResource(R.string.cancel_until, dayInText(until.toLocalDate(), now.atCinema().toLocalDate()), clock(until.toLocalTime())),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            ParkyButton(stringResource(R.string.see_order), onOrder, Modifier.fillMaxWidth(), ButtonKind.Secondary)
-                        }
-                    }
-                    state.failure != null -> FailureState(state.failure!!, model::refresh)
-                    state.loading || pointsEarned != null -> Skeleton(Modifier.padding(ParkyTheme.margin).fillMaxWidth().aspectRatio(0.62f).loadingRegion(stringResource(R.string.loading)))
-                    else -> MessageState(ParkyIcon.Ticket, stringResource(R.string.ticket_gone), stringResource(R.string.ticket_gone_help)) { ParkyButton(stringResource(R.string.see_order), onOrder) }
+                if (ticket.changePending) Notice(stringResource(R.string.change_help), kind = NoticeKind.Attention, title = stringResource(R.string.showtime_moved)) {
+                    ParkyTextButton(stringResource(R.string.review), onOrder, Modifier.offset(x = (-12).dp))
                 }
+                TornTicket(ticket, justBought = pointsEarned != null)
+                Text(
+                    ticket.usedAt?.let { stringResource(R.string.ticket_used, clock(it.atCinema().toLocalTime())) } ?: pluralStringResource(R.plurals.show_at_door, ticket.seats.size, ticket.seats.size),
+                    textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
+                )
+                if (ticket.usedAt == null) Reminder(model, ticket)
+                state.cancelUntil?.let {
+                    val until = it.atCinema()
+                    Text(
+                        stringResource(R.string.cancel_until, dayInText(until.toLocalDate(), now.atCinema().toLocalDate()), clock(until.toLocalTime())),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                ParkyButton(stringResource(R.string.see_order), onOrder, Modifier.fillMaxWidth(), ButtonKind.Secondary)
             }
+            state.failure != null -> FailureState(state.failure!!, model::refresh)
+            state.loading || pointsEarned != null -> Skeleton(Modifier.fillMaxWidth().aspectRatio(0.62f).loadingRegion(stringResource(R.string.loading)))
+            else -> MessageState(ParkyIcon.Ticket, stringResource(R.string.ticket_gone), stringResource(R.string.ticket_gone_help)) { ParkyButton(stringResource(R.string.see_order), onOrder) }
+        }
+    }
+}
+
+/** Una página a oscuras para lo que se enseña y se entrega: la entrada o una recompensa */
+@Composable
+fun ShowPage(title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) = ParkyTheme(dark = true) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+        Column(Modifier.fillMaxSize().background(Brand.Night).statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 6.dp, end = ParkyTheme.margin), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+                IconButton(onClose) { ParkyIcon(ParkyIcon.Close, label = stringResource(R.string.close)) }
+                Text(title, Modifier.weight(1f).semantics { heading() }, ParkyTheme.colors.title, style = MaterialTheme.typography.titleLarge)
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = ParkyTheme.margin), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally, content)
         }
     }
 }
@@ -161,18 +167,28 @@ private fun TornTicket(ticket: Ticket, justBought: Boolean) {
     LaunchedEffect(Unit) { progress.animateTo(1f, tween(600, easing = ParkyTheme.easing)); arrived = true }
     val lift = 420.dp
     TicketPaper(
-        ticket,
         Modifier.widthIn(max = 460.dp).graphicsLayer {
             val left = 1f - progress.value
             translationY = left * lift.toPx()
             rotationZ = left * -5f
             alpha = (progress.value * 3).coerceAtMost(1f)
         },
-    )
+        head = {
+            Text(ticket.movieTitle, style = MaterialTheme.typography.headlineMedium)
+            Text(longDay(ticket.date).replaceFirstChar(Char::titlecase), style = MaterialTheme.typography.bodyLarge)
+            FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp)) {
+                Data(stringResource(R.string.ticket_place), ticket.room.removePrefix("Sala ").ifBlank { ticket.room })
+                Data(pluralStringResource(R.plurals.ticket_seats, ticket.seats.size), ticket.seats.joinToString(", "))
+                Data(stringResource(R.string.ticket_time), clock(ticket.time))
+            }
+            ticket.format?.let { Text(formatName(it, ticket.language), style = MaterialTheme.typography.bodyMedium) }
+        },
+    ) { QrCode(ticket.qrContent, ticket.code, faded = ticket.usedAt != null) }
 }
 
+/** El papel amarillo con sus muescas: arriba qué es, abajo el código que se entrega */
 @Composable
-private fun TicketPaper(ticket: Ticket, modifier: Modifier) {
+fun TicketPaper(modifier: Modifier, head: @Composable ColumnScope.() -> Unit, code: @Composable ColumnScope.() -> Unit) {
     var cut by remember { mutableFloatStateOf(0f) }
     val edge = with(LocalDensity.current) { 20.dp.toPx() }
     Column(
@@ -186,21 +202,9 @@ private fun TicketPaper(ticket: Ticket, modifier: Modifier) {
             .padding(vertical = 20.dp),
     ) {
         CompositionLocalProvider(LocalContentColor provides Brand.Ink) {
-            Column(Modifier.padding(horizontal = 22.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
-                Text(ticket.movieTitle, style = MaterialTheme.typography.headlineMedium)
-                Text(longDay(ticket.date).replaceFirstChar(Char::titlecase), style = MaterialTheme.typography.bodyLarge)
-                FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp)) {
-                    Data(stringResource(R.string.ticket_place), ticket.room.removePrefix("Sala ").ifBlank { ticket.room })
-                    Data(pluralStringResource(R.plurals.ticket_seats, ticket.seats.size), ticket.seats.joinToString(", "))
-                    Data(stringResource(R.string.ticket_time), clock(ticket.time))
-                }
-                ticket.format?.let { Text(formatName(it, ticket.language), style = MaterialTheme.typography.bodyMedium) }
-            }
+            Column(Modifier.padding(horizontal = 22.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp), content = head)
             Box(Modifier.fillMaxWidth().padding(vertical = 16.dp).onPlaced { cut = it.positionInParent().y + edge })
-            Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-                QrCode(ticket)
-                Text(ticket.code, Modifier.semantics { contentDescription = ticket.code.toList().joinToString(" ") }, style = dataStyle(26.sp).copy(letterSpacing = 2.sp))
-            }
+            Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally, code)
         }
     }
 }
@@ -213,25 +217,31 @@ private fun Data(name: String, value: String) {
     }
 }
 
-/** Se dibuja en el teléfono a partir del código: por eso funciona sin conexión */
+/**
+ * El QR con su código debajo. Se dibuja en el teléfono: por eso funciona sin conexión.
+ *
+ * @param faded ya no sirve
+ */
 @Composable
-private fun QrCode(ticket: Ticket) {
-    val image = remember(ticket.code) {
-        val matrix = qrMatrix(ticket.qrContent)
+fun QrCode(content: String, code: String, faded: Boolean) {
+    val spelled = code.toList().joinToString(" ")
+    val image = remember(content) {
+        val matrix = qrMatrix(content)
         createBitmap(matrix.width, matrix.height).apply {
             for (x in 0 until width) for (y in 0 until height) setPixel(x, y, if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
         }.asImageBitmap()
     }
     Image(
-        image, stringResource(R.string.qr_label, ticket.code.toList().joinToString(" ")),
-        Modifier.size(232.dp).clip(MaterialTheme.shapes.medium).graphicsLayer { alpha = if (ticket.usedAt == null) 1f else 0.35f },
+        image, stringResource(R.string.qr_label, spelled),
+        Modifier.size(232.dp).clip(MaterialTheme.shapes.medium).graphicsLayer { alpha = if (faded) 0.35f else 1f },
         contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None,
     )
+    Text(code, Modifier.semantics { contentDescription = spelled }, style = dataStyle(26.sp).copy(letterSpacing = 2.sp))
 }
 
 /** El lector de la puerta necesita luz. Al salir, el brillo vuelve al de la persona */
 @Composable
-private fun FullBrightness() {
+fun FullBrightness() {
     val window = (LocalView.current.context as? Activity)?.window ?: return
     DisposableEffect(window) {
         window.attributes = window.attributes.apply { screenBrightness = 1f }

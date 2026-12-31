@@ -143,9 +143,6 @@ data class TermsAcceptance(
 data class DeleteAccountRequest(val password: String? = null, @SerialName("confirmacion") val confirmation: String? = null)
 
 @Serializable
-data class Points(@SerialName("puntosActuales") val current: Int = 0)
-
-@Serializable
 data class LegalSection(
     @SerialName("titulo") val title: String,
     @SerialName("parrafos") val paragraphs: List<String>,
