@@ -5,6 +5,7 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { ActivityLog, ErrorLog, LogApi, OrderLog, SystemStats, UserLog } from './log-api';
 import { formatLogDate, formatMoney, timeSince } from './log-format';
 import { saveLogsReport } from './logs-report';
+import { Stat, StatCards } from '../catalog/stat-cards/stat-cards';
 
 type Section = 'activity' | 'orders' | 'users' | 'errors';
 
@@ -15,7 +16,8 @@ const LIMIT = 20;
   selector: 'app-admin-logs',
   templateUrl: './admin-logs.html',
   styleUrls: ['./admin-logs.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [StatCards]
 })
 export class AdminLogs {
   private readonly logApi = inject(LogApi);
@@ -40,16 +42,16 @@ export class AdminLogs {
   protected readonly formatMoney = formatMoney;
   protected readonly timeSince = timeSince;
 
-  protected readonly cards = computed(() => {
+  protected readonly cards = computed<Stat[]>(() => {
     const stats = this.stats();
     if (!stats) return [];
     return [
-      { label: 'Usuarios Activos', value: stats.usuariosActivos, icon: 'fa-users', color: 'text-success' },
-      { label: 'Órdenes Hoy', value: stats.ordenesHoy, icon: 'fa-shopping-cart', color: 'text-primary' },
-      { label: 'Pendientes', value: stats.ordenesPendientes, icon: 'fa-clock', color: 'text-warning' },
-      { label: 'Ingresos Hoy', value: formatMoney(stats.ingresosHoy), icon: 'fa-dollar-sign', color: 'text-success' },
-      { label: 'Películas Activas', value: stats.peliculasActivas, icon: 'fa-film', color: 'text-info' },
-      { label: 'Funciones Activas', value: stats.funcionesActivas, icon: 'fa-calendar', color: 'text-secondary' }
+      { label: 'Usuarios activos', value: stats.usuariosActivos },
+      { label: 'Compras de hoy', value: stats.ordenesHoy },
+      { label: 'Pendientes', value: stats.ordenesPendientes },
+      { label: 'Ingresos de hoy', value: formatMoney(stats.ingresosHoy) },
+      { label: 'Películas activas', value: stats.peliculasActivas },
+      { label: 'Funciones activas', value: stats.funcionesActivas }
     ];
   });
 

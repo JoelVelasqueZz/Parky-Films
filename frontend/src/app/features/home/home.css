@@ -475,7 +475,7 @@
     padding-top: 3rem;
   }
   .duo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .duo-item {
     padding: 1.5rem;
@@ -502,7 +502,7 @@
     display: none;
   }
   .proximos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .proximos a {
     grid-template-columns: 96px 1fr;

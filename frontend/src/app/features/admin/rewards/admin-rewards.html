@@ -20,23 +20,7 @@
   </div>
 
   @if (stats().totalRecompensas > 0) {
-    <div class="row mb-4">
-      @for (card of cards(); track card.label) {
-        <div class="col-md-3 col-6 mb-3">
-          <div class="card h-100" [class]="card.color">
-            <div class="card-body">
-              <div class="d-flex justify-content-between">
-                <div>
-                  <p class="h5 card-title">{{ card.value }}</p>
-                  <p class="card-text">{{ card.label }}</p>
-                </div>
-                <i class="fa-2x opacity-75" [class]="card.icon"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
+    <app-stat-cards [stats]="cards()" />
   }
 
   <div class="card mb-4">

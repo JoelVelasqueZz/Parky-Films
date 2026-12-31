@@ -66,29 +66,6 @@
   font-size: 0.95rem;
   color: var(--niebla);
 }
-.codigo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-4);
-  margin-bottom: var(--s-4);
-  padding: var(--s-4);
-  background: var(--butaca-suave);
-  border-radius: var(--r-control);
-}
-.codigo img {
-  border-radius: 12px;
-}
-.codigo > div {
-  flex: 1 1 200px;
-}
-.codigo p {
-  margin: 0;
-}
-.codigo strong {
-  display: block;
-  margin: 0.15rem 0 0.4rem;
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 1.5rem;
-  letter-spacing: 0.12em;
+.entrada {
+  margin-bottom: var(--s-5);
 }

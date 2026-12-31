@@ -34,7 +34,7 @@ h1 {
 
 @media (max-width: 700px) {
   .talon {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     mask: none;
   }
   .numero {

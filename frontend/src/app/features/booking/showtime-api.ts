@@ -54,6 +54,15 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
   original: 'Original'
 };
 
+/** Con tan pocos asientos conviene avisar. La app usa el mismo número */
+export const FEW_SEATS = 10;
+
+/** «Agotado», «Quedan 6» o nada si hay sitio de sobra */
+export function seatsNotice(seats: number): string {
+  if (seats <= 0) return 'Agotado';
+  return seats > FEW_SEATS ? '' : seats === 1 ? 'Queda 1' : `Quedan ${seats}`;
+}
+
 /** Películas 15+ y 18+: no se venden entradas de niño */
 export const isAdultsOnly = (rating: string | null | undefined): boolean => rating === '15+' || rating === '18+';
 

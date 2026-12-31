@@ -4,6 +4,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { appTestingModule } from '../../../../testing/test-providers';
 import { environment } from '../../../../environments/environment';
 import { Toaster } from '../../../shared/toast/toaster';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 import { AdminUsers } from './admin-users';
 
 const API = environment.apiUrl;
@@ -19,10 +20,13 @@ describe('AdminUsers', () => {
   const button = (text: string) =>
     [...page.querySelectorAll('button')].find((item) => item.textContent?.trim() === text)!;
 
+  /** La acción sigue cuando se responde a la pregunta */
+  const answered = () => new Promise((resolve) => setTimeout(resolve));
+
   beforeEach(async () => {
     await TestBed.configureTestingModule(appTestingModule).compileComponents();
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(TestBed.inject(Confirmer), 'ask').mockResolvedValue(true);
     servidor = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AdminUsers);
     page = fixture.nativeElement;
@@ -31,18 +35,16 @@ describe('AdminUsers', () => {
     fixture.detectChanges();
   });
 
-  // Vitest no retira por su cuenta el reemplazo de window.confirm
-  afterEach(() => vi.restoreAllMocks());
-
   it('should create', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('muestra las cuentas inactivas y permite activarlas', () => {
+  it('muestra las cuentas inactivas y permite activarlas', async () => {
     expect(rows().length).toBe(2);
     expect(rows()[1].textContent).toContain('Inactivo');
 
     rows()[1].querySelector<HTMLButtonElement>('[aria-label="Activar cuenta"]')!.click();
+    await answered();
     const peticion = servidor.expectOne(`${API}/users/3/status`);
     expect(peticion.request.body).toEqual({ activo: true });
     peticion.flush({ data: { ...luis, isActive: true } });
@@ -50,11 +52,12 @@ describe('AdminUsers', () => {
     expect(rows()[1].textContent).not.toContain('Inactivo');
   });
 
-  it('permite dar el rol empleado y no lo muestra hasta que el servidor confirma', () => {
+  it('permite dar el rol empleado y no lo muestra hasta que el servidor confirma', async () => {
     const rol = () => rows()[0].querySelector<HTMLSelectElement>('[aria-label="Rol de Ana"]')!;
     rol().value = 'empleado';
     rol().dispatchEvent(new Event('change'));
     expect(rol().value).toBe('cliente');
+    await answered();
 
     const peticion = servidor.expectOne(`${API}/users/2`);
     expect(peticion.request.body).toEqual({ role: 'empleado' });
@@ -84,13 +87,14 @@ describe('AdminUsers', () => {
     expect(rows()[0].textContent).toContain('ana@cine.test');
   });
 
-  it('en las acciones masivas cuenta solo los que cambiaron y dice por qué falló el resto', () => {
+  it('en las acciones masivas cuenta solo los que cambiaron y dice por qué falló el resto', async () => {
     const toast = TestBed.inject(Toaster);
     const exito = vi.spyOn(toast, 'showSuccess').mockReturnValue(undefined);
     const error = vi.spyOn(toast, 'showError').mockReturnValue(undefined);
     page.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!.click();
     fixture.detectChanges();
     button('Hacer Admin').click();
+    await answered();
 
     servidor.expectOne(`${API}/users/2`).flush({ error: 'No se pudo' }, { status: 409, statusText: 'Conflict' });
     servidor.expectOne(`${API}/users/3`).flush({ data: { ...luis, role: 'admin' } });

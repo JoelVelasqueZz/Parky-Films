@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { Quote, QuotedProduct } from '../../checkout-api';
 
@@ -14,6 +14,19 @@ import { Quote, QuotedProduct } from '../../checkout-api';
 export class OrderSummary {
   readonly quote = input.required<Quote>();
   readonly pointsHelp = output<void>();
+
+  /** En el teléfono el detalle empieza plegado, para que el formulario quede a la vista */
+  protected readonly wide = window.matchMedia('(min-width: 1001px)').matches;
+  protected readonly contents = computed(() => {
+    const { entradas, productos } = this.quote();
+    const units = productos.reduce((sum, product) => sum + product.cantidad, 0);
+    return [
+      entradas.length && `${entradas.length} entrada${entradas.length === 1 ? '' : 's'}`,
+      units && `${units} producto${units === 1 ? '' : 's'} del bar`
+    ]
+      .filter(Boolean)
+      .join(' y ');
+  });
 
   protected options({ tamano, extras }: QuotedProduct): string {
     const size = tamano ? `Tamaño: ${tamano.nombre}` : '';

@@ -44,16 +44,9 @@
       <div class="estrenos">
         @for (movie of month.movies; track movie.id) {
           <article class="estreno">
-            <a
-              class="peli-marco"
-              appViajaPoster
-              [routerLink]="['/coming-soon', movie.id]"
-              [attr.aria-label]="
-                weekday(movie.fechaEstreno) + ' ' + dayOfMonth(movie.fechaEstreno) + ', ' + movie.titulo
-              "
-            >
-              <img class="poster" [src]="movie.poster" alt="" loading="lazy" />
-              <span class="hoja-dia" aria-hidden="true"
+            <a class="peli-marco" appViajaPoster [routerLink]="['/coming-soon', movie.id]">
+              <img class="poster" [src]="movie.poster" [alt]="movie.titulo" loading="lazy" />
+              <span class="hoja-dia"
                 ><small>{{ weekday(movie.fechaEstreno) }}</small
                 >{{ dayOfMonth(movie.fechaEstreno) }}</span
               >

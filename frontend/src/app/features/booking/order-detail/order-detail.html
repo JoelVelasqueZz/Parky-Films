@@ -5,14 +5,29 @@
   <p class="sello mal" role="status">La canceló el cine</p>
 }
 @if (order().codigoQr; as qr) {
-  <div class="codigo">
-    <img [src]="qr" width="180" height="180" alt="Código QR de tu entrada" />
-    <div>
-      <p>Código de entrada</p>
-      <strong>{{ order().codigoEntrada }}</strong>
-      <p>Muéstralo en la entrada del cine. Vale para todo el grupo.</p>
-    </div>
-  </div>
+  @if (order().itemsPeliculas[0]; as item) {
+    <app-ticket-card
+      class="entrada"
+      [heading]="item.peliculaTitulo"
+      [day]="item.funcionFecha && longDate(item.funcionFecha)"
+      [time]="item.funcionHora"
+      [room]="item.funcionSala"
+      [seats]="seats()"
+      [qr]="qr"
+      [code]="order().codigoEntrada"
+      note="Muéstrala en la entrada del cine. Vale para todo el grupo."
+    />
+  }
+} @else if (order().pedidoBar; as pedido) {
+  @if (pedido.codigoQr; as qr) {
+    <app-ticket-card
+      class="entrada"
+      heading="Retira tus snacks"
+      [room]="longDate(pedido.dia)"
+      [qr]="qr"
+      note="Muéstralo en el bar y lo preparamos."
+    />
+  }
 }
 <dl class="datos-orden">
   <div>
@@ -45,7 +60,7 @@
     <dt>Factura a</dt>
     <dd>
       @if (order().facturacion; as datos) {
-        {{ datos.nombre }} · {{ datos.documento }}
+        {{ datos.nombre }}, {{ datos.documento }}
       } @else {
         Consumidor final
       }
@@ -54,7 +69,7 @@
 </dl>
 <p class="simulado">Comprobante simulado: no es una factura del SRI ni tiene valor tributario.</p>
 @if (order().itemsPeliculas.length) {
-  <h3 class="panel-c-titulo">Entradas</h3>
+  <h2 class="panel-c-titulo">Entradas</h2>
   <ul class="lineas">
     @for (item of order().itemsPeliculas; track item.id) {
       <li>
@@ -77,15 +92,8 @@
   </ul>
 }
 @if (order().itemsBar.length) {
-  <h3 class="panel-c-titulo">Bar</h3>
+  <h2 class="panel-c-titulo">Bar</h2>
   @if (order().pedidoBar; as pedido) {
-    <!-- Con entradas, el QR de arriba sirve para las dos cosas -->
-    @if (!order().codigoQr && pedido.codigoQr; as qr) {
-      <div class="codigo">
-        <img [src]="qr" width="180" height="180" alt="Código QR para retirar tus snacks" />
-        <p>Muéstralo en el bar para retirar tus snacks.</p>
-      </div>
-    }
     <p class="retiro">
       Retiro: {{ showtimeDate(pedido.dia) }}
       <span class="sello" [class]="barStateClass[pedido.estado]">{{ barStateText[pedido.estado] }}</span>

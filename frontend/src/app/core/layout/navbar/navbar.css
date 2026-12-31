@@ -463,3 +463,18 @@
     display: none;
   }
 }
+/* Con letra muy grande, lo fijo se comería la pantalla */
+@media (max-height: 30em) {
+  :host {
+    position: static;
+  }
+}
+@media (max-width: 19em) {
+  .marca {
+    font-size: 1rem;
+  }
+  .pase {
+    height: auto;
+    padding-block: 0.25rem;
+  }
+}

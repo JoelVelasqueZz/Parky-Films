@@ -96,7 +96,7 @@
           data-carrito
           [appSalto]="cartCount()"
           [routerLink]="['/cart']"
-          aria-label="Carrito"
+          [attr.aria-label]="'Carrito' + (cartCount() ? ', ' + cartCount() : '')"
         >
           <i class="fas fa-shopping-cart" aria-hidden="true"></i>
           @if (cartCount() > 0) {

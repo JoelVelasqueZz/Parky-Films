@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthSession } from '../../../core/auth/auth-session';
@@ -7,6 +7,7 @@ import { dateOnly } from '../../../shared/dates';
 import { downloadFile } from '../../../shared/download';
 import { ImageFallback } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
+import { Toaster } from '../../../shared/toast/toaster';
 import { Trailer } from '../../../shared/trailer/trailer';
 import { ComingSoonApi, ComingSoonMovie } from '../coming-soon-api';
 
@@ -21,6 +22,7 @@ export class ComingSoonDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private comingSoonApi = inject(ComingSoonApi);
+  private toaster = inject(Toaster);
   private pageTitle = inject(PageTitle);
   protected readonly auth = inject(AuthSession);
 
@@ -64,7 +66,10 @@ export class ComingSoonDetail implements OnInit {
 
   protected share(movie: ComingSoonMovie): void {
     if (!navigator.share) {
-      alert('Función de compartir no disponible en este navegador');
+      navigator.clipboard.writeText(window.location.href).then(
+        () => this.toaster.showSuccess('Enlace copiado'),
+        () => this.toaster.showError('Este navegador no permite compartir. Copia la dirección de la página.')
+      );
       return;
     }
     navigator.share({

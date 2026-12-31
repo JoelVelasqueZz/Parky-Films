@@ -10,6 +10,7 @@ import { RevealOnView } from '../../../shared/motion';
 import { Toaster } from '../../../shared/toast/toaster';
 import { PointsApi } from '../points-api';
 import { RedemptionCode, Reward, RewardApi } from '../reward-api';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 
 type View = 'catalog' | 'my-rewards';
 type Order = 'puntos-asc' | 'puntos-desc' | 'nombre' | 'categoria';
@@ -39,6 +40,7 @@ const MODAL_ID = 'rewardModal';
   imports: [FormsModule, RevealOnView, DecimalPipe, CurrencyPipe]
 })
 export class Rewards implements OnInit {
+  private readonly confirmer = inject(Confirmer);
   protected readonly auth = inject(AuthSession);
   private rewardApi = inject(RewardApi);
   private pointsApi = inject(PointsApi);
@@ -156,12 +158,13 @@ export class Rewards implements OnInit {
     openModal(MODAL_ID);
   }
 
-  protected confirmRedeem(): void {
+  protected async confirmRedeem(): Promise<void> {
     const reward = this.selected();
     if (!reward) return;
-    const confirmed = confirm(
-      `¿Estás seguro de canjear "${reward.nombre}" por ${reward.puntosRequeridos} puntos?\n\n` +
-        `Esta acción no se puede deshacer.`
+    const confirmed = await this.confirmer.confirm(
+      `¿Canjear «${reward.nombre}»?`,
+      'Canjear',
+      `Usarás ${reward.puntosRequeridos} puntos. No se puede deshacer.`
     );
     if (confirmed) this.redeem(reward);
   }
@@ -188,12 +191,18 @@ export class Rewards implements OnInit {
   }
 
   private showCode(code: string): void {
-    setTimeout(() => alert(`¡Canje exitoso!\n\nCódigo: ${code}\n\nGuarda este código para usar tu recompensa.`), 500);
+    this.confirmer.tell(
+      'Canje listo',
+      `Tu código es ${code}.`,
+      'Muéstralo en el cine. Lo tienes también en «Mis canjes».'
+    );
   }
 
-  protected markAsUsed(redemption: RedemptionCode): void {
-    const confirmed = confirm(
-      `¿Marcar como usado el canje "${redemption.recompensa.nombre}"?\n\nCódigo: ${redemption.codigo}`
+  protected async markAsUsed(redemption: RedemptionCode): Promise<void> {
+    const confirmed = await this.confirmer.confirm(
+      `¿Marcar «${redemption.recompensa.nombre}» como usado?`,
+      'Marcar como usado',
+      `Código ${redemption.codigo}`
     );
     if (!confirmed) return;
 

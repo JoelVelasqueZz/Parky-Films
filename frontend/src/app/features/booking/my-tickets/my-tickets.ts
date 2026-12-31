@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Toaster } from '../../../shared/toast/toaster';
+import { TicketCard } from '../ticket-card/ticket-card';
 import { downloadTicket } from '../ticket-image';
 import { TicketStore, UpcomingTicket, shortDate } from '../ticket-store';
 
@@ -11,7 +12,7 @@ import { TicketStore, UpcomingTicket, shortDate } from '../ticket-store';
   templateUrl: './my-tickets.html',
   styleUrl: './my-tickets.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink]
+  imports: [RouterLink, TicketCard]
 })
 export class MyTickets {
   protected readonly store = inject(TicketStore);

@@ -17,7 +17,7 @@ import { AuthSession } from '../../core/auth/auth-session';
 import { RevealOnView } from '../../shared/motion';
 import { ImageFallback, PosterTransition } from '../../shared/poster';
 import { PosterTint } from '../../shared/poster-tint';
-import { Showtime, ShowtimeApi } from '../booking/showtime-api';
+import { Showtime, ShowtimeApi, seatsNotice } from '../booking/showtime-api';
 import { ComingSoonApi, ComingSoonMovie } from '../movies/coming-soon-api';
 import { Movie, MovieApi } from '../movies/movie-api';
 
@@ -44,6 +44,7 @@ export class Home implements OnInit {
   private showtimeApi = inject(ShowtimeApi);
   private comingSoonApi = inject(ComingSoonApi);
   private destroyRef = inject(DestroyRef);
+  protected readonly seatsNotice = seatsNotice;
   protected readonly auth = inject(AuthSession);
 
   protected readonly movies = signal<Movie[]>([]);

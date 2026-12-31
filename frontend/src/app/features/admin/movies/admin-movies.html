@@ -13,21 +13,6 @@
 
   <!-- ========== VISTA LISTA ========== -->
   @if (!draft() && !loading()) {
-    <!-- Header con estadísticas -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="welcome-card bg-gradient-success text-white p-4 rounded-3 shadow">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <p class="mb-0 opacity-75">
-                <i class="fas fa-database me-2"></i>
-                {{ summary().total }} películas en el catálogo. Rating promedio: {{ summary().rating }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
     <app-stat-cards [stats]="stats()" />
     <!-- Herramientas y filtros -->
     <div class="row mb-4">
@@ -37,7 +22,7 @@
             <div class="d-flex justify-content-between align-items-center">
               <h2 class="h6 mb-0">
                 <i class="fas fa-filter me-2 text-primary"></i>
-                Filtros y Herramientas
+                Buscar y filtrar
               </h2>
               <div class="btn-group" role="group">
                 <button class="btn btn-primary btn-sm" (click)="openForm(null)">
@@ -54,18 +39,13 @@
               <!-- Búsqueda por texto -->
               <div class="col-lg-4 col-md-6">
                 <label for="movies-filter-search" class="form-label small fw-semibold">Buscar películas</label>
-                <div class="input-group">
-                  <input
-                    id="movies-filter-search"
-                    type="text"
-                    class="form-control"
-                    placeholder="Título, director, sinopsis..."
-                    [(ngModel)]="searchTerm"
-                  />
-                  <button class="btn btn-outline-secondary" type="button">
-                    <i class="fas fa-search"></i>
-                  </button>
-                </div>
+                <input
+                  id="movies-filter-search"
+                  type="text"
+                  class="form-control"
+                  placeholder="Título, director, sinopsis..."
+                  [(ngModel)]="searchTerm"
+                />
               </div>
               <!-- Filtro por género -->
               <div class="col-lg-2 col-md-6">
@@ -186,7 +166,7 @@
                         </td>
                         <!-- Género -->
                         <td>
-                          <span class="badge fs-6 px-2 py-1" [class]="'bg-' + genreColor(pelicula.genero)">
+                          <span class="badge fs-6 px-2 py-1">
                             {{ pelicula.genero }}
                           </span>
                         </td>
@@ -196,7 +176,7 @@
                         </td>
                         <!-- Rating -->
                         <td>
-                          <span class="badge fs-6 px-2 py-1" [class]="ratingColor(pelicula.rating)">
+                          <span class="badge fs-6 px-2 py-1">
                             <i class="fas fa-star me-1"></i>{{ pelicula.rating }}
                           </span>
                         </td>

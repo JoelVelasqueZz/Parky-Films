@@ -14,38 +14,38 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'movies',
-        title: 'Gestión de Películas',
-        data: { section: 'Gestión de Películas' },
+        title: 'Películas',
+        data: { section: 'Películas' },
         loadComponent: () => import('./movies/admin-movies').then((m) => m.AdminMovies)
       },
       {
         path: 'coming-soon',
-        title: 'Gestión de Próximos Estrenos',
-        data: { section: 'Gestión de Próximos Estrenos' },
+        title: 'Estrenos',
+        data: { section: 'Estrenos' },
         loadComponent: () => import('./coming-soon/admin-coming-soon').then((m) => m.AdminComingSoon)
       },
       {
         path: 'functions',
-        title: 'Gestión de Funciones',
-        data: { section: 'Gestión de Funciones' },
+        title: 'Funciones',
+        data: { section: 'Funciones' },
         loadComponent: () => import('./showtimes/admin-showtimes').then((m) => m.AdminShowtimes)
       },
       {
         path: 'users',
-        title: 'Gestión de Usuarios',
-        data: { section: 'Gestión de Usuarios' },
+        title: 'Usuarios',
+        data: { section: 'Usuarios' },
         loadComponent: () => import('./users/admin-users').then((m) => m.AdminUsers)
       },
       {
         path: 'bar',
-        title: 'Gestión del Bar',
-        data: { section: 'Gestión del Bar' },
+        title: 'Bar',
+        data: { section: 'Bar' },
         loadComponent: () => import('./bar/admin-bar').then((m) => m.AdminBar)
       },
       {
         path: 'rewards',
-        title: 'Gestión de Recompensas',
-        data: { section: 'Gestión de Recompensas' },
+        title: 'Recompensas',
+        data: { section: 'Recompensas' },
         loadComponent: () => import('./rewards/admin-rewards').then((m) => m.AdminRewards)
       },
       {
@@ -68,8 +68,8 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'logs',
-        title: 'Logs del Sistema',
-        data: { section: 'Logs del Sistema' },
+        title: 'Registros',
+        data: { section: 'Registros' },
         loadComponent: () => import('./logs/admin-logs').then((m) => m.AdminLogs)
       }
     ]

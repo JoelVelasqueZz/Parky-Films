@@ -1,0 +1,158 @@
+/* Siempre amarilla: es lo único de la web con este color a este tamaño */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+.entrada {
+  --muesca: 13px;
+  --talon: 17rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--talon);
+  border-radius: var(--r-panel);
+  background: var(--marquesina);
+  color: var(--tinta);
+  mask:
+    radial-gradient(circle var(--muesca) at calc(100% - var(--talon)) 0, #0000 calc(100% - 1px), #000) top / 100% 51%
+      no-repeat,
+    radial-gradient(circle var(--muesca) at calc(100% - var(--talon)) 100%, #0000 calc(100% - 1px), #000) bottom / 100%
+      51% no-repeat;
+}
+.datos,
+.talon {
+  padding: 1.75rem;
+}
+.datos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.7rem;
+  overflow-wrap: anywhere;
+}
+p {
+  margin: 0;
+}
+.cuando {
+  display: grid;
+  margin-bottom: 0.75rem;
+}
+.cuando span {
+  font-weight: 600;
+}
+.cuando span::first-letter {
+  text-transform: uppercase;
+}
+.cuando b {
+  font-size: 4rem;
+  line-height: 1;
+  font-weight: 700;
+  font-stretch: var(--ancho-dato);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.lugar {
+  font-weight: 600;
+}
+.asientos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.asientos li {
+  min-width: 2.9rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 700;
+  font-stretch: var(--ancho-dato);
+  color: #fff;
+  background: var(--tinta);
+}
+.nota {
+  margin-top: auto;
+  font-size: 0.95rem;
+}
+.talon {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.85rem;
+  border-left: 2px dashed rgba(16, 38, 29, 0.4);
+  text-align: center;
+}
+.talon img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.codigo {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-stretch: var(--ancho-dato);
+  letter-spacing: 0.1em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* En el teléfono y en el perfil, el talón queda abajo */
+@container (max-width: 560px) {
+  .entrada {
+    grid-template-columns: minmax(0, 1fr);
+    mask: none;
+  }
+  .datos {
+    padding: 1.4rem 1.4rem 1.1rem;
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+  }
+  .datos h2 {
+    margin-bottom: 0.9rem;
+    font-size: 1.4rem;
+  }
+  .cuando b {
+    font-size: 3.2rem;
+  }
+  .asientos {
+    margin-bottom: 0.75rem;
+  }
+  .entrada {
+    background: none;
+  }
+  .datos,
+  .talon {
+    background: var(--marquesina);
+  }
+  .datos {
+    mask:
+      radial-gradient(circle var(--muesca) at 0 100%, #0000 calc(100% - 1px), #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--muesca) at 100% 100%, #0000 calc(100% - 1px), #000) right / 51% 100% no-repeat;
+  }
+  .talon {
+    padding: 1.4rem;
+    border-left: 0;
+    border-radius: 0 0 var(--r-panel) var(--r-panel);
+    background-image: repeating-linear-gradient(90deg, rgba(16, 38, 29, 0.4) 0 8px, transparent 8px 15px);
+    background-size: calc(100% - 3.2rem) 2px;
+    background-position: 50% 0;
+    background-repeat: no-repeat;
+    mask:
+      radial-gradient(circle var(--muesca) at 0 0, #0000 calc(100% - 1px), #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--muesca) at 100% 0, #0000 calc(100% - 1px), #000) right / 51% 100% no-repeat;
+  }
+}
+@container (max-width: 17rem) {
+  .datos,
+  .talon {
+    padding-inline: 1rem;
+  }
+  .datos h2 {
+    font-size: 1.15rem;
+  }
+  .cuando b {
+    font-size: 2.4rem;
+  }
+}

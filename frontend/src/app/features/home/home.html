@@ -39,13 +39,23 @@
                   @for (f of selectedShowtimes(); track f.id) {
                     <a
                       class="hora"
-                      [routerLink]="['/ticket-purchase', p.id]"
+                      [class.pocas]="seatsNotice(f.asientosDisponibles)"
+                      [class.agotada]="!f.asientosDisponibles"
+                      [routerLink]="f.asientosDisponibles ? ['/ticket-purchase', p.id] : null"
                       [queryParams]="{ funcion: f.id }"
                       [attr.aria-label]="
-                        'Comprar para las ' + (f.hora | slice: 0 : 5) + ', ' + f.formato + ', ' + f.sala
+                        'Comprar para las ' +
+                        (f.hora | slice: 0 : 5) +
+                        ', ' +
+                        f.formato +
+                        ', ' +
+                        f.sala +
+                        '. ' +
+                        seatsNotice(f.asientosDisponibles)
                       "
                     >
-                      {{ f.hora | slice: 0 : 5 }} <small>{{ f.formato }}</small>
+                      {{ f.hora | slice: 0 : 5 }}
+                      <small>{{ f.formato }} {{ seatsNotice(f.asientosDisponibles) }}</small>
                     </a>
                   }
                 </div>
@@ -112,11 +122,24 @@
                 @for (f of x.showtimes | slice: 0 : 6; track f.id) {
                   <a
                     class="hora"
-                    [routerLink]="['/ticket-purchase', x.movie.id]"
+                    [class.pocas]="seatsNotice(f.asientosDisponibles)"
+                    [class.agotada]="!f.asientosDisponibles"
+                    [routerLink]="f.asientosDisponibles ? ['/ticket-purchase', x.movie.id] : null"
                     [queryParams]="{ funcion: f.id }"
-                    [attr.aria-label]="x.movie.titulo + ' a las ' + (f.hora | slice: 0 : 5) + ', ' + f.formato"
-                    >{{ f.hora | slice: 0 : 5 }}</a
-                  >
+                    [attr.aria-label]="
+                      x.movie.titulo +
+                      ' a las ' +
+                      (f.hora | slice: 0 : 5) +
+                      ', ' +
+                      f.formato +
+                      '. ' +
+                      seatsNotice(f.asientosDisponibles)
+                    "
+                    >{{ f.hora | slice: 0 : 5 }}
+                    @if (seatsNotice(f.asientosDisponibles); as notice) {
+                      <small>{{ notice }}</small>
+                    }
+                  </a>
                 }
               </div>
             }

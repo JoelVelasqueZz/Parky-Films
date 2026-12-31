@@ -20,6 +20,7 @@
   margin: 0;
 }
 .pf .perfil-correo {
+  overflow-wrap: anywhere;
   margin: 2px 0 0;
   color: var(--niebla);
 }
@@ -237,7 +238,7 @@
 @media (max-width: 860px) {
   .info-grid,
   .info-grid.iguales {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 560px) {
@@ -255,10 +256,22 @@
     white-space: nowrap;
   }
   .ficha > div {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
   .cifra-valor {
     font-size: 1.6rem;
+  }
+}
+@media (max-width: 19em) {
+  .panel-pf {
+    padding: 0.75rem;
+  }
+  .atajos a {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .atajos {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

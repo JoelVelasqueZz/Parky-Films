@@ -104,7 +104,7 @@
 }
 @media (max-width: 1000px) {
   .pago {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
   .resumen {
@@ -114,7 +114,7 @@
 }
 @media (max-width: 520px) {
   .campos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .campos > :nth-child(3) {
     max-width: none;

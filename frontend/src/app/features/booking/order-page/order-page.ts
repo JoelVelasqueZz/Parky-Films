@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -25,5 +25,4 @@ export class OrderPage {
 
   protected readonly bought: JustBought | null = history.state?.compra ?? null;
   protected readonly order = rxResource({ stream: () => this.orderApi.getOrderById(this.id) });
-  protected readonly hasTickets = computed(() => !!this.order.value()?.itemsPeliculas.length);
 }

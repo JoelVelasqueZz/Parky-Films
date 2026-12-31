@@ -13,6 +13,7 @@ import { ComingSoonApi } from '../../movies/coming-soon-api';
 import { MovieApi } from '../../movies/movie-api';
 import { RewardApi } from '../../rewards/reward-api';
 import { AdminRefresh } from '../admin-refresh';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 
 /** Acceso directo del menú «Crear» */
 interface Shortcut {
@@ -34,6 +35,7 @@ const NO_TOTALS = { movies: 0, comingSoon: 0, showtimes: 0, bar: 0, rewards: 0, 
   imports: [RouterLink, RouterLinkActive, RouterOutlet]
 })
 export class AdminLayout {
+  private readonly confirmer = inject(Confirmer);
   protected readonly session = inject(AuthSession);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -131,20 +133,16 @@ export class AdminLayout {
 
   protected showSystemStatus(): void {
     const totals = this.totals();
-    alert(
-      `🖥️ Estado del Sistema:\n\n` +
-        `• Películas: ${totals.movies} registradas\n` +
-        `• Próximos Estrenos: ${totals.comingSoon} programados\n` +
-        `• Funciones: ${totals.showtimes} programadas\n` +
-        `• Usuarios: ${totals.users} activos\n` +
-        `• Productos del Bar: ${totals.bar} registrados\n` +
-        `• Recompensas: ${totals.rewards} disponibles\n` +
-        `• Última actualización: ${this.lastUpdate()}`
+    this.confirmer.tell(
+      'Estado del sistema',
+      `Películas: ${totals.movies}. Estrenos: ${totals.comingSoon}. Funciones: ${totals.showtimes}.`,
+      `Usuarios: ${totals.users}. Productos del bar: ${totals.bar}. Recompensas: ${totals.rewards}.`,
+      `Actualizado a las ${this.lastUpdate()}.`
     );
   }
 
-  protected logout(): void {
-    if (!confirm('¿Estás seguro de que quieres cerrar sesión?')) return;
+  protected async logout(): Promise<void> {
+    if (!(await this.confirmer.confirm('¿Cerrar la sesión?', 'Cerrar sesión'))) return;
 
     this.session.logout();
     this.toaster.showInfo('Sesión cerrada. ¡Hasta pronto!');

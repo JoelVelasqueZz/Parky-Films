@@ -53,13 +53,36 @@ h2 {
 .desglose .desc {
   color: var(--marquesina);
 }
+summary {
+  margin: 0.9rem 0;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
 .total {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   margin: 1.4rem 0 0.9rem;
   padding-top: 1.4rem;
   border-top: 2px dashed var(--linea-sala);
+}
+/* Las muescas del talón, a la altura de la línea de corte */
+.total::before,
+.total::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: -2.45rem;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--papel);
+}
+.total::after {
+  left: auto;
+  right: -2.45rem;
 }
 .total b {
   font-stretch: var(--ancho-dato);

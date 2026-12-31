@@ -22,44 +22,7 @@
 
   <!-- Estadísticas rápidas -->
   @if (!loading()) {
-    <div class="row mb-4">
-      <div class="col-md-3 col-sm-6 mb-3">
-        <div class="card bg-primary text-white">
-          <div class="card-body text-center">
-            <i class="fas fa-calendar-alt fa-2x mb-2"></i>
-            <p class="h3 mb-0">{{ filtered().length }}</p>
-            <small>Total Funciones</small>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3 col-sm-6 mb-3">
-        <div class="card bg-success text-white">
-          <div class="card-body text-center">
-            <i class="fas fa-couch fa-2x mb-2"></i>
-            <p class="h3 mb-0">{{ averageSeats() }}</p>
-            <small>Promedio Asientos</small>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3 col-sm-6 mb-3">
-        <div class="card bg-info text-white">
-          <div class="card-body text-center">
-            <i class="fas fa-door-open fa-2x mb-2"></i>
-            <p class="h3 mb-0">{{ usedRooms().length }}</p>
-            <small>Salas en Uso</small>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3 col-sm-6 mb-3">
-        <div class="card bg-warning text-white">
-          <div class="card-body text-center">
-            <i class="fas fa-film fa-2x mb-2"></i>
-            <p class="h3 mb-0">{{ movies().length }}</p>
-            <small>Películas Disponibles</small>
-          </div>
-        </div>
-      </div>
-    </div>
+    <app-stat-cards [stats]="stats()" />
   }
 
   <!-- Filtros -->
@@ -180,20 +143,14 @@
                       </div>
                     </td>
                     <td>
-                      <strong>{{ formatDate(funcion.fecha) }}</strong>
+                      <strong class="text-nowrap">{{ shortDate(funcion.fecha) }}</strong>
                     </td>
                     <td>
                       <span class="badge bg-dark fs-6">{{ funcion.hora }}</span>
                     </td>
                     <td>{{ funcion.sala }}</td>
                     <td>
-                      <span
-                        class="badge"
-                        [class.bg-primary]="funcion.formato === '2D'"
-                        [class.bg-success]="funcion.formato === '3D'"
-                        [class.bg-warning]="funcion.formato === 'IMAX'"
-                        [class.bg-danger]="funcion.formato === '4DX'"
-                      >
+                      <span class="badge">
                         {{ funcion.formato }}
                       </span>
                       <br />

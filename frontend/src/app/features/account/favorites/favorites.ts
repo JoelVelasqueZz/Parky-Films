@@ -6,6 +6,7 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { ImageFallback, PosterTransition } from '../../../shared/poster';
 import { Toaster } from '../../../shared/toast/toaster';
 import { FavoriteMovie, FavoritesApi } from '../favorites-api';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 
 const PAGE_SIZE = 8;
 const ALL = 'todos';
@@ -18,6 +19,7 @@ const ALL = 'todos';
   imports: [RouterLink, PosterTransition, ImageFallback, DecimalPipe]
 })
 export class Favorites implements OnInit {
+  private readonly confirmer = inject(Confirmer);
   private auth = inject(AuthSession);
   private favoritesApi = inject(FavoritesApi);
   private router = inject(Router);
@@ -84,8 +86,8 @@ export class Favorites implements OnInit {
     });
   }
 
-  protected removeAll(): void {
-    if (!confirm('¿Estás seguro de que quieres eliminar todas tus películas favoritas?')) return;
+  protected async removeAll(): Promise<void> {
+    if (!(await this.confirmer.confirm('¿Quitar todas tus favoritas?', 'Quitar todas'))) return;
 
     this.favoritesApi.clear().subscribe((cleared) => {
       if (cleared) {

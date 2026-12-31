@@ -41,15 +41,15 @@ export async function downloadTicket(ticket: TicketImage): Promise<void> {
     draw.fillText(text, WIDTH / 2, y, WIDTH - 80);
   };
 
-  draw.fillStyle = '#10261d';
+  draw.fillStyle = '#ffd23f';
   draw.fillRect(0, 0, WIDTH, HEIGHT);
   draw.textAlign = 'center';
 
-  write('Parky Films', 70, '700 30px', '#ffd23f');
+  write('Parky Films', 70, '700 30px', '#10261d');
   draw.font = `700 44px 'Archivo Variable', 'Segoe UI', sans-serif`;
   const title = wrap(ticket.titulo, 2, (line) => draw.measureText(line).width <= WIDTH - 100);
-  title.forEach((line, index) => write(line, (title.length > 1 ? 130 : 155) + index * 50, '700 44px', '#ffffff'));
-  write(ticket.cuando, 245, '650 40px', '#ffffff');
+  title.forEach((line, index) => write(line, (title.length > 1 ? 130 : 155) + index * 50, '700 44px', '#10261d'));
+  write(ticket.cuando, 245, '650 40px', '#10261d');
 
   draw.fillStyle = '#ffffff';
   draw.beginPath();
@@ -57,7 +57,7 @@ export async function downloadTicket(ticket: TicketImage): Promise<void> {
   draw.fill();
   draw.imageSmoothingEnabled = false; // Los cuadros del QR quedan nítidos
   draw.drawImage(qr, 140, 290, 440, 440);
-  write(ticket.codigo.split('').join(' '), 810, '700 38px', '#ffffff');
+  write(ticket.codigo.split('').join(' '), 810, '700 38px', '#10261d');
 
   draw.fillStyle = '#ffffff';
   for (const x of [0, WIDTH]) {
@@ -65,7 +65,7 @@ export async function downloadTicket(ticket: TicketImage): Promise<void> {
     draw.arc(x, CUT, 28, 0, Math.PI * 2);
     draw.fill();
   }
-  draw.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  draw.strokeStyle = 'rgba(16, 38, 29, 0.4)';
   draw.lineWidth = 3;
   draw.setLineDash([12, 10]);
   draw.beginPath();
@@ -73,9 +73,9 @@ export async function downloadTicket(ticket: TicketImage): Promise<void> {
   draw.lineTo(WIDTH - 44, CUT);
   draw.stroke();
 
-  write(ticket.sala, 930, '500 32px', '#c9d6cf');
-  write(ticket.asientos.join('  '), 995, '700 46px', '#ffd23f');
-  write('Muestra este código en la entrada del cine', 1065, '500 26px', '#c9d6cf');
+  write(ticket.sala, 930, '600 32px', '#10261d');
+  write(ticket.asientos.join('  '), 995, '700 46px', '#10261d');
+  write('Muestra este código en la entrada del cine', 1065, '500 26px', '#10261d');
 
   const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!image) throw new Error('El navegador no pudo crear la imagen');

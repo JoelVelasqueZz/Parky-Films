@@ -30,7 +30,14 @@
         <div class="pantalla-lona"><img [src]="show.pelicula?.poster" alt="" /></div>
       </div>
       <div class="mapa-scroll">
-        <div class="mapa" role="group" aria-label="Mapa de asientos">
+        <p id="mapa-ayuda" class="visually-hidden">Muévete con las flechas y elige con Espacio.</p>
+        <div
+          class="mapa"
+          role="group"
+          aria-label="Mapa de asientos"
+          aria-describedby="mapa-ayuda"
+          (keydown)="move($event)"
+        >
           @for (row of rows(); track row.letter; let f = $index) {
             <div class="fila" [style.--f]="f">
               <span class="fila-letra" aria-hidden="true">{{ row.letter }}</span>
@@ -45,10 +52,19 @@
                     [class.ocupada]="isTaken(seat)"
                     [class.inactiva]="seat.estaDeshabilitado"
                     [class.vip]="seat.esVip"
-                    [disabled]="isTaken(seat) || seat.estaDeshabilitado"
+                    [id]="'asiento-' + seat.id"
+                    [tabindex]="seat.id === tabStop() ? 0 : -1"
+                    (focus)="focused.set(seat.id)"
+                    [disabled]="!isFree(seat)"
                     [attr.aria-pressed]="isSelected(seat)"
                     [attr.aria-label]="
-                      'Asiento ' + row.letter + seat.numero + (seat.esVip ? ' VIP' : '') + ', ' + describe(seat)
+                      'Fila ' +
+                      row.letter +
+                      ', asiento ' +
+                      seat.numero +
+                      (seat.esVip ? ' VIP' : '') +
+                      ', ' +
+                      describe(seat)
                     "
                     [title]="describe(seat)"
                     (click)="toggle(seat)"
@@ -69,7 +85,7 @@
         <li><i class="butaca libre vip"></i> VIP (+{{ vipExtra() }} %)</li>
       </ul>
       <!-- Resumen -->
-      <section class="resumen-asientos" aria-label="Resumen">
+      <section class="resumen-asientos" [class.con]="selected().length > 0" aria-label="Resumen">
         <div class="resumen-izq">
           @if (selected().length > 0) {
             <p class="r-titulo">Tus entradas</p>

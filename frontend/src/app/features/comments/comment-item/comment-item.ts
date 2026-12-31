@@ -16,6 +16,7 @@ import { formatDateTime } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Comment, CommentApi, CommentReply, Reaction } from '../comment-api';
 import { Avatar } from '../../../shared/avatar/avatar';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 
 /** Los mismos límites que pide el servidor */
 const MIN_REPLY_LENGTH = 5;
@@ -30,6 +31,7 @@ const REPLIES_PAGE = 10;
   imports: [FormsModule, RouterLink, Avatar]
 })
 export class CommentItem {
+  private readonly confirmer = inject(Confirmer);
   private commentApi = inject(CommentApi);
   private toaster = inject(Toaster);
   protected readonly auth = inject(AuthSession);
@@ -140,8 +142,8 @@ export class CommentItem {
     });
   }
 
-  protected deleteReply(reply: CommentReply): void {
-    if (!confirm('¿Estás seguro de que quieres eliminar esta respuesta?')) return;
+  protected async deleteReply(reply: CommentReply): Promise<void> {
+    if (!(await this.confirmer.confirm('¿Eliminar esta respuesta?', 'Eliminar', 'No se puede deshacer.'))) return;
 
     this.commentApi.deleteReply(reply.id).subscribe({
       next: () => {
@@ -182,8 +184,8 @@ export class CommentItem {
     });
   }
 
-  protected remove(): void {
-    if (!confirm('¿Estás seguro de que quieres eliminar este comentario? Esta acción no se puede deshacer.')) return;
+  protected async remove(): Promise<void> {
+    if (!(await this.confirmer.confirm('¿Eliminar este comentario?', 'Eliminar', 'No se puede deshacer.'))) return;
 
     this.commentApi.delete(this.data().id).subscribe({
       next: () => {

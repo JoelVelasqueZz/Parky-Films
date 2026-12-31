@@ -21,6 +21,7 @@ import { PaymentData } from './payment-data/payment-data';
 import { PersonalData } from './personal-data/personal-data';
 import { PrivacySettings } from './privacy-settings/privacy-settings';
 import { TasteSettings } from './taste-settings/taste-settings';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 
 /** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
 const REWARD_STEPS = [200, 300, 450, 650, 850];
@@ -55,6 +56,7 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
   ]
 })
 export class Profile implements OnInit {
+  private readonly confirmer = inject(Confirmer);
   private userApi = inject(UserApi);
   private historyApi = inject(HistoryApi);
   private favoritesApi = inject(FavoritesApi);
@@ -187,11 +189,10 @@ export class Profile implements OnInit {
 
   protected explainPoints(): void {
     const { puntosPorDolar, puntosBienvenida } = this.pricing.rates();
-    alert(
-      `💰 ¿Cómo ganar puntos?\n\n` +
-        `🎬 Por cada dólar que gastes: ${puntosPorDolar} punto\n` +
-        `🎁 Puntos de bienvenida: ${puntosBienvenida} puntos\n\n` +
-        `¡Compra entradas y productos del bar para acumular puntos!`
+    this.confirmer.tell(
+      'Cómo ganar puntos',
+      `Cada dólar que pagas en entradas o en el bar suma ${puntosPorDolar} punto${puntosPorDolar === 1 ? '' : 's'}.`,
+      `Al crear tu cuenta recibes ${puntosBienvenida} de bienvenida.`
     );
   }
 }

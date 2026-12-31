@@ -227,7 +227,7 @@ code {
 
 @media (max-width: 760px) {
   .saldo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 1.5rem;
   }
   .saldo .btn {
@@ -246,6 +246,6 @@ code {
 }
 @media (max-width: 420px) {
   .premios {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

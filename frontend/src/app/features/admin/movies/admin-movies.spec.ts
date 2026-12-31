@@ -19,7 +19,7 @@ describe('AdminMovies', () => {
     fixture.detectChanges();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelectorAll('.stat-card').length).toBe(4);
+    expect(fixture.nativeElement.querySelectorAll('.cifra-c').length).toBe(4);
   });
 
   it('si el servidor rechaza una película, dice el motivo y deja el formulario abierto', async () => {

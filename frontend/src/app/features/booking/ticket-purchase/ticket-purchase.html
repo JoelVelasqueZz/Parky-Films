@@ -40,23 +40,27 @@
             <h3 class="dia-titulo">{{ formatDate(day.date) }}</h3>
             <div class="boletos">
               @for (showtime of day.showtimes; track showtime.id) {
+                @let notice = seatsNotice(showtime.asientosDisponibles);
                 <button
                   type="button"
                   class="funcion"
                   [class.elegido]="selected()?.id === showtime.id"
+                  [class.pocas]="notice"
+                  [class.agotada]="showtime.asientosDisponibles === 0"
                   [disabled]="showtime.asientosDisponibles === 0"
                   [attr.aria-pressed]="selected()?.id === showtime.id"
                   (click)="select(showtime)"
                 >
                   <b>{{ showtime.hora | slice: 0 : 5 }}</b>
                   <span class="f-sala"
-                    >{{ showtime.formato }} · {{ languages[showtime.idioma] }}<small>{{ showtime.sala }}</small></span
+                    >{{ showtime.formato }}<small>{{ languages[showtime.idioma] }}</small
+                    ><small>{{ showtime.sala }}</small></span
                   >
                   <span class="f-precio"
                     >{{ formatPrice(showtime.precio) }}
-                    <small [class]="seatsClass(showtime.asientosDisponibles)">{{
-                      seatsLabel(showtime.asientosDisponibles)
-                    }}</small>
+                    @if (notice) {
+                      <small>{{ notice }}</small>
+                    }
                   </span>
                 </button>
               }

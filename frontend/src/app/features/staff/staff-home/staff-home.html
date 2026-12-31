@@ -16,7 +16,7 @@
   <ul class="funciones">
     @for (show of shows(); track show.id) {
       <li [class.apagada]="show.terminada || show.estado === 'cancelada'">
-        <b class="hora">{{ show.hora }}</b>
+        <b class="reloj">{{ show.hora }}</b>
         <div class="datos">
           <b>{{ show.peliculaTitulo }}</b>
           <small>{{ show.sala }} · {{ show.formato }} · {{ show.clasificacion || 'Sin clasificar' }}</small>
