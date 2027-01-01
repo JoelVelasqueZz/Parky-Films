@@ -15,7 +15,10 @@ const findByCode = (code) =>
     [code]
   );
 
-/** Cada función de una compra, con lo que hace falta para decidir si se puede entrar. Sin datos de la persona */
+/**
+ * Cada función de una compra, con lo que hace falta para decidir si se puede entrar. Sin datos de la persona.
+ * `tipos` va en pares: como claves de un objeto, `tercera_edad` saldría en camelCase
+ */
 const findShows = (orderId, db) =>
   many(
     `SELECT o.estado AS orden_estado, f.id AS funcion_id, f.estado, p.titulo, p.clasificacion,
@@ -25,7 +28,7 @@ const findShows = (orderId, db) =>
             (SELECT usado_en FROM entrada_usos u WHERE u.orden_id = o.id AND u.funcion_id = f.id) AS usada_en,
             ARRAY(SELECT a.fila || a.numero FROM entradas e JOIN asientos a ON a.id = e.asiento_id
                    WHERE e.orden_id = o.id AND e.funcion_id = f.id ORDER BY a.fila, a.numero) AS asientos,
-            (SELECT jsonb_object_agg(tipo, cantidad) FROM (
+            (SELECT jsonb_agg(jsonb_build_array(tipo, cantidad)) FROM (
                SELECT tipo_entrada AS tipo, SUM(cantidad) AS cantidad FROM orden_items_peliculas
                 WHERE orden_id = o.id AND funcion_id = f.id GROUP BY tipo_entrada) t) AS tipos
        FROM ordenes o
