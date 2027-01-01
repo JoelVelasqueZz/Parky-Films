@@ -42,7 +42,7 @@
                 class="form-control"
                 [(ngModel)]="product().nombre"
                 name="nombre"
-                placeholder="Ej: Coca-Cola Grande"
+                placeholder="Ej: Limonada grande"
                 required
               />
             </div>
@@ -110,8 +110,8 @@
                 [url]="product().imagen ?? ''"
                 (urlChange)="setImage($event)"
                 [alt]="product().nombre"
-                placeholder="https://ejemplo.com/imagen.jpg o assets/bar/producto.png"
-                hint="Puedes usar URLs de internet o rutas locales como assets/bar/producto.png"
+                placeholder="https://ejemplo.com/imagen.jpg o assets/bar/producto.webp"
+                hint="Puedes usar URLs de internet o rutas locales como assets/bar/producto.webp"
                 emptyIcon="fa-utensils"
                 emptyText="Vista previa del producto"
                 examplesTitle="Ejemplos para productos del bar:"

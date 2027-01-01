@@ -1,23 +1,22 @@
 @if (store.tickets().length) {
   <ul class="pases">
     @for (ticket of store.tickets(); track ticket.ordenId) {
-      <li class="pase sala">
-        <h2>{{ ticket.peliculaTitulo }}</h2>
-        <p class="cuando">{{ shortDate(ticket.fecha) }} · {{ ticket.hora }}</p>
-        <p class="falta">{{ ticket.usadaEn ? 'Ya ingresaste' : store.countdown(ticket) }}</p>
-        <img [src]="ticket.codigoQr" width="230" height="230" [alt]="'Código QR para ' + ticket.peliculaTitulo" />
-        <p class="codigo">{{ ticket.codigoEntrada }}</p>
-        <div class="corte" aria-hidden="true"></div>
-        <p class="lugar">{{ ticket.sala }}</p>
-        <ul class="butacas" aria-label="Asientos">
-          @for (seat of ticket.asientos; track seat) {
-            <li>{{ seat }}</li>
-          }
-        </ul>
-        <div class="acciones">
-          <button type="button" class="btn btn-warning" (click)="download(ticket)">Descargar</button>
-          <a [routerLink]="['/order', ticket.ordenId]">Ver detalles</a>
-        </div>
+      <li>
+        <app-ticket-card
+          [heading]="ticket.peliculaTitulo"
+          [day]="shortDate(ticket.fecha)"
+          [time]="ticket.hora"
+          [room]="ticket.sala"
+          [seats]="ticket.asientos"
+          [note]="ticket.usadaEn ? 'Ya ingresaste' : store.countdown(ticket)"
+          [qr]="ticket.codigoQr"
+          [code]="ticket.codigoEntrada"
+        >
+          <div class="acciones">
+            <button type="button" class="btn btn-dark" (click)="download(ticket)">Descargar</button>
+            <a [routerLink]="['/order', ticket.ordenId]">Ver detalles</a>
+          </div>
+        </app-ticket-card>
       </li>
     }
   </ul>

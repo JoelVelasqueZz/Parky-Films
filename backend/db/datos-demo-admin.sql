@@ -36,7 +36,7 @@ BEGIN
   n_fun := COALESCE(array_length(funciones, 1), 0);
   n_pro := COALESCE(array_length(productos, 1), 0);
   IF n_cli = 0 OR n_fun = 0 THEN
-    RAISE NOTICE 'Faltan clientes o funciones futuras (corre seed.js y dev-funciones.sql primero).';
+    RAISE NOTICE 'Faltan clientes o funciones futuras (ejecuta npm run db:cartelera primero).';
     RETURN;
   END IF;
 

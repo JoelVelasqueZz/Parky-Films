@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+.intro {
+  max-width: 62ch;
+  margin: -0.75rem 0 2.5rem;
+  font-size: 1.1rem;
+}
+section + section,
+.vacio-c + section {
+  margin-top: 3.25rem;
+}
+h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+}
+.cupones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr));
+  gap: 1.1rem;
+}
+.combos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.combos a {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.25rem;
+  border-radius: var(--r-panel);
+  background: oklch(0.945 calc(var(--tono-c, 0.03) * 0.5) var(--tono-h, 163));
+  color: var(--tinta);
+  text-decoration: none;
+}
+.combos a:hover {
+  background: oklch(0.915 calc(var(--tono-c, 0.03) * 0.75) var(--tono-h, 163));
+}
+.combos img {
+  width: 100%;
+  aspect-ratio: 1.2;
+  object-fit: contain;
+}
+.nombre {
+  font-weight: 600;
+}
+.precio {
+  font-stretch: var(--ancho-dato);
+  font-weight: 650;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.precio s {
+  font-size: 1rem;
+  font-weight: 450;
+  color: var(--niebla);
+}
+@media (max-width: 700px) {
+  .combos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .combos a {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+}
+@media (max-width: 19em) {
+  .combos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

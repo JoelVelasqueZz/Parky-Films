@@ -28,6 +28,9 @@ object Brand {
     val Yellow = Color(0xFFFFD23F)
     val Ink = Color(0xFF10261D)
     val Night = Color(0xFF05130C)
+
+    /** El talón sin imprimir */
+    val Paper = Color(0xFFE4EAE3)
 }
 
 /** Lo que Material no tiene: talones y apoyo */

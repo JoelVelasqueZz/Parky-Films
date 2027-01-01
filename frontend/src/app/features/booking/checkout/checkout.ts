@@ -249,6 +249,12 @@ export class Checkout implements OnInit {
     return !this.paying() && this.flow.pending;
   }
 
+  /** El precio puede cambiar con el día */
+  protected choosePickup(day: string): void {
+    this.pickupDay.set(day);
+    if (this.validPickupDay()) this.pricing.pickup.set(day === this.today ? '' : day);
+  }
+
   private choosesPickupDay(): boolean {
     const quote = this.quote();
     return !!quote && quote.productos.length > 0 && !quote.funcion;
@@ -263,7 +269,6 @@ export class Checkout implements OnInit {
     const method = this.method();
     return {
       ...this.pricing.purchase(),
-      ...(this.choosesPickupDay() && this.pickupDay() !== this.today && { retiro: this.pickupDay() }),
       metodo: method,
       ...(method === 'tarjeta' && (this.savedCard() ? { tarjetaId: this.savedCard()! } : { tarjeta: this.card() })),
       ...(this.billed() && { facturacion: billingOf(this.billing) }),

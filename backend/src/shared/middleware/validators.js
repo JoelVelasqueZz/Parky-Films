@@ -4,7 +4,7 @@ const { badRequest } = require('../errors');
 
 const MAX_ENTERO = 2147483647; // integer de PostgreSQL
 const MAX_PRECIO = 9999.99;
-const SALAS = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala VIP', 'Sala IMAX', 'Sala Premium'];
+const SALAS = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala 6', 'Sala VIP', 'Sala IMAX', 'Sala Premium'];
 const FORMATOS = ['2D', '3D', 'IMAX', '4DX', 'ScreenX'];
 
 const esSimple = (v) => typeof v === 'number' || typeof v === 'string';

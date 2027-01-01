@@ -63,6 +63,13 @@ const remove = async (id, userId) => {
   return removed;
 };
 
+/** Ocultar no borra: el autor conserva su texto y se puede volver a mostrar */
+const setStatus = async (id, estado) => {
+  const updated = await comments.setStatus(id, estado);
+  if (!updated) throw commentNotFound();
+  return updated;
+};
+
 const reply = async (comentarioId, user, contenido) => {
   await findVisible(comentarioId, user);
   return comments.insertReply(comentarioId, user.id, contenido);
@@ -118,4 +125,4 @@ const getByMovie = async (peliculaId, userId, limit, offset) => {
   };
 };
 
-module.exports = { create, update, remove, reply, removeReply, react, getByMovie };
+module.exports = { create, update, remove, setStatus, reply, removeReply, react, getByMovie };

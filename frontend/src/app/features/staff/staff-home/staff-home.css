@@ -12,7 +12,7 @@
   border-bottom: 1px solid var(--linea);
 }
 
-.hora {
+.reloj {
   font-size: var(--t-1);
   font-stretch: var(--ancho-dato);
 }
@@ -36,7 +36,7 @@ small {
 }
 
 .apagada {
-  opacity: 0.6;
+  color: var(--niebla);
 }
 
 .aviso {

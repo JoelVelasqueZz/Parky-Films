@@ -136,9 +136,11 @@
             <p class="nueva-sello">Estreno</p>
             <h2>{{ pelicula.titulo }}</h2>
             <p class="nueva-datos">
-              <span class="valoracion"
-                ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
-              >
+              @if (pelicula.rating) {
+                <span class="valoracion"
+                  ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
+                >
+              }
               <span>{{ pelicula.genero }}</span><span>{{ pelicula.duracion }}</span>
               @if (pelicula.clasificacion) {
                 <span class="clasif">{{ pelicula.clasificacion }}</span>
@@ -180,9 +182,11 @@
               }
               {{ pelicula.genero }}, {{ pelicula.duracion }}</span
             >
-            <span class="valoracion"
-              ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
-            >
+            @if (pelicula.rating) {
+              <span class="valoracion"
+                ><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number: '1.1-1' }}</span
+              >
+            }
           </p>
           <ng-container *ngTemplateOutlet="horas; context: { $implicit: pelicula, max: 3 }"></ng-container>
         </article>
@@ -212,14 +216,28 @@
         @for (f of h.horas | slice: 0 : max; track f) {
           <a
             class="hora"
-            [routerLink]="['/ticket-purchase', pelicula.id]"
+            [class.pocas]="seatsNotice(f.asientosDisponibles)"
+            [class.agotada]="!f.asientosDisponibles"
+            [routerLink]="f.asientosDisponibles ? ['/ticket-purchase', pelicula.id] : null"
             [queryParams]="{ funcion: f.id }"
             [attr.aria-label]="
-              'Comprar ' + pelicula.titulo + ', ' + dayName(h.dia) + ' a las ' + f.hora + ', ' + f.formato
+              'Comprar ' +
+              pelicula.titulo +
+              ', ' +
+              dayName(h.dia) +
+              ' a las ' +
+              f.hora +
+              ', ' +
+              f.formato +
+              '. ' +
+              seatsNotice(f.asientosDisponibles)
             "
             >{{ f.hora }}
             @if (formato) {
               <small> {{ f.formato }}</small>
+            }
+            @if (seatsNotice(f.asientosDisponibles); as notice) {
+              <small>{{ notice }}</small>
             }
           </a>
         }

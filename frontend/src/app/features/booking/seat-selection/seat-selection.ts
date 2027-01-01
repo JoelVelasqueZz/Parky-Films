@@ -63,6 +63,13 @@ export class SeatSelection implements OnInit {
     }))
   );
 
+  /** El último asiento por el que se pasó. El mapa es una sola parada del tabulador y por dentro se usan las flechas */
+  protected readonly focused = signal<number | null>(null);
+  protected readonly tabStop = computed(() => {
+    const free = this.rows().flatMap((row) => row.seats.filter((seat) => this.isFree(seat)));
+    return (free.find((seat) => seat.id === this.focused()) ?? free[0])?.id;
+  });
+
   protected readonly maxSeats = computed(() => this.rates().compraMaxEntradas);
   protected readonly vipExtra = computed(() => Math.round((this.rates().precioVipMultiplicador - 1) * 100));
   protected readonly total = computed(() => this.selected().reduce((total, choice) => total + this.price(choice), 0));
@@ -96,8 +103,13 @@ export class SeatSelection implements OnInit {
     return seat.estaOcupado || seat.estaReservado;
   }
 
+  /** Se puede elegir o ya lo eligió esta persona */
+  protected isFree(seat: Seat): boolean {
+    return !this.isTaken(seat) && !seat.estaDeshabilitado;
+  }
+
   protected isAvailable(seat: Seat): boolean {
-    return !this.isTaken(seat) && !seat.estaDeshabilitado && !this.isSelected(seat);
+    return this.isFree(seat) && !this.isSelected(seat);
   }
 
   protected describe(seat: Seat): string {
@@ -121,6 +133,33 @@ export class SeatSelection implements OnInit {
     } else {
       this.selected.update((choices) => [...choices, { seat, type: 'adulto' }]);
     }
+  }
+
+  /** Flechas, Inicio y Fin. Los asientos ocupados se saltan */
+  protected move(event: KeyboardEvent): void {
+    const rows = this.rows().map((row) => row.seats);
+    const y = rows.findIndex((row) => row.some((seat) => seat.id === this.tabStop()));
+    if (y < 0) return;
+    const x = rows[y].findIndex((seat) => seat.id === this.tabStop());
+    const free = (seats: Seat[]) => seats.find((seat) => this.isFree(seat));
+    const nearest = (row: Seat[]) => free([...row].sort((a, b) => distance(row, a, x) - distance(row, b, x)));
+    const distance = (row: Seat[], seat: Seat, column: number) => Math.abs(row.indexOf(seat) - column);
+
+    let target: Seat | undefined;
+    if (event.key === 'ArrowRight') target = free(rows[y].slice(x + 1));
+    else if (event.key === 'ArrowLeft') target = free(rows[y].slice(0, x).reverse());
+    else if (event.key === 'Home') target = free(rows[y]);
+    else if (event.key === 'End') target = free([...rows[y]].reverse());
+    else if (event.key === 'ArrowDown')
+      target = rows
+        .slice(y + 1)
+        .map(nearest)
+        .find(Boolean);
+    else if (event.key === 'ArrowUp') target = rows.slice(0, y).reverse().map(nearest).find(Boolean);
+    else return;
+
+    event.preventDefault();
+    if (target) document.getElementById(`asiento-${target.id}`)?.focus();
   }
 
   protected setType(seat: Seat, type: TicketType): void {
@@ -164,7 +203,7 @@ export class SeatSelection implements OnInit {
       this.selected.set(
         previous.flatMap(({ id, type }) => {
           const seat = seats.find((other) => other.id === id);
-          return seat && !this.isTaken(seat) && !seat.estaDeshabilitado ? [{ seat, type }] : [];
+          return seat && this.isFree(seat) ? [{ seat, type }] : [];
         })
       );
     });

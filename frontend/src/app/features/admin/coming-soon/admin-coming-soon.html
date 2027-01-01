@@ -13,21 +13,6 @@
 
   <!-- ========== VISTA LISTA ========== -->
   @if (!draft() && !loading()) {
-    <!-- Header con estadísticas -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="welcome-card bg-gradient-primary text-white p-4 rounded-3 shadow">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <p class="mb-0 opacity-75">
-                <i class="fas fa-database me-2"></i>
-                {{ releases().length }} próximos estrenos programados. Próximo: {{ nextRelease() }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
     <app-stat-cards [stats]="stats()" />
     <!-- Herramientas y filtros -->
     <div class="row mb-4">
@@ -35,10 +20,10 @@
         <div class="card shadow-sm">
           <div class="card-header bg-light">
             <div class="d-flex justify-content-between align-items-center">
-              <h6 class="mb-0">
+              <h2 class="h6 mb-0">
                 <i class="fas fa-filter me-2 text-primary"></i>
-                Filtros y Herramientas
-              </h6>
+                Buscar y filtrar
+              </h2>
               <div class="btn-group" role="group">
                 <button class="btn btn-primary btn-sm" (click)="openForm(null)">
                   <i class="fas fa-plus me-1"></i>Nuevo Estreno
@@ -57,18 +42,13 @@
               <!-- Búsqueda por texto -->
               <div class="col-lg-4 col-md-6">
                 <label for="releases-filter-search" class="form-label small fw-semibold">Buscar estrenos</label>
-                <div class="input-group">
-                  <input
-                    id="releases-filter-search"
-                    type="text"
-                    class="form-control"
-                    placeholder="Título, director, sinopsis..."
-                    [(ngModel)]="searchTerm"
-                  />
-                  <button class="btn btn-outline-secondary" type="button">
-                    <i class="fas fa-search"></i>
-                  </button>
-                </div>
+                <input
+                  id="releases-filter-search"
+                  type="text"
+                  class="form-control"
+                  placeholder="Título, director, sinopsis..."
+                  [(ngModel)]="searchTerm"
+                />
               </div>
               <!-- Filtro por género -->
               <div class="col-lg-2 col-md-6">
@@ -113,14 +93,15 @@
       <div class="col-12">
         <div class="card shadow-sm">
           <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h6 class="mb-0">
+            <h2 class="h6 mb-0">
               <i class="fas fa-list me-2 text-success"></i>
               Próximos Estrenos ({{ pager.range() }})
-            </h6>
+            </h2>
             <div class="d-flex align-items-center gap-2">
-              <small class="text-muted">Mostrar:</small>
+              <small class="text-muted" aria-hidden="true">Mostrar:</small>
               <select
                 class="form-select form-select-sm"
+                aria-label="Cuántas mostrar por página"
                 style="width: auto"
                 [ngModel]="pager.perPage()"
                 (ngModelChange)="pager.perPage.set(+$event)"
@@ -169,7 +150,7 @@
                               appImagen
                             />
                             <div>
-                              <h6 class="mb-1 fw-bold">{{ estreno.titulo }}</h6>
+                              <div class="h6 mb-1 fw-bold">{{ estreno.titulo }}</div>
                               <small class="text-muted">
                                 <i class="fas fa-user-tie me-1"></i>{{ estreno.director }}
                               </small>
@@ -182,7 +163,7 @@
                         </td>
                         <!-- Género -->
                         <td>
-                          <span class="badge fs-6 px-2 py-1" [class]="'bg-' + genreColor(estreno.genero)">
+                          <span class="badge fs-6 px-2 py-1">
                             {{ estreno.genero }}
                           </span>
                         </td>
@@ -257,7 +238,7 @@
             @if (!busy() && !pager.items().length) {
               <div class="text-center p-4">
                 <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">No se encontraron próximos estrenos</h5>
+                <p class="h5 text-muted">No se encontraron próximos estrenos</p>
                 <p class="text-muted">
                   {{
                     activeFilters().length

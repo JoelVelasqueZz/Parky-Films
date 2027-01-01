@@ -11,6 +11,7 @@ import com.parkyfilms.core.data.storage.DocumentDao
 import com.parkyfilms.core.model.AgeRating
 import com.parkyfilms.core.model.CatalogInfo
 import com.parkyfilms.core.model.Movie
+import com.parkyfilms.core.model.Promotion
 import com.parkyfilms.core.model.Showtime
 import com.parkyfilms.core.model.UpcomingMovie
 import com.parkyfilms.core.model.User
@@ -56,6 +57,8 @@ open class FakeApi : ParkyApi by unprepared {
         return value
     }
 
+    var promotions = emptyList<Promotion>()
+    override suspend fun promotions() = if (offline) throw IOException("sin red") else promotions
     override suspend fun movies() = answer(movies)
     override suspend fun showtimes() = answer(showtimes)
     override suspend fun showtimesOf(movieId: Int) = answer(showtimes.filter { it.movieId == movieId })

@@ -76,11 +76,6 @@
   color: var(--sala-tenue);
   font-size: 0.95rem;
 }
-.trailer {
-  border-radius: var(--r-panel);
-  overflow: hidden;
-  background: var(--lobby-2);
-}
 h2 {
   margin-bottom: 1.5rem;
 }
@@ -91,7 +86,7 @@ h2 {
 }
 @media (max-width: 760px) {
   .ficha {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
   .ficha-poster {

@@ -1,12 +1,15 @@
-import { SlicePipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { ImageFallback } from '../../../shared/poster';
 import { Toaster } from '../../../shared/toast/toaster';
 import { Reward, RewardApi, RewardsStats } from '../../rewards/reward-api';
 import { paging } from '../catalog/paging';
 import { RewardForm, RewardSubmission } from './reward-form/reward-form';
 import { CATEGORIES, isOutOfStock, needsStock, TYPES } from './reward-options';
+import { Confirmer } from '../../../shared/confirm/confirmer';
+import { Stat, StatCards } from '../catalog/stat-cards/stat-cards';
 
 const PAGE_BUTTONS = 5;
 
@@ -15,9 +18,10 @@ const PAGE_BUTTONS = 5;
   selector: 'app-admin-rewards',
   templateUrl: './admin-rewards.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RewardForm, SlicePipe]
+  imports: [StatCards, FormsModule, RewardForm, CurrencyPipe, DecimalPipe, ImageFallback]
 })
 export class AdminRewards {
+  private readonly confirmer = inject(Confirmer);
   private readonly rewardApi = inject(RewardApi);
   private readonly toaster = inject(Toaster);
 
@@ -42,27 +46,21 @@ export class AdminRewards {
   protected readonly categoryOptions = CATEGORIES;
   protected readonly needsStock = needsStock;
 
-  protected readonly cards = computed(() => {
+  protected readonly cards = computed<Stat[]>(() => {
     const stats = this.stats();
     return [
       {
-        label: 'Total Recompensas',
-        value: stats.totalRecompensas,
-        icon: 'fas fa-gift',
-        color: 'bg-primary text-white'
+        label: 'Recompensas',
+        value: stats.totalRecompensas
       },
       {
         label: 'Activas',
-        value: stats.recompensasActivas,
-        icon: 'fas fa-check-circle',
-        color: 'bg-success text-white'
+        value: stats.recompensasActivas
       },
-      { label: 'Total Canjes', value: stats.totalCanjes, icon: 'fas fa-exchange-alt', color: 'bg-warning text-dark' },
+      { label: 'Canjes', value: stats.totalCanjes },
       {
         label: 'Categorías',
-        value: this.categories().length || CATEGORIES.length,
-        icon: 'fas fa-tags',
-        color: 'bg-info text-white'
+        value: this.categories().length || CATEGORIES.length
       }
     ];
   });
@@ -144,8 +142,8 @@ export class AdminRewards {
     });
   }
 
-  protected remove(reward: Reward): void {
-    if (!confirm(`¿Estás seguro de que quieres eliminar la recompensa "${reward.nombre}"?`)) return;
+  protected async remove(reward: Reward): Promise<void> {
+    if (!(await this.confirmer.confirm(`¿Eliminar la recompensa «${reward.nombre}»?`, 'Eliminar'))) return;
 
     this.loading.set(true);
     this.rewardApi.deleteReward(reward.id!).subscribe((success) => {
@@ -173,28 +171,16 @@ export class AdminRewards {
   }
 
   protected categoryOf({ categoria }: Reward) {
-    return (
-      CATEGORIES.find((category) => category.value === categoria) ?? {
-        label: categoria,
-        icon: 'fas fa-tag',
-        color: 'bg-info'
-      }
-    );
+    return CATEGORIES.find((category) => category.value === categoria) ?? { label: categoria };
   }
 
   protected typeOf({ tipo }: Reward) {
-    return TYPES.find((type) => type.value === tipo) ?? { label: tipo, icon: 'fas fa-question' };
+    return TYPES.find((type) => type.value === tipo) ?? { label: tipo };
   }
 
   protected statusOf(reward: Reward): { label: string; color: string } {
     if (!reward.disponible) return { label: 'Inactiva', color: 'bg-danger' };
-    if (isOutOfStock(reward)) return { label: 'Sin Stock', color: 'bg-warning text-dark' };
+    if (isOutOfStock(reward)) return { label: 'Agotada', color: 'bg-warning text-dark' };
     return { label: 'Activa', color: 'bg-success' };
-  }
-
-  protected stockColor({ stock }: Reward): string {
-    if (stock === null || stock === undefined) return '';
-    if (stock <= 0) return 'text-danger';
-    return stock <= 5 ? 'text-warning' : 'text-success';
   }
 }

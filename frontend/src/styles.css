@@ -26,8 +26,8 @@
   --peligro-suave: #fbe9e7;
 
   /* Tipografía: una familia, tres anchos */
-  --f-titulo: 'Archivo', 'Segoe UI', system-ui, sans-serif;
-  --f-texto: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  --f-titulo: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
+  --f-texto: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
   --ancho-titulo: 116%;
   --ancho-dato: 84%;
 
@@ -172,6 +172,21 @@ img {
 }
 button {
   font-family: inherit;
+}
+
+/* Lo primero que alcanza el teclado: salta el menú */
+.saltar {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2000;
+  transform: translateY(-200%);
+}
+.saltar:focus {
+  transform: none;
+}
+main:focus {
+  outline: none;
 }
 
 /* Foco visible para teclado */
@@ -666,6 +681,8 @@ img.sin-imagen {
   transform: scale(1.035);
 }
 .peli-titulo {
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: 1.05rem;
   font-stretch: 106%;
   font-weight: 620;
@@ -696,15 +713,18 @@ img.sin-imagen {
   font-size: 0.88rem;
 }
 
-/* Horas: cifras estrechas, como el tablero de una boletería */
+/* Horas: cada una es un talón, con la muesca del logo */
 .hora {
   display: inline-flex;
   align-items: baseline;
   gap: 0.4rem;
-  padding: 0.36rem 0.7rem;
-  border-radius: 9px;
-  background: var(--lobby);
-  color: var(--tinta);
+  padding: 0.36rem 0.8rem;
+  border-radius: 8px;
+  background: var(--butaca-suave);
+  color: #0b3d2a;
+  mask:
+    radial-gradient(circle 4px at 0 50%, #0000 calc(100% - 1px), #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 4px at 100% 50%, #0000 calc(100% - 1px), #000) right / 51% 100% no-repeat;
   font-stretch: var(--ancho-dato);
   font-weight: 650;
   font-size: 1.02rem;
@@ -717,8 +737,14 @@ img.sin-imagen {
 }
 .hora small {
   font-weight: 500;
-  font-size: 0.8em;
-  opacity: 0.75;
+  font-size: 0.82em;
+}
+.hora:focus-visible {
+  outline-offset: -3px;
+}
+.hora.pocas {
+  background: var(--marquesina-suave);
+  color: #5c4300;
 }
 .hora:hover {
   background: var(--butaca);
@@ -728,9 +754,24 @@ img.sin-imagen {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
+.sala .hora.pocas {
+  background: #4a3c0c;
+  color: #ffe68f;
+}
 .sala .hora:hover {
   background: var(--marquesina);
   color: var(--tinta);
+}
+.hora.agotada,
+.hora.agotada:hover {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: var(--niebla);
+  cursor: default;
+}
+.sala .hora.agotada,
+.sala .hora.agotada:hover {
+  color: var(--sala-tenue);
 }
 
 /* Calificación */
@@ -1494,7 +1535,7 @@ img.sin-imagen {
 }
 @media (max-width: 860px) {
   .acceso {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0.5rem 1rem 2rem;
     min-height: 0;
   }
@@ -1511,5 +1552,30 @@ img.sin-imagen {
   }
   .acceso-form {
     padding: 1rem 0;
+  }
+}
+
+/* Letra al doble en un teléfono: los títulos bajan un paso para que entren enteros */
+@media (max-width: 19em) {
+  h1,
+  .h1,
+  .pagina-titulo h1 {
+    font-size: min(1.6rem, 10.5vw);
+    overflow-wrap: break-word;
+  }
+  .cifras-c {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Letra muy grande en un teléfono: los títulos largos se parten antes que salirse */
+@media (max-width: 19em) {
+  .pagina-titulo h2 {
+    font-size: 1.4rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .peli-datos {
+    flex-wrap: wrap;
   }
 }

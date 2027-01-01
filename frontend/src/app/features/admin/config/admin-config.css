@@ -17,7 +17,7 @@
 
 .config-cuerpo {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
   align-items: start;
   padding-bottom: 4.5rem;
@@ -118,7 +118,7 @@ app-purchase-simulator {
 }
 @media (max-width: 560px) {
   .ajuste {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .barra-guardado {
     flex-direction: column;

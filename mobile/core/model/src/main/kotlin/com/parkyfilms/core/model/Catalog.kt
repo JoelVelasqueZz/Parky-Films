@@ -79,6 +79,7 @@ data class ShowtimeDetail(
     @SerialName("idioma") val language: String? = null,
     @SerialName("clasificacion") val ageRating: String? = null,
     @SerialName("empezada") val started: Boolean = false,
+    @SerialName("promociones") val promotions: List<ShowtimePromotion> = emptyList(),
 ) {
     /** El servidor no vende entradas de niño para estas películas */
     val adultsOnly: Boolean get() = ageRating == "15+" || ageRating == "18+"

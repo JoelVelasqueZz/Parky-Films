@@ -206,8 +206,9 @@ class ScreensTest {
         runBlocking { tickets.refresh() }
         api.offline = true
         val model = TicketViewModel("o1", api, tickets, Reminders(rule.activity, tickets, FakePreferences(), scope))
-        show { TicketScreen("o1", null, {}, {}, {}, model) }
+        show { TicketScreen("o1", 11, "ana@cine.test", {}, {}, {}, model) }
         waitFor("Código QR")
+        rule.onNodeWithText("Enviaremos el comprobante a ana@cine.test", substring = true).assertExists()
         val qr = rule.onNode(hasContentDescription("Código QR", substring = true) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Image))
         val image = qr.performScrollTo().captureToImage().asAndroidBitmap()
         val pixels = IntArray(image.width * image.height).also { image.getPixels(it, 0, image.width, 0, 0, image.width, image.height) }

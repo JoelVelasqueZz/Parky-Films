@@ -15,15 +15,19 @@ import {
 import { Movie, MovieApi } from '../../movies/movie-api';
 import { ChangeKind, ShowtimeChange, ShowtimeChangeData } from './showtime-change/showtime-change';
 import { ShowtimeForm } from './showtime-form/showtime-form';
+import { Confirmer } from '../../../shared/confirm/confirmer';
+import { shortDate } from '../../booking/ticket-store';
+import { Stat, StatCards } from '../catalog/stat-cards/stat-cards';
 
 /** Horarios de sala. Se usa en el panel (todas las películas) y en la ficha de una película */
 @Component({
   selector: 'app-admin-showtimes',
   templateUrl: './admin-showtimes.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, ShowtimeChange, ShowtimeForm]
+  imports: [FormsModule, StatCards, ShowtimeChange, ShowtimeForm]
 })
 export class AdminShowtimes implements OnInit {
+  private readonly confirmer = inject(Confirmer);
   private readonly showtimeApi = inject(ShowtimeApi);
   private readonly movieApi = inject(MovieApi);
   private readonly toaster = inject(Toaster);
@@ -43,6 +47,7 @@ export class AdminShowtimes implements OnInit {
   protected readonly dateFilter = signal('');
   protected readonly roomFilter = signal('');
 
+  protected readonly shortDate = shortDate;
   protected readonly formatDate = formatShowtimeDate;
   protected readonly formatPrice = formatPrice;
   protected readonly isPast = isPastShowtime;
@@ -73,6 +78,13 @@ export class AdminShowtimes implements OnInit {
     const seats = showtimes.reduce((sum, showtime) => sum + showtime.asientosDisponibles, 0);
     return showtimes.length ? Math.round(seats / showtimes.length) : 0;
   });
+
+  protected readonly stats = computed<Stat[]>(() => [
+    { label: 'Funciones', value: this.filtered().length },
+    { label: 'Asientos libres en promedio', value: this.averageSeats() },
+    { label: 'Salas en uso', value: this.usedRooms().length },
+    { label: 'Películas', value: this.movies().length }
+  ]);
 
   ngOnInit(): void {
     this.movieApi.getAll().subscribe((movies) => {
@@ -153,11 +165,9 @@ export class AdminShowtimes implements OnInit {
     }
   }
 
-  protected remove(showtime: Showtime): void {
-    const question =
-      `¿Estás seguro de eliminar la función de ${showtime.pelicula?.titulo || 'esta película'} ` +
-      `el ${formatShowtimeDate(showtime.fecha)} a las ${showtime.hora} en ${showtime.sala}?`;
-    if (!confirm(question)) return;
+  protected async remove(showtime: Showtime): Promise<void> {
+    const detail = `${showtime.pelicula?.titulo || 'Película'}, ${formatShowtimeDate(showtime.fecha)} a las ${showtime.hora} en ${showtime.sala}.`;
+    if (!(await this.confirmer.confirm('¿Eliminar esta función?', 'Eliminar', detail))) return;
 
     this.showtimeApi.delete(showtime.id).subscribe({
       next: () => {

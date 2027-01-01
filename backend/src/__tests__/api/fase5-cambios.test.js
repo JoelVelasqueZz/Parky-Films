@@ -46,7 +46,7 @@ describe('El cine cambia una función', () => {
     expect(respuestas.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await cancelar(funcionId)).body.code).toBe('ALREADY_CANCELLED');
     expect(await c.saldo('otro')).toBe(100);
-    expect(await contar("avisos_pendientes WHERE orden_id = $1", [ordenId])).toBe(1);
+    expect(await contar("avisos_pendientes WHERE orden_id = $1 AND tipo = 'cancelacion'", [ordenId])).toBe(1);
     expect(await contar("transacciones_puntos WHERE tipo = 'devolucion' AND metadata->>'orden_id' = $1", [ordenId])).toBe(1);
   });
 

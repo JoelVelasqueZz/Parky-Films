@@ -1,18 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  computed,
-  inject,
-  signal,
-  viewChild
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { rejectionReason } from '../../../core/http/api-error';
 import { LANGUAGE_LABELS, Language, ShowtimeApi } from '../../booking/showtime-api';
+import { QrScanner } from '../qr-scanner/qr-scanner';
 import { StaffApi, TicketCheck, TicketResult } from '../staff-api';
 
 /** El resultado se distingue por el icono y el título, además del color */
@@ -41,11 +33,10 @@ const TICKET_NAMES: Record<string, [string, string]> = {
   templateUrl: './ticket-validator.html',
   styleUrls: ['./ticket-validator.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule]
+  imports: [ReactiveFormsModule, QrScanner]
 })
 export class TicketValidator {
   private readonly staffApi = inject(StaffApi);
-  private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly input = viewChild<ElementRef<HTMLInputElement>>('input');
   private readonly catalog = toSignal(inject(ShowtimeApi).getCatalog());
 
@@ -53,8 +44,6 @@ export class TicketValidator {
   protected readonly checking = signal(false);
   protected readonly check = signal<TicketCheck | null>(null);
   protected readonly error = signal('');
-  protected readonly scanning = signal(false);
-  protected readonly cameraError = signal('');
 
   protected readonly result = computed(() => {
     const check = this.check();
@@ -82,13 +71,6 @@ export class TicketValidator {
     return { id, age, text: age ? `Pide cédula o carné: desde ${age} años.` : (info?.explicacion ?? '') };
   });
 
-  private stream: MediaStream | null = null;
-  private timer?: ReturnType<typeof setTimeout>;
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.stopCamera());
-  }
-
   protected clock(value?: string): string {
     return value ? new Date(value).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) : '';
   }
@@ -109,7 +91,7 @@ export class TicketValidator {
     setTimeout(() => this.input()?.nativeElement.focus());
   }
 
-  private validate(code: string): void {
+  protected validate(code: string): void {
     if (!code || this.checking()) return;
     this.checking.set(true);
     this.check.set(null);
@@ -125,54 +107,5 @@ export class TicketValidator {
         this.error.set(rejectionReason(error, 'No se pudo comprobar la entrada. Inténtalo otra vez.'));
       }
     });
-  }
-
-  // ---------- cámara ----------
-
-  protected async startCamera(): Promise<void> {
-    this.cameraError.set('');
-    this.check.set(null);
-    this.scanning.set(true);
-    try {
-      // El lector se descarga solo si alguien usa la cámara
-      const [{ default: jsQR }, stream] = await Promise.all([
-        import('jsqr'),
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-      ]);
-      const video = this.video()?.nativeElement;
-      if (!video || !this.scanning()) return stream.getTracks().forEach((track) => track.stop());
-      this.stream = stream;
-      video.srcObject = stream;
-      await video.play();
-
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d', { willReadFrequently: true })!;
-      const read = () => {
-        if (!this.stream) return;
-        if (video.videoWidth) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          context.drawImage(video, 0, 0);
-          const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
-          const found = jsQR(data, width, height)?.data;
-          if (found) {
-            this.stopCamera();
-            return this.validate(found);
-          }
-        }
-        this.timer = setTimeout(read, 200);
-      };
-      read();
-    } catch {
-      this.stopCamera();
-      this.cameraError.set('No se pudo usar la cámara. Escribe el código que está debajo del QR.');
-    }
-  }
-
-  protected stopCamera(): void {
-    clearTimeout(this.timer);
-    this.stream?.getTracks().forEach((track) => track.stop());
-    this.stream = null;
-    this.scanning.set(false);
   }
 }

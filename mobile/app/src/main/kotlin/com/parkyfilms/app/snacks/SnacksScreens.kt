@@ -39,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -53,14 +52,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.parkyfilms.app.R
+import com.parkyfilms.app.common.PromotionRow
 import com.parkyfilms.app.booking.PurchasePage
 import com.parkyfilms.app.booking.TimeAnnouncer
 import com.parkyfilms.app.booking.placeAndTime
 import com.parkyfilms.app.booking.timeLeft
 import com.parkyfilms.app.common.FailureState
-import com.parkyfilms.app.common.assetUrl
+import com.parkyfilms.app.common.ProductImage
 import com.parkyfilms.app.common.text
 import com.parkyfilms.core.data.booking.CartStore
 import com.parkyfilms.core.designsystem.component.Notice
@@ -134,6 +133,10 @@ private fun SnackList(state: SnacksState, model: SnacksViewModel, modifier: Modi
                 repeat(6) { Skeleton(Modifier.fillMaxWidth().height(76.dp)) }
             }
         } else state.failure?.let { item { Notice(it.text(), Modifier.padding(ParkyTheme.margin), NoticeKind.Offline) } }
+        // Siempre está y nunca mide cero: si entrara después, quedaría por encima de lo que ya se ve
+        item(key = "promociones") {
+            Box(Modifier.heightIn(min = 1.dp)) { if (state.categories.isNotEmpty()) PromotionRow(state.promotions, Modifier.padding(top = 20.dp)) }
+        }
         for ((category, products) in state.categories) {
             item(key = category) { SectionTitle(category, Modifier.padding(start = ParkyTheme.margin, end = ParkyTheme.margin, top = 24.dp, bottom = 4.dp)) }
             items(products, key = { it.id }) { product ->
@@ -152,7 +155,7 @@ private fun ProductRow(product: Product, state: SnacksState, model: SnacksViewMo
     val lines = state.linesOf(product)
     Column(Modifier.fillMaxWidth().padding(horizontal = ParkyTheme.margin)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).alpha(if (product.soldOut) 0.65f else 1f), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            AsyncImage(assetUrl(product.image), null, Modifier.size(64.dp), contentScale = ContentScale.Fit)
+            ProductImage(product.image, 72.dp)
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Text(product.name, color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleMedium)
                 val content = product.comboItems.joinToString(", ") { it.name }.ifEmpty { product.description }
@@ -172,7 +175,7 @@ private fun ProductRow(product: Product, state: SnacksState, model: SnacksViewMo
             }
         }
         // Con opciones, cada combinación elegida tiene su propia cantidad
-        if (product.hasOptions) for (line in lines) Row(Modifier.fillMaxWidth().padding(start = 78.dp, bottom = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        if (product.hasOptions) for (line in lines) Row(Modifier.fillMaxWidth().padding(start = 86.dp, bottom = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             val options = product.optionsOf(line)
             Text(options, Modifier.weight(1f), muted, style = MaterialTheme.typography.bodySmall)
             Stepper("${product.name}, $options", line.quantity, canAdd = !product.soldOut) { model.setQuantity(line, it) }

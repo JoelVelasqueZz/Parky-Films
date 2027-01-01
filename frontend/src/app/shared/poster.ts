@@ -7,7 +7,8 @@ export class ImageFallback {
 
   reserva(): void {
     const img = this.el.nativeElement;
-    if (img.classList.contains('sin-imagen')) return;
+    // La foto puede cambiar después de haber fallado otra: solo se detiene si falla la propia marca
+    if (img.src.endsWith('parky.svg')) return;
     img.classList.add('sin-imagen');
     img.src = 'parky.svg';
   }

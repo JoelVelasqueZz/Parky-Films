@@ -76,10 +76,13 @@ class ParkyApiTest {
         assertEquals(TicketType.CHILD, hold.seats[1].type)
         assertEquals(600, hold.expiresAt.epochSecond - hold.serverTime.epochSecond)
         val quote = api.quote(Purchase())
-        assertEquals(14.32, quote.total, 0.0)
+        assertEquals(14.01, quote.total, 0.0)
+        assertEquals(listOf(5.5 to 5.5, 4.13 to 3.85), quote.tickets.map { it.normalPrice to it.price })
+        assertEquals(0.28, quote.savings.single().amount, 0.0)
         assertEquals("Agua", quote.products.single().name)
         val payment = api.pay(request())
         assertEquals(PaymentState.APPROVED, payment.state)
+        assertEquals("ana@cine.test", payment.receiptTo)
     }
 
     @Test fun `lee el nivel, las recompensas, los canjes y los movimientos`() = runBlocking {
@@ -96,6 +99,14 @@ class ParkyApiTest {
         val moves = api.pointsHistory(1, 3)
         assertEquals(PointsKind.USED to 200, moves.data.first().let { it.kind to it.points })
         assertEquals(true, moves.pagination.hasMore)
+    }
+
+    @Test fun `lee las promociones, con y sin días`() = runBlocking {
+        respond("promotions")
+        val (matinee, duo) = api.promotions()
+        assertEquals(listOf(1, 2, 3, 4, 5), matinee.days)
+        assertEquals(listOf(false, true), listOf(matinee, duo).map { it.forSnacks })
+        assertEquals(null, duo.days)
     }
 
     @Test fun `lee favoritas, reseñas y respuestas`() = runBlocking {
@@ -138,6 +149,7 @@ class ParkyApiTest {
         assertEquals(OrderState.COMPLETED, order.state)
         assertEquals(listOf("C10", "D1"), order.tickets.flatMap { it.seats })
         assertEquals(BarOrderState.PAID, order.barOrder?.state)
+        assertEquals("Martes de cine", order.savings.single().name)
         assertEquals("PF-T1:ZPZ23KS5FH", api.tickets().single().qrContent)
         assertEquals(14.32, api.cancellation("x").refund, 0.0)
         assertEquals(4, api.barOrders().size)

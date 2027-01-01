@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +24,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -39,13 +41,15 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import coil3.compose.AsyncImage
 import com.parkyfilms.app.R
 import com.parkyfilms.app.common.FailureState
 import com.parkyfilms.app.common.Load
+import com.parkyfilms.app.common.ProductImage
+import com.parkyfilms.app.common.assetUrl
 import com.parkyfilms.app.common.text
 import com.parkyfilms.app.navigation.RedemptionView
 import com.parkyfilms.app.navigation.Route
-import com.parkyfilms.app.orders.StateText
 import com.parkyfilms.app.tickets.FullBrightness
 import com.parkyfilms.app.tickets.QrCode
 import com.parkyfilms.app.tickets.ShowPage
@@ -58,6 +62,7 @@ import com.parkyfilms.core.designsystem.component.NoticeKind
 import com.parkyfilms.core.designsystem.component.ParkyButton
 import com.parkyfilms.core.designsystem.component.ParkyIcon
 import com.parkyfilms.core.designsystem.component.ParkyTopBar
+import com.parkyfilms.core.designsystem.component.SectionTitle
 import com.parkyfilms.core.designsystem.component.Skeleton
 import com.parkyfilms.core.designsystem.component.loadingRegion
 import com.parkyfilms.core.designsystem.theme.Brand
@@ -92,8 +97,13 @@ fun RedemptionScreen(
         if (active) FullBrightness()
         pointsUsed?.takeIf { active }?.let { Text(pluralStringResource(R.plurals.redeemed_with, it, it), Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Brand.Yellow, style = MaterialTheme.typography.titleMedium) }
         TicketPaper(Modifier.widthIn(max = 460.dp), head = {
-            Text(shown.reward.name, style = MaterialTheme.typography.headlineMedium)
-            Text(shown.status(now, expires), style = MaterialTheme.typography.bodyLarge)
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
+                    Text(shown.reward.name, style = MaterialTheme.typography.headlineMedium)
+                    Text(shown.status(now, expires), style = MaterialTheme.typography.bodyLarge)
+                }
+                shown.reward.image?.let { AsyncImage(assetUrl(it), null, Modifier.size(104.dp).alpha(if (active) 1f else 0.5f), contentScale = ContentScale.Fit) }
+            }
         }) { QrCode(shown.code, shown.code, faded = !active) }
         Text(
             stringResource(if (shown.used) R.string.reward_enjoy else if (active) R.string.reward_show else R.string.reward_expired_help),
@@ -129,12 +139,19 @@ fun RedemptionsScreen(onBack: () -> Unit, open: (Route) -> Unit, model: Redempti
             list.isEmpty() -> MessageState(ParkyIcon.Gift, stringResource(R.string.no_redemptions), stringResource(R.string.no_redemptions_help)) { ParkyButton(stringResource(R.string.see_rewards), onBack) }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
                 failure?.let { item { Notice(it.text(), Modifier.padding(ParkyTheme.margin), NoticeKind.Offline) } }
-                items(list.sortedByDescending { it.active(now) }, key = { it.code }) { item ->
+                val (active, past) = list.partition { it.active(now) }
+                items(active, key = { it.code }) { item ->
+                    RedemptionStub(item, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { open(RedemptionView(item.code)) }
+                }
+                if (past.isNotEmpty()) item { SectionTitle(stringResource(R.string.past_redemptions), Modifier.padding(start = ParkyTheme.margin, end = ParkyTheme.margin, top = 20.dp)) }
+                items(past, key = { it.code }) { item ->
                     Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { open(RedemptionView(item.code)) }.padding(horizontal = ParkyTheme.margin)) {
-                        Column(Modifier.padding(vertical = 14.dp), Arrangement.spacedBy(3.dp)) {
-                            Text(item.reward.name, color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleMedium)
-                            Text(item.status(now, longDay(item.expiresAt.atCinema().toLocalDate())), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                            if (item.active(now)) StateText(R.string.reward_to_use, NoticeKind.Attention)
+                        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                            ProductImage(item.reward.image, 56.dp, Modifier.alpha(0.7f))
+                            Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+                                Text(item.reward.name, color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleMedium)
+                                Text(item.status(now, longDay(item.expiresAt.atCinema().toLocalDate())), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }

@@ -43,6 +43,8 @@ interface ParkyApi {
     @GET("functions/{id}") suspend fun showtime(@Path("id") id: String): ShowtimeDetail
     @GET("functions/{id}/seats") suspend fun seats(@Path("id") showtimeId: String): List<Seat>
     @GET("bar/") suspend fun products(): List<Product>
+    /** Las que se pueden usar ahora */
+    @GET("promotions/") suspend fun promotions(): List<Promotion>
     @GET("config/tarifas") suspend fun rates(): Rates
     @GET("legal/") suspend fun legal(): Legal
 

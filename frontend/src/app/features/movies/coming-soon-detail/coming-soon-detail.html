@@ -24,7 +24,7 @@
             >Comprar en pre-venta</a
           >
         } @else {
-          <button class="btn btn-primary btn-lg" (click)="remind(movie)">Avisarme del estreno</button>
+          <button class="btn btn-primary btn-lg" (click)="saveDate(movie)">Guardar la fecha</button>
         }
         <button class="btn btn-outline-light btn-lg" (click)="share(movie)">Compartir</button>
         @if (auth.isAdmin()) {
@@ -32,22 +32,14 @@
         }
       </div>
       @if (!movie.preventa) {
-        <p class="nota">Las entradas aún no están a la venta. Activa el aviso y te lo recordamos.</p>
+        <p class="nota">Las entradas aún no están a la venta. Guarda el estreno en tu calendario para no perderlo.</p>
       }
     </div>
   </section>
-  @if (trailerUrl(); as url) {
+  @if (movie.trailer; as video) {
     <section class="pagina contenido-trailer">
       <h2>Tráiler</h2>
-      <div class="ratio ratio-16x9 trailer">
-        <iframe
-          [src]="url"
-          [title]="'Tráiler de ' + movie.titulo"
-          frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-        ></iframe>
-      </div>
+      <app-trailer [video]="video" [title]="movie.titulo" [poster]="movie.poster" />
     </section>
   }
 }

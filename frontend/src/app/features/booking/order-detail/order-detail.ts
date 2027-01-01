@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { dateOnly, formatDateTime } from '../../../shared/dates';
@@ -7,7 +7,10 @@ import { BAR_STATE_CLASS, BAR_STATE_TEXT, PICKUP_RULE } from '../../bar/bar-orde
 import { BarOrderItem, OrderDetails } from '../order-api';
 import { STATUS_CLASS, STATUS_TEXT, methodText, refundText } from '../order-labels';
 import { ScheduleChange } from '../schedule-change/schedule-change';
+import { TicketCard } from '../ticket-card/ticket-card';
+import { formatShowtimeDate } from '../showtime-api';
 import { ticketLabel } from '../tickets';
+import { Savings } from '../../promotions/savings/savings';
 
 /** Una compra guardada: sirve al terminar de pagar y en Mis compras */
 @Component({
@@ -15,13 +18,21 @@ import { ticketLabel } from '../tickets';
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, RouterLink, ScheduleChange]
+  imports: [Savings, CurrencyPipe, RouterLink, ScheduleChange, TicketCard]
 })
 export class OrderDetail {
   readonly order = input.required<OrderDetails>();
   /** La compra cambió desde aquí */
   readonly changed = output<void>();
 
+  /** Los de toda la compra: el código vale para el grupo */
+  protected readonly seats = computed(() =>
+    // Vienen agrupados por tipo de entrada; en la entrada van en orden de sala
+    this.order()
+      .itemsPeliculas.flatMap((item) => item.asientosSeleccionados)
+      .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+  );
+  protected readonly longDate = formatShowtimeDate;
   protected readonly statusText = STATUS_TEXT;
   protected readonly statusClass = STATUS_CLASS;
   protected readonly barStateText = BAR_STATE_TEXT;

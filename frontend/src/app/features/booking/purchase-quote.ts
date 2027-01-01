@@ -18,6 +18,8 @@ export class PurchaseQuote {
   private toaster = inject(Toaster);
 
   readonly points = signal(0);
+  /** El día en que se retira un pedido solo del bar. Hay promociones que dependen de él */
+  readonly pickup = signal('');
   private readonly attempt = signal(0);
 
   readonly isEmpty = computed(() => !this.holds.hold() && this.cart.items().length === 0);
@@ -30,7 +32,8 @@ export class PurchaseQuote {
       extrasIds,
       notas
     })),
-    puntos: this.points()
+    puntos: this.points(),
+    ...(this.pickup() && !this.holds.hold() && { retiro: this.pickup() })
   }));
 
   readonly quote = signal<Quote | null>(null);

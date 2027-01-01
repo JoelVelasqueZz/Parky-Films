@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { timeAgo } from '../../../../shared/dates';
 import { Toaster } from '../../../../shared/toast/toaster';
 import { NO_METRICS, SystemAlert, SystemApi, SystemMetrics } from '../../system-api';
+import { Confirmer } from '../../../../shared/confirm/confirmer';
 
 const REFRESH_EVERY = 2 * 60 * 1000;
 
@@ -18,6 +19,7 @@ const REFRESH_EVERY = 2 * 60 * 1000;
   imports: [CurrencyPipe]
 })
 export class SystemAlerts {
+  private readonly confirmer = inject(Confirmer);
   private readonly api = inject(SystemApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toaster = inject(Toaster);
@@ -44,10 +46,10 @@ export class SystemAlerts {
   protected showAll(): void {
     this.api.getAlerts(50).subscribe((alerts) => {
       this.alerts.set(alerts);
-      const list = alerts
-        .map((item) => `${item.severidad.toUpperCase()}: ${item.tipo.replace('_', ' ')} - ${item.mensaje}`)
-        .join('\n\n');
-      alert(`🚨 ALERTAS DEL SISTEMA (${alerts.length}):\n\n${list}`);
+      this.confirmer.tell(
+        `Alertas del sistema (${alerts.length})`,
+        ...alerts.map((item) => `${item.mensaje} (${item.severidad}, ${item.tipo.replace('_', ' ')})`)
+      );
     });
   }
 

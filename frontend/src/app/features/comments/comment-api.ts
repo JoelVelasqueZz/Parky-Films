@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/http/api-response';
 
 export type CommentKind = 'pelicula' | 'sistema' | 'sugerencia';
+export type ModerationState = 'activo' | 'oculto';
 export type Reaction = 'like' | 'dislike';
 
 export interface Comment {
@@ -112,12 +113,23 @@ export class CommentApi {
     return this.page<CommentReply[]>(`${commentId}/replies`, page, limit).pipe(map(({ data }) => data));
   }
 
-  createReply(commentId: number, contenido: string): Observable<unknown> {
-    return this.http.post(`${this.url}/${commentId}/replies`, { contenido });
+  createReply(commentId: number, contenido: string): Observable<CommentReply> {
+    return this.http
+      .post<ApiResponse<CommentReply>>(`${this.url}/${commentId}/replies`, { contenido })
+      .pipe(map(({ data }) => data));
   }
 
   deleteReply(replyId: number): Observable<unknown> {
     return this.http.delete(`${this.url}/replies/${replyId}`);
+  }
+
+  /** Lo publicado o lo oculto; solo para administradores */
+  getForAdmin(estado: ModerationState, page: number, limit: number) {
+    return this.http.get<ApiResponse<Comment[]>>(`${this.url}/admin`, { params: { estado, page, limit } });
+  }
+
+  setState(id: number, estado: ModerationState): Observable<unknown> {
+    return this.http.patch(`${this.url}/${id}/status`, { estado });
   }
 
   private page<T>(path: string, page: number, limit: number): Observable<ApiResponse<T>> {

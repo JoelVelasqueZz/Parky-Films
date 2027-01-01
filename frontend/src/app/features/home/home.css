@@ -192,6 +192,12 @@
   }
 }
 
+.cupones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.1rem;
+}
+
 /* ---------- Bar y puntos ---------- */
 .duo {
   display: grid;
@@ -225,8 +231,8 @@
 .bol {
   position: absolute;
   right: -1%;
-  bottom: -14%;
-  height: 122%;
+  bottom: -17%;
+  height: 112%;
   aspect-ratio: 1;
   transition: transform 0.6s var(--curva);
   transform-origin: 60% 100%;
@@ -475,7 +481,7 @@
     padding-top: 3rem;
   }
   .duo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .duo-item {
     padding: 1.5rem;
@@ -502,7 +508,7 @@
     display: none;
   }
   .proximos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .proximos a {
     grid-template-columns: 96px 1fr;

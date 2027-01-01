@@ -2,6 +2,7 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env.localdb') });
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
+const { cargarBar } = require('./bar');
 
 // Credenciales de prueba locales (no usar en producción)
 const USERS = [
@@ -27,26 +28,6 @@ const MOVIES = [
   ['John Wick 4', 'johnwick4', 'Acción', 2023, '2h 49m', 7.7, 'Chad Stahelski', 'assets/studios/lionsgate.png'],
 ];
 const SOON = [['Tron', 'tron', 'Ciencia ficción'], ['Venom', 'venom', 'Acción'], ['Flash', 'flash', 'Acción']];
-
-const BAR = [
-  ['Palomitas clásicas', 'palomitas-clasicas', 'Palomitas', 4.5, false],
-  ['Palomitas dulces', 'palomitas-dulces', 'Palomitas', 5.0, false],
-  ['Nachos', 'nachos', 'Snacks', 4.0, false],
-  ['Hot dog', 'hotdog', 'Snacks', 3.5, false],
-  ['Pretzel', 'pretzel', 'Snacks', 3.0, false],
-  ['Coca-Cola grande', 'coca-cola-grande', 'Bebidas', 3.0, false],
-  ['Sprite grande', 'sprite-grande', 'Bebidas', 3.0, false],
-  ['Agua', 'agua', 'Bebidas', 1.5, false],
-  ['Café', 'cafe', 'Bebidas', 2.0, false],
-  ['Skittles', 'skittles', 'Dulces', 2.5, false],
-  ['KitKat', 'kitkat', 'Dulces', 2.5, false],
-  ['Combo clásico', 'combo-clasico', 'Combos', 8.5, true],
-  ['Combo familiar', 'combo-familiar', 'Combos', 14.0, true],
-];
-const REWARDS = [
-  ['Combo de palomitas', 'combopalomitas', 'bar', 300, 'producto'], ['Combo de dulces', 'combodulces', 'bar', 200, 'producto'],
-  ['Acceso VIP', 'vip', 'especial', 800, 'experiencia'],
-];
 
 (async () => {
   const pool = new Pool({
@@ -85,14 +66,7 @@ const REWARDS = [
         await q(`INSERT INTO proximos_estrenos (titulo,sinopsis,poster,fecha_estreno,estudio,genero,director,trailer,duracion,actores,clasificacion)
           VALUES ($1,$2,$3,CURRENT_DATE+45,'assets/studios/warner.png',$4,'Por confirmar','','2h 00m',ARRAY['Reparto por confirmar'],'12+')`, [t, `Próximamente: ${t}.`, `assets/movies/${f}.png`, g]);
     }
-    if ((await q('SELECT 1 FROM productos_bar LIMIT 1')).rowCount === 0)
-      for (const [n, f, c, p, combo] of BAR)
-        await q(`INSERT INTO productos_bar (nombre,descripcion,precio,categoria,imagen,es_combo) VALUES ($1,$2,$3,$4,$5,$6)`,
-          [n, `${n} (dato de prueba)`, p, c, `assets/bar/${f}.png`, combo]);
-    if ((await q('SELECT 1 FROM recompensas LIMIT 1')).rowCount === 0)
-      for (const [n, f, c, pts, tipo] of REWARDS)
-        await q(`INSERT INTO recompensas (nombre,descripcion,categoria,puntos_requeridos,imagen,tipo,valor,stock) VALUES ($1,$2,$3,$4,$5,$6,10,50)`,
-          [n, `${n} (dato de prueba)`, c, pts, `assets/recompensas/${f}.png`, tipo]);
+    if ((await q('SELECT 1 FROM productos_bar LIMIT 1')).rowCount === 0) await cargarBar(pool);
     const c = await q(`SELECT (SELECT count(*) FROM usuarios) u,(SELECT count(*) FROM peliculas) p,(SELECT count(*) FROM funciones_cine) f,(SELECT count(*) FROM productos_bar) b,(SELECT count(*) FROM recompensas) r`);
     console.log('Seed OK:', c.rows[0]);
   } catch (e) { console.error('Seed ERROR:', e.message); process.exitCode = 1; } finally { await pool.end(); }

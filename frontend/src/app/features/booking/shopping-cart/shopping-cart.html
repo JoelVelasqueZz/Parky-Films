@@ -41,7 +41,7 @@
                 <p class="linea-datos">{{ formatDate(hold.funcion.fecha) }}, {{ hold.funcion.hora }}</p>
                 <p class="linea-datos">{{ hold.funcion.sala }}, {{ hold.funcion.formato }}</p>
                 <ul class="entradas">
-                  @for (seat of hold.asientos; track seat.asientoId) {
+                  @for (seat of tickets(); track seat.asientoId) {
                     <li>
                       <span
                         ><b>{{ seat.asiento }}</b> {{ ticketLabel(seat.tipoEntrada) }}
@@ -49,7 +49,12 @@
                           <span class="vip-tag">VIP</span>
                         }
                       </span>
-                      <span>{{ seat.precio | currency: 'USD' }}</span>
+                      <span>
+                        @if (seat.final < seat.precio) {
+                          <s>{{ seat.precio | currency: 'USD' }}</s>
+                        }
+                        {{ seat.final ? (seat.final | currency: 'USD') : 'Gratis' }}
+                      </span>
                     </li>
                   }
                 </ul>
@@ -106,7 +111,14 @@
               </div>
               <div class="linea-lado">
                 @if (product) {
-                  <b class="linea-subtotal">{{ product.precioUnitario * item.cantidad | currency: 'USD' }}</b>
+                  @let normal = product.precioUnitario * item.cantidad;
+                  @if (product.cantidad === item.cantidad && product.subtotal < normal) {
+                    <b class="linea-subtotal"
+                      ><s>{{ normal | currency: 'USD' }}</s> {{ product.subtotal | currency: 'USD' }}</b
+                    >
+                  } @else {
+                    <b class="linea-subtotal">{{ normal | currency: 'USD' }}</b>
+                  }
                 }
                 <button
                   type="button"
@@ -132,6 +144,7 @@
       <aside class="resumen sala boleto" aria-label="Resumen del pedido" [attr.aria-busy]="pricing.loading()">
         <h2 class="h3">Resumen</h2>
         @if (quote(); as quote) {
+          <app-savings [savings]="quote.promociones" />
           <dl class="desglose">
             <div>
               <dt>Subtotal</dt>

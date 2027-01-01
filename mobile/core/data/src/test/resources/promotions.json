@@ -1,0 +1,26 @@
+{
+ "data": [
+  {
+   "clave": "matine",
+   "tipo": "entradas",
+   "nombre": "Matiné",
+   "resumen": "20 % menos",
+   "descripcion": "En las funciones de lunes a viernes antes de las 14:00.",
+   "dias": [1, 2, 3, 4, 5],
+   "hoy": true,
+   "productoId": null,
+   "imagen": null
+  },
+  {
+   "clave": "noche_dos",
+   "tipo": "bar",
+   "nombre": "Noche para dos",
+   "resumen": "25 % menos",
+   "descripcion": "En un combo para dos por cada 2 entradas de la misma compra.",
+   "dias": null,
+   "hoy": true,
+   "productoId": 2,
+   "imagen": "assets/bar/combo-para-dos.webp"
+  }
+ ]
+}

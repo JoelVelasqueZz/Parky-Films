@@ -10,7 +10,7 @@ import { ImageFallback, PosterTransition } from '../../../shared/poster';
 import { PosterTint } from '../../../shared/poster-tint';
 import { Toaster } from '../../../shared/toast/toaster';
 import { FavoritesApi } from '../../account/favorites-api';
-import { FILTER_NAMES, Showtime, ShowtimeApi, ShowtimeFilters } from '../../booking/showtime-api';
+import { FILTER_NAMES, Showtime, ShowtimeApi, ShowtimeFilters, seatsNotice } from '../../booking/showtime-api';
 import { Movie, MovieApi } from '../movie-api';
 
 type Order = 'ninguno' | 'rating' | 'recientes' | 'alfabetico';
@@ -59,6 +59,7 @@ export class MovieList {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private toaster = inject(Toaster);
+  protected readonly seatsNotice = seatsNotice;
   protected readonly auth = inject(AuthSession);
 
   private readonly all = signal<Movie[]>([]);

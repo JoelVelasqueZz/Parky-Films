@@ -95,7 +95,7 @@
                   [min]="today"
                   [max]="lastPickupDay"
                   [ngModel]="pickupDay()"
-                  (ngModelChange)="pickupDay.set($event)"
+                  (ngModelChange)="choosePickup($event)"
                   name="retiro"
                   required
                 />
@@ -159,7 +159,7 @@
                   value="paypal_demo"
                   [(ngModel)]="chosenMethod"
                 />
-                <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal (simulado)</span>
+                <span><i class="fas fa-wallet" aria-hidden="true"></i> PayPal (simulado)</span>
               </label>
               @if (options()?.paypal?.clientId) {
                 <label class="metodo" [class.on]="method() === 'paypal'" for="metodo-paypal">
@@ -171,7 +171,7 @@
                     value="paypal"
                     [(ngModel)]="chosenMethod"
                   />
-                  <span><i class="fab fa-paypal" aria-hidden="true"></i> PayPal oficial (sandbox)</span>
+                  <span><i class="fas fa-wallet" aria-hidden="true"></i> PayPal oficial (sandbox)</span>
                 </label>
               }
             </div>
@@ -210,7 +210,7 @@
               </fieldset>
             } @else if (method() === 'paypal_demo') {
               <p class="aviso">
-                Se abre una ventana que simula PayPal con tu correo. No necesitas cuenta ni contraseña.
+                Se abre una ventana de Parky Films que simula el pago. No entra en PayPal ni pide cuenta o contraseña.
               </p>
             } @else {
               <p class="aviso">
@@ -253,7 +253,8 @@
                 paying()
                   ? 'Procesando pago…'
                   : precio.total
-                    ? (method() === 'paypal_demo' ? 'Pagar con PayPal ' : 'Pagar ') + (precio.total | currency: 'USD')
+                    ? (method() === 'paypal_demo' ? 'Pagar con PayPal simulado ' : 'Pagar ') +
+                      (precio.total | currency: 'USD')
                     : 'Confirmar compra con puntos'
               }}
             </button>

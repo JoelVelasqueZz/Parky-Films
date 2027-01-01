@@ -185,6 +185,11 @@ describe('Contrato de la API', () => {
     await acierta('GET /bar/:id', `/bar/${ids.producto}`);
     await acierta('PATCH /bar/:id/toggle-disponibilidad', `/bar/${bebida.id}/toggle-disponibilidad`, 'admin');
 
+    await acierta('PUT /promotions/:clave', '/promotions/matine', 'admin', { activa: true });
+    await acierta('GET /promotions/', '/promotions');
+    await acierta('GET /promotions/admin', '/promotions/admin', 'admin');
+    await e.query('UPDATE promociones SET activa = false');
+
     // Favoritas e historial
     await acierta('POST /favorites/', '/favorites', 'cliente', { peliculaId: ids.pelicula });
     await acierta('GET /favorites/', '/favorites', 'cliente');
@@ -335,6 +340,8 @@ describe('Contrato de la API', () => {
       '/comments/user/my-comments-with-reactions',
       'cliente'
     );
+    await acierta('GET /comments/admin', '/comments/admin', 'admin');
+    await acierta('PATCH /comments/:id/status', `/comments/${resena.id}/status`, 'admin', { estado: 'activo' });
     await acierta('DELETE /comments/replies/:reply_id', `/comments/replies/${respuesta.id}`, 'admin');
     await acierta('DELETE /comments/:id', `/comments/${resena.id}`, 'cliente');
 

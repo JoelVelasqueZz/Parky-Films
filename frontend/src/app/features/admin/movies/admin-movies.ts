@@ -12,7 +12,7 @@ import { Movie, MovieApi } from '../../movies/movie-api';
 import { AdminApi } from '../admin-api';
 import { AdminRefresh } from '../admin-refresh';
 import { ConfirmDelete } from '../catalog/confirm-delete/confirm-delete';
-import { genreColor, GENRES } from '../catalog/genres';
+import { GENRES } from '../catalog/genres';
 import { Pagination } from '../catalog/pagination/pagination';
 import { paging } from '../catalog/paging';
 import { Stat, StatCards } from '../catalog/stat-cards/stat-cards';
@@ -54,7 +54,6 @@ export class AdminMovies {
   protected readonly ratingFilter = signal('');
 
   protected readonly genres = GENRES;
-  protected readonly genreColor = genreColor;
 
   protected readonly years = computed(() =>
     [...new Set(this.movies().map((movie) => movie.anio))].sort((a, b) => b - a)
@@ -74,10 +73,10 @@ export class AdminMovies {
   protected readonly stats = computed<Stat[]>(() => {
     const { total, rating, genres, latestYear } = this.summary();
     return [
-      { label: 'Total Películas', value: total, icon: 'fas fa-film', style: 'bg-primary text-white' },
-      { label: 'Rating Promedio', value: rating, icon: 'fas fa-star', style: 'bg-success text-white' },
-      { label: 'Géneros Diferentes', value: genres, icon: 'fas fa-tags', style: 'bg-info text-white' },
-      { label: 'Año Más Reciente', value: latestYear, icon: 'fas fa-calendar', style: 'bg-warning text-dark' }
+      { label: 'Películas', value: total },
+      { label: 'Calificación promedio', value: rating },
+      { label: 'Géneros', value: genres },
+      { label: 'Año más reciente', value: latestYear }
     ];
   });
 
@@ -125,10 +124,7 @@ export class AdminMovies {
     this.movieApi.getAll().subscribe((movies) => {
       this.movies.set(movies);
       this.loading.set(false);
-
-      if (movies.length > 0) {
-        this.toaster.showSuccess(`${movies.length} películas cargadas desde el servidor`);
-      } else {
+      if (movies.length === 0) {
         this.toaster.showInfo('No hay películas en el servidor');
       }
     });
@@ -141,13 +137,6 @@ export class AdminMovies {
 
   protected view(movie: Movie): void {
     this.router.navigate(['/movie', movie.id]);
-  }
-
-  protected ratingColor(rating: number): string {
-    if (rating >= 8) return 'bg-success';
-    if (rating >= 7) return 'bg-warning';
-    if (rating >= 6) return 'bg-info';
-    return 'bg-secondary';
   }
 
   protected clearFilters(): void {

@@ -47,9 +47,11 @@ export const quoteData = (changes: Partial<Quote> = {}): Quote => ({
       extras: [],
       notas: null,
       precioUnitario: 4,
+      subtotalNormal: 4,
       subtotal: 4
     }
   ],
+  promociones: [],
   subtotal: 4,
   cargoServicio: 0.2,
   impuestos: 0.34,

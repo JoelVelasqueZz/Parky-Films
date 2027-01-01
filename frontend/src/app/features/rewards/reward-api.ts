@@ -40,7 +40,11 @@ export interface RedemptionCode {
   fechaVencimiento: string;
   usado: boolean;
   fechaUso?: string;
+  /** Solo mientras se puede usar */
+  codigoQr?: string | null;
 }
+
+export const isSoldOut = ({ stock }: Reward): boolean => stock != null && stock <= 0;
 
 @Injectable({
   providedIn: 'root'
@@ -102,7 +106,7 @@ export class RewardApi {
     const url = `${this.url}/redeem/${rewardId}`;
 
     return this.http.post<ApiResponse<{ codigoCanje: string }>>(url, {}).pipe(
-      map(({ data }) => ({ success: true, codigo: data.codigoCanje, message: '¡Recompensa canjeada exitosamente!' })),
+      map(({ data }) => ({ success: true, codigo: data.codigoCanje, message: 'Canje listo' })),
       catchError((error) => {
         console.error('Error al canjear recompensa:', error);
         return of({

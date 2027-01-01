@@ -95,6 +95,8 @@ data class QuotedTicket(
     @SerialName("esVip") val vip: Boolean = false,
     @SerialName("tipoEntrada") val type: TicketType = TicketType.ADULT,
     @SerialName("precio") val price: Double,
+    /** Con su tarifa, sin promociones */
+    @SerialName("precioNormal") val normalPrice: Double = price,
 )
 
 @Serializable
@@ -107,6 +109,7 @@ data class QuotedProduct(
     val extras: List<ProductOption> = emptyList(),
     @SerialName("notas") val notes: String? = null,
     val subtotal: Double,
+    @SerialName("subtotalNormal") val normalSubtotal: Double = subtotal,
 )
 
 @Serializable
@@ -133,6 +136,7 @@ data class Quote(
     val total: Double,
     /** Sobre $50 la factura necesita datos */
     @SerialName("pideFacturacion") val needsBilling: Boolean = false,
+    @SerialName("promociones") val savings: List<Saving> = emptyList(),
 )
 
 @Serializable
@@ -205,4 +209,6 @@ data class Payment(
     @SerialName("motivo") val reason: String? = null,
     @SerialName("ordenId") val orderId: String? = null,
     @SerialName("puntosGanados") val pointsEarned: Int = 0,
+    /** A dónde va el comprobante, si el servidor envía correos */
+    @SerialName("correo") val receiptTo: String? = null,
 )

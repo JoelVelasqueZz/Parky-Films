@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+.vale {
+  --muesca: 11px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+/* Las muescas quedan justo donde se arranca el talón, mida lo que mida el texto */
+.premio,
+.talon {
+  --borde: 100%;
+  mask:
+    radial-gradient(circle var(--muesca) at 0 var(--borde), #0000 calc(100% - 1px), #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--muesca) at 100% var(--borde), #0000 calc(100% - 1px), #000) right / 51% 100% no-repeat;
+}
+.premio {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 1.35rem;
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: oklch(0.945 calc(var(--tono-c, 0.03) * 0.5) var(--tono-h, 163));
+}
+img {
+  width: 100%;
+  aspect-ratio: 1.35;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgba(16, 38, 29, 0.22));
+  transform-origin: 60% 100%;
+  transition: transform 0.5s var(--curva);
+}
+.vale:hover img {
+  transform: rotate(-4deg) scale(1.04);
+}
+.agotado .premio > * {
+  opacity: 0.55;
+}
+h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.3rem;
+  font-stretch: 108%;
+}
+p {
+  margin: 0;
+}
+.dato {
+  margin-top: 0.4rem;
+  font-size: 0.93rem;
+  color: var(--niebla);
+}
+.sello {
+  margin-top: 0.7rem;
+}
+
+.talon {
+  --borde: 0%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  min-height: 5.25rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 0 0 var(--r-panel) var(--r-panel);
+  background:
+    repeating-linear-gradient(90deg, rgba(16, 38, 29, 0.45) 0 8px, transparent 8px 15px) 50% 0 / calc(100% - 3rem) 2px
+      no-repeat,
+    linear-gradient(var(--marquesina) 0 0) 0 0 / var(--lleno, 0%) 100% no-repeat,
+    var(--lobby-2);
+}
+.puntos {
+  font-weight: 550;
+}
+.puntos b {
+  margin-right: 0.15rem;
+  font-size: 2.1rem;
+  font-weight: 700;
+  font-stretch: var(--ancho-dato);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.estado {
+  font-weight: 600;
+}
+.btn-dark {
+  --bs-btn-bg: var(--tinta);
+  --bs-btn-border-color: var(--tinta);
+}
+
+/* En el teléfono la foto va al lado: caben más vales en la pantalla */
+@media (max-width: 700px) {
+  .premio {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    align-items: center;
+    padding: 1.1rem 1.25rem;
+  }
+  img {
+    aspect-ratio: 1;
+  }
+  .talon {
+    min-height: 4.5rem;
+    padding: 0.75rem 1.25rem;
+  }
+}
+@media (max-width: 19em) {
+  .premio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vale:hover img {
+    transform: none;
+  }
+}

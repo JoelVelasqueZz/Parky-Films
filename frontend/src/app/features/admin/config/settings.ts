@@ -164,13 +164,13 @@ export const SETTING_META: Record<string, SettingMeta> = {
   },
   dia_barato: {
     group: 'funciones',
-    label: 'Día con descuento',
+    label: 'Día de «Martes de cine»',
     unit: '1 lun … 7 dom',
     min: 0,
     max: 7,
     step: 1,
     fallback: '2',
-    help: 'Día de la semana con precio rebajado: 1 es lunes, 2 martes… 7 domingo. Con 0 no hay descuento.'
+    help: 'Día de la promoción en las funciones 2D: 1 es lunes, 2 martes… 7 domingo. Con 0 no hay ninguno.'
   },
   dia_barato_descuento: {
     group: 'funciones',
@@ -180,7 +180,7 @@ export const SETTING_META: Record<string, SettingMeta> = {
     max: 100,
     step: 5,
     fallback: '30',
-    help: 'Se resta al precio propuesto para las funciones de ese día.'
+    help: 'Lo que baja cada entrada 2D de ese día. Se descuenta solo al comprar.'
   },
   entrada_nino_porcentaje: {
     group: 'compra',

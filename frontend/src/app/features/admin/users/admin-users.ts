@@ -5,7 +5,7 @@ import { catchError, tap } from 'rxjs/operators';
 
 import { AuthSession, Role, ROLE_LABELS, User } from '../../../core/auth/auth-session';
 import { openModal } from '../../../shared/modal';
-import { ImageFallback } from '../../../shared/poster';
+import { Avatar } from '../../../shared/avatar/avatar';
 import { Toaster } from '../../../shared/toast/toaster';
 import { FavoritesApi } from '../../account/favorites-api';
 import { HistoryApi } from '../../account/history-api';
@@ -14,6 +14,8 @@ import { historySummary } from './history-summary';
 import { UserDetailsDialog } from './user-details-dialog/user-details-dialog';
 import { UserEditDialog } from './user-edit-dialog/user-edit-dialog';
 import { exportUserList, formatRegistration, saveUsersSummary, UserActivity, userTotals } from './user-reports';
+import { Confirmer } from '../../../shared/confirm/confirmer';
+import { Stat, StatCards } from '../catalog/stat-cards/stat-cards';
 
 type SortKey = 'nombre' | 'email' | 'fechaRegistro' | 'role';
 
@@ -25,9 +27,10 @@ const HISTORY_LIMIT = 50;
   templateUrl: './admin-users.html',
   styleUrls: ['./admin-users.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, ImageFallback, UserDetailsDialog, UserEditDialog]
+  imports: [FormsModule, Avatar, StatCards, UserDetailsDialog, UserEditDialog]
 })
 export class AdminUsers {
+  private readonly confirmer = inject(Confirmer);
   private readonly session = inject(AuthSession);
   private readonly userApi = inject(UserApi);
   private readonly favoritesApi = inject(FavoritesApi);
@@ -50,7 +53,13 @@ export class AdminUsers {
   protected readonly statusFilter = signal('');
   protected readonly sortBy = signal<SortKey>('nombre');
 
-  protected readonly totals = computed(() => userTotals(this.users()));
+  private readonly totals = computed(() => userTotals(this.users()));
+  protected readonly stats = computed<Stat[]>(() => [
+    { label: 'Usuarios', value: this.totals().total },
+    { label: 'Activos', value: this.totals().active },
+    { label: 'Administradores', value: this.totals().admins },
+    { label: 'Nuevos en 30 días', value: this.totals().recent }
+  ]);
 
   /** Los filtros puestos, escritos como salen en el PDF */
   protected readonly activeFilters = computed(() => {
@@ -162,24 +171,20 @@ export class AdminUsers {
     return Math.ceil(Math.abs(Date.now() - new Date(date).getTime()) / (1000 * 60 * 60 * 24));
   }
 
-  protected changeRole(user: User, event: Event): void {
+  protected async changeRole(user: User, event: Event): Promise<void> {
     const select = event.target as HTMLSelectElement;
     const role = select.value as Role;
-    if (role === user.role) return;
-    const name = ROLE_LABELS[role].toLowerCase();
-
-    if (
-      user.id !== this.currentUserId &&
-      !this.processing() &&
-      confirm(`¿Estás seguro de cambiar el rol de "${user.nombre}" a ${name}?`)
-    ) {
-      this.applyChange(this.userApi.update(user.id, { role }), `Rol de ${user.nombre} cambiado a ${name}`);
-    }
     // Hasta que el servidor confirme, la lista muestra el rol que tiene
     select.value = user.role;
+    if (role === user.role || user.id === this.currentUserId || this.processing()) return;
+
+    const name = ROLE_LABELS[role].toLowerCase();
+    if (await this.confirmer.confirm(`¿Cambiar el rol de ${user.nombre} a ${name}?`, 'Cambiar rol')) {
+      this.applyChange(this.userApi.update(user.id, { role }), `Rol de ${user.nombre} cambiado a ${name}`);
+    }
   }
 
-  protected toggleStatus(user: User): void {
+  protected async toggleStatus(user: User): Promise<void> {
     if (user.id === this.currentUserId) {
       this.toaster.showWarning('No puedes desactivar tu propia cuenta');
       return;
@@ -187,11 +192,12 @@ export class AdminUsers {
     if (this.processing()) return;
 
     const activate = !user.isActive;
-    const confirmed = confirm(
-      `¿Estás seguro de ${activate ? 'activar' : 'desactivar'} la cuenta de "${user.nombre}"?\n\n` +
-        (activate
-          ? 'Podrá volver a iniciar sesión.'
-          : 'Se cerrarán sus sesiones y no podrá entrar. Sus datos y sus compras se conservan, y puedes activarla de nuevo.')
+    const confirmed = await this.confirmer.confirm(
+      `¿${activate ? 'Activar' : 'Desactivar'} la cuenta de ${user.nombre}?`,
+      activate ? 'Activar' : 'Desactivar',
+      activate
+        ? 'Podrá volver a iniciar sesión.'
+        : 'Se cerrarán sus sesiones y no podrá entrar. Sus datos y sus compras se conservan, y puedes activarla de nuevo.'
     );
 
     if (confirmed) {
@@ -236,7 +242,7 @@ export class AdminUsers {
 
   protected showHistory(user: User): void {
     this.historyApi.getByUser(user.id, { limit: HISTORY_LIMIT }).subscribe({
-      next: (history) => alert(historySummary(user, history)),
+      next: (history) => this.confirmer.tell(`Historial de ${user.nombre}`, ...historySummary(history)),
       error: (error) => {
         console.error(`Error al obtener historial para usuario ${user.id}:`, error);
         this.toaster.showError(`Error al cargar historial de ${user.nombre}`);
@@ -252,11 +258,11 @@ export class AdminUsers {
     this.selection.set((event.target as HTMLInputElement).checked ? this.selectableIds() : []);
   }
 
-  protected bulkChangeRole(role: User['role']): void {
+  protected async bulkChangeRole(role: User['role']): Promise<void> {
     const ids = this.selection();
     if (ids.length === 0) return;
 
-    if (confirm(`¿Estás seguro de cambiar el rol de ${ids.length} usuario(s) a ${role}?`)) {
+    if (await this.confirmer.confirm(`¿Cambiar el rol de ${ids.length} usuario(s) a ${role}?`, 'Cambiar rol')) {
       this.changeMany(
         ids.map((id) => this.userApi.update(id, { role })),
         `cambiados a ${role}`
@@ -264,14 +270,15 @@ export class AdminUsers {
     }
   }
 
-  protected bulkActivate(activate: boolean): void {
+  protected async bulkActivate(activate: boolean): Promise<void> {
     const ids = this.selection().filter((id) => this.users().find((user) => user.id === id)?.isActive !== activate);
     if (ids.length === 0) {
       this.toaster.showInfo(`Las cuentas seleccionadas ya están ${activate ? 'activas' : 'desactivadas'}`);
       return;
     }
 
-    if (confirm(`¿Estás seguro de ${activate ? 'activar' : 'desactivar'} ${ids.length} usuario(s)?`)) {
+    const action = activate ? 'Activar' : 'Desactivar';
+    if (await this.confirmer.confirm(`¿${action} ${ids.length} usuario(s)?`, action)) {
       this.changeMany(
         ids.map((id) => this.userApi.setStatus(id, activate)),
         activate ? 'activados' : 'desactivados'

@@ -22,20 +22,20 @@
     <button
       class="barra-toggle"
       type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNav"
       aria-controls="navbarNav"
-      aria-expanded="false"
-      aria-label="Abrir menú"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+      (click)="menuOpen.set(!menuOpen())"
     >
-      <i class="fas fa-bars" aria-hidden="true"></i>
+      <i class="fas" [class]="menuOpen() ? 'fa-xmark' : 'fa-bars'" aria-hidden="true"></i>
     </button>
 
-    <div class="collapse navbar-collapse barra-colapso" id="navbarNav">
+    <div class="barra-colapso" [class.show]="menuOpen()" id="navbarNav">
       <ul class="barra-links">
         <li><a routerLinkActive="activo" [routerLink]="['/movies']">Cartelera</a></li>
         <li><a routerLinkActive="activo" [routerLink]="['/coming-soon']">Estrenos</a></li>
         <li><a routerLinkActive="activo" [routerLink]="['/bar']">Bar</a></li>
+        <li><a routerLinkActive="activo" [routerLink]="['/promociones']">Promociones</a></li>
         @if (auth.isLoggedIn()) {
           <li><a routerLinkActive="activo" [routerLink]="['/rewards']">Recompensas</a></li>
         }
@@ -97,7 +97,7 @@
           data-carrito
           [appSalto]="cartCount()"
           [routerLink]="['/cart']"
-          aria-label="Carrito"
+          [attr.aria-label]="'Carrito' + (cartCount() ? ', ' + cartCount() : '')"
         >
           <i class="fas fa-shopping-cart" aria-hidden="true"></i>
           @if (cartCount() > 0) {
@@ -108,12 +108,7 @@
         @if (auth.user(); as user) {
           <div class="dropdown">
             <button class="usuario-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span class="inicial" aria-hidden="true"
-                >{{ (user.nombre || '?').charAt(0) }}
-                @if (user.avatar) {
-                  <img [src]="user.avatar" alt="" (error)="$any($event.target).remove()" />
-                }
-              </span>
+              <app-avatar [name]="user.nombre" [avatar]="user.avatar" />
               <span>{{ user.nombre }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -146,6 +141,7 @@
                 <li><a class="dropdown-item" [routerLink]="['/admin/bar']">Bar</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/users']">Usuarios</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/rewards']">Recompensas</a></li>
+                <li><a class="dropdown-item" [routerLink]="['/admin/promotions']">Promociones</a></li>
                 <li><a class="dropdown-item" [routerLink]="['/admin/support']">Soporte</a></li>
               }
               <li><hr class="dropdown-divider" /></li>

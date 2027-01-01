@@ -35,4 +35,15 @@ describe('Entregar una recompensa', () => {
     expect((await usar('NOEXISTE')).body.code).toBe('CODE_NOT_FOUND');
     expect((await usar(await e.crearCanje('cliente', 'CANJE004'), 'otro')).body.code).toBe('CODE_NOT_FOUND');
   });
+
+  test('quien canjeó recibe el QR solo mientras el código sirve', async () => {
+    const mio = async (codigo) => (await e.pedir('get', '/rewards/my/redemptions', 'cliente')).body.data.find((c) => c.codigo === codigo);
+    const codigo = await e.crearCanje('cliente', 'CANJE005');
+    expect((await mio(codigo)).codigoQr).toMatch(/^data:image\/png;base64,/);
+    await usar(codigo);
+    expect((await mio(codigo)).codigoQr).toBeNull();
+    const vencido = await e.crearCanje('cliente', 'CANJE006');
+    await e.query("UPDATE canjes_recompensas SET fecha_expiracion = now() - interval '1 minute' WHERE codigo_canje = $1", [vencido]);
+    expect((await mio(vencido)).codigoQr).toBeNull();
+  });
 });

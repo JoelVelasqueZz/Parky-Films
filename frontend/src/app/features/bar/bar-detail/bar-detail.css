@@ -214,7 +214,7 @@
 }
 @media (max-width: 860px) {
   .detalle {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .detalle-img {
     position: relative;

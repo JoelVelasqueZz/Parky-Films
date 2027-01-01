@@ -143,6 +143,11 @@
   align-items: baseline;
   font-variant-numeric: tabular-nums;
 }
+.precio small {
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-stretch: 100%;
+}
 .precio s {
   font-size: 1rem;
   color: var(--niebla);

@@ -98,13 +98,19 @@ describe('Funciones', () => {
     expect(await etiqueta(-7)).toBeNull();
   });
 
-  test('propone el precio por formato, con 30 % menos el martes', async () => {
-    const precio = async (dia, formato) =>
-      (await c.pedir('get', `/functions/price?fecha=${dia}&formato=${formato}`, 'admin')).body.data.precio;
+  test('propone el precio por formato y avisa del 30 % del martes, que se descuenta al pagar', async () => {
+    const sugerido = async (dia, formato) =>
+      (await c.pedir('get', `/functions/price?fecha=${dia}&formato=${formato}`, 'admin')).body.data;
+    await c.query("UPDATE promociones SET activa = true WHERE clave = 'martes_cine'");
     // 2027-01-04 es lunes y 2027-01-05, martes
-    const lunes = await precio('2027-01-04', '2D');
-    expect(await precio('2027-01-05', '2D')).toBeCloseTo(Math.round(lunes * 70) / 100, 2);
-    expect(await precio('2027-01-04', 'IMAX')).toBeGreaterThan(lunes);
+    const lunes = await sugerido('2027-01-04', '2D');
+    expect(lunes.descuento).toBe(0);
+    // El precio no llega ya rebajado: si no, el martes se descontaría dos veces
+    expect(await sugerido('2027-01-05', '2D')).toEqual({ base: lunes.base, descuento: 30, precio: lunes.precio });
+    expect((await sugerido('2027-01-05', 'IMAX')).descuento).toBe(0);
+    expect((await sugerido('2027-01-04', 'IMAX')).precio).toBeGreaterThan(lunes.precio);
+    await c.query('UPDATE promociones SET activa = false');
+    expect((await sugerido('2027-01-05', '2D')).descuento).toBe(0);
   });
 
   test('explica las clasificaciones oficiales y los formatos', async () => {

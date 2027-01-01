@@ -15,7 +15,8 @@ import {
   formatPrice,
   formatShowtimeDate,
   isAdultsOnly,
-  isPastShowtime
+  isPastShowtime,
+  seatsNotice
 } from '../showtime-api';
 
 @Component({
@@ -71,6 +72,7 @@ export class TicketPurchase implements OnInit {
 
   protected readonly adultsOnly = computed(() => isAdultsOnly(this.movie()?.clasificacion));
   protected readonly languages = LANGUAGE_LABELS;
+  protected readonly seatsNotice = seatsNotice;
   protected readonly formatPrice = formatPrice;
   protected readonly formatDate = formatShowtimeDate;
 
@@ -105,16 +107,6 @@ export class TicketPurchase implements OnInit {
   protected chooseSeats(showtime: Showtime): void {
     // Sin sesión, la ruta lleva al login y vuelve a esta misma función
     this.router.navigate(['/seat-selection', this.movieId, showtime.id]);
-  }
-
-  protected seatsLabel(seats: number): string {
-    if (seats === 0) return 'Agotado';
-    return seats <= 10 ? `Pocas entradas: ${seats}` : `${seats} disponibles`;
-  }
-
-  protected seatsClass(seats: number): string {
-    if (seats === 0) return 'text-danger';
-    return seats <= 10 ? 'text-warning' : 'text-success';
   }
 
   private loadShowtimes(): void {

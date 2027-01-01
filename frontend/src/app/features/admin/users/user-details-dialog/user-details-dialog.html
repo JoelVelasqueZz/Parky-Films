@@ -13,14 +13,7 @@
         <div class="modal-body">
           <div class="row">
             <div class="col-md-4 text-center">
-              <img
-                appImagen
-                [src]="user.avatar"
-                class="rounded-circle mb-3"
-                width="120"
-                height="120"
-                [alt]="user.nombre"
-              />
+              <app-avatar class="mx-auto mb-3" style="--lado: 120px" [name]="user.nombre" [avatar]="user.avatar" />
               <h5>{{ user.nombre }}</h5>
               <span
                 class="badge fs-6 px-3 py-2"

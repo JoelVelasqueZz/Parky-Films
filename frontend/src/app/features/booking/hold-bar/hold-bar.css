@@ -74,3 +74,9 @@ a {
     white-space: nowrap;
   }
 }
+/* Con letra muy grande, lo fijo se comería la pantalla */
+@media (max-height: 30em) {
+  .reserva {
+    position: static;
+  }
+}

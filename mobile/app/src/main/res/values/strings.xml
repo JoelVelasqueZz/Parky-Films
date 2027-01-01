@@ -33,6 +33,14 @@
     <string name="stale_billboard">Esta es la cartelera que guardamos %1$s a las %2$s. Algunos horarios pueden haber cambiado.</string>
     <string name="opens_on">Se estrena el %1$s</string>
     <string name="presale">Preventa abierta</string>
+    <string name="promotions">Promociones</string>
+    <string name="promotion_today">Vale hoy</string>
+    <string name="promotion_any_day">Todos los días</string>
+    <string name="promotion_day_range">De %1$s a %2$s</string>
+    <string name="promotion_days">Los %1$s</string>
+    <string name="showtime_promotion">%1$s: %2$s. Se descuenta al pagar.</string>
+    <string name="you_save">Ahorras %1$s</string>
+    <string name="free">Gratis</string>
     <string name="sold_out">Agotado</string>
     <plurals name="seats_left">
         <item quantity="one">Queda %1$d</item>
@@ -489,6 +497,7 @@
     <string name="cancel_until">Puedes cancelar hasta %1$s a las %2$s.</string>
     <string name="see_order">Ver compra</string>
     <string name="purchase_ready">Compra lista</string>
+    <string name="receipt_to">Enviaremos el comprobante a %1$s. Si no llega, tu compra sigue guardada aquí.</string>
     <plurals name="points_earned">
         <item quantity="one">Compra lista. Ganaste %1$d punto.</item>
         <item quantity="many">Compra lista. Ganaste %1$d puntos.</item>
@@ -712,6 +721,7 @@
         <item quantity="many">Tendrás %1$d días para usarla.</item>
         <item quantity="other">Tendrás %1$d días para usarla.</item>
     </plurals>
+    <string name="redeem">Canjear</string>
     <plurals name="redeem_for">
         <item quantity="one">Canjear por %1$d punto</item>
         <item quantity="many">Canjear por %1$d puntos</item>
@@ -736,7 +746,7 @@
     <string name="reward_expired_help">Este código ya no se puede usar.</string>
     <string name="reward_used">Entregada</string>
     <string name="reward_used_at">Entregada el %1$s a las %2$s</string>
-    <string name="reward_to_use">Por usar</string>
+    <string name="past_redemptions">Anteriores</string>
     <string name="no_redemptions">Aún no has canjeado nada</string>
     <string name="no_redemptions_help">Elige una recompensa y aquí verás su código.</string>
     <string name="see_rewards">Ver recompensas</string>

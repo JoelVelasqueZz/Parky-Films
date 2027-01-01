@@ -13,7 +13,7 @@ import { Toaster } from '../../../shared/toast/toaster';
 import { ComingSoonApi, ComingSoonMovie } from '../../movies/coming-soon-api';
 import { AdminRefresh } from '../admin-refresh';
 import { ConfirmDelete } from '../catalog/confirm-delete/confirm-delete';
-import { genreColor, GENRES } from '../catalog/genres';
+import { GENRES } from '../catalog/genres';
 import { Pagination } from '../catalog/pagination/pagination';
 import { paging } from '../catalog/paging';
 import { Stat, StatCards } from '../catalog/stat-cards/stat-cards';
@@ -56,21 +56,12 @@ export class AdminComingSoon {
   protected readonly yearFilter = signal('');
 
   protected readonly genres = GENRES;
-  protected readonly genreColor = genreColor;
   protected readonly yearOf = yearOf;
   protected readonly formatDay = formatDay;
 
   protected readonly years = computed(() =>
     [...new Set(this.releases().map((release) => yearOf(release.fechaEstreno)))].sort((a, b) => a - b)
   );
-
-  protected readonly nextRelease = computed(() => {
-    const today = new Date();
-    const upcoming = this.releases()
-      .filter((release) => dateOnly(release.fechaEstreno) >= today)
-      .sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno));
-    return upcoming[0]?.titulo ?? 'Ninguno';
-  });
 
   protected readonly stats = computed<Stat[]>(() => {
     const releases = this.releases();
@@ -82,19 +73,15 @@ export class AdminComingSoon {
     }).length;
 
     return [
-      { label: 'Total Estrenos', value: releases.length, icon: 'fas fa-calendar-star', style: 'bg-primary text-white' },
+      { label: 'Estrenos', value: releases.length },
       {
-        label: 'Géneros Diferentes',
-        value: new Set(releases.map((release) => release.genero)).size,
-        icon: 'fas fa-tags',
-        style: 'bg-success text-white'
+        label: 'Géneros',
+        value: new Set(releases.map((release) => release.genero)).size
       },
-      { label: 'Próximo Mes', value: thisMonth, icon: 'fas fa-clock', style: 'bg-info text-white' },
+      { label: 'Próximo Mes', value: thisMonth },
       {
         label: 'Año Más Lejano',
-        value: Math.max(0, ...this.years()),
-        icon: 'fas fa-calendar',
-        style: 'bg-warning text-dark'
+        value: Math.max(0, ...this.years())
       }
     ];
   });
@@ -141,10 +128,7 @@ export class AdminComingSoon {
     this.comingSoonApi.getAll().subscribe((releases) => {
       this.releases.set(releases);
       this.loading.set(false);
-
-      if (releases.length > 0) {
-        this.toaster.showSuccess(`${releases.length} próximos estrenos cargados`);
-      } else {
+      if (releases.length === 0) {
         this.toaster.showInfo('No hay próximos estrenos programados');
       }
     });

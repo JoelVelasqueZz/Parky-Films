@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.parkyfilms.app.R
+import com.parkyfilms.app.common.Savings
 import com.parkyfilms.app.auth.Check
 import com.parkyfilms.app.auth.Field
 import com.parkyfilms.app.auth.LegalLinks
@@ -65,6 +66,7 @@ import com.parkyfilms.core.designsystem.component.Skeleton
 import com.parkyfilms.core.designsystem.component.loadingRegion
 import com.parkyfilms.core.designsystem.theme.ParkyTheme
 import com.parkyfilms.core.model.DocumentType
+import com.parkyfilms.core.model.Payment
 import com.parkyfilms.core.model.Points
 import com.parkyfilms.core.model.Quote
 import com.parkyfilms.core.model.QuotedProduct
@@ -73,12 +75,12 @@ import com.parkyfilms.core.model.dayName
 import com.parkyfilms.core.model.money
 
 @Composable
-fun CheckoutScreen(onBack: () -> Unit, onApproved: (orderId: String, points: Int) -> Unit, onLegal: (privacy: Boolean) -> Unit, model: CheckoutViewModel = hiltViewModel()) {
+fun CheckoutScreen(onBack: () -> Unit, onApproved: (orderId: String, Payment) -> Unit, onLegal: (privacy: Boolean) -> Unit, model: CheckoutViewModel = hiltViewModel()) {
     val state by model.purchase.collectAsStateWithLifecycle()
     val form by model.state.collectAsStateWithLifecycle()
     val hold by model.hold.collectAsStateWithLifecycle()
     val seconds by model.secondsLeft.collectAsStateWithLifecycle()
-    LaunchedEffect(state.approved) { state.approved?.let { payment -> payment.orderId?.let { onApproved(it, payment.pointsEarned) } } }
+    LaunchedEffect(state.approved) { state.approved?.let { payment -> payment.orderId?.let { onApproved(it, payment) } } }
     // Mientras se cobra hay que esperar la respuesta: salir no lo cancela
     BackHandler(form.busy) {}
 
@@ -200,8 +202,9 @@ private fun Breakdown(quote: Quote) {
         quote.showtime?.let {
             Text(it.movieTitle, color = ParkyTheme.colors.title, style = MaterialTheme.typography.titleLarge)
         }
-        for (ticket in quote.tickets) AmountRow(stringResource(R.string.ticket_line, ticket.seat, ticketName(ticket.type)), money(ticket.price))
-        for (line in quote.products) AmountRow(line.text(), money(line.subtotal))
+        for (ticket in quote.tickets) AmountRow(stringResource(R.string.ticket_line, ticket.seat, ticketName(ticket.type)), if (ticket.price > 0) money(ticket.price) else stringResource(R.string.free), before = money(ticket.normalPrice).takeIf { ticket.price < ticket.normalPrice })
+        for (line in quote.products) AmountRow(line.text(), money(line.subtotal), before = money(line.normalSubtotal).takeIf { line.subtotal < line.normalSubtotal })
+        Savings(quote.savings)
         HorizontalDivider(color = scheme.outlineVariant)
         AmountRow(stringResource(R.string.service_fee), money(quote.serviceFee))
         AmountRow(stringResource(R.string.taxes), money(quote.taxes))

@@ -10,30 +10,16 @@
     </div>
   }
   @if (!draft() && !loading()) {
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="welcome-card bg-gradient-warning text-dark p-4 rounded-3 shadow">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <p class="mb-0 opacity-75">
-                <i class="fas fa-cubes me-2"></i>
-                {{ summary().total }} productos en total, {{ summary().available }} disponibles
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
     <app-stat-cards [stats]="stats()" />
     <div class="row mb-4">
       <div class="col-12">
         <div class="card shadow-sm">
           <div class="card-header bg-light">
             <div class="d-flex justify-content-between align-items-center">
-              <h6 class="mb-0">
+              <h2 class="h6 mb-0">
                 <i class="fas fa-filter me-2 text-primary"></i>
-                Filtros y Herramientas
-              </h6>
+                Buscar y filtrar
+              </h2>
               <div class="btn-group" role="group">
                 <button class="btn btn-success btn-sm" (click)="openForm(null)">
                   <i class="fas fa-plus me-1"></i>Nuevo Producto
@@ -48,18 +34,13 @@
             <div class="row g-3">
               <div class="col-lg-4 col-md-6">
                 <label for="bar-filter-search" class="form-label small fw-semibold">Buscar productos</label>
-                <div class="input-group">
-                  <input
-                    id="bar-filter-search"
-                    type="text"
-                    class="form-control"
-                    placeholder="Nombre, descripción..."
-                    [(ngModel)]="searchTerm"
-                  />
-                  <button class="btn btn-outline-secondary" type="button">
-                    <i class="fas fa-search"></i>
-                  </button>
-                </div>
+                <input
+                  id="bar-filter-search"
+                  type="text"
+                  class="form-control"
+                  placeholder="Nombre, descripción..."
+                  [(ngModel)]="searchTerm"
+                />
               </div>
               <div class="col-lg-2 col-md-6">
                 <label for="bar-filter-category" class="form-label small fw-semibold">Categoría</label>
@@ -111,10 +92,10 @@
       <div class="col-12">
         <div class="card shadow-sm">
           <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h6 class="mb-0">
+            <h2 class="h6 mb-0">
               <i class="fas fa-list me-2 text-success"></i>
               Productos del Bar ({{ pager.range() }})
-            </h6>
+            </h2>
           </div>
           <div class="card-body p-0">
             @if (busy()) {
@@ -154,7 +135,7 @@
                               style="object-fit: cover"
                             />
                             <div>
-                              <h6 class="mb-1 fw-bold">{{ producto.nombre }}</h6>
+                              <div class="h6 mb-1 fw-bold">{{ producto.nombre }}</div>
                               <small class="text-muted">
                                 {{ producto.descripcion | slice: 0 : 50
                                 }}{{ producto.descripcion.length > 50 ? '...' : '' }}
@@ -236,7 +217,7 @@
             @if (!busy() && !pager.items().length) {
               <div class="text-center p-4">
                 <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">No se encontraron productos</h5>
+                <p class="h5 text-muted">No se encontraron productos</p>
                 <p class="text-muted">
                   {{
                     activeFilters().length

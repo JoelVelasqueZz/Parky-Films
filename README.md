@@ -1,198 +1,211 @@
-# Parky Films
+# Parky Films: un cine completo, de la cartelera a la puerta
 
-Sistema de cine de extremo a extremo: cartelera, compra de entradas con selección de asientos, bar, puntos y recompensas, y un panel de administración con alertas, auditoría y configuración. Incluye la web y una [app para Android](mobile/README.md).
+Compra tu entrada en la web o en el teléfono, elige asiento y snacks, paga con una tarjeta de prueba y entra con un QR que el personal valida una sola vez.
 
-Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuador.
+**Angular 22 · Kotlin y Jetpack Compose · Node.js y Express · PostgreSQL 17**
 
-## Qué incluye
+![Compra completa: función, asientos, combo con descuento, pago, entrada con QR y validación en la puerta](docs/img/compra.gif)
 
-**Para el cliente**
-- Cartelera con filtros por fecha, horario, formato, idioma y clasificación; etiquetas «Pre-venta» y «Estreno»; búsqueda y detalle con tráiler y reseñas de quien ya vio la película.
-- Compra de entradas: función, asientos (con zona VIP) y tipo de entrada (adulto, niño, tercera edad o persona con discapacidad). Los asientos quedan apartados 10 minutos, con un contador a la vista.
-- Pago en modo demo: tarjetas de prueba (aprobada, rechazada y sin respuesta) o una ventana que simula PayPal. Nadie escribe un número de tarjeta ni una contraseña.
-- Bar con combos, tamaños y extras; carrito único para entradas y productos.
-- Puntos por compra, que se descuentan del total al pagar, y catálogo de recompensas.
-- Cancelación hasta 60 minutos antes de la función, con el reembolso a la vista antes de confirmar. Si el cine cancela una función se devuelve todo; si la mueve, el cliente acepta el nuevo horario o pide el reembolso.
-- Perfil, favoritas, historial de actividad, historial de compras y de puntos, sugerencias.
-- Código QR en cada compra: con entradas, vale una sola vez en la puerta y también retira los snacks de esa compra. La próxima función aparece como un boleto en la barra y abre «Tus entradas» en el perfil, donde se puede descargar como imagen.
-- Retiro en el bar: el personal lee el QR de la compra desde la app, o cada quien escanea el QR de la pantalla, y el pedido entra en preparación.
-- Datos personales, tarjetas de prueba y datos de facturación. El comprobante es simulado: no es una factura del SRI.
-- Privacidad: términos y política con versión, permisos apagados por defecto, soporte y eliminar la cuenta.
-- Niveles por visitas al año, con regalo de puntos en la semana del cumpleaños.
-- Comprobante de compra y recuperación de contraseña por correo.
+*La compra se hace en la web y la entrada se valida en la app, contra el mismo servidor. Los clientes y las ventas de las imágenes son ficticios.*
 
-**En el teléfono** ([`mobile/`](mobile/README.md))
-- App nativa para Android con la misma cuenta y las mismas compras: cartelera, asientos, snacks, pago de prueba, entrada con QR sin conexión, retiro en el bar, puntos, reseñas y un modo empleado para la puerta, el bar y las recompensas.
+[Qué hace](#qué-hace) · [Capturas](#capturas) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas) · [Cómo ejecutarlo](#cómo-ejecutarlo) · [Real, simulado y pendiente](#qué-es-real-qué-es-simulado-y-qué-falta) · [Mi rol](#mi-rol-y-créditos)
 
-**Para el empleado** (`/empleado`)
-- Validador de entradas con la cámara o escribiendo el código, con la clasificación para saber cuándo pedir la cédula.
-- Pedidos del bar y pantalla con el QR, que cambia cada 30 segundos.
+## In English
 
-**Para el administrador** (`/admin`)
-- Resumen con métricas y alertas generadas por triggers de la base de datos (por ejemplo, un cliente que supera cierto monto de compras).
-- Gestión de películas, estrenos, funciones, bar, recompensas y usuarios (con el rol empleado).
-- Funciones sin cruces en la sala, contando la limpieza; tarifas por formato y día; existencias del bar.
-- Ocupación de las salas y solicitudes de soporte.
-- Configuración real: impuesto, cargo por servicio, multiplicador VIP, tipos de entrada, tiempo de reserva, límite para cancelar, puntos y umbrales de alertas. Los cambios se aplican en toda la app.
-- Registros de errores y auditoría.
+Parky Films is a full movie theater system: an Angular web app, a native Android app and a Node.js API sharing one PostgreSQL database. Customers pick seats and snacks, pay with a test card and get a QR ticket; staff scan it at the door; admins manage showtimes, prices and stock.
 
-## Tecnologías
+What I would look at first: seats that cannot be sold twice even under concurrent payments, idempotent checkout, server-side pricing with promotions that never cost the customer more than their reduced fare, tickets that open offline, and an end-to-end test that buys a ticket and validates it at the door on every pull request. Payments are simulated and there is no public deployment; it runs locally with Docker. The interface and the rest of this document are in Spanish.
 
-| Capa | Tecnología |
+## Qué hace
+
+**Cliente, en la web y en la app**
+- Cartelera con preventas y funciones diarias en 2D, 3D, IMAX y 4DX; fichas con tráiler y reseñas de quien ya vio la película.
+- Mapa de la sala con zona VIP y tarifas de adulto, niño, tercera edad y discapacidad. Los asientos quedan apartados 10 minutos.
+- Bar con tamaños, extras y combos, en la misma compra o aparte.
+- Seis promociones que se aplican solas y se ven línea por línea antes de pagar.
+- Puntos por cada compra, para pagar menos o canjear entre 14 recompensas.
+- Entrada con QR, que en la app abre sin conexión; cancelación con el reembolso a la vista y aviso si el cine mueve una función.
+
+**Empleado**
+- Valida entradas con la cámara o escribiendo el código: cuántas personas pasan y qué documento pedir.
+- Prepara y entrega los pedidos del bar y las recompensas.
+
+**Administrador, en la web**
+- Resumen con ventas y alertas, películas, funciones sin cruces de sala, bar, recompensas, promociones y usuarios.
+- Impuesto, cargos, tarifas, puntos y límites configurables; soporte, auditoría y registro de errores.
+
+## Capturas
+
+| | |
 |---|---|
-| Frontend | Angular 22, TypeScript, Bootstrap 5 |
-| App Android | Kotlin, Jetpack Compose, Hilt, Retrofit, Room |
-| Backend | Node.js, Express, JWT, Passport (Google), Nodemailer |
-| Base de datos | PostgreSQL 17 en Docker |
-| Pagos | Tarjetas de prueba, PayPal simulado y, si se activa, PayPal oficial en modo de pruebas (Orders v2 y JavaScript SDK v6) |
-| Correo | Nodemailer con Gmail |
+| ![Portada con la cartelera](docs/img/portada.webp) | ![Mapa de la sala con dos asientos elegidos](docs/img/asientos.webp) |
+| **Portada.** Los horarios de hoy, a un clic. | **Sala.** Libres, ocupados, VIP y los tuyos. |
+| ![Carrito con dos promociones aplicadas](docs/img/carrito.webp) | ![Entrada con su código QR](docs/img/entrada.webp) |
+| **Carrito.** Qué promoción se aplicó y cuánto ahorra. | **Entrada.** Un QR para la puerta y para el bar. |
+| ![Bar con combos](docs/img/bar.webp) | ![Catálogo de recompensas](docs/img/recompensas.webp) |
+| **Bar.** Combos, canguil, bebidas, comida y dulces. | **Recompensas.** Qué alcanza con tus puntos. |
+| ![Resumen del panel de administración](docs/img/panel.webp) | ![Funciones en el panel](docs/img/panel-funciones.webp) |
+| **Panel.** Alertas y ventas del día. | **Funciones.** Mover, cancelar o editar. |
 
-## Probarlo en tu computador
+**App para Android:** cartelera, asientos, pago, entrada y validación en la puerta.
 
-Necesitas **Node.js 22.22.3 o superior** (también sirven la 24, desde la 24.15, y la 26) y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
+![Cinco pantallas de la app: cartelera, asientos, pago, entrada con QR y validación en la puerta](docs/img/app.webp)
 
-### 1. Descargar e instalar
+## Arquitectura
 
-```bash
-git clone https://github.com/JoelVelasqueZz/Sistema-Web-Cine-Full-Stack.git
-cd Sistema-Web-Cine-Full-Stack
-npm run install:all   # instala el frontend y el backend
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/arquitectura-oscuro.png">
+  <img alt="La web en Angular y la app en Kotlin usan la misma API en Node.js, que guarda en PostgreSQL. Google, PayPal y el correo son opcionales. En cada pull request, GitHub Actions comprueba la web, la API, la compra completa y la app." src="docs/img/arquitectura-claro.png">
+</picture>
 
-### 2. Configurar
+La web y la app no deciden precios, asientos ni permisos: preguntan a la API. La base impone las reglas que no pueden fallar, como que un asiento no se venda dos veces.
 
-Copia la plantilla de configuración:
+| Parte | Tecnología |
+|---|---|
+| Web | Angular 22 (signals, sin zone.js), TypeScript, Bootstrap 5 |
+| App | Kotlin, Jetpack Compose, Hilt, Retrofit, Room |
+| API | Node.js, Express, JWT, Nodemailer |
+| Base de datos | PostgreSQL 17 en Docker, con migraciones |
+| Pruebas | Vitest, Jest, Playwright, axe-core y pruebas de Compose en emulador |
 
-```bash
-cp backend/.env.localdb.example backend/.env.localdb        # en Windows (cmd): copy backend\.env.localdb.example backend\.env.localdb
-```
+## Decisiones técnicas
 
-En `backend/.env.localdb` cambia estos tres valores, que en la plantilla dicen `cambiar`:
+- **Un asiento no se vende dos veces.** Se apartan todos o ninguno, con la hora de PostgreSQL, y una clave única lo impide aunque dos personas paguen a la vez.
+- **Un pago repetido no cobra dos veces.** Cada intento lleva su propia clave. Si se corta la conexión, la app o la web preguntan con ella qué pasó.
+- **El precio lo calcula el servidor.** El cliente solo manda qué compra. Subtotal, promociones, cargo, impuesto y puntos salen de la base.
+- **Las promociones nunca perjudican.** Cada entrada o producto lleva un solo descuento, el que más ahorra. Las tarifas de tercera edad y discapacidad se comparan con la promoción y no se pierden.
+- **Los correos salen después de guardar.** Si el envío falla, la compra sigue siendo válida y el servidor lo reintenta.
+- **La app aguanta sin red.** La entrada se guarda en el teléfono. La clave de pago se escribe antes de enviarlo, así sobrevive a un cierre inesperado.
+- **Accesibilidad comprobada.** La prueba de compra revisa cada paso con axe-core, y la app pasa la revisión de Android (contraste, tamaño táctil y nombres).
 
-- `DB_PASSWORD`: la contraseña que tendrá tu base local. Elígela antes de crearla.
-- `JWT_SECRET` y `SESSION_SECRET`: dos claves largas y distintas. Genera cada una con:
+## Cómo ejecutarlo
 
-  ```bash
-  node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-  ```
+Necesitas **Node.js 22.22.3 o superior** (también sirven la 24, desde la 24.15, y la 26) y **Docker Desktop** abierto. Todos los comandos van desde la raíz.
 
-Si falta alguna de las dos claves, el backend no arranca e indica cuál completar.
-
-### 3. Crear la base de datos
-
-```bash
-npm run db:up       # levanta PostgreSQL en Docker (puerto 5442)
-npm run db:setup    # crea las tablas y los datos de prueba
-```
-
-`db:setup` carga usuarios, cartelera con funciones para 14 días, bar, recompensas y compras de ejemplo. Repetirlo no borra nada.
-
-Cuando se acaben las funciones, renueva la cartelera con `npm run db:cartelera`. **Reemplaza las películas, las funciones, las compras y los puntos**; los usuarios se conservan.
-
-Los usuarios de prueba (administrador, empleado y cliente) están en el arreglo `USERS` de `backend/db/seed.js`.
-
-### 4. Arrancar
-
-Abre dos terminales:
+**1. Descargar e instalar**
 
 ```bash
-npm run backend     # terminal 1: API en http://localhost:3100
-npm start           # terminal 2: aplicación en http://localhost:4200
+git clone https://github.com/JoelVelasqueZz/Parky-Films.git
+cd Parky-Films
+npm run install:all
 ```
 
-Abre <http://localhost:4200>. Para detener la base sin perder los datos: `npm run db:down`.
-
-Si ya tenías el proyecto y descargas una versión nueva, ejecuta `npm run install:all` y `npm run migrate`. La migración no borra datos.
-
-Más detalles de la base, las migraciones y los scripts en [`backend/db/README.md`](backend/db/README.md).
-
-## Cómo se protege una compra
-
-- **Precios:** el servidor calcula subtotal, cargo, impuestos, descuentos y puntos desde la base. El navegador solo manda qué se compra.
-- **Asientos:** se apartan todos o ninguno, con la hora de PostgreSQL. Una clave única en la base impide que un asiento esté en dos reservas o en dos entradas, aunque dos personas paguen a la vez.
-- **Cobros:** cada intento lleva una clave propia. Repetirla devuelve el mismo resultado sin cobrar otra vez, y tras un corte de conexión se puede consultar qué pasó.
-- **Puntos:** se apartan al pagar y vuelven si el pago falla. Solo se ganan cuando la compra se completa.
-- **Correos:** salen después de guardar la compra. Si fallan, la compra sigue siendo válida.
-
-## Pruebas y compilación
+**2. Configurar**
 
 ```bash
-npx --prefix frontend playwright install chromium   # solo la primera vez: navegador de las pruebas de Angular
-npm run test:ci             # pruebas de Angular
-npm --prefix backend test   # pruebas del backend
-npm run test:api            # pruebas de la API (necesita Docker; usa una base temporal)
-npm run lint                # ESLint y formato del frontend (`npm run format` lo corrige)
-npm run build               # compilación optimizada
+cp backend/.env.localdb.example backend/.env.localdb
 ```
 
-## Correos
+En ese archivo cambia los tres valores que dicen `cambiar`: `DB_PASSWORD` (la que tendrá tu base local; elígela antes de crearla), `JWT_SECRET` y `SESSION_SECRET`. Para las dos claves, ejecuta esto dos veces y usa un resultado en cada una:
 
-Los envía el backend con Nodemailer: el **comprobante de compra** y la **recuperación de contraseña**. No viene configurado en el repositorio.
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
 
-- Sin configurar: la compra funciona sin comprobante, y el enlace de "Olvidé mi contraseña" aparece en la terminal del backend, nunca en la pantalla (solo con `NODE_ENV=development`).
-- Para enviar correos reales con Gmail: activa la verificación en dos pasos, crea una [contraseña de aplicación](https://myaccount.google.com/apppasswords), añade esto en `backend/.env.localdb` y reinicia el backend:
-  ```
-  EMAIL_SERVICE=gmail
-  EMAIL_USER=tu-correo@gmail.com
-  EMAIL_PASSWORD=la-contraseña-de-aplicación
-  ```
+**3. Crear la base** (PostgreSQL en el puerto 5442, con cartelera, bar y compras de ejemplo)
 
-## PayPal
+```bash
+npm run db:up
+npm run db:setup
+```
 
-La opción *PayPal (simulado)* siempre está: abre una ventana que imita el recorrido, sin pedir cuenta ni salir a internet.
+**4. Arrancar**, en dos terminales
 
-La integración oficial es opcional y viene apagada, porque quien paga necesita una cuenta de prueba de PayPal. El código solo conoce el entorno de pruebas (*sandbox*): no puede cobrar dinero real.
+```bash
+npm run backend     # API en http://localhost:3100
+npm start           # web en http://localhost:4200
+```
+
+Abre <http://localhost:4200>. Hay una cuenta de administrador, una de empleado y una de cliente; sus correos y contraseñas están en el arreglo `USERS` de [`backend/db/seed.js`](backend/db/seed.js). **Son solo para tu equipo:** no las uses en un servidor público.
+
+La app se instala con los pasos de [`mobile/README.md`](mobile/README.md).
+
+### Otros comandos
+
+| Comando | Para qué |
+|---|---|
+| `npm run db:cartelera` | Renovar la cartelera cuando se acaben las funciones. **Reemplaza películas, funciones, compras y puntos**; conserva los usuarios. |
+| `npm run migrate` | Poner al día una base que ya existía, sin borrar datos. Antes, `npm run install:all`. |
+| `npm run db:down` | Detener la base sin perder los datos. |
+| `npx --prefix frontend playwright install chromium` | Una sola vez, antes de las pruebas de la web y de la compra. |
+| `npm run test:ci` | Pruebas de la web. |
+| `npm --prefix backend test` | Pruebas unitarias del backend. |
+| `npm run test:api` | Pruebas de la API contra PostgreSQL. Usa Docker y una base temporal. |
+| `npm run test:e2e` | Compra completa en un navegador, hasta validar la entrada. Usa los puertos 3100 y 4200 y la misma base temporal: no la ejecutes a la vez que `test:api`. |
+| `npm run lint` y `npm run build` | Estilo del código y compilación optimizada. |
+
+[GitHub Actions](.github/workflows) ejecuta todas en cada *pull request* y en `main`, junto con las de la app que no necesitan emulador. Los scripts de la base están explicados en [`backend/db/README.md`](backend/db/README.md).
+
+### Servicios opcionales
+
+Sin ellos todo lo demás funciona. Se configuran en `backend/.env.localdb` y hay que reiniciar la API.
+
+<details>
+<summary><b>Correo:</b> comprobante de compra y recuperar la contraseña</summary>
+
+Sin configurarlo, la compra funciona sin comprobante y el enlace para recuperar la contraseña aparece en la terminal de la API (solo con `NODE_ENV=development`).
+
+Para enviar correos con Gmail, activa la verificación en dos pasos, crea una [contraseña de aplicación](https://myaccount.google.com/apppasswords) y añade:
+
+```
+EMAIL_SERVICE=gmail
+EMAIL_USER=tu-correo@gmail.com
+EMAIL_PASSWORD=la-contraseña-de-aplicación
+```
+
+</details>
+
+<details>
+<summary><b>Google:</b> iniciar sesión</summary>
+
+1. En [Google Cloud](https://console.cloud.google.com), configura la pantalla de consentimiento y crea un ID de cliente OAuth de tipo *Aplicación web*.
+2. Añade `http://localhost:3100/api/auth/google/callback` como URI de redireccionamiento autorizado.
+3. Copia los valores en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. Sin ellos, el botón no aparece.
+
+</details>
+
+<details>
+<summary><b>PayPal oficial:</b> en su entorno de pruebas</summary>
+
+*PayPal (simulado)* siempre está y no sale a internet. La integración oficial viene apagada y solo conoce el entorno de pruebas (*sandbox*): no puede cobrar dinero real.
 
 1. En [developer.paypal.com](https://developer.paypal.com), entra en *Apps & Credentials* con *Sandbox* activado y crea una aplicación.
-2. Copia *Client ID* y *Secret* en `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET` de `backend/.env.localdb`, pon `PAYPAL_OFICIAL=true` y reinicia el backend.
-3. Para pagar, elige *PayPal oficial (sandbox)* y usa la cuenta de comprador de *Testing Tools > Sandbox Accounts*.
+2. Copia *Client ID* y *Secret* en `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET`, y pon `PAYPAL_OFICIAL=true`.
+3. Paga con la cuenta de comprador de *Testing Tools > Sandbox Accounts*.
 
-## Limitaciones
+</details>
 
-- La sesión se cierra tras 2 horas sin actividad (12 como máximo). Con "Mantener la sesión iniciada" dura 30 días.
-- El inicio de sesión con Google es opcional: sin credenciales, el botón no aparece y todo lo demás funciona. Para activarlo:
-  1. En [Google Cloud](https://console.cloud.google.com), configura la pantalla de consentimiento y crea un ID de cliente OAuth de tipo *Aplicación web*.
-  2. Añade `http://localhost:3100/api/auth/google/callback` como URI de redireccionamiento autorizado.
-  3. Copia los valores en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` de `backend/.env.localdb` y reinicia el backend.
-- Los pagos no cobran dinero real: las tarjetas y PayPal son simulados, y el PayPal oficial usa su entorno de pruebas.
-- La cámara del navegador solo funciona en `localhost` o con HTTPS. Desde otro equipo de la red, el código se escribe.
-- La edad se declara, no se comprueba: en la sala se pide la cédula.
-- Los textos legales son de un proyecto académico y no sustituyen a un abogado.
+## Qué es real, qué es simulado y qué falta
 
-## Estructura
+| Real | Simulado | Falta |
+|---|---|---|
+| Reservas, precios, promociones, puntos, reembolsos y QR, con sus reglas en el servidor | Los pagos: tarjetas de prueba y PayPal simulado. Nadie escribe un número de tarjeta | Una versión publicada: hoy se ejecuta en tu equipo |
+| Cuentas, roles, sesiones y permisos | La factura: no es un comprobante del SRI | La app publicada: necesita una API con HTTPS y una firma propia |
+| Correos, Google y PayPal *sandbox*, si se configuran | El cine, los horarios, los clientes y las ventas | Avisos por internet en el teléfono: un cambio de horario se ve al abrir la app |
+
+Otros límites: la edad se declara y se comprueba con un documento en la puerta; la cámara del navegador necesita `localhost` o HTTPS; los textos legales son de un proyecto académico.
+
+## Cómo está organizado
 
 ```
-frontend/                    Aplicación Angular (componentes independientes, signals, sin zone.js)
-  src/app/core/              Sesión, interceptor, guards, errores de la API y barra y pie
-  src/app/shared/            Avisos, directivas, fechas y exportación a PDF
-  src/app/features/          Una carpeta por función: home, movies, booking, bar, rewards,
-                             account, auth, comments, staff, legal, support y admin
-  src/styles.css             Sistema de diseño (colores, tipografía, piezas compartidas)
-backend/
-  server.js                  Arranque de Express
-  src/modules/<nombre>/      Rutas, controlador, reglas, consultas y validación de cada módulo
-  src/shared/                Configuración, base de datos, correos, errores y middleware
-  db/                        Esquema, migraciones, datos de prueba y scripts (ver su README)
-  public/assets/             Imágenes del catálogo, servidas por la API en /assets
-mobile/                      App para Android (Kotlin y Compose; ver su README)
-compose.yaml                 Base de datos de desarrollo (Docker)
-package.json                 Comandos para las dos partes, desde la raíz
+frontend/        Web en Angular: una carpeta por función en src/app/features
+backend/         API: rutas, reglas y consultas de cada módulo en src/modules
+backend/db/      Esquema, migraciones y datos de ejemplo
+mobile/          App para Android
+docs/img/        Imágenes de este documento
 ```
 
-Cada carpeta de `features/` guarda junto a sus pantallas los servicios y los tipos que usan. La pantalla principal de cada ruta se carga aparte, y el panel de administración solo se descarga al entrar en él.
+La API responde siempre `{ "data": … }`, o `{ "code": …, "error": … }` si algo falla.
 
-## La API
+## Mi rol y créditos
 
-Todas las rutas cuelgan de `/api` y responden con la misma forma:
+Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuador, por [Joel](https://github.com/JoelVelasqueZz). Me encargué del diseño, la web, la API, la base de datos, la app y las pruebas.
 
-| Caso | Respuesta |
-|---|---|
-| Correcto | `{ "data": ... }`, y `"pagination"` en las listas paginadas |
-| Fallo | `{ "code": "...", "error": "..." }`, y `"fields"` si falla la validación |
+- Se desarrolló con asistencia de Claude Code.
+- Las fotos del bar y de las recompensas se generaron con la IA de Canva.
+- Los pósters, títulos y tráilers pertenecen a sus estudios. Se usan solo como ejemplo en un proyecto sin fines comerciales. Parky Films no tiene relación con ellos.
+- Tipografía [Archivo](mobile/licenses/Archivo-OFL.txt) (OFL) e iconos de Font Awesome Free.
 
-Los campos van en camelCase, los precios y conteos como números, y las fechas como `2027-01-07` (la hora, `18:30`; los instantes, en ISO con zona).
+## Licencia
 
-## Seguridad
-
-- `backend/.env.localdb` está en `.gitignore`: no se suben credenciales.
-- Los usuarios y contraseñas de `backend/db/seed.js` son de prueba. No los uses en un servidor real.
+El código tiene licencia [MIT](LICENSE). No incluye los pósters ni las marcas de terceros.

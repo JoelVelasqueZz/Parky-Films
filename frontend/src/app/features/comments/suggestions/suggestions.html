@@ -18,17 +18,11 @@
     </div>
   }
 
-  <div class="tipos">
-    <button type="button" class="tipo" (click)="explain()">
-      <b>Un problema</b><span>Algo no funciona o se ve mal.</span>
-    </button>
-    <button type="button" class="tipo" (click)="explain()">
-      <b>Una idea</b><span>Una función nueva que te serviría.</span>
-    </button>
-    <button type="button" class="tipo" (click)="explain()">
-      <b>Tu experiencia</b><span>Cómo te fue comprando o en la sala.</span>
-    </button>
-  </div>
+  <ul class="tipos">
+    <li class="tipo"><b>Un problema</b><span>Algo no funciona o se ve mal.</span></li>
+    <li class="tipo"><b>Una idea</b><span>Una función nueva que te serviría.</span></li>
+    <li class="tipo"><b>Tu experiencia</b><span>Cómo te fue comprando o en la sala.</span></li>
+  </ul>
 
   @if (auth.isLoggedIn()) {
     <div class="panel-c">

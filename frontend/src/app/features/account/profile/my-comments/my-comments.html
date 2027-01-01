@@ -15,16 +15,7 @@
   <div>
     @for (comment of comments(); track comment.id) {
       <article class="comentario">
-        <span class="comentario-avatar" aria-hidden="true"
-          >{{ (user?.nombre || '?').charAt(0) }}
-          @if (comment.usuarioAvatar || user?.avatar) {
-            <img
-              [src]="comment.usuarioAvatar || user?.avatar"
-              alt=""
-              (error)="$any($event.target).style.visibility = 'hidden'"
-            />
-          }
-        </span>
+        <app-avatar [name]="user?.nombre" [avatar]="comment.usuarioAvatar || user?.avatar" />
         <div class="comentario-cuerpo">
           <header class="comentario-cab">
             <h3 class="comentario-titulo">{{ comment.titulo }}</h3>

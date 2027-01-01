@@ -19,17 +19,4 @@ export class Suggestions implements OnInit {
   ngOnInit(): void {
     if (!this.auth.user()) this.toaster.showWarning('Debes iniciar sesión para enviar sugerencias');
   }
-
-  protected explain(): void {
-    alert(
-      `💡 Tipos de sugerencias que puedes enviar:\n\n` +
-        `🐛 Reportar errores o problemas\n` +
-        `⭐ Sugerir nuevas funcionalidades\n` +
-        `🎬 Proponer mejoras en películas\n` +
-        `🍿 Ideas para el sistema de bar\n` +
-        `💰 Sugerencias para el sistema de puntos\n` +
-        `🎨 Mejoras en la interfaz\n\n` +
-        `¡Tu opinión es muy valiosa para nosotros!`
-    );
-  }
 }

@@ -99,7 +99,12 @@
                     <span>{{ finalPrice(product) | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
                     <s>{{ product.precio | currency: 'USD' : 'symbol' : '1.2-2' }}</s>
                   } @else {
-                    <span>{{ product.precio | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+                    <span>
+                      @if (product.tamanos?.length) {
+                        <small>Desde </small>
+                      }
+                      {{ product.precio | currency: 'USD' : 'symbol' : '1.2-2' }}</span
+                    >
                   }
                 </p>
                 @if (!soldOut(product)) {

@@ -28,7 +28,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -74,12 +76,19 @@ fun LinkRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, i
     }
 }
 
-/** Dos textos enfrentados: concepto y cantidad. Si no caben, el concepto baja de línea */
+/**
+ * Dos textos enfrentados: concepto y cantidad. Si no caben, el concepto baja de línea
+ *
+ * @param before lo que costaba, tachado
+ */
 @Composable
-fun AmountRow(label: String, amount: String, modifier: Modifier = Modifier, strong: Boolean = false, gap: Dp = 16.dp) {
+fun AmountRow(label: String, amount: String, modifier: Modifier = Modifier, strong: Boolean = false, gap: Dp = 16.dp, before: String? = null) {
     val style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(gap)) {
         Text(label, Modifier.weight(1f), if (strong) ParkyTheme.colors.title else MaterialTheme.colorScheme.onSurfaceVariant, style = style)
-        Text(amount, color = if (strong) ParkyTheme.colors.title else MaterialTheme.colorScheme.onSurface, style = style)
+        Column(horizontalAlignment = Alignment.End) {
+            before?.let { Text(it, Modifier.semantics { contentDescription = "Antes $it" }, color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = TextDecoration.LineThrough, style = MaterialTheme.typography.bodySmall) }
+            Text(amount, color = if (strong) ParkyTheme.colors.title else MaterialTheme.colorScheme.onSurface, style = style)
+        }
     }
 }

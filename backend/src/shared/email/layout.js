@@ -9,7 +9,7 @@ const COLORS = {
   lobby: '#f1f4f0',
   line: '#d5ddd6',
   seat: '#0b5c3f',
-  soft: '#dcefe4',
+  ticket: '#ffd23f',
   marquee: '#fff1c2',
   amber: '#6b4e00'
 };
@@ -32,7 +32,7 @@ const layout = (title, content) => `<!DOCTYPE html>
         <h1 style="margin:0 0 12px;font-size:26px;line-height:1.25;">${escapeHtml(title)}</h1>
         ${content}
       </td></tr>
-      <tr><td style="background:${COLORS.lobby};padding:16px 24px;font-size:12px;text-align:center;color:${COLORS.mist};">© ${new Date().getFullYear()} Parky Films</td></tr>
+      <tr><td style="background:${COLORS.lobby};padding:16px 24px;font-size:12px;text-align:center;color:${COLORS.mist};">Parky Films es un proyecto académico: el cine no existe y no se cobra dinero real.</td></tr>
     </table>
   </td></tr>
 </table>
@@ -40,6 +40,6 @@ const layout = (title, content) => `<!DOCTYPE html>
 </html>`;
 
 const button = (url, label) =>
-  `<p style="margin:0 0 24px;"><a href="${escapeHtml(url)}" style="background:${COLORS.seat};color:#ffffff;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">${escapeHtml(label)}</a></p>`;
+  `<p style="margin:0 0 24px;"><a href="${escapeHtml(url)}" style="background:${COLORS.seat};color:#ffffff;padding:14px 28px;text-decoration:none;border-radius:999px;font-weight:bold;display:inline-block;">${escapeHtml(label)}</a></p>`;
 
 module.exports = { COLORS, escapeHtml, layout, button };

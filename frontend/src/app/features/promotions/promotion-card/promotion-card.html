@@ -1,0 +1,17 @@
+<article class="cupon" [class.hoy]="promotion().hoy">
+  <p class="talon">{{ promotion().resumen }}</p>
+  <div class="datos">
+    <h3>
+      <a [routerLink]="link()" [queryParams]="category()">{{ promotion().nombre }}</a>
+    </h3>
+    <p>{{ promotion().descripcion }}</p>
+    <p class="dias">
+      <span class="visually-hidden">{{ days() }}. {{ promotion().hoy ? 'Vale hoy.' : '' }}</span>
+      <span class="semana" aria-hidden="true">
+        @for (day of week(); track day.letter) {
+          <i [class.on]="day.on">{{ day.letter }}</i>
+        }
+      </span>
+    </p>
+  </div>
+</article>

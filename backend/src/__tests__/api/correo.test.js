@@ -6,7 +6,7 @@ const { randomUUID } = require('crypto');
 const { crearEntorno } = require('./entorno');
 
 const esperar = async (condicion) => {
-  for (let i = 0; i < 100 && !condicion(); i++) await new Promise((r) => setTimeout(r, 20));
+  for (let i = 0; i < 400 && !condicion(); i++) await new Promise((r) => setTimeout(r, 20));
 };
 
 describe('Comprobante de compra', () => {
@@ -115,7 +115,42 @@ describe('Comprobante de compra', () => {
     mockSendMail.mockReturnValue(new Promise(() => {}));
     const res = await comprar();
     expect(res.status).toBe(201);
+    await esperar(() => mockSendMail.mock.calls.length > 0);
     expect(mockSendMail).toHaveBeenCalledTimes(1);
+  });
+
+  test('un comprobante que falló se reintenta, y una vez enviado no se repite', async () => {
+    const { sendPending } = require('../../modules/orders/notices.service');
+    mockSendMail.mockRejectedValueOnce(Object.assign(new Error('sin red'), { code: 'EDNS' }));
+    const { ordenId } = (await comprar()).body.data;
+    await esperar(() => errores.mock.calls.length > 0);
+    await sendPending(ordenId);
+    await sendPending(ordenId);
+    expect(mockSendMail).toHaveBeenCalledTimes(2);
+    expect(mockSendMail.mock.calls[1][0].text).toContain(ordenId);
+    const { rows } = await e.query('SELECT tipo, intentos, enviado_en IS NOT NULL AS enviado FROM avisos_pendientes WHERE orden_id = $1', [ordenId]);
+    expect(rows).toEqual([{ tipo: 'compra', intentos: 2, enviado: true }]);
+  });
+
+  test('no sale tarde: ni el de una compra ya cancelada ni uno de hace más de un día', async () => {
+    const { sendPending } = require('../../modules/orders/notices.service');
+    process.env.EMAIL_PASSWORD = '';
+    const cancelada = (await comprar()).body.data.ordenId;
+    const antigua = (await comprar()).body.data.ordenId;
+    const reciente = (await comprar()).body.data.ordenId;
+    process.env.EMAIL_PASSWORD = 'de-prueba';
+    await e.query("UPDATE ordenes SET estado = 'cancelada' WHERE id = $1", [cancelada]);
+    await e.query("UPDATE avisos_pendientes SET fecha_creacion = now() - interval '25 hours' WHERE orden_id = $1", [antigua]);
+    for (const id of [cancelada, antigua, reciente]) await sendPending(id);
+    expect(mockSendMail).toHaveBeenCalledTimes(1);
+    expect(mockSendMail.mock.calls[0][0].text).toContain(reciente);
+  });
+
+  test('la respuesta del pago dice a qué correo va el comprobante, solo si el servidor envía correos', async () => {
+    expect((await comprar()).body.data.correo).toBe('ana@cine.test');
+    process.env.EMAIL_PASSWORD = '';
+    expect((await comprar()).body.data.correo).toBeNull();
+    process.env.EMAIL_PASSWORD = 'de-prueba';
   });
 
   test('un pago rechazado o repetido no manda otro correo', async () => {
@@ -133,6 +168,32 @@ describe('Comprobante de compra', () => {
     process.env.EMAIL_PASSWORD = 'de-prueba';
     expect(mockSendMail).not.toHaveBeenCalled();
     expect(errores).not.toHaveBeenCalled();
+  });
+
+  test('cancelar uno mismo no manda correo; si cancela el cine, sí', async () => {
+    const comprarEntrada = async (numero) => {
+      const { rows } = await e.query("INSERT INTO asientos (funcion_id, fila, numero, precio) VALUES ($1, 'Y', $2, 5) RETURNING id", [
+        e.ids.funcion,
+        numero
+      ]);
+      const reserva = await e.pedir('post', '/holds', 'cliente', { funcionId: e.ids.funcion, asientos: [{ asientoId: rows[0].id }] });
+      const { ordenId } = (await comprar({ reservaId: reserva.body.data.id })).body.data;
+      await esperar(() => mockSendMail.mock.calls.length > 0);
+      mockSendMail.mockClear();
+      return ordenId;
+    };
+    const propia = await comprarEntrada(1);
+    expect((await e.pedir('post', `/orders/${propia}/cancel`, 'cliente', {})).status).toBe(200);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(mockSendMail).not.toHaveBeenCalled();
+
+    const delCine = await comprarEntrada(2);
+    await e.pedir('post', `/functions/${e.ids.funcion}/cancel`, 'admin', { motivo: 'Falla del proyector' });
+    const suya = () => mockSendMail.mock.calls.find(([correo]) => correo.text.includes(delCine));
+    await esperar(suya);
+    expect(suya()[0]).toMatchObject({ to: 'ana@cine.test', subject: expect.stringContaining('Se canceló tu función') });
+    expect(suya()[0].text).toContain('Falla del proyector');
+    expect(mockSendMail.mock.calls.some(([correo]) => correo.text.includes(propia))).toBe(false);
   });
 
   test('si PostgreSQL corta las conexiones, la API sigue funcionando', async () => {

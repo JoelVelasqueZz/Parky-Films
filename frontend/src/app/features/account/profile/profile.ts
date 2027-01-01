@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { AuthSession, ROLE_LABELS } from '../../../core/auth/auth-session';
+import { AVATAR_COLORS, Avatar } from '../../../shared/avatar/avatar';
 import { Toaster } from '../../../shared/toast/toaster';
 import { MyTickets } from '../../booking/my-tickets/my-tickets';
 import { Pricing } from '../../booking/pricing';
@@ -20,8 +21,8 @@ import { PaymentData } from './payment-data/payment-data';
 import { PersonalData } from './personal-data/personal-data';
 import { PrivacySettings } from './privacy-settings/privacy-settings';
 import { TasteSettings } from './taste-settings/taste-settings';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 
-const AVATAR_COLORS = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
 /** Lo que cuestan las recompensas más comunes, para mostrar cuánto falta */
 const REWARD_STEPS = [200, 300, 450, 650, 850];
 
@@ -41,6 +42,7 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
   styleUrls: ['./panel.css', './profile.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Avatar,
     LevelCard,
     FormsModule,
     RouterLink,
@@ -54,6 +56,7 @@ const TICKETS_TAB = { id: 'entradas', label: 'Tus entradas' };
   ]
 })
 export class Profile implements OnInit {
+  private readonly confirmer = inject(Confirmer);
   private userApi = inject(UserApi);
   private historyApi = inject(HistoryApi);
   private favoritesApi = inject(FavoritesApi);
@@ -86,7 +89,6 @@ export class Profile implements OnInit {
 
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
-  protected readonly showAvatars = signal(false);
   protected readonly name = signal('');
   protected readonly email = signal('');
   protected readonly avatar = signal('');
@@ -95,12 +97,7 @@ export class Profile implements OnInit {
   protected readonly emailChanged = computed(
     () => this.email().trim().toLowerCase() !== this.user()?.email.toLowerCase()
   );
-  protected readonly avatarOptions = computed(() => {
-    const name = encodeURIComponent(this.user()?.nombre || 'Usuario');
-    return AVATAR_COLORS.map(
-      (color) => `https://ui-avatars.com/api/?name=${name}&background=${color}&color=fff&size=128`
-    );
-  });
+  protected readonly avatarColors = AVATAR_COLORS;
 
   ngOnInit(): void {
     const user = this.user();
@@ -118,7 +115,6 @@ export class Profile implements OnInit {
 
   protected toggleEdit(): void {
     this.editing.update((editing) => !editing);
-    this.showAvatars.set(false);
 
     const user = this.user();
     if (this.editing() && user) {
@@ -127,11 +123,6 @@ export class Profile implements OnInit {
       this.avatar.set(user.avatar || '');
       this.currentPassword.set('');
     }
-  }
-
-  protected chooseAvatar(url: string): void {
-    this.avatar.set(url);
-    this.showAvatars.set(false);
   }
 
   protected save(): void {
@@ -198,11 +189,10 @@ export class Profile implements OnInit {
 
   protected explainPoints(): void {
     const { puntosPorDolar, puntosBienvenida } = this.pricing.rates();
-    alert(
-      `💰 ¿Cómo ganar puntos?\n\n` +
-        `🎬 Por cada dólar que gastes: ${puntosPorDolar} punto\n` +
-        `🎁 Puntos de bienvenida: ${puntosBienvenida} puntos\n\n` +
-        `¡Compra entradas y productos del bar para acumular puntos!`
+    this.confirmer.tell(
+      'Cómo ganar puntos',
+      `Cada dólar que pagas en entradas o en el bar suma ${puntosPorDolar} punto${puntosPorDolar === 1 ? '' : 's'}.`,
+      `Al crear tu cuenta recibes ${puntosBienvenida} de bienvenida.`
     );
   }
 }

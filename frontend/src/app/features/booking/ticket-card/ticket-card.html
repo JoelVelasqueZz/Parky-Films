@@ -1,0 +1,33 @@
+<article class="entrada">
+  <div class="datos">
+    <h2>{{ heading() }}</h2>
+    @if (time()) {
+      <p class="cuando">
+        <span>{{ day() }}</span><b>{{ time() }}</b>
+      </p>
+    }
+    @if (room()) {
+      <p class="lugar">{{ room() }}</p>
+    }
+    @if (seats().length) {
+      <ul class="asientos" aria-label="Asientos">
+        @for (seat of seats(); track seat) {
+          <li>{{ seat }}</li>
+        }
+      </ul>
+    }
+    @if (photo()) {
+      <img class="foto" [src]="photo()" alt="" />
+    }
+    @if (note()) {
+      <p class="nota">{{ note() }}</p>
+    }
+  </div>
+  <div class="talon">
+    <img [src]="qr()" width="200" height="200" [alt]="'Código QR para ' + heading()" />
+    @if (code()) {
+      <p class="codigo">{{ code() }}</p>
+    }
+    <ng-content />
+  </div>
+</article>

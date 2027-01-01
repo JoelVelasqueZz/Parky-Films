@@ -58,26 +58,35 @@
 }
 .boletos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
+/* Cada función es un talón: la hora se corta por la línea */
 .funcion {
-  display: flex;
+  --corte-x: 6rem;
+  --muesca: 7px;
+  display: grid;
+  grid-template-columns: var(--corte-x) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
-  text-align: left;
-  padding: 0.95rem 1.2rem;
+  min-height: 4.6rem;
+  padding: 0.75rem 1.1rem 0.75rem 0;
   border: 0;
-  border-radius: 16px;
-  background: var(--lobby);
+  border-radius: var(--r-control);
+  text-align: left;
   color: var(--tinta);
+  background: var(--butaca-suave);
   cursor: pointer;
+  mask:
+    radial-gradient(circle var(--muesca) at var(--corte-x) 0, #0000 calc(100% - 1px), #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca) at var(--corte-x) 100%, #0000 calc(100% - 1px), #000) bottom / 100% 51%
+      no-repeat;
   transition:
     background-color 0.15s,
     color 0.15s;
 }
 .funcion b {
+  text-align: center;
   font-stretch: var(--ancho-dato);
   font-size: 1.85rem;
   line-height: 1;
@@ -89,38 +98,52 @@
   font-weight: 600;
   line-height: 1.35;
 }
-.funcion small,
-.funcion small.text-danger,
-.funcion small.text-warning,
-.funcion small.text-success {
-  font-weight: 450;
-  font-size: 0.85rem;
-  color: var(--niebla) !important;
+.funcion .f-sala {
+  align-self: stretch;
+  align-content: center;
+  padding-left: 1rem;
+  border-left: 2px dashed currentColor;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
 }
-.funcion small.text-danger,
-.funcion small.text-warning {
-  color: var(--peligro) !important;
-  font-weight: 600;
+.funcion small {
+  font-weight: 500;
+  font-size: 0.88rem;
 }
 .f-precio {
-  margin-left: auto;
+  padding-left: 0.75rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.f-precio small {
+  white-space: nowrap;
+}
+.funcion.pocas {
+  background: var(--marquesina-suave);
+  color: #5c4300;
+}
 .funcion:hover:not(:disabled) {
-  background: var(--lobby-2);
+  background: #c9e5d5;
+}
+.funcion.pocas:hover:not(:disabled) {
+  background: #ffe9a3;
 }
 .funcion.elegido,
 .funcion.elegido:hover:not(:disabled) {
   background: var(--butaca);
   color: #fff;
 }
-.funcion.elegido small {
-  color: rgba(255, 255, 255, 0.85) !important;
-}
-.funcion:disabled {
-  opacity: 0.5;
+.funcion.agotada {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--linea);
+  color: var(--niebla);
   cursor: not-allowed;
+}
+/* El recorte se lleva lo que sobresale: el foco va por dentro */
+.funcion:focus-visible {
+  outline-offset: -4px;
+}
+.funcion.elegido:focus-visible {
+  outline-color: var(--marquesina);
 }
 
 /* Resumen: el boleto que se va llenando */
@@ -241,7 +264,7 @@
 
 @media (max-width: 1000px) {
   .compra {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
   .resumen {
@@ -255,5 +278,35 @@
   }
   .cab .poster {
     width: 72px;
+  }
+}
+/* Letra muy grande: el precio baja a su propia línea en vez de montarse sobre la sala */
+@media (max-width: 19em) {
+  .funcion {
+    --corte-x: 4.4rem;
+    padding-right: 0.5rem;
+  }
+  .funcion b {
+    font-size: 1.45rem;
+  }
+  .funcion .f-sala {
+    padding-left: 0.6rem;
+  }
+  .cab {
+    flex-wrap: wrap;
+  }
+  .cab h1 {
+    font-size: 1.4rem;
+    overflow-wrap: anywhere;
+  }
+  .funcion {
+    grid-template-columns: var(--corte-x) minmax(0, 1fr);
+  }
+  .funcion b {
+    grid-row: span 2;
+  }
+  .f-precio {
+    padding-left: 0.6rem;
+    text-align: left;
   }
 }

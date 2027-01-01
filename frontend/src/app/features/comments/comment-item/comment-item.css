@@ -18,20 +18,7 @@ header > div {
 header .estrellas {
   margin-left: auto;
 }
-.avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: none;
-  display: grid;
-  place-items: center;
-  background: var(--butaca-suave);
-  color: var(--butaca);
-  font-weight: 650;
-  text-transform: uppercase;
-}
-h4 {
+h3 {
   font-size: 1.08rem;
   font-stretch: 104%;
   margin: 0 0 0.2rem;
@@ -95,10 +82,8 @@ h4 {
 .respuesta header {
   margin-bottom: 0.4rem;
 }
-.respuesta .avatar {
-  width: 32px;
-  height: 32px;
-  font-size: 0.9rem;
+.respuesta app-avatar {
+  --lado: 32px;
 }
 @media (max-width: 560px) {
   .fin {

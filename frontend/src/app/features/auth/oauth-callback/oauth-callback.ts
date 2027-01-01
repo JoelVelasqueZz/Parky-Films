@@ -6,7 +6,7 @@ import { Toaster } from '../../../shared/toast/toaster';
 @Component({
   selector: 'app-oauth-callback',
   template: `
-    <main class="container py-5 aviso">
+    <div class="container py-5 aviso">
       @if (processing()) {
         <h1>Entrando con Google…</h1>
         <p aria-busy="true">Un momento.</p>
@@ -27,7 +27,7 @@ import { Toaster } from '../../../shared/toast/toaster';
         <div class="alert alert-danger" role="alert">{{ errorText() }}</div>
         <a class="btn btn-primary" [routerLink]="['/login']">Volver a iniciar sesión</a>
       }
-    </main>
+    </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [

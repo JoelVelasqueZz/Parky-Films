@@ -66,6 +66,21 @@ const getFeedback = asyncHandler(async (req, res) => {
   res.json({ data, pagination: pagination(page, total) });
 });
 
+/** Lo publicado y lo oculto, para el panel */
+const getForAdmin = asyncHandler(async (req, res) => {
+  const page = pageOf(req.query, 20);
+  const estado = req.query.estado === 'oculto' ? 'oculto' : 'activo';
+  const [data, total] = await Promise.all([
+    comments.findByStatus(estado, page.limit, page.offset),
+    comments.countByStatus(estado)
+  ]);
+  res.json({ data, pagination: pagination(page, total) });
+});
+
+const setStatus = asyncHandler(async (req, res) => {
+  res.json({ data: await service.setStatus(req.params.id, req.body.estado) });
+});
+
 module.exports = {
   create,
   update,
@@ -76,5 +91,7 @@ module.exports = {
   addReaction,
   getByMovie,
   getMine,
-  getFeedback
+  getFeedback,
+  getForAdmin,
+  setStatus
 };

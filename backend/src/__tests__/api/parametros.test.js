@@ -41,14 +41,18 @@ describe('Parámetros y consultas inválidos', () => {
     expect(await enParalelo(tareas)).toEqual([]);
   }, 60000);
 
-  test('ninguna consulta inválida produce un error 500', async () => {
-    const tareas = TODAS.filter((r) => r.startsWith('GET') && !r.includes('/auth/google')).flatMap((ruta) => {
+  // Una prueba por módulo: son casi 3000 peticiones y, juntas, pasaban del minuto con el equipo cargado
+  const LECTURAS = TODAS.filter((r) => r.startsWith('GET') && !r.includes('/auth/google'));
+  const MODULOS = [...new Set(LECTURAS.map((r) => r.split('/')[1]))];
+  test.each(MODULOS)('ninguna consulta inválida produce un error 500 en /%s', async (modulo) => {
+    const tareas = LECTURAS.filter((r) => r.split('/')[1] === modulo).flatMap((ruta) => {
       const [metodo, url] = partes(ruta);
       return CONSULTAS.map((consulta) => async () => {
         const { status } = await e.pedir(metodo, `${url}?${consulta}`, 'admin');
         return status < 500 ? null : `${ruta}?${consulta} -> ${status}`;
       });
     });
+    expect(tareas.length).toBeGreaterThan(0);
     expect(await enParalelo(tareas)).toEqual([]);
-  }, 120000); // Son casi 3000 peticiones: con el equipo cargado pasa del minuto
+  }, 60000);
 });

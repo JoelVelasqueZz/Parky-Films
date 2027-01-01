@@ -3,29 +3,43 @@
   <p class="it-nombre">{{ funcion.peliculaTitulo }}</p>
   <p class="it-datos">{{ funcion.hora }}, {{ funcion.sala }}</p>
 }
-<ul class="items">
-  @for (entrada of quote().entradas; track entrada.asientoId) {
-    <li>
-      <div>
-        <p class="it-nombre">Asiento {{ entrada.asiento }}{{ entrada.esVip ? ' VIP' : '' }}</p>
-        <p class="it-datos">{{ entrada.tipoNombre }}</p>
-      </div>
-      <b>{{ entrada.precio | currency: 'USD' }}</b>
-    </li>
-  }
-  @for (producto of quote().productos; track $index) {
-    <li>
-      <div>
-        <p class="it-nombre">{{ producto.nombre }}</p>
-        @if (options(producto)) {
-          <p class="it-datos">{{ options(producto) }}</p>
-        }
-        <p class="it-datos">Cantidad: {{ producto.cantidad }}{{ producto.esCombo ? ', combo' : '' }}</p>
-      </div>
-      <b>{{ producto.subtotal | currency: 'USD' }}</b>
-    </li>
-  }
-</ul>
+<details [open]="wide">
+  <summary>{{ contents() }}</summary>
+  <ul class="items">
+    @for (entrada of quote().entradas; track entrada.asientoId) {
+      <li>
+        <div>
+          <p class="it-nombre">Asiento {{ entrada.asiento }}{{ entrada.esVip ? ' VIP' : '' }}</p>
+          <p class="it-datos">{{ entrada.tipoNombre }}</p>
+        </div>
+        <b>
+          @if (entrada.precio < entrada.precioNormal) {
+            <s>{{ entrada.precioNormal | currency: 'USD' }}</s>
+          }
+          {{ entrada.precio ? (entrada.precio | currency: 'USD') : 'Gratis' }}
+        </b>
+      </li>
+    }
+    @for (producto of quote().productos; track $index) {
+      <li>
+        <div>
+          <p class="it-nombre">{{ producto.nombre }}</p>
+          @if (options(producto)) {
+            <p class="it-datos">{{ options(producto) }}</p>
+          }
+          <p class="it-datos">Cantidad: {{ producto.cantidad }}{{ producto.esCombo ? ', combo' : '' }}</p>
+        </div>
+        <b>
+          @if (producto.subtotal < producto.subtotalNormal) {
+            <s>{{ producto.subtotalNormal | currency: 'USD' }}</s>
+          }
+          {{ producto.subtotal | currency: 'USD' }}
+        </b>
+      </li>
+    }
+  </ul>
+</details>
+<app-savings [savings]="quote().promociones" />
 <dl class="desglose">
   <div>
     <dt>Subtotal</dt>

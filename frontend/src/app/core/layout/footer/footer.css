@@ -77,3 +77,11 @@ address a:hover {
     padding-inline: 1rem;
   }
 }
+@media (max-width: 19em) {
+  .pie-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .marca {
+    font-size: 1.3rem;
+  }
+}

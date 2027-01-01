@@ -44,7 +44,8 @@ async function migrar() {
 }
 
 (async () => {
-  if (!fs.existsSync(path.join(__dirname, '..', '.env.localdb'))) {
+  // Las pruebas de punta a punta dan la conexión por variables de entorno, sin archivo
+  if (!process.env.DB_PASSWORD && !fs.existsSync(path.join(__dirname, '..', '.env.localdb'))) {
     console.error('Falta backend/.env.localdb. Cópialo desde backend/.env.localdb.example y ajusta usuario y contraseña de PostgreSQL.');
     process.exit(1);
   }

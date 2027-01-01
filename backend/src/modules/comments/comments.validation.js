@@ -25,4 +25,6 @@ const reactionRules = [body('tipo').isIn(['like', 'dislike']).withMessage('Tipo 
 
 const replyRules = [lengthRule('contenido', 5, 1000, 'La respuesta debe tener entre 5 y 1000 caracteres')];
 
-module.exports = { createRules, updateRules, reactionRules, replyRules };
+const statusRules = [body('estado').isIn(['activo', 'oculto']).withMessage('El estado no es válido')];
+
+module.exports = { createRules, updateRules, reactionRules, replyRules, statusRules };

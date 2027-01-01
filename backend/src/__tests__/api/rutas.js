@@ -13,7 +13,7 @@ const RUTAS = {
     'GET /movies/', 'GET /movies/search', 'GET /movies/genres', 'GET /movies/:id',
     'GET /functions/', 'GET /functions/catalog', 'GET /functions/movie/:peliculaId', 'GET /functions/date/:fecha', 'GET /functions/:funcionId', 'GET /functions/:funcionId/seats',
     'GET /coming-soon/', 'GET /coming-soon/search', 'GET /coming-soon/:id',
-    'GET /bar/', 'GET /bar/categories', 'GET /bar/:id',
+    'GET /bar/', 'GET /bar/categories', 'GET /bar/:id', 'GET /promotions/',
     'GET /comments/suggestions-with-reactions',
     'GET /comments/movie/:pelicula_id/with-reactions', 'GET /comments/:comentario_id/replies',
     'POST /support/'
@@ -46,10 +46,12 @@ const RUTAS = {
   ],
   admin: [
     'GET /users/', 'PATCH /users/:id/status', 'GET /support/', 'PATCH /support/:id',
+    'GET /comments/admin', 'PATCH /comments/:id/status',
     'POST /movies/', 'PUT /movies/:id', 'DELETE /movies/:id',
     'GET /functions/price', 'POST /functions/', 'PUT /functions/:funcionId', 'DELETE /functions/:funcionId', 'POST /functions/:funcionId/cancel', 'POST /functions/:funcionId/reschedule',
     'POST /coming-soon/', 'POST /coming-soon/:id/presale', 'PUT /coming-soon/:id', 'DELETE /coming-soon/:id',
     'POST /bar/', 'PUT /bar/:id', 'PATCH /bar/:id/toggle-disponibilidad', 'DELETE /bar/:id',
+    'GET /promotions/admin', 'PUT /promotions/:clave',
     'GET /favorites/:userId',
     'GET /history/:userId',
     'POST /rewards/', 'PUT /rewards/:id', 'DELETE /rewards/:id', 'GET /rewards/admin/stats',

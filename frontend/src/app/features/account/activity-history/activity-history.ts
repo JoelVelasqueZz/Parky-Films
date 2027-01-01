@@ -5,6 +5,7 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { dayOf, timeAgo } from '../../../shared/dates';
 import { Toaster } from '../../../shared/toast/toaster';
 import { HistoryApi, HistoryItem } from '../history-api';
+import { Confirmer } from '../../../shared/confirm/confirmer';
 
 const PAGE_SIZE = 10;
 const DAY = 24 * 60 * 60 * 1000;
@@ -20,6 +21,7 @@ type DateFilter = 'todas' | 'hoy' | 'semana' | 'mes';
   imports: [RouterLink]
 })
 export class ActivityHistory implements OnInit {
+  private readonly confirmer = inject(Confirmer);
   private auth = inject(AuthSession);
   private historyApi = inject(HistoryApi);
   private router = inject(Router);
@@ -86,8 +88,8 @@ export class ActivityHistory implements OnInit {
     this.router.navigate(['/movie', item.peliculaId]);
   }
 
-  protected clear(): void {
-    if (!confirm('¿Estás seguro de que quieres eliminar todo tu historial?')) return;
+  protected async clear(): Promise<void> {
+    if (!(await this.confirmer.confirm('¿Borrar todo tu historial?', 'Borrar', 'No se puede deshacer.'))) return;
 
     this.historyApi.clear().subscribe((cleared) => {
       if (!cleared) {

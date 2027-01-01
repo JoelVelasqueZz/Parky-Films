@@ -12,7 +12,7 @@ export interface ShowtimeChangeData {
   sala: string;
 }
 
-const ROOMS = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala IMAX', 'Sala Premium', 'Sala VIP'];
+const ROOMS = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala 6', 'Sala IMAX', 'Sala Premium', 'Sala VIP'];
 
 /** Mover o cancelar una función: pide el motivo, que leerá quien ya compró */
 @Component({

@@ -16,3 +16,14 @@
 .aviso p + p {
   margin-top: 0.35rem;
 }
+
+/* La entrada se desprende al terminar de pagar */
+.nueva {
+  display: block;
+  animation: desprender 0.6s var(--curva);
+}
+@keyframes desprender {
+  from {
+    transform: translateY(-28px) rotate(-1.2deg);
+  }
+}

@@ -14,9 +14,9 @@ import {
 
 export type PaypalDemoStep = 'review' | 'paying' | 'approved';
 
-const CONNECTING = 1500;
+const CONNECTING = 700;
 
-/** Ventana que imita el recorrido de PayPal. Nunca pide una contraseña y avisa que no se cobra dinero real */
+/** El paso de aprobar un pago, con el aspecto de Parky Films. No imita a PayPal, no pide contraseñas y lo dice arriba */
 @Component({
   selector: 'app-paypal-demo',
   templateUrl: './paypal-demo.html',

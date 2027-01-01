@@ -5,7 +5,10 @@
 const holds = require('../holds/holds.repository');
 const bar = require('../bar/bar.repository');
 const points = require('../points/points.service');
+const promotions = require('../promotions/promotions.service');
+const { nameOf, priceBar, priceTickets } = require('../promotions/promotions.rules');
 const { ticketCents, ticketName } = require('../holds/tickets');
+const { localDay } = require('../../shared/dates');
 const { getSettings, totalsInCents } = require('../../shared/settings/settings.service');
 const { ApiError, badRequest, conflict } = require('../../shared/errors');
 
@@ -18,22 +21,29 @@ const sum = (list, value) => list.reduce((total, item) => total + value(item), 0
 
 const holdExpired = () => conflict('El tiempo para pagar terminó y tus asientos quedaron libres. Elígelos otra vez', 'HOLD_EXPIRED');
 
-/** Las entradas de la reserva, siempre que siga vigente y sea de quien compra */
-const quoteTickets = async (userId, holdId, settings, db) => {
+/** Las entradas de la reserva con su mejor precio, siempre que siga vigente y sea de quien compra */
+const quoteTickets = async (userId, holdId, active, settings, db) => {
   const hold = await holds.findDetail(holdId, db);
   if (!hold || hold.usuarioId !== userId || !hold.vigente || hold.asientos.length === 0) throw holdExpired();
   if (hold.estado === 'en_pago') throw conflict('Hay un pago en proceso con tus asientos. Espera a que termine', 'PAYMENT_IN_PROGRESS');
   if (!hold.funcion.aLaVenta) throw conflict('Esta función ya no está a la venta', 'SHOWTIME_UNAVAILABLE');
 
+  const fares = hold.asientos.map(({ precioAsiento, tipoEntrada }) => ({
+    full: cents(precioAsiento),
+    fare: ticketCents(precioAsiento, tipoEntrada, settings)
+  }));
+  const best = priceTickets(hold.funcion, fares, active, settings);
   return {
     funcion: hold.funcion,
     vence: hold.vence,
     horaServidor: hold.horaServidor,
-    entradas: hold.asientos.map(({ precioAsiento, ...seat }) => ({
+    entradas: hold.asientos.map(({ precioAsiento, ...seat }, i) => ({
       ...seat,
       tipoNombre: ticketName(seat.tipoEntrada),
-      precio: dollars(ticketCents(precioAsiento, seat.tipoEntrada, settings))
-    }))
+      precioNormal: dollars(fares[i].fare),
+      precio: dollars(best[i].price)
+    })),
+    savings: best.map(({ promotion, price }, i) => ({ promotion, saving: fares[i].fare - price }))
   };
 };
 
@@ -49,9 +59,12 @@ const quoteProduct = (product, { cantidad, tamanoId, extrasIds, notas }) => {
 
   // Un tamaño tiene su propio precio; sin tamaños, los combos llevan descuento
   const discount = product.esCombo ? cents(product.descuento ?? 0) : 0;
-  const base = size ? cents(size.precio) : Math.max(0, cents(product.precio) - discount);
-  const unit = base + sum(extras, (extra) => cents(extra.precio));
+  const full = cents(size ? size.precio : product.precio);
+  const price = size ? full : Math.max(0, full - discount);
+  const unit = price + sum(extras, (extra) => cents(extra.precio));
   return {
+    // Los extras no entran en las promociones
+    bar: { productId: product.id, combo: product.esCombo, category: product.categoria, quantity: cantidad, full, price },
     line: {
       productoId: product.id,
       nombre: product.nombre,
@@ -63,6 +76,7 @@ const quoteProduct = (product, { cantidad, tamanoId, extrasIds, notas }) => {
       extras,
       notas: notas || null,
       precioUnitario: dollars(unit),
+      subtotalNormal: dollars(unit * cantidad),
       subtotal: dollars(unit * cantidad)
     }
   };
@@ -77,20 +91,43 @@ const shortOfStock = (products, items) =>
     return [{ field: 'productos', message }];
   });
 
-const quoteProducts = async (items, db) => {
+/** `context`: cuántas entradas lleva la compra, el día en que se retira y las promociones activas */
+const quoteProducts = async (items, context, db) => {
   const products = await bar.findMany([...new Set(items.map((item) => item.productoId))], db);
   const quoted = items.map((item) => quoteProduct(products.find((product) => product.id === item.productoId), item));
   const fields = quoted.flatMap(({ problem }, i) => (problem ? [{ field: `productos[${i}]`, message: problem }] : []));
   fields.push(...shortOfStock(products, items));
   if (fields.length > 0) throw new ApiError(409, 'PRODUCT_UNAVAILABLE', fields[0].message, fields);
-  return quoted.map(({ line }) => line);
+
+  const savings = priceBar(
+    quoted.map(({ bar }) => bar),
+    context
+  );
+  return {
+    lines: quoted.map(({ line }, i) => ({
+      ...line,
+      subtotal: dollars(cents(line.subtotalNormal) - sum(savings[i], ({ saving }) => saving))
+    })),
+    savings: savings.flat()
+  };
 };
 
-/** `purchase`: { reservaId, productos, puntos } */
-const quote = async (userId, { reservaId, productos, puntos }, db) => {
+/** Lo que ahorra cada promoción en toda la compra */
+const summarize = (savings, settings) => {
+  const totals = new Map();
+  for (const { promotion, saving } of savings) {
+    if (saving > 0) totals.set(promotion, (totals.get(promotion) ?? 0) + saving);
+  }
+  return [...totals].map(([clave, saving]) => ({ clave, nombre: nameOf(clave, settings), ahorro: dollars(saving) }));
+};
+
+/** `purchase`: { reservaId, productos, puntos, retiro }. Sin función ni día de retiro, el bar es para hoy */
+const quote = async (userId, { reservaId, productos, puntos, retiro }, db) => {
   const settings = await getSettings();
-  const tickets = reservaId ? await quoteTickets(userId, reservaId, settings, db) : null;
-  const products = await quoteProducts(productos, db);
+  const active = await promotions.findActive(db);
+  const tickets = reservaId ? await quoteTickets(userId, reservaId, active, settings, db) : null;
+  const context = { tickets: tickets?.entradas.length ?? 0, day: tickets?.funcion.fecha ?? retiro ?? localDay(), active };
+  const { lines: products, savings } = await quoteProducts(productos, context, db);
   const entradas = tickets?.entradas ?? [];
   if (entradas.length + products.length === 0) throw badRequest('La compra está vacía', 'EMPTY_PURCHASE');
 
@@ -113,6 +150,7 @@ const quote = async (userId, { reservaId, productos, puntos }, db) => {
     horaServidor: tickets?.horaServidor ?? new Date(),
     entradas,
     productos: products,
+    promociones: summarize([...(tickets?.savings ?? []), ...savings], settings),
     subtotal: dollars(totals.subtotal),
     cargoServicio: dollars(totals.serviceFee),
     impuestos: dollars(totals.taxes),

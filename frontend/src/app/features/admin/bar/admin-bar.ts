@@ -68,10 +68,10 @@ export class AdminBar {
   protected readonly stats = computed<Stat[]>(() => {
     const { total, available, unavailable, combos } = this.summary();
     return [
-      { label: 'Total Productos', value: total, icon: 'fas fa-cubes', style: 'bg-warning text-dark' },
-      { label: 'Disponibles', value: available, icon: 'fas fa-check-circle', style: 'bg-success text-white' },
-      { label: 'Combos', value: combos, icon: 'fas fa-gift', style: 'bg-danger text-white' },
-      { label: 'No Disponibles', value: unavailable, icon: 'fas fa-times-circle', style: 'bg-secondary text-white' }
+      { label: 'Productos', value: total },
+      { label: 'Disponibles', value: available },
+      { label: 'Combos', value: combos },
+      { label: 'No disponibles', value: unavailable }
     ];
   });
 

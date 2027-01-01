@@ -24,7 +24,8 @@ const ALL = 'Todas';
 /** Orden de la carta cuando no hay filtros. Una categoría nueva sale al final con su propio nombre. */
 const SECTIONS: [string, string[]][] = [
   ['Combos', ['combos']],
-  ['Canguil y snacks', ['snacks', 'palomitas']],
+  ['Canguil', ['canguil', 'palomitas']],
+  ['Comida', ['comida', 'snacks']],
   ['Bebidas', ['bebidas']],
   ['Dulces y helados', ['dulces', 'helados']]
 ];

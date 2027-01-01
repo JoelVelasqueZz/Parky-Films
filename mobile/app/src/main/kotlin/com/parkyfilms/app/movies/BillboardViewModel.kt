@@ -15,6 +15,7 @@ import com.parkyfilms.core.data.session.SessionStore
 import com.parkyfilms.core.data.session.user
 import com.parkyfilms.core.model.BillboardEntry
 import com.parkyfilms.core.model.Movie
+import com.parkyfilms.core.model.Promotion
 import com.parkyfilms.core.model.billboard
 import com.parkyfilms.core.model.matches
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,6 +42,7 @@ data class BillboardState(
     val genre: String? = null,
     /** «Elegidas para ti». Vacía si nadie entró, si el servidor no sugiere nada o si no se pudo preguntar */
     val picks: List<Movie> = emptyList(),
+    val promotions: List<Promotion> = emptyList(),
 ) {
     val results: List<BillboardEntry>
         get() = content.value?.entries.orEmpty().filter { (genre == null || it.movie.genre == genre) && it.movie.matches(query) }
@@ -50,7 +52,7 @@ data class BillboardState(
 class BillboardViewModel @Inject constructor(private val catalog: CatalogRepository, private val clock: CinemaClock, private val api: ParkyApi, private val session: SessionStore) : ViewModel() {
     /** Son de una persona: al salir o cambiar de cuenta dejan de verse */
     private data class Picks(val owner: Int? = null, val movies: List<Int> = emptyList())
-    private data class Inputs(val refreshing: Boolean = false, val failure: Failure? = null, val query: String = "", val genre: String? = null)
+    private data class Inputs(val refreshing: Boolean = false, val failure: Failure? = null, val query: String = "", val genre: String? = null, val promotions: List<Promotion> = emptyList())
 
     private val inputs = MutableStateFlow(Inputs())
     private val picks = MutableStateFlow(Picks())
@@ -64,6 +66,7 @@ class BillboardViewModel @Inject constructor(private val catalog: CatalogReposit
         }
         BillboardState(content, input.refreshing, input.failure.takeIf { known != null }, input.query, input.genre,
             if (now.user == null || now.user?.id != picked.owner) emptyList() else picked.movies.mapNotNull { id -> known?.movies?.find { it.id == id } },
+            input.promotions,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, BillboardState())
 
@@ -72,6 +75,8 @@ class BillboardViewModel @Inject constructor(private val catalog: CatalogReposit
         inputs.update { it.copy(refreshing = true) }
         job = viewModelScope.launch {
             launch { pick() }
+            // Otro extra: sin respuesta, se queda lo que había
+            launch { load { api.promotions() }.value?.let { promotions -> inputs.update { it.copy(promotions = promotions) } } }
             val result = load { catalog.refresh() }
             inputs.update { it.copy(refreshing = false, failure = (result as? Load.Failed)?.failure) }
         }

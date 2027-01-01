@@ -1,11 +1,6 @@
 <div class="pagina pf">
   <header class="perfil-cab">
-    <span class="perfil-avatar"
-      >{{ (user()?.nombre || '?').charAt(0) }}
-      @if (user()?.avatar; as avatar) {
-        <img [src]="avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'" />
-      }
-    </span>
+    <app-avatar class="perfil-avatar" [name]="user()?.nombre" [avatar]="user()?.avatar" />
     <div class="perfil-quien">
       <h1>Hola, {{ user()?.nombre }}</h1>
       <p class="perfil-correo">{{ user()?.email }}</p>
@@ -207,32 +202,21 @@
                     </div>
                   }
                   <div class="mb-4">
-                    <span class="form-label d-block">Avatar</span>
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                      <img [src]="avatar()" class="avatar-vista" alt="Avatar actual" />
-                      <button
-                        type="button"
-                        class="btn btn-outline-secondary btn-sm"
-                        (click)="showAvatars.set(!showAvatars())"
-                      >
-                        {{ showAvatars() ? 'Ocultar opciones' : 'Cambiar avatar' }}
-                      </button>
+                    <span class="form-label d-block" id="colorAvatar">Color de tu inicial</span>
+                    <div class="avatar-opciones" role="group" aria-labelledby="colorAvatar">
+                      @for (color of avatarColors; track color) {
+                        <button
+                          type="button"
+                          class="avatar-opcion"
+                          [class.activo]="avatar() === color"
+                          [attr.aria-pressed]="avatar() === color"
+                          [attr.aria-label]="'Color ' + ($index + 1)"
+                          (click)="avatar.set(color)"
+                        >
+                          <app-avatar [name]="name()" [avatar]="color" />
+                        </button>
+                      }
                     </div>
-                    @if (showAvatars()) {
-                      <div class="avatar-opciones">
-                        @for (option of avatarOptions(); track option) {
-                          <button
-                            type="button"
-                            class="avatar-opcion"
-                            [class.activo]="avatar() === option"
-                            (click)="chooseAvatar(option)"
-                            aria-label="Elegir este avatar"
-                          >
-                            <img [src]="option" alt="" />
-                          </button>
-                        }
-                      </div>
-                    }
                   </div>
                   <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary" [disabled]="saving()">

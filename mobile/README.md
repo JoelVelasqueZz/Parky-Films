@@ -4,10 +4,12 @@ App nativa del cine en Kotlin y Jetpack Compose. Usa la misma API y la misma bas
 
 Los precios, los asientos y las reglas los decide el servidor. La app solo pregunta y muestra.
 
+![Cartelera, asientos, pago, entrada con QR y validación en la puerta](../docs/img/app.webp)
+
 ## Qué hace
 
-- **Cartelera** con los horarios de hoy a la vista, próximos estrenos, búsqueda y ficha con días y formatos. Sin conexión muestra la última que cargó. Debajo, «Elegidas para ti» según tus gustos.
-- **Compra** de entradas y snacks: mapa de la sala con zoom, tipos de entrada, tiempo para pagar, desglose, puntos, factura y tarjetas de prueba, que se pueden guardar.
+- **Cartelera** con los horarios de hoy a la vista, próximos estrenos, búsqueda y ficha con días y formatos. Sin conexión muestra la última que cargó. Debajo, las promociones y «Elegidas para ti» según tus gustos.
+- **Compra** de entradas y snacks: mapa de la sala con zoom, tipos de entrada, tiempo para pagar, desglose con el ahorro de cada promoción, puntos, factura y tarjetas de prueba, que se pueden guardar.
 - **Entrada** con QR y código escrito, que abre sin conexión, y un aviso antes de la función.
 - **Mis compras**: entradas y snacks, cancelar viendo antes el reembolso, y aceptar o rechazar un cambio de horario.
 - **Retiro en el bar**: se muestra el QR de la compra, también sin conexión, o se escanea el de la pantalla del bar. Se ve cuándo está listo.
@@ -29,7 +31,7 @@ La pantalla con el QR del bar, el panel de administración, los filtros de funci
 
 ## Abrirla en tu computador
 
-Necesitas la API en marcha en el puerto 3100 (pasos 1 a 4 del [README principal](../README.md)), con la migración 008 aplicada si la base ya existía, y Android Studio con la plataforma **Android 37.1**. El proyecto usa el Java 21 que trae Studio.
+Necesitas la API en marcha en el puerto 3100 (pasos 1 a 4 del [README principal](../README.md#cómo-ejecutarlo)) y Android Studio con la plataforma **Android 37.1**. El proyecto usa el Java 21 que trae Studio.
 
 1. Abre la carpeta `mobile/` en Android Studio. Él crea `local.properties` con la ruta del SDK.
 2. Arranca un emulador o conecta un teléfono con Android 8 o posterior.
@@ -38,6 +40,8 @@ Necesitas la API en marcha en el puerto 3100 (pasos 1 a 4 del [README principal]
    adb reverse tcp:3100 tcp:3100
    ```
 4. Ejecuta `app`, o desde la terminal: `./gradlew installDebug`.
+
+Si tu base es de una versión anterior, ejecuta antes `npm run migrate` en la raíz.
 
 La versión de depuración solo admite HTTP sin cifrar hacia `localhost`. La versión `release` todavía apunta a esa misma dirección y no lo admite: publicarla exige una API con HTTPS.
 

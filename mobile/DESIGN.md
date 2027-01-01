@@ -68,7 +68,8 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 - Base de 4 dp: 4, 8, 12, 16, 24, 32. Margen lateral de 20 dp.
 - Radios: 10 en controles, 12 en pósters, 22 en la entrada y los paneles.
 - Área táctil mínima de 48 dp. En una sala ancha los asientos no llegan: «Acercar la sala» los lleva a ese tamaño, y lo elegido se repite escrito debajo.
-- Muesca: medio círculo en los dos lados. Solo la llevan los talones y la entrada, porque significa «esto se corta y se entrega». También la llevan el QR para retirar en el bar, el pedido listo y el código de una recompensa.
+- Muesca: medio círculo en los dos lados. Solo la llevan los talones y la entrada, porque significa «esto se corta y se entrega». También la llevan el QR para retirar en el bar, el pedido listo, el código de una recompensa y el vale de cada recompensa.
+- Vale: el talón (`#E4EAE3`, igual de día y de noche) se llena de amarillo según los puntos que se tienen. Lleno, ya se puede canjear.
 - Sin sombras: la profundidad la da el cambio de tono.
 
 ## Componentes
@@ -81,6 +82,8 @@ Una sola familia, **Archivo** (variable, licencia OFL, incluida en la app). El a
 | Entrada | Vigente, usada (el QR se apaga), ya no vigente. Un cambio de horario se responde en la compra |
 | Talón de entrada | Próxima, ya usada, con cambio de horario. Desde cinco asientos dice cuántos son. En la cartelera sale solo si el cine cambió el horario |
 | Entrada en la pestaña | Con el día y la hora de la próxima, ocupa el sitio del ícono de Perfil. El nombre de la pestaña no cambia |
+| Cupón de promoción | El talón dice cuánto se ahorra: amarillo si vale hoy, papel si es otro día. En la cartelera y en el bar, en fila |
+| Ahorro | Fila amarilla con el nombre de la promoción y lo que ahorra; el precio anterior va tachado encima del nuevo y se lee «Antes $5.50» |
 | Opción | Sin elegir (contorno), elegida (rellena con el acento) |
 | Botón | Principal, secundario, de texto, de peligro; trabajando conserva su ancho |
 | Campo | Normal, foco, error con texto y salto al primer error |

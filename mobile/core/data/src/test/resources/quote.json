@@ -31,7 +31,8 @@
     "esVip": false,
     "tipoEntrada": "nino",
     "tipoNombre": "Niño",
-    "precio": 4.13
+    "precioNormal": 4.13,
+    "precio": 3.85
    }
   ],
   "productos": [
@@ -39,7 +40,7 @@
     "productoId": 8,
     "nombre": "Agua",
     "categoria": "Bebidas",
-    "imagen": "assets/bar/agua.png",
+    "imagen": "assets/bar/agua.webp",
     "esCombo": false,
     "cantidad": 2,
     "tamano": null,
@@ -49,10 +50,17 @@
     "subtotal": 3
    }
   ],
-  "subtotal": 12.63,
-  "cargoServicio": 0.63,
-  "impuestos": 1.06,
-  "totalSinDescuento": 14.32,
+  "promociones": [
+   {
+    "clave": "martes_cine",
+    "nombre": "Martes de cine",
+    "ahorro": 0.28
+   }
+  ],
+  "subtotal": 12.35,
+  "cargoServicio": 0.62,
+  "impuestos": 1.04,
+  "totalSinDescuento": 14.01,
   "puntos": {
    "disponibles": 545,
    "maximo": 545,
@@ -60,7 +68,7 @@
    "descuento": 0,
    "porGanar": 14
   },
-  "total": 14.32,
+  "total": 14.01,
   "pideFacturacion": false
  }
 }

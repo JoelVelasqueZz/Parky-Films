@@ -96,11 +96,13 @@ import com.parkyfilms.core.model.longDay
  * La entrada, sola en la oscuridad: es lo que se enseña en la puerta.
  *
  * @param pointsEarned si se acaba de comprar, los puntos que dejó
+ * @param receiptTo y el correo al que va el comprobante
  */
 @Composable
 fun TicketScreen(
     orderId: String,
     pointsEarned: Int?,
+    receiptTo: String?,
     onClose: () -> Unit,
     onOrder: () -> Unit,
     onNoTicket: () -> Unit,
@@ -119,6 +121,7 @@ fun TicketScreen(
                     val text = if (it > 0) pluralStringResource(R.plurals.points_earned, it, it) else stringResource(R.string.purchase_ready)
                     Text(text, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Brand.Yellow, style = MaterialTheme.typography.titleMedium)
                 }
+                receiptTo?.let { Text(stringResource(R.string.receipt_to, it), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 if (ticket.changePending) Notice(stringResource(R.string.change_help), kind = NoticeKind.Attention, title = stringResource(R.string.showtime_moved)) {
                     ParkyTextButton(stringResource(R.string.review), onOrder, Modifier.offset(x = (-12).dp))
                 }

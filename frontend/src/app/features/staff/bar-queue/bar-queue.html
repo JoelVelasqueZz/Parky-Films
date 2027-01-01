@@ -3,6 +3,57 @@
   <a class="btn btn-outline-primary" routerLink="/empleado/pantalla">Pantalla del bar</a>
 </div>
 
+<section class="leer" aria-label="Leer una compra">
+  <form (submit)="$event.preventDefault(); search(code.value)">
+    <label for="purchase-code">Código de la compra</label>
+    <div class="fila">
+      <input
+        id="purchase-code"
+        class="form-control"
+        [formControl]="code"
+        maxlength="200"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+      />
+      <button type="submit" class="btn btn-outline-primary" [disabled]="checking()">Buscar</button>
+    </div>
+  </form>
+  <app-qr-scanner (opened)="scan.set(null)" (read)="search($event)" />
+
+  <div aria-live="assertive">
+    @if (scanError()) {
+      <p class="atrasado">{{ scanError() }}</p>
+    }
+    @if (scan(); as found) {
+      @let info = scanText[found.resultado];
+      <article class="leido">
+        <h2><i class="fas" [class]="info.icon" aria-hidden="true"></i> {{ info.title }}</h2>
+        @if (info.help) {
+          <p>{{ info.help }}</p>
+        }
+        @if (scanned(); as order) {
+          <p>
+            <b>#{{ order.ordenId.substring(0, 8) }}</b> {{ order.productos }}
+          </p>
+          @if (found.resultado === 'otro_dia') {
+            <p>Es para el {{ order.dia }}.</p>
+          } @else if (next[order.estado]) {
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="busy() === order.ordenId"
+              (click)="advance(order)"
+            >
+              {{ next[order.estado]!.texto }}
+            </button>
+          }
+        }
+      </article>
+    }
+  </div>
+</section>
+
 @if (failed()) {
   <div class="vacio-c">
     <p>No se pudieron cargar los pedidos.</p>
