@@ -99,4 +99,4 @@ jobs:
       - name: Pruebas y revisión de Android
         run: ./gradlew testDebugUnitTest lintDebug --continue
       - name: Compilar
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug assembleDemo

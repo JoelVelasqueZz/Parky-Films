@@ -1,0 +1,5553 @@
+{
+ "peliculas": [
+  {
+   "id": 25,
+   "titulo": "Jumanji: En el mundo real",
+   "sinopsis": "Esta vez nadie entra al juego: es el juego el que sale. Animales, villanos y avatares invaden la ciudad, y los jugadores tienen que terminar la partida en el mundo real.",
+   "poster": "assets/movies/jumanji-en-el-mundo-real.jpg",
+   "genero": "Aventura",
+   "duracionMinutos": 121,
+   "clasificacion": "12+",
+   "rating": 0,
+   "director": "Jake Kasdan",
+   "trailer": "ynYeK7nVE3U"
+  },
+  {
+   "id": 2,
+   "titulo": "Duna: Parte Tres",
+   "sinopsis": "Paul Atreides gobierna el imperio desde Arrakis, pero la guerra santa que lleva su nombre se le escapa de las manos y las conspiraciones crecen dentro de su propia corte.",
+   "poster": "assets/movies/duna-parte-tres.jpg",
+   "genero": "Ciencia Ficción",
+   "duracionMinutos": 150,
+   "clasificacion": "12+",
+   "rating": 8.8,
+   "director": "Denis Villeneuve",
+   "trailer": "Bv3Odij90K4"
+  },
+  {
+   "id": 1,
+   "titulo": "Avengers: Doomsday",
+   "sinopsis": "Los Vengadores, los X-Men y los Cuatro Fantásticos unen fuerzas frente a Doctor Doom, un enemigo que conoce sus debilidades y está dispuesto a sacrificar universos enteros.",
+   "poster": "assets/movies/avengers-doomsday.jpg",
+   "genero": "Acción",
+   "duracionMinutos": 150,
+   "clasificacion": "12+",
+   "rating": 8.7,
+   "director": "Anthony Russo, Joe Russo",
+   "trailer": "ygcH16d4v2w"
+  },
+  {
+   "id": 3,
+   "titulo": "El nacimiento de Cristo",
+   "sinopsis": "María y José huyen con su hijo recién nacido mientras los soldados de Herodes recorren cada aldea. Una historia conocida, contada como un viaje de supervivencia.",
+   "poster": "assets/movies/el-nacimiento-de-cristo.jpg",
+   "genero": "Drama",
+   "duracionMinutos": 115,
+   "clasificacion": "12+",
+   "rating": 7.4,
+   "director": "Alejandro Monteverde",
+   "trailer": "43CX-Hn9U7o"
+  },
+  {
+   "id": 4,
+   "titulo": "Noche sin paz 2",
+   "sinopsis": "Santa vuelve a repartir regalos y golpes. Esta Navidad, la lista de los que se portaron mal es más larga y viene armada.",
+   "poster": "assets/movies/noche-sin-paz-2.jpg",
+   "genero": "Acción",
+   "duracionMinutos": 110,
+   "clasificacion": "15+",
+   "rating": 6.9,
+   "director": "Tommy Wirkola",
+   "trailer": "T5tq1DtKU-o"
+  },
+  {
+   "id": 5,
+   "titulo": "La nueva Focker",
+   "sinopsis": "Greg Focker conoce por fin a la novia de su hijo y descubre que ahora le toca a él ser el suegro desconfiado. Jack Byrnes, por supuesto, ya la está investigando.",
+   "poster": "assets/movies/la-nueva-focker.jpg",
+   "genero": "Comedia",
+   "duracionMinutos": 105,
+   "clasificacion": "12+",
+   "rating": 6.8,
+   "director": "John Hamburg",
+   "trailer": "SUDFrAXT4b8"
+  },
+  {
+   "id": 6,
+   "titulo": "Hechizo: Bienvenidos a Hexe",
+   "sinopsis": "Una adolescente descubre que tiene poderes y termina, junto a su mamá, en un mundo mágico oculto donde ser distinta es justamente lo normal.",
+   "poster": "assets/movies/hechizo.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 109,
+   "clasificacion": "TP",
+   "rating": 7.6,
+   "director": "Jason Hand, Fawn Veerasunthorn",
+   "trailer": "aew6VXYxYtg"
+  },
+  {
+   "id": 7,
+   "titulo": "Los juegos del hambre: Amanecer en la cosecha",
+   "sinopsis": "Veinticuatro años antes de Katniss, el joven Haymitch Abernathy es enviado a los Quincuagésimos Juegos del Hambre, con el doble de tributos y ninguna intención de seguir el guion del Capitolio.",
+   "poster": "assets/movies/los-juegos-del-hambre.jpg",
+   "genero": "Aventura",
+   "duracionMinutos": 158,
+   "clasificacion": "12+",
+   "rating": 8.1,
+   "director": "Francis Lawrence",
+   "trailer": "9v6nJk4JWHE"
+  },
+  {
+   "id": 8,
+   "titulo": "Ebenezer",
+   "sinopsis": "Londres, víspera de Navidad. El prestamista más temido de la ciudad recibe tres visitas que no pidió. El cuento de Dickens vuelve a ser lo que siempre fue: una historia de fantasmas.",
+   "poster": "assets/movies/ebenezer.jpg",
+   "genero": "Fantasía",
+   "duracionMinutos": 116,
+   "clasificacion": "12+",
+   "rating": 7.2,
+   "director": "Ti West",
+   "trailer": "PHGZS3szreo"
+  },
+  {
+   "id": 9,
+   "titulo": "El gato con sombrero",
+   "sinopsis": "El gato más desordenado de los cuentos recibe su misión más difícil: devolverles la alegría a dos hermanos que acaban de mudarse a una ciudad nueva.",
+   "poster": "assets/movies/el-gato-con-sombrero.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 107,
+   "clasificacion": "TP",
+   "rating": 6.9,
+   "director": "Erica Rivinoja, Alessandro Carloni",
+   "trailer": "ubVvBX8v9oc"
+  },
+  {
+   "id": 10,
+   "titulo": "Yo soy Rocky",
+   "sinopsis": "Nueva York, 1975. Un actor sin trabajo llamado Sylvester Stallone escribe en tres días el guion de su vida y rechaza una fortuna por él, salvo que lo dejen ser el protagonista.",
+   "poster": "assets/movies/yo-soy-rocky.jpg",
+   "genero": "Drama",
+   "duracionMinutos": 128,
+   "clasificacion": "12+",
+   "rating": 7.9,
+   "director": "Peter Farrelly",
+   "trailer": "EATt-VJ24bg"
+  },
+  {
+   "id": 11,
+   "titulo": "Street Fighter",
+   "sinopsis": "Año 1993. Ryu y Ken, distanciados desde hace tiempo, vuelven a pelear juntos cuando Chun-Li los recluta para el torneo más brutal del mundo.",
+   "poster": "assets/movies/street-fighter.jpg",
+   "genero": "Acción",
+   "duracionMinutos": 120,
+   "clasificacion": "12+",
+   "rating": 6.7,
+   "director": "Kitao Sakurai",
+   "trailer": "xbnII58WyxE"
+  },
+  {
+   "id": 12,
+   "titulo": "Digger",
+   "sinopsis": "El hombre más poderoso del mundo emprende una misión desesperada para demostrar que es el salvador de la humanidad, antes de que el desastre que él mismo provocó acabe con todo.",
+   "poster": "assets/movies/digger.jpg",
+   "genero": "Comedia",
+   "duracionMinutos": 129,
+   "clasificacion": "15+",
+   "rating": 7.5,
+   "director": "Alejandro G. Iñárritu",
+   "trailer": "9K9asB1KKtE"
+  },
+  {
+   "id": 13,
+   "titulo": "Resident Evil: Noche Cero",
+   "sinopsis": "Un mensajero acepta una última entrega en las afueras de Raccoon City. Le espera una noche entera huyendo a pie, con pocas balas y nadie a quien pedir ayuda.",
+   "poster": "assets/movies/resident-evil.jpg",
+   "genero": "Terror",
+   "duracionMinutos": 94,
+   "clasificacion": "18+",
+   "rating": 7.1,
+   "director": "Zach Cregger",
+   "trailer": "8iKTeIV2xgE"
+  },
+  {
+   "id": 14,
+   "titulo": "Hechizo de amor: La magia continúa",
+   "sinopsis": "Las hermanas Owens creían haber dejado atrás la maldición de su familia. Una nueva generación está a punto de comprobar que el amor, para ellas, nunca fue sencillo.",
+   "poster": "assets/movies/hechizo-de-amor-2.jpg",
+   "genero": "Romance",
+   "duracionMinutos": 130,
+   "clasificacion": "12+",
+   "rating": 6.9,
+   "director": "Susanne Bier",
+   "trailer": "8RsXAlZJg5c"
+  },
+  {
+   "id": 15,
+   "titulo": "Spider-Man: Un nuevo día",
+   "sinopsis": "Nadie recuerda a Peter Parker. Solo y dedicado por completo a cuidar Nueva York, empieza a sufrir un cambio en sus poderes justo cuando aparece una amenaza nueva.",
+   "poster": "assets/movies/spider-man-un-nuevo-dia.jpg",
+   "genero": "Acción",
+   "duracionMinutos": 145,
+   "clasificacion": "12+",
+   "rating": 8.3,
+   "director": "Destin Daniel Cretton",
+   "trailer": "Pw1X-57Ms-8"
+  },
+  {
+   "id": 16,
+   "titulo": "La Odisea",
+   "sinopsis": "Terminada la guerra de Troya, Odiseo solo quiere volver a Ítaca. Le tomará diez años, un cíclope, varias diosas y la mayor parte de su tripulación.",
+   "poster": "assets/movies/la-odisea.jpg",
+   "genero": "Aventura",
+   "duracionMinutos": 173,
+   "clasificacion": "12+",
+   "rating": 8.6,
+   "director": "Christopher Nolan",
+   "trailer": "rBVsybfX1S0"
+  },
+  {
+   "id": 17,
+   "titulo": "Moana",
+   "sinopsis": "Moana cruza el arrecife por primera vez para buscar al semidiós Maui y devolver a su isla lo que perdió. La aventura animada, ahora con actores.",
+   "poster": "assets/movies/moana.jpg",
+   "genero": "Aventura",
+   "duracionMinutos": 115,
+   "clasificacion": "TP",
+   "rating": 6.8,
+   "director": "Thomas Kail",
+   "trailer": "u3ZqySuR-Z0"
+  },
+  {
+   "id": 18,
+   "titulo": "Minions & Monstruos",
+   "sinopsis": "Los Minions llegan al viejo Hollywood, se vuelven estrellas, lo pierden todo y sueltan monstruos por el mundo. En ese orden.",
+   "poster": "assets/movies/minions-y-monstruos.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 90,
+   "clasificacion": "TP",
+   "rating": 6.9,
+   "director": "Pierre Coffin",
+   "trailer": "4Wm2P-4Ilvc"
+  },
+  {
+   "id": 19,
+   "titulo": "Toy Story 5",
+   "sinopsis": "Bonnie recibe una tableta con forma de rana y los juguetes dejan de ser los favoritos. Jessie tendrá que averiguar qué lugar les queda.",
+   "poster": "assets/movies/toy-story-5.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 102,
+   "clasificacion": "TP",
+   "rating": 8,
+   "director": "Andrew Stanton",
+   "trailer": "s_qpMMkvHYE"
+  },
+  {
+   "id": 20,
+   "titulo": "Scary Movie: Terroríficamente incorrecta",
+   "sinopsis": "Veintiséis años después, el mismo grupo vuelve a estar en la mira de un asesino enmascarado, y ninguna película de terror reciente se salva de la burla.",
+   "poster": "assets/movies/scary-movie.jpg",
+   "genero": "Comedia",
+   "duracionMinutos": 96,
+   "clasificacion": "15+",
+   "rating": 6.1,
+   "director": "Michael Tiddes",
+   "trailer": "HMTKiPCKgpw"
+  },
+  {
+   "id": 21,
+   "titulo": "El diablo viste a la moda 2",
+   "sinopsis": "Las revistas ya no mandan como antes. Miranda Priestly necesita salvar Runway, y la única persona que puede ayudarla fue alguna vez su asistente.",
+   "poster": "assets/movies/el-diablo-viste-a-la-moda-2.jpg",
+   "genero": "Comedia",
+   "duracionMinutos": 119,
+   "clasificacion": "12+",
+   "rating": 7.3,
+   "director": "David Frankel",
+   "trailer": "aXdjJbVrJeg"
+  },
+  {
+   "id": 22,
+   "titulo": "Michael",
+   "sinopsis": "De los ensayos con los Jackson 5 a los estadios llenos: el camino de Michael Jackson para convertirse en el artista más famoso del planeta.",
+   "poster": "assets/movies/michael.jpg",
+   "genero": "Drama",
+   "duracionMinutos": 127,
+   "clasificacion": "12+",
+   "rating": 7.5,
+   "director": "Antoine Fuqua",
+   "trailer": "CU9Gc0gmrzQ"
+  },
+  {
+   "id": 23,
+   "titulo": "Super Mario Galaxy: La película",
+   "sinopsis": "Mario, Luigi y la princesa Peach salen al espacio, conocen a Rosalina y descubren que Bowser no es el único de su familia con planes de conquista.",
+   "poster": "assets/movies/super-mario-galaxy.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 98,
+   "clasificacion": "TP",
+   "rating": 7.4,
+   "director": "Aaron Horvath, Michael Jelenic",
+   "trailer": "iTzCWDQSwvk"
+  },
+  {
+   "id": 24,
+   "titulo": "Proyecto Fin del Mundo",
+   "sinopsis": "Un profesor de ciencias despierta solo en una nave, a años luz de casa y sin recordar por qué. De él depende que el Sol no se apague, y no estará tan solo como cree.",
+   "poster": "assets/movies/proyecto-fin-del-mundo.jpg",
+   "genero": "Ciencia Ficción",
+   "duracionMinutos": 156,
+   "clasificacion": "12+",
+   "rating": 8.5,
+   "director": "Phil Lord, Christopher Miller",
+   "trailer": "t9oFp9ohLww"
+  }
+ ],
+ "estrenos": [
+  {
+   "id": 2,
+   "titulo": "Angry Birds 3: La película",
+   "sinopsis": "Red formó una familia y descubrió que criar polluelos exige más paciencia que cualquier batalla contra los cerdos.",
+   "poster": "assets/movies/angry-birds-3.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 98,
+   "clasificacion": "TP",
+   "director": "John Rice",
+   "trailer": "SvoQBgpQJV4",
+   "actores": [
+    "Jason Sudeikis",
+    "Josh Gad",
+    "Rachel Bloom"
+   ],
+   "fechaEstreno": "2027-01-07"
+  },
+  {
+   "id": 3,
+   "titulo": "Tigre de papel",
+   "sinopsis": "Dos hermanos persiguen el sueño americano con un negocio demasiado bueno para ser cierto y terminan enredados con la mafia rusa.",
+   "poster": "assets/movies/tigre-de-papel.jpg",
+   "genero": "Drama",
+   "duracionMinutos": 115,
+   "clasificacion": "12+",
+   "director": "James Gray",
+   "trailer": "2ZWYWd0uKpQ",
+   "actores": [
+    "Adam Driver",
+    "Scarlett Johansson",
+    "Miles Teller"
+   ],
+   "fechaEstreno": "2027-01-07"
+  },
+  {
+   "id": 4,
+   "titulo": "Beekeeper 2: Sin piedad",
+   "sinopsis": "Adam Clay creyó que podía volver a sus colmenas. Alguien patea el panal otra vez, y él vuelve a hacer lo único que hace mejor que la miel.",
+   "poster": "assets/movies/beekeeper-2.jpg",
+   "genero": "Acción",
+   "duracionMinutos": 116,
+   "clasificacion": "12+",
+   "director": "Timo Tjahjanto",
+   "trailer": "KhIyfpoGenA",
+   "actores": [
+    "Jason Statham",
+    "Emmy Raver-Lampman",
+    "Jeremy Irons"
+   ],
+   "fechaEstreno": "2027-01-14"
+  },
+  {
+   "id": 5,
+   "titulo": "Hijos de sangre y hueso",
+   "sinopsis": "En el reino de Orïsha la magia fue exterminada por orden del rey. Zélie tiene una sola oportunidad para devolvérsela a su pueblo.",
+   "poster": "assets/movies/hijos-de-sangre-y-hueso.jpg",
+   "genero": "Fantasía",
+   "duracionMinutos": 146,
+   "clasificacion": "12+",
+   "director": "Gina Prince-Bythewood",
+   "trailer": "qFcIR6cH2Kk",
+   "actores": [
+    "Thuso Mbedu",
+    "Amandla Stenberg",
+    "Viola Davis",
+    "Idris Elba"
+   ],
+   "fechaEstreno": "2027-01-14"
+  },
+  {
+   "id": 6,
+   "titulo": "Werwulf",
+   "sinopsis": "Inglaterra, siglo XIII. Algo recorre los campos cubiertos de niebla y los aldeanos empiezan a entender que la vieja leyenda no era solo un cuento.",
+   "poster": "assets/movies/werwulf.jpg",
+   "genero": "Terror",
+   "duracionMinutos": 120,
+   "clasificacion": "18+",
+   "director": "Robert Eggers",
+   "trailer": "CnGQAzXCgKM",
+   "actores": [
+    "Aaron Taylor-Johnson",
+    "Lily-Rose Depp",
+    "Willem Dafoe"
+   ],
+   "fechaEstreno": "2027-01-21"
+  },
+  {
+   "id": 7,
+   "titulo": "La era de hielo: Mundo de lava",
+   "sinopsis": "Manny, Sid, Diego y Ellie se adentran en una zona del Mundo Perdido donde el hielo se acaba y el suelo quema.",
+   "poster": "assets/movies/la-era-de-hielo-mundo-de-lava.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 103,
+   "clasificacion": "TP",
+   "director": "John C. Donkin",
+   "trailer": "Bxq-Gqi0uyY",
+   "actores": [
+    "Ray Romano",
+    "John Leguizamo",
+    "Queen Latifah"
+   ],
+   "fechaEstreno": "2027-01-28"
+  },
+  {
+   "id": 8,
+   "titulo": "Nunca olvides que te quiero",
+   "sinopsis": "Un arquitecto que intenta superar una pérdida conoce a una mujer que parece saber demasiado de él. Un romance sobrenatural escrito junto a Nicholas Sparks.",
+   "poster": "assets/movies/nunca-olvides-que-te-quiero.jpg",
+   "genero": "Romance",
+   "duracionMinutos": 120,
+   "clasificacion": "12+",
+   "director": "M. Night Shyamalan",
+   "trailer": "4lFQCu8Q4S0",
+   "actores": [
+    "Jake Gyllenhaal",
+    "Phoebe Dynevor"
+   ],
+   "fechaEstreno": "2027-02-04"
+  },
+  {
+   "id": 9,
+   "titulo": "Narnia: El sobrino del mago",
+   "sinopsis": "Antes del ropero hubo dos niños, unos anillos y un león que cantó un mundo hasta hacerlo existir. Así nació Narnia.",
+   "poster": "assets/movies/narnia-el-sobrino-del-mago.jpg",
+   "genero": "Fantasía",
+   "duracionMinutos": 120,
+   "clasificacion": "12+",
+   "director": "Greta Gerwig",
+   "trailer": "kDUZgRWoPFQ",
+   "actores": [
+    "Emma Mackey",
+    "Carey Mulligan",
+    "Daniel Craig"
+   ],
+   "fechaEstreno": "2027-02-11"
+  },
+  {
+   "id": 10,
+   "titulo": "K-Pop: El sueño comienza",
+   "sinopsis": "Una joven coreano-estadounidense llega a Seúl para competir por un lugar en un grupo femenino y descubre lo que cuesta debutar.",
+   "poster": "assets/movies/k-pop.jpg",
+   "genero": "Drama",
+   "duracionMinutos": 110,
+   "clasificacion": "12+",
+   "director": "Benson Lee",
+   "trailer": "1Q633mPU6XQ",
+   "actores": [
+    "Ji-young Yoo",
+    "Eric Nam"
+   ],
+   "fechaEstreno": "2027-02-25"
+  },
+  {
+   "id": 11,
+   "titulo": "Gatto",
+   "sinopsis": "Nero, un gato negro de Venecia, le debe un favor al jefe felino de la ciudad. Una amistad inesperada le hará replantearse la vida que lleva.",
+   "poster": "assets/movies/gatto.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 98,
+   "clasificacion": "TP",
+   "director": "Enrico Casarosa",
+   "trailer": "OZc8CWWG57A",
+   "actores": [
+    "Reparto por confirmar"
+   ],
+   "fechaEstreno": "2027-03-04"
+  },
+  {
+   "id": 12,
+   "titulo": "El caso de Thomas Crown",
+   "sinopsis": "Un millonario aburrido roba por deporte y una investigadora está decidida a probarlo. Lo difícil será que ninguno de los dos se enamore.",
+   "poster": "assets/movies/el-caso-de-thomas-crown.jpg",
+   "genero": "Acción",
+   "duracionMinutos": 120,
+   "clasificacion": "12+",
+   "director": "Michael B. Jordan",
+   "trailer": "LQBdKqnQfGg",
+   "actores": [
+    "Michael B. Jordan",
+    "Adria Arjona",
+    "Kenneth Branagh"
+   ],
+   "fechaEstreno": "2027-03-04"
+  },
+  {
+   "id": 13,
+   "titulo": "El exorcista: Mártires",
+   "sinopsis": "Una historia completamente nueva dentro del universo de El exorcista, a cargo del director de La maldición de Hill House.",
+   "poster": "assets/movies/el-exorcista-martires.jpg",
+   "genero": "Terror",
+   "duracionMinutos": 120,
+   "clasificacion": "18+",
+   "director": "Mike Flanagan",
+   "trailer": "kp3c9LlEmgM",
+   "actores": [
+    "Scarlett Johansson",
+    "Chiwetel Ejiofor",
+    "Jacobi Jupe"
+   ],
+   "fechaEstreno": "2027-03-11"
+  },
+  {
+   "id": 14,
+   "titulo": "Sonic 4: La película",
+   "sinopsis": "Un ejército metálico con su misma cara persigue a Sonic. Por suerte, Amy llega con un martillo y pocas ganas de conversar.",
+   "poster": "assets/movies/sonic-4.jpg",
+   "genero": "Aventura",
+   "duracionMinutos": 110,
+   "clasificacion": "12+",
+   "director": "Jeff Fowler",
+   "trailer": "RxGLiK5sKiQ",
+   "actores": [
+    "Ben Schwartz",
+    "Jim Carrey",
+    "Idris Elba",
+    "Keanu Reeves"
+   ],
+   "fechaEstreno": "2027-03-18"
+  },
+  {
+   "id": 15,
+   "titulo": "Godzilla y Kong: Supernova",
+   "sinopsis": "Algo cae del espacio y hasta los titanes tienen motivos para temerle. Godzilla y Kong deberán decidir si todavía son aliados.",
+   "poster": "assets/movies/godzilla-y-kong-supernova.jpg",
+   "genero": "Ciencia Ficción",
+   "duracionMinutos": 120,
+   "clasificacion": "12+",
+   "director": "Grant Sputore",
+   "trailer": "8fDcBqdvnAs",
+   "actores": [
+    "Kaitlyn Dever",
+    "Dan Stevens",
+    "Jack O'Connell"
+   ],
+   "fechaEstreno": "2027-03-25"
+  },
+  {
+   "id": 16,
+   "titulo": "Star Wars: Starfighter",
+   "sinopsis": "Unos cinco años después de la caída de la Primera Orden, un piloto debe proteger a un joven al que media galaxia parece estar buscando.",
+   "poster": "assets/movies/star-wars-starfighter.jpg",
+   "genero": "Ciencia Ficción",
+   "duracionMinutos": 125,
+   "clasificacion": "12+",
+   "director": "Shawn Levy",
+   "trailer": "tMCPLeDlkio",
+   "actores": [
+    "Ryan Gosling",
+    "Mia Goth",
+    "Matt Smith",
+    "Amy Adams"
+   ],
+   "fechaEstreno": "2027-05-27"
+  },
+  {
+   "id": 17,
+   "titulo": "Spider-Man: Más allá del Spider-Verso",
+   "sinopsis": "Miles está atrapado en el universo equivocado y su padre corre peligro en el suyo. Gwen reúne a los pocos que todavía creen que el destino se puede discutir.",
+   "poster": "assets/movies/spider-verso.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 140,
+   "clasificacion": "TP",
+   "director": "Bob Persichetti, Justin K. Thompson",
+   "trailer": "I2teIvD1wSw",
+   "actores": [
+    "Shameik Moore",
+    "Hailee Steinfeld",
+    "Oscar Isaac"
+   ],
+   "fechaEstreno": "2027-06-17"
+  },
+  {
+   "id": 18,
+   "titulo": "Shrek 5",
+   "sinopsis": "El pantano ya no es tan tranquilo: Shrek y Fiona tienen hijos adolescentes y Burro, como siempre, tiene mucho que opinar.",
+   "poster": "assets/movies/shrek-5.jpg",
+   "genero": "Animación",
+   "duracionMinutos": 100,
+   "clasificacion": "TP",
+   "director": "Walt Dohrn, Conrad Vernon",
+   "trailer": "0rlPXNOXqnA",
+   "actores": [
+    "Mike Myers",
+    "Eddie Murphy",
+    "Cameron Diaz",
+    "Zendaya"
+   ],
+   "fechaEstreno": "2027-06-30"
+  }
+ ],
+ "funciones": [
+  {
+   "dia": 5,
+   "peliculaId": 10,
+   "hora": "11:00",
+   "horaFin": "13:08",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 1,
+   "hora": "11:00",
+   "horaFin": "13:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 3,
+   "hora": "11:20",
+   "horaFin": "13:15",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 9,
+   "hora": "11:40",
+   "horaFin": "13:27",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 7,
+   "hora": "12:00",
+   "horaFin": "14:38",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 8,
+   "hora": "12:10",
+   "horaFin": "14:06",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 5,
+   "hora": "12:30",
+   "horaFin": "14:15",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 6,
+   "hora": "13:00",
+   "horaFin": "14:49",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 14,
+   "hora": "13:30",
+   "horaFin": "15:40",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 17,
+   "hora": "13:40",
+   "horaFin": "15:35",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 25,
+   "hora": "13:50",
+   "horaFin": "15:51",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 2,
+   "hora": "13:50",
+   "horaFin": "16:20",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 22,
+   "hora": "14:00",
+   "horaFin": "16:07",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 21,
+   "hora": "14:30",
+   "horaFin": "16:29",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 18,
+   "hora": "14:40",
+   "horaFin": "16:10",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 15,
+   "hora": "15:00",
+   "horaFin": "17:25",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 19,
+   "hora": "15:10",
+   "horaFin": "16:52",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 4,
+   "hora": "16:00",
+   "horaFin": "17:50",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 13,
+   "hora": "16:00",
+   "horaFin": "17:34",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 23,
+   "hora": "16:20",
+   "horaFin": "17:58",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 20,
+   "hora": "16:30",
+   "horaFin": "18:06",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 12,
+   "hora": "16:30",
+   "horaFin": "18:39",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 11,
+   "hora": "16:40",
+   "horaFin": "18:40",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 16,
+   "hora": "16:50",
+   "horaFin": "19:43",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 24,
+   "hora": "17:20",
+   "horaFin": "19:56",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 1,
+   "hora": "17:50",
+   "horaFin": "20:20",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 6,
+   "hora": "18:00",
+   "horaFin": "19:49",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 2,
+   "hora": "18:10",
+   "horaFin": "20:40",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 9,
+   "hora": "18:20",
+   "horaFin": "20:07",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 1,
+   "hora": "18:30",
+   "horaFin": "21:00",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 7,
+   "hora": "19:00",
+   "horaFin": "21:38",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 2,
+   "hora": "19:00",
+   "horaFin": "21:30",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 1,
+   "hora": "20:10",
+   "horaFin": "22:40",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 25,
+   "hora": "20:10",
+   "horaFin": "22:11",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 2,
+   "hora": "20:20",
+   "horaFin": "22:50",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 7,
+   "hora": "20:30",
+   "horaFin": "23:08",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 1,
+   "hora": "20:40",
+   "horaFin": "23:10",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 4,
+   "hora": "21:00",
+   "horaFin": "22:50",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 3,
+   "hora": "21:20",
+   "horaFin": "23:15",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 10,
+   "hora": "21:50",
+   "horaFin": "23:58",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 25,
+   "hora": "22:00",
+   "horaFin": "00:01",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 5,
+   "peliculaId": 2,
+   "hora": "22:40",
+   "horaFin": "01:10",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 5,
+   "hora": "11:00",
+   "horaFin": "12:45",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 1,
+   "hora": "11:00",
+   "horaFin": "13:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 8,
+   "hora": "11:20",
+   "horaFin": "13:16",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 6,
+   "hora": "11:40",
+   "horaFin": "13:29",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 25,
+   "hora": "12:00",
+   "horaFin": "14:01",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 3,
+   "hora": "12:10",
+   "horaFin": "14:05",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 10,
+   "hora": "12:30",
+   "horaFin": "14:38",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 9,
+   "hora": "13:00",
+   "horaFin": "14:47",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 14,
+   "hora": "13:10",
+   "horaFin": "15:20",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 17,
+   "hora": "13:40",
+   "horaFin": "15:35",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 7,
+   "hora": "13:50",
+   "horaFin": "16:28",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 2,
+   "hora": "13:50",
+   "horaFin": "16:20",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 22,
+   "hora": "14:00",
+   "horaFin": "16:07",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 21,
+   "hora": "14:30",
+   "horaFin": "16:29",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 15,
+   "hora": "14:30",
+   "horaFin": "16:55",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 18,
+   "hora": "15:00",
+   "horaFin": "16:30",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 19,
+   "hora": "15:10",
+   "horaFin": "16:52",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 4,
+   "hora": "15:40",
+   "horaFin": "17:30",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 13,
+   "hora": "16:00",
+   "horaFin": "17:34",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 12,
+   "hora": "16:30",
+   "horaFin": "18:39",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 11,
+   "hora": "16:40",
+   "horaFin": "18:40",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 23,
+   "hora": "16:50",
+   "horaFin": "18:28",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 20,
+   "hora": "16:50",
+   "horaFin": "18:26",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 16,
+   "hora": "16:50",
+   "horaFin": "19:43",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 6,
+   "hora": "17:20",
+   "horaFin": "19:09",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 24,
+   "hora": "17:20",
+   "horaFin": "19:56",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 25,
+   "hora": "17:50",
+   "horaFin": "19:51",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 1,
+   "hora": "18:00",
+   "horaFin": "20:30",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 2,
+   "hora": "18:50",
+   "horaFin": "21:20",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 25,
+   "hora": "18:50",
+   "horaFin": "20:51",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 1,
+   "hora": "19:00",
+   "horaFin": "21:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 2,
+   "hora": "19:00",
+   "horaFin": "21:30",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 7,
+   "hora": "19:30",
+   "horaFin": "22:08",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 5,
+   "hora": "20:10",
+   "horaFin": "21:55",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 25,
+   "hora": "20:20",
+   "horaFin": "22:21",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 1,
+   "hora": "20:20",
+   "horaFin": "22:50",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 8,
+   "hora": "20:50",
+   "horaFin": "22:46",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 3,
+   "hora": "21:20",
+   "horaFin": "23:15",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 2,
+   "hora": "21:40",
+   "horaFin": "00:10",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 1,
+   "hora": "21:50",
+   "horaFin": "00:20",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 4,
+   "hora": "21:50",
+   "horaFin": "23:40",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 25,
+   "hora": "22:20",
+   "horaFin": "00:21",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 6,
+   "peliculaId": 7,
+   "hora": "22:30",
+   "horaFin": "01:08",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 5,
+   "hora": "11:00",
+   "horaFin": "12:45",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 2,
+   "hora": "11:00",
+   "horaFin": "13:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 10,
+   "hora": "11:20",
+   "horaFin": "13:28",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 6,
+   "hora": "11:40",
+   "horaFin": "13:29",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 1,
+   "hora": "12:00",
+   "horaFin": "14:30",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 8,
+   "hora": "12:10",
+   "horaFin": "14:06",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 3,
+   "hora": "12:30",
+   "horaFin": "14:25",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 9,
+   "hora": "13:00",
+   "horaFin": "14:47",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 14,
+   "hora": "13:10",
+   "horaFin": "15:20",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 17,
+   "hora": "13:50",
+   "horaFin": "15:45",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 7,
+   "hora": "13:50",
+   "horaFin": "16:28",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 25,
+   "hora": "13:50",
+   "horaFin": "15:51",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 22,
+   "hora": "14:00",
+   "horaFin": "16:07",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 21,
+   "hora": "14:30",
+   "horaFin": "16:29",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 19,
+   "hora": "14:50",
+   "horaFin": "16:32",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 15,
+   "hora": "14:50",
+   "horaFin": "17:15",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 18,
+   "hora": "15:10",
+   "horaFin": "16:40",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 4,
+   "hora": "15:40",
+   "horaFin": "17:30",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 13,
+   "hora": "16:10",
+   "horaFin": "17:44",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 11,
+   "hora": "16:20",
+   "horaFin": "18:20",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 12,
+   "hora": "16:30",
+   "horaFin": "18:39",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 23,
+   "hora": "16:50",
+   "horaFin": "18:28",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 20,
+   "hora": "16:50",
+   "horaFin": "18:26",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 16,
+   "hora": "17:00",
+   "horaFin": "19:53",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 24,
+   "hora": "17:00",
+   "horaFin": "19:36",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 25,
+   "hora": "17:40",
+   "horaFin": "19:41",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 6,
+   "hora": "17:50",
+   "horaFin": "19:39",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 1,
+   "hora": "18:10",
+   "horaFin": "20:40",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 2,
+   "hora": "18:40",
+   "horaFin": "21:10",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 25,
+   "hora": "18:50",
+   "horaFin": "20:51",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 1,
+   "hora": "18:50",
+   "horaFin": "21:20",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 2,
+   "hora": "19:00",
+   "horaFin": "21:30",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 5,
+   "hora": "20:00",
+   "horaFin": "21:45",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 1,
+   "hora": "20:00",
+   "horaFin": "22:30",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 25,
+   "hora": "20:10",
+   "horaFin": "22:11",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 3,
+   "hora": "20:20",
+   "horaFin": "22:15",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 7,
+   "hora": "21:00",
+   "horaFin": "23:38",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 2,
+   "hora": "21:20",
+   "horaFin": "23:50",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 1,
+   "hora": "21:30",
+   "horaFin": "00:00",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 8,
+   "hora": "21:40",
+   "horaFin": "23:36",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 4,
+   "hora": "21:50",
+   "horaFin": "23:40",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 25,
+   "hora": "22:10",
+   "horaFin": "00:11",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 5,
+   "hora": "22:40",
+   "horaFin": "00:25",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 7,
+   "peliculaId": 2,
+   "hora": "22:40",
+   "horaFin": "01:10",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 10,
+   "hora": "11:00",
+   "horaFin": "13:08",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 1,
+   "hora": "11:00",
+   "horaFin": "13:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 3,
+   "hora": "11:20",
+   "horaFin": "13:15",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 9,
+   "hora": "11:40",
+   "horaFin": "13:27",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 7,
+   "hora": "12:00",
+   "horaFin": "14:38",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 8,
+   "hora": "12:10",
+   "horaFin": "14:06",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 5,
+   "hora": "12:30",
+   "horaFin": "14:15",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 6,
+   "hora": "13:00",
+   "horaFin": "14:49",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 14,
+   "hora": "13:30",
+   "horaFin": "15:40",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 17,
+   "hora": "13:40",
+   "horaFin": "15:35",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 2,
+   "hora": "13:50",
+   "horaFin": "16:20",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 25,
+   "hora": "13:50",
+   "horaFin": "15:51",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 22,
+   "hora": "14:00",
+   "horaFin": "16:07",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 21,
+   "hora": "14:30",
+   "horaFin": "16:29",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 19,
+   "hora": "14:40",
+   "horaFin": "16:22",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 15,
+   "hora": "15:00",
+   "horaFin": "17:25",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 18,
+   "hora": "15:10",
+   "horaFin": "16:40",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 4,
+   "hora": "16:00",
+   "horaFin": "17:50",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 13,
+   "hora": "16:00",
+   "horaFin": "17:34",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 11,
+   "hora": "16:20",
+   "horaFin": "18:20",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 12,
+   "hora": "16:30",
+   "horaFin": "18:39",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 23,
+   "hora": "16:40",
+   "horaFin": "18:18",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 20,
+   "hora": "16:50",
+   "horaFin": "18:26",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 16,
+   "hora": "16:50",
+   "horaFin": "19:43",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 24,
+   "hora": "17:00",
+   "horaFin": "19:36",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 2,
+   "hora": "17:50",
+   "horaFin": "20:20",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 6,
+   "hora": "18:00",
+   "horaFin": "19:49",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 9,
+   "hora": "18:10",
+   "horaFin": "19:57",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 1,
+   "hora": "18:40",
+   "horaFin": "21:10",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 25,
+   "hora": "18:40",
+   "horaFin": "20:41",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 2,
+   "hora": "18:50",
+   "horaFin": "21:20",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 7,
+   "hora": "19:00",
+   "horaFin": "21:38",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 1,
+   "hora": "20:00",
+   "horaFin": "22:30",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 25,
+   "hora": "20:10",
+   "horaFin": "22:11",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 2,
+   "hora": "20:10",
+   "horaFin": "22:40",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 1,
+   "hora": "20:20",
+   "horaFin": "22:50",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 25,
+   "hora": "20:40",
+   "horaFin": "22:41",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 7,
+   "hora": "21:10",
+   "horaFin": "23:48",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 2,
+   "hora": "21:30",
+   "horaFin": "00:00",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 1,
+   "peliculaId": 3,
+   "hora": "21:40",
+   "horaFin": "23:35",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 10,
+   "hora": "11:00",
+   "horaFin": "13:08",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 1,
+   "hora": "11:00",
+   "horaFin": "13:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 5,
+   "hora": "11:20",
+   "horaFin": "13:05",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 6,
+   "hora": "11:40",
+   "horaFin": "13:29",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 25,
+   "hora": "12:00",
+   "horaFin": "14:01",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 8,
+   "hora": "12:10",
+   "horaFin": "14:06",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 3,
+   "hora": "12:30",
+   "horaFin": "14:25",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 9,
+   "hora": "13:00",
+   "horaFin": "14:47",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 14,
+   "hora": "13:30",
+   "horaFin": "15:40",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 17,
+   "hora": "13:30",
+   "horaFin": "15:25",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 7,
+   "hora": "13:50",
+   "horaFin": "16:28",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 2,
+   "hora": "13:50",
+   "horaFin": "16:20",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 22,
+   "hora": "14:00",
+   "horaFin": "16:07",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 21,
+   "hora": "14:30",
+   "horaFin": "16:29",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 15,
+   "hora": "14:30",
+   "horaFin": "16:55",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 19,
+   "hora": "14:50",
+   "horaFin": "16:32",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 18,
+   "hora": "15:10",
+   "horaFin": "16:40",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 4,
+   "hora": "15:50",
+   "horaFin": "17:40",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 13,
+   "hora": "16:00",
+   "horaFin": "17:34",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 12,
+   "hora": "16:30",
+   "horaFin": "18:39",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 11,
+   "hora": "16:40",
+   "horaFin": "18:40",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 23,
+   "hora": "16:50",
+   "horaFin": "18:28",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 20,
+   "hora": "16:50",
+   "horaFin": "18:26",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 16,
+   "hora": "17:00",
+   "horaFin": "19:53",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 24,
+   "hora": "17:00",
+   "horaFin": "19:36",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 1,
+   "hora": "17:20",
+   "horaFin": "19:50",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 6,
+   "hora": "18:00",
+   "horaFin": "19:49",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 2,
+   "hora": "18:00",
+   "horaFin": "20:30",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 25,
+   "hora": "18:50",
+   "horaFin": "20:51",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 1,
+   "hora": "18:50",
+   "horaFin": "21:20",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 2,
+   "hora": "19:00",
+   "horaFin": "21:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 25,
+   "hora": "19:00",
+   "horaFin": "21:01",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 1,
+   "hora": "20:00",
+   "horaFin": "22:30",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 5,
+   "hora": "20:10",
+   "horaFin": "21:55",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 7,
+   "hora": "20:10",
+   "horaFin": "22:48",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 10,
+   "hora": "20:20",
+   "horaFin": "22:28",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 4,
+   "hora": "20:50",
+   "horaFin": "22:40",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 2,
+   "hora": "21:20",
+   "horaFin": "23:50",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 1,
+   "hora": "21:30",
+   "horaFin": "00:00",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 25,
+   "hora": "21:40",
+   "horaFin": "23:41",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 2,
+   "peliculaId": 2,
+   "hora": "21:50",
+   "horaFin": "00:20",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 3,
+   "hora": "11:00",
+   "horaFin": "12:55",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 1,
+   "hora": "11:00",
+   "horaFin": "13:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 8,
+   "hora": "11:20",
+   "horaFin": "13:16",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 6,
+   "hora": "11:40",
+   "horaFin": "13:29",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 25,
+   "hora": "12:00",
+   "horaFin": "14:01",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 5,
+   "hora": "12:10",
+   "horaFin": "13:55",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 10,
+   "hora": "12:30",
+   "horaFin": "14:38",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 9,
+   "hora": "13:00",
+   "horaFin": "14:47",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 14,
+   "hora": "13:20",
+   "horaFin": "15:30",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 17,
+   "hora": "13:40",
+   "horaFin": "15:35",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 2,
+   "hora": "13:50",
+   "horaFin": "16:20",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 7,
+   "hora": "13:50",
+   "horaFin": "16:28",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 22,
+   "hora": "14:00",
+   "horaFin": "16:07",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 21,
+   "hora": "14:20",
+   "horaFin": "16:19",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 15,
+   "hora": "14:30",
+   "horaFin": "16:55",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 18,
+   "hora": "15:00",
+   "horaFin": "16:30",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 19,
+   "hora": "15:10",
+   "horaFin": "16:52",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 4,
+   "hora": "15:50",
+   "horaFin": "17:40",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 13,
+   "hora": "16:00",
+   "horaFin": "17:34",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 12,
+   "hora": "16:30",
+   "horaFin": "18:39",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 23,
+   "hora": "16:40",
+   "horaFin": "18:18",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 20,
+   "hora": "16:40",
+   "horaFin": "18:16",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 16,
+   "hora": "16:50",
+   "horaFin": "19:43",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 11,
+   "hora": "16:50",
+   "horaFin": "18:50",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 6,
+   "hora": "17:20",
+   "horaFin": "19:09",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 24,
+   "hora": "17:20",
+   "horaFin": "19:56",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 9,
+   "hora": "18:00",
+   "horaFin": "19:47",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 2,
+   "hora": "18:00",
+   "horaFin": "20:30",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 25,
+   "hora": "18:40",
+   "horaFin": "20:41",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 1,
+   "hora": "18:40",
+   "horaFin": "21:10",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 3,
+   "hora": "19:00",
+   "horaFin": "20:55",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 7,
+   "hora": "19:10",
+   "horaFin": "21:48",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 2,
+   "hora": "19:30",
+   "horaFin": "22:00",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 1,
+   "hora": "20:10",
+   "horaFin": "22:40",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 25,
+   "hora": "20:10",
+   "horaFin": "22:11",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 1,
+   "hora": "20:20",
+   "horaFin": "22:50",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 8,
+   "hora": "20:50",
+   "horaFin": "22:46",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 25,
+   "hora": "21:10",
+   "horaFin": "23:11",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 5,
+   "hora": "21:20",
+   "horaFin": "23:05",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 3,
+   "peliculaId": 2,
+   "hora": "21:30",
+   "horaFin": "00:00",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 3,
+   "hora": "11:00",
+   "horaFin": "12:55",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 7,
+   "hora": "11:00",
+   "horaFin": "13:38",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 5,
+   "hora": "11:20",
+   "horaFin": "13:05",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 6,
+   "hora": "11:40",
+   "horaFin": "13:29",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 1,
+   "hora": "12:00",
+   "horaFin": "14:30",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 10,
+   "hora": "12:10",
+   "horaFin": "14:18",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 8,
+   "hora": "12:30",
+   "horaFin": "14:26",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 9,
+   "hora": "13:00",
+   "horaFin": "14:47",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 14,
+   "hora": "13:30",
+   "horaFin": "15:40",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 2,
+   "hora": "13:50",
+   "horaFin": "16:20",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 25,
+   "hora": "14:00",
+   "horaFin": "16:01",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 22,
+   "hora": "14:00",
+   "horaFin": "16:07",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 17,
+   "hora": "14:40",
+   "horaFin": "16:35",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 21,
+   "hora": "14:50",
+   "horaFin": "16:49",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 15,
+   "hora": "14:50",
+   "horaFin": "17:15",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 4,
+   "hora": "15:40",
+   "horaFin": "17:30",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 13,
+   "hora": "16:00",
+   "horaFin": "17:34",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 11,
+   "hora": "16:30",
+   "horaFin": "18:30",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 12,
+   "hora": "16:30",
+   "horaFin": "18:39",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 19,
+   "hora": "16:40",
+   "horaFin": "18:22",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 20,
+   "hora": "17:00",
+   "horaFin": "18:36",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 18,
+   "hora": "17:10",
+   "horaFin": "18:40",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 23,
+   "hora": "17:10",
+   "horaFin": "18:48",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 16,
+   "hora": "17:40",
+   "horaFin": "20:33",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 24,
+   "hora": "17:50",
+   "horaFin": "20:26",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 6,
+   "hora": "18:00",
+   "horaFin": "19:49",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "doblada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 1,
+   "hora": "18:50",
+   "horaFin": "21:20",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 25,
+   "hora": "18:50",
+   "horaFin": "20:51",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 7,
+   "hora": "19:00",
+   "horaFin": "21:38",
+   "sala": "Sala 3",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 25,
+   "hora": "19:00",
+   "horaFin": "21:01",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 2,
+   "hora": "19:00",
+   "horaFin": "21:30",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 1,
+   "hora": "19:10",
+   "horaFin": "21:40",
+   "sala": "Sala 6",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 3,
+   "hora": "20:10",
+   "horaFin": "22:05",
+   "sala": "Sala 1",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 2,
+   "hora": "20:50",
+   "horaFin": "23:20",
+   "sala": "Sala 4",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 1,
+   "hora": "21:00",
+   "horaFin": "23:30",
+   "sala": "Sala Premium",
+   "precio": 8.5,
+   "formato": "4DX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 7,
+   "hora": "21:20",
+   "horaFin": "23:58",
+   "sala": "Sala IMAX",
+   "precio": 8,
+   "formato": "IMAX",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 4,
+   "hora": "21:30",
+   "horaFin": "23:20",
+   "sala": "Sala 5",
+   "precio": 5.5,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 25,
+   "hora": "21:40",
+   "horaFin": "23:41",
+   "sala": "Sala 2",
+   "precio": 6.5,
+   "formato": "3D",
+   "idioma": "subtitulada"
+  },
+  {
+   "dia": 4,
+   "peliculaId": 2,
+   "hora": "21:50",
+   "horaFin": "00:20",
+   "sala": "Sala VIP",
+   "precio": 9,
+   "formato": "2D",
+   "idioma": "subtitulada"
+  }
+ ],
+ "salas": [
+  {
+   "nombre": "Sala 1",
+   "filas": 6,
+   "porFila": 10,
+   "filasVip": 2
+  },
+  {
+   "nombre": "Sala 2",
+   "filas": 8,
+   "porFila": 12,
+   "filasVip": 3
+  },
+  {
+   "nombre": "Sala 3",
+   "filas": 6,
+   "porFila": 8,
+   "filasVip": 2
+  },
+  {
+   "nombre": "Sala 4",
+   "filas": 6,
+   "porFila": 10,
+   "filasVip": 2
+  },
+  {
+   "nombre": "Sala 5",
+   "filas": 6,
+   "porFila": 10,
+   "filasVip": 2
+  },
+  {
+   "nombre": "Sala 6",
+   "filas": 8,
+   "porFila": 12,
+   "filasVip": 3
+  },
+  {
+   "nombre": "Sala IMAX",
+   "filas": 8,
+   "porFila": 12,
+   "filasVip": 3
+  },
+  {
+   "nombre": "Sala Premium",
+   "filas": 7,
+   "porFila": 10,
+   "filasVip": 3
+  },
+  {
+   "nombre": "Sala VIP",
+   "filas": 6,
+   "porFila": 8,
+   "filasVip": 2
+  }
+ ],
+ "productos": [
+  {
+   "id": 32,
+   "nombre": "Agua",
+   "descripcion": "Sin gas, 500 ml.",
+   "precio": 1.25,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/agua.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 33,
+   "nombre": "Agua con gas",
+   "descripcion": "En botella, 500 ml.",
+   "precio": 1.5,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/agua-con-gas.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 31,
+   "nombre": "Batido de frutilla",
+   "descripcion": "Con leche y crema batida.",
+   "precio": 3.5,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/batido-frutilla.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 36,
+     "nombre": "Mediano, 16 oz",
+     "precio": 3.5
+    },
+    {
+     "id": 37,
+     "nombre": "Grande, 22 oz",
+     "precio": 4
+    },
+    {
+     "id": 38,
+     "nombre": "Gigante, 32 oz",
+     "precio": 4.75
+    }
+   ],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 34,
+   "nombre": "Café",
+   "descripcion": "Pasado al momento, 8 oz.",
+   "precio": 2,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/cafe.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 35,
+   "nombre": "Capuchino",
+   "descripcion": "Con espuma de leche, 8 oz.",
+   "precio": 2.75,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/capuchino.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 36,
+   "nombre": "Chocolate caliente",
+   "descripcion": "Hecho con cacao ecuatoriano, 8 oz.",
+   "precio": 2.75,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/chocolate-caliente.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 26,
+   "nombre": "Cola",
+   "descripcion": "Con hielo.",
+   "precio": 2.5,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/cola.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 21,
+     "nombre": "Mediano, 16 oz",
+     "precio": 2.5
+    },
+    {
+     "id": 22,
+     "nombre": "Grande, 22 oz",
+     "precio": 3
+    },
+    {
+     "id": 23,
+     "nombre": "Gigante, 32 oz",
+     "precio": 3.75
+    }
+   ],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 28,
+   "nombre": "Gaseosa de naranja",
+   "descripcion": "Con hielo.",
+   "precio": 2.5,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/gaseosa-naranja.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 27,
+     "nombre": "Mediano, 16 oz",
+     "precio": 2.5
+    },
+    {
+     "id": 28,
+     "nombre": "Grande, 22 oz",
+     "precio": 3
+    },
+    {
+     "id": 29,
+     "nombre": "Gigante, 32 oz",
+     "precio": 3.75
+    }
+   ],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 30,
+   "nombre": "Granizado de mora",
+   "descripcion": "Mora de Castilla y hielo picado.",
+   "precio": 3,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/granizado-mora.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 33,
+     "nombre": "Mediano, 16 oz",
+     "precio": 3
+    },
+    {
+     "id": 34,
+     "nombre": "Grande, 22 oz",
+     "precio": 3.5
+    },
+    {
+     "id": 35,
+     "nombre": "Gigante, 32 oz",
+     "precio": 4.25
+    }
+   ],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 27,
+   "nombre": "Limonada",
+   "descripcion": "Limón fresco con hielo.",
+   "precio": 2.5,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/limonada.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 24,
+     "nombre": "Mediano, 16 oz",
+     "precio": 2.5
+    },
+    {
+     "id": 25,
+     "nombre": "Grande, 22 oz",
+     "precio": 3
+    },
+    {
+     "id": 26,
+     "nombre": "Gigante, 32 oz",
+     "precio": 3.75
+    }
+   ],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 29,
+   "nombre": "Té helado",
+   "descripcion": "Té negro con durazno.",
+   "precio": 2.5,
+   "categoria": "Bebidas",
+   "imagen": "assets/bar/te-helado.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 30,
+     "nombre": "Mediano, 16 oz",
+     "precio": 2.5
+    },
+    {
+     "id": 31,
+     "nombre": "Grande, 22 oz",
+     "precio": 3
+    },
+    {
+     "id": 32,
+     "nombre": "Gigante, 32 oz",
+     "precio": 3.75
+    }
+   ],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 10,
+   "nombre": "Canguil clásico",
+   "descripcion": "Recién reventado, con sal y mantequilla.",
+   "precio": 3,
+   "categoria": "Canguil",
+   "imagen": "assets/bar/canguil-clasico.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 1,
+     "nombre": "Pequeño",
+     "precio": 3
+    },
+    {
+     "id": 2,
+     "nombre": "Mediano",
+     "precio": 4
+    },
+    {
+     "id": 3,
+     "nombre": "Grande",
+     "precio": 5
+    },
+    {
+     "id": 4,
+     "nombre": "Gigante",
+     "precio": 6
+    }
+   ],
+   "extras": [
+    {
+     "id": 1,
+     "nombre": "Mantequilla extra",
+     "precio": 0.5
+    },
+    {
+     "id": 3,
+     "nombre": "Queso en polvo",
+     "precio": 0.5
+    },
+    {
+     "id": 2,
+     "nombre": "Caramelo",
+     "precio": 0.75
+    }
+   ],
+   "comboItems": []
+  },
+  {
+   "id": 13,
+   "nombre": "Canguil con chocolate",
+   "descripcion": "Con hilos de chocolate negro.",
+   "precio": 3.75,
+   "categoria": "Canguil",
+   "imagen": "assets/bar/canguil-chocolate.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 13,
+     "nombre": "Pequeño",
+     "precio": 3.75
+    },
+    {
+     "id": 14,
+     "nombre": "Mediano",
+     "precio": 4.75
+    },
+    {
+     "id": 15,
+     "nombre": "Grande",
+     "precio": 5.75
+    },
+    {
+     "id": 16,
+     "nombre": "Gigante",
+     "precio": 6.75
+    }
+   ],
+   "extras": [
+    {
+     "id": 10,
+     "nombre": "Mantequilla extra",
+     "precio": 0.5
+    },
+    {
+     "id": 12,
+     "nombre": "Queso en polvo",
+     "precio": 0.5
+    },
+    {
+     "id": 11,
+     "nombre": "Caramelo",
+     "precio": 0.75
+    }
+   ],
+   "comboItems": []
+  },
+  {
+   "id": 12,
+   "nombre": "Canguil con queso",
+   "descripcion": "Cubierto de queso cheddar.",
+   "precio": 3.5,
+   "categoria": "Canguil",
+   "imagen": "assets/bar/canguil-queso.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 9,
+     "nombre": "Pequeño",
+     "precio": 3.5
+    },
+    {
+     "id": 10,
+     "nombre": "Mediano",
+     "precio": 4.5
+    },
+    {
+     "id": 11,
+     "nombre": "Grande",
+     "precio": 5.5
+    },
+    {
+     "id": 12,
+     "nombre": "Gigante",
+     "precio": 6.5
+    }
+   ],
+   "extras": [
+    {
+     "id": 7,
+     "nombre": "Mantequilla extra",
+     "precio": 0.5
+    },
+    {
+     "id": 9,
+     "nombre": "Queso en polvo",
+     "precio": 0.5
+    },
+    {
+     "id": 8,
+     "nombre": "Caramelo",
+     "precio": 0.75
+    }
+   ],
+   "comboItems": []
+  },
+  {
+   "id": 11,
+   "nombre": "Canguil dulce",
+   "descripcion": "Bañado en caramelo crujiente.",
+   "precio": 3.5,
+   "categoria": "Canguil",
+   "imagen": "assets/bar/canguil-dulce.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 5,
+     "nombre": "Pequeño",
+     "precio": 3.5
+    },
+    {
+     "id": 6,
+     "nombre": "Mediano",
+     "precio": 4.5
+    },
+    {
+     "id": 7,
+     "nombre": "Grande",
+     "precio": 5.5
+    },
+    {
+     "id": 8,
+     "nombre": "Gigante",
+     "precio": 6.5
+    }
+   ],
+   "extras": [
+    {
+     "id": 4,
+     "nombre": "Mantequilla extra",
+     "precio": 0.5
+    },
+    {
+     "id": 6,
+     "nombre": "Queso en polvo",
+     "precio": 0.5
+    },
+    {
+     "id": 5,
+     "nombre": "Caramelo",
+     "precio": 0.75
+    }
+   ],
+   "comboItems": []
+  },
+  {
+   "id": 14,
+   "nombre": "Canguil mixto",
+   "descripcion": "Mitad de sal y mitad de caramelo.",
+   "precio": 3.5,
+   "categoria": "Canguil",
+   "imagen": "assets/bar/canguil-mixto.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [
+    {
+     "id": 17,
+     "nombre": "Pequeño",
+     "precio": 3.5
+    },
+    {
+     "id": 18,
+     "nombre": "Mediano",
+     "precio": 4.5
+    },
+    {
+     "id": 19,
+     "nombre": "Grande",
+     "precio": 5.5
+    },
+    {
+     "id": 20,
+     "nombre": "Gigante",
+     "precio": 6.5
+    }
+   ],
+   "extras": [
+    {
+     "id": 13,
+     "nombre": "Mantequilla extra",
+     "precio": 0.5
+    },
+    {
+     "id": 15,
+     "nombre": "Queso en polvo",
+     "precio": 0.5
+    },
+    {
+     "id": 14,
+     "nombre": "Caramelo",
+     "precio": 0.75
+    }
+   ],
+   "comboItems": []
+  },
+  {
+   "id": 9,
+   "nombre": "Café y brownie",
+   "descripcion": "Para la función de la noche.",
+   "precio": 3.75,
+   "categoria": "Combos",
+   "imagen": "assets/bar/cafe-y-brownie.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Café"
+    },
+    {
+     "itemNombre": "Brownie"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "nombre": "Combo clásico",
+   "descripcion": "Lo de siempre, para una persona.",
+   "precio": 8.5,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-clasico.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Canguil mediano"
+    },
+    {
+     "itemNombre": "Bebida grande"
+    },
+    {
+     "itemNombre": "Barra de chocolate"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "nombre": "Combo dulce",
+   "descripcion": "Todo el postre de una vez.",
+   "precio": 7,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-dulce.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Helado de dos sabores"
+    },
+    {
+     "itemNombre": "Brownie"
+    },
+    {
+     "itemNombre": "Gomitas"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "nombre": "Combo familiar",
+   "descripcion": "Alcanza para tres o cuatro.",
+   "precio": 14,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-familiar.webp",
+   "esCombo": true,
+   "descuento": 1.5,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Canguil gigante"
+    },
+    {
+     "itemNombre": "2 bebidas grandes"
+    },
+    {
+     "itemNombre": "Gomitas"
+    },
+    {
+     "itemNombre": "Barra de chocolate"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "nombre": "Combo hamburguesa",
+   "descripcion": "Para llegar directo de la oficina.",
+   "precio": 9,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-hamburguesa.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Hamburguesa"
+    },
+    {
+     "itemNombre": "Papas fritas"
+    },
+    {
+     "itemNombre": "Bebida grande"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "nombre": "Combo hot dog",
+   "descripcion": "Una comida completa antes de la función.",
+   "precio": 7.5,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-hot-dog.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Hot dog"
+    },
+    {
+     "itemNombre": "Papas fritas"
+    },
+    {
+     "itemNombre": "Bebida grande"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "nombre": "Combo infantil",
+   "descripcion": "En tamaño para manos pequeñas.",
+   "precio": 6.5,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-infantil.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Canguil pequeño"
+    },
+    {
+     "itemNombre": "Bebida mediana"
+    },
+    {
+     "itemNombre": "Gomitas"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "nombre": "Combo nachos",
+   "descripcion": "Nachos con su queso y algo frío.",
+   "precio": 6,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-nachos.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Nachos con queso"
+    },
+    {
+     "itemNombre": "Bebida grande"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "nombre": "Combo para dos",
+   "descripcion": "Un canguil para compartir y una bebida para cada uno.",
+   "precio": 9.5,
+   "categoria": "Combos",
+   "imagen": "assets/bar/combo-para-dos.webp",
+   "esCombo": true,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": [
+    {
+     "itemNombre": "Canguil grande"
+    },
+    {
+     "itemNombre": "2 bebidas grandes"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "nombre": "Alitas",
+   "descripcion": "Seis alitas en salsa BBQ.",
+   "precio": 5.5,
+   "categoria": "Comida",
+   "imagen": "assets/bar/alitas.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 22,
+   "nombre": "Empanada de viento",
+   "descripcion": "Rellena de queso y espolvoreada con azúcar.",
+   "precio": 2,
+   "categoria": "Comida",
+   "imagen": "assets/bar/empanada.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 16,
+   "nombre": "Hamburguesa",
+   "descripcion": "Carne de res, queso, lechuga y tomate.",
+   "precio": 5.5,
+   "categoria": "Comida",
+   "imagen": "assets/bar/hamburguesa.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 15,
+   "nombre": "Hot dog",
+   "descripcion": "Salchicha a la plancha con mostaza.",
+   "precio": 3.5,
+   "categoria": "Comida",
+   "imagen": "assets/bar/hot-dog.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 24,
+   "nombre": "Nachos con queso",
+   "descripcion": "Tortillas de maíz con salsa de queso caliente.",
+   "precio": 4,
+   "categoria": "Comida",
+   "imagen": "assets/bar/nachos.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [
+    {
+     "id": 17,
+     "nombre": "Jalapeños",
+     "precio": 0.5
+    },
+    {
+     "id": 16,
+     "nombre": "Queso extra",
+     "precio": 0.75
+    },
+    {
+     "id": 18,
+     "nombre": "Guacamole",
+     "precio": 1
+    }
+   ],
+   "comboItems": []
+  },
+  {
+   "id": 19,
+   "nombre": "Papas fritas",
+   "descripcion": "Crocantes, en cono.",
+   "precio": 2.5,
+   "categoria": "Comida",
+   "imagen": "assets/bar/papas.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 17,
+   "nombre": "Pizza personal",
+   "descripcion": "De pepperoni, recién salida del horno.",
+   "precio": 5,
+   "categoria": "Comida",
+   "imagen": "assets/bar/pizza.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 25,
+   "nombre": "Pretzel",
+   "descripcion": "Horneado, con sal gruesa.",
+   "precio": 3,
+   "categoria": "Comida",
+   "imagen": "assets/bar/pretzel.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 20,
+   "nombre": "Salchipapa",
+   "descripcion": "Con mayonesa y salsa de tomate.",
+   "precio": 3.75,
+   "categoria": "Comida",
+   "imagen": "assets/bar/salchipapa.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 21,
+   "nombre": "Tequeños",
+   "descripcion": "Seis tequeños de queso con salsa para mojar.",
+   "precio": 4,
+   "categoria": "Comida",
+   "imagen": "assets/bar/tequenos.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 23,
+   "nombre": "Tostado",
+   "descripcion": "De jamón y queso, a la plancha.",
+   "precio": 3,
+   "categoria": "Comida",
+   "imagen": "assets/bar/tostado.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 40,
+   "nombre": "Algodón de azúcar",
+   "descripcion": "Hecho al momento.",
+   "precio": 2,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/algodon-azucar.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 38,
+   "nombre": "Barra de chocolate",
+   "descripcion": "Cacao con leche, 50 g.",
+   "precio": 2.5,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/barra-chocolate.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 41,
+   "nombre": "Brownie",
+   "descripcion": "De chocolate, húmedo por dentro.",
+   "precio": 2.5,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/brownie.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 43,
+   "nombre": "Dona de chocolate",
+   "descripcion": "Con chispas de colores.",
+   "precio": 2,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/dona.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 44,
+   "nombre": "Galleta con chocolate",
+   "descripcion": "Grande y con trozos de chocolate.",
+   "precio": 1.75,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/galleta.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 37,
+   "nombre": "Gomitas",
+   "descripcion": "Seis sabores de fruta.",
+   "precio": 2.5,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/gomitas.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 39,
+   "nombre": "Helado",
+   "descripcion": "Una bola de vainilla y una de chocolate.",
+   "precio": 3,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/helado.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 42,
+   "nombre": "Maní dulce",
+   "descripcion": "Garrapiñado, en cono.",
+   "precio": 2,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/mani-dulce.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 45,
+   "nombre": "Paleta de mora",
+   "descripcion": "De fruta natural.",
+   "precio": 1.5,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/paleta-mora.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  },
+  {
+   "id": 46,
+   "nombre": "Vaso de fruta",
+   "descripcion": "Frutilla, piña y uva picadas.",
+   "precio": 3,
+   "categoria": "Dulces",
+   "imagen": "assets/bar/vaso-fruta.webp",
+   "esCombo": false,
+   "descuento": 0,
+   "tamanos": [],
+   "extras": [],
+   "comboItems": []
+  }
+ ],
+ "promociones": [
+  {
+   "clave": "martes_cine",
+   "tipo": "entradas",
+   "nombre": "Martes de cine",
+   "resumen": "30 % menos",
+   "descripcion": "En todas las entradas 2D.",
+   "dias": [
+    2
+   ]
+  },
+  {
+   "clave": "matine",
+   "tipo": "entradas",
+   "nombre": "Matiné",
+   "resumen": "20 % menos",
+   "descripcion": "En las funciones de lunes a viernes antes de las 14:00.",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "clave": "domingo_familia",
+   "tipo": "entradas",
+   "nombre": "Domingo en familia",
+   "resumen": "4 × 3",
+   "descripcion": "De cada 4 entradas para el domingo, la más barata es gratis.",
+   "dias": [
+    7
+   ]
+  },
+  {
+   "clave": "noche_dos",
+   "tipo": "bar",
+   "nombre": "Noche para dos",
+   "resumen": "25 % menos",
+   "descripcion": "En un combo para dos por cada 2 entradas de la misma compra.",
+   "productoId": 2
+  },
+  {
+   "clave": "miercoles_canguil",
+   "tipo": "bar",
+   "nombre": "Miércoles de canguil",
+   "resumen": "2.º a mitad de precio",
+   "descripcion": "El segundo canguil cuesta la mitad si lo retiras un miércoles.",
+   "dias": [
+    3
+   ]
+  },
+  {
+   "clave": "combo_entrada",
+   "tipo": "bar",
+   "nombre": "Combo con tu entrada",
+   "resumen": "10 % menos",
+   "descripcion": "En los demás combos, si compras también entradas."
+  }
+ ],
+ "tarifas": {
+  "puntosPorDolar": 1,
+  "puntosBienvenida": 50,
+  "precioEntradaBase": 8.5,
+  "precioVipMultiplicador": 1.5,
+  "impuestoPorcentaje": 8,
+  "cargoServicioPorcentaje": 5,
+  "reservaMinutos": 10,
+  "compraMaxEntradas": 10,
+  "cancelacionMinutos": 60,
+  "entradaNinoPorcentaje": 75,
+  "entradaTerceraEdadPorcentaje": 50,
+  "entradaDiscapacidadPorcentaje": 50,
+  "limpiezaMinutos": 20,
+  "diaBarato": 2,
+  "diaBaratoDescuento": 30,
+  "precio2d": 5.5,
+  "precio3d": 6.5,
+  "precioImax": 8,
+  "precio4dx": 8.5,
+  "precioScreenx": 7.5
+ },
+ "catalogo": {
+  "clasificaciones": [
+   {
+    "id": "TP",
+    "nombre": "Todo público",
+    "explicacion": "Apta para cualquier edad."
+   },
+   {
+    "id": "0-6",
+    "nombre": "De 0 a 6 años",
+    "explicacion": "Pensada para niñas y niños de hasta 6 años."
+   },
+   {
+    "id": "6-12",
+    "nombre": "De 6 a 12 años",
+    "explicacion": "Pensada para niñas y niños de 6 a 12 años."
+   },
+   {
+    "id": "S12",
+    "nombre": "Con supervisión hasta los 12",
+    "explicacion": "Puede tener contenido no adecuado para menores de 12: conviene que les acompañe una persona adulta."
+   },
+   {
+    "id": "12+",
+    "nombre": "Desde 12 años",
+    "explicacion": "Recomendada a partir de los 12 años."
+   },
+   {
+    "id": "15+",
+    "nombre": "Desde 15 años",
+    "explicacion": "Para mayores de 15 años. En la entrada se puede pedir cédula o carné."
+   },
+   {
+    "id": "18+",
+    "nombre": "Solo adultos",
+    "explicacion": "Para mayores de 18 años. En la entrada se pide cédula."
+   }
+  ],
+  "formatos": [
+   {
+    "id": "2D",
+    "nombre": "2D",
+    "explicacion": "La proyección de siempre, sin lentes."
+   },
+   {
+    "id": "3D",
+    "nombre": "3D",
+    "explicacion": "Imagen con profundidad. Se ve con lentes 3D."
+   },
+   {
+    "id": "IMAX",
+    "nombre": "IMAX",
+    "explicacion": "Pantalla mucho más grande y alta, con imagen y sonido más intensos."
+   },
+   {
+    "id": "4DX",
+    "nombre": "4DX",
+    "explicacion": "Las butacas se mueven y hay efectos como viento o agua al ritmo de la película."
+   },
+   {
+    "id": "ScreenX",
+    "nombre": "ScreenX",
+    "explicacion": "La imagen continúa en las paredes laterales y te envuelve."
+   }
+  ],
+  "idiomas": [
+   {
+    "id": "doblada",
+    "nombre": "Doblada",
+    "explicacion": "Con voces en español."
+   },
+   {
+    "id": "subtitulada",
+    "nombre": "Subtitulada",
+    "explicacion": "En su idioma, con subtítulos en español."
+   },
+   {
+    "id": "original",
+    "nombre": "Original",
+    "explicacion": "En su idioma original, sin subtítulos."
+   }
+  ]
+ },
+ "tarjetas": [
+  {
+   "id": "aprobada",
+   "nombre": "Tarjeta aprobada",
+   "descripcion": "El pago se completa"
+  },
+  {
+   "id": "rechazada",
+   "nombre": "Tarjeta rechazada",
+   "descripcion": "El banco no acepta el pago"
+  },
+  {
+   "id": "sin_respuesta",
+   "nombre": "Tarjeta sin respuesta",
+   "descripcion": "El banco no contesta y no se cobra nada"
+  }
+ ],
+ "recompensas": [
+  {
+   "id": 1,
+   "nombre": "Café",
+   "descripcion": "Un café de 8 oz recién pasado.",
+   "puntosRequeridos": 150,
+   "imagenUrl": "assets/bar/cafe.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 2,
+   "nombre": "Chocolate y gomitas",
+   "descripcion": "Una barra de chocolate y una funda de gomitas.",
+   "puntosRequeridos": 200,
+   "imagenUrl": "assets/recompensas/chocolate-y-gomitas.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 3,
+   "nombre": "Canguil mediano",
+   "descripcion": "Un canguil mediano del sabor que quieras.",
+   "puntosRequeridos": 250,
+   "imagenUrl": "assets/bar/canguil-clasico.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 4,
+   "nombre": "Combo clásico",
+   "descripcion": "Un canguil mediano, una bebida grande y un chocolate.",
+   "puntosRequeridos": 300,
+   "imagenUrl": "assets/bar/combo-clasico.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 8,
+   "nombre": "Combo para dos",
+   "descripcion": "Un canguil grande y dos bebidas grandes.",
+   "puntosRequeridos": 600,
+   "imagenUrl": "assets/bar/combo-para-dos.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 6,
+   "nombre": "Vaso coleccionable",
+   "descripcion": "El vaso de Parky Films, con su primera bebida.",
+   "puntosRequeridos": 500,
+   "imagenUrl": "assets/recompensas/vaso.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 9,
+   "nombre": "Bolso de tela",
+   "descripcion": "Un bolso verde para llevarte todo del bar.",
+   "puntosRequeridos": 650,
+   "imagenUrl": "assets/recompensas/bolso.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 12,
+   "nombre": "Asiento VIP",
+   "descripcion": "Una entrada para la Sala VIP, el día que quieras.",
+   "puntosRequeridos": 800,
+   "imagenUrl": "assets/recompensas/vip.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 13,
+   "nombre": "Balde coleccionable",
+   "descripcion": "Un balde metálico, lleno de canguil la primera vez.",
+   "puntosRequeridos": 900,
+   "imagenUrl": "assets/recompensas/balde.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 14,
+   "nombre": "Noche para dos",
+   "descripcion": "Dos entradas 2D y un combo para dos.",
+   "puntosRequeridos": 1200,
+   "imagenUrl": "assets/recompensas/noche-para-dos.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 5,
+   "nombre": "Entrada 2D",
+   "descripcion": "Una entrada para cualquier función 2D.",
+   "puntosRequeridos": 450,
+   "imagenUrl": "assets/recompensas/entrada-2d.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 7,
+   "nombre": "Entrada 3D",
+   "descripcion": "Una entrada para una función 3D, con sus gafas.",
+   "puntosRequeridos": 550,
+   "imagenUrl": "assets/recompensas/entrada-3d.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 10,
+   "nombre": "Entrada IMAX",
+   "descripcion": "Una entrada para la pantalla más grande.",
+   "puntosRequeridos": 700,
+   "imagenUrl": "assets/recompensas/imax.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  },
+  {
+   "id": 11,
+   "nombre": "Entrada 4DX",
+   "descripcion": "Una entrada con butaca en movimiento.",
+   "puntosRequeridos": 750,
+   "imagenUrl": "assets/recompensas/4dx.webp",
+   "stock": 50,
+   "validezDias": 30,
+   "limitePorUsuario": 3
+  }
+ ],
+ "niveles": [
+  {
+   "id": "extra",
+   "nombre": "Extra",
+   "desde": 1,
+   "regalo": 100
+  },
+  {
+   "id": "reparto",
+   "nombre": "Reparto",
+   "desde": 6,
+   "regalo": 200
+  },
+  {
+   "id": "protagonista",
+   "nombre": "Protagonista",
+   "desde": 15,
+   "regalo": 300
+  }
+ ],
+ "legal": {
+  "version": "2026-12-31",
+  "edad": "Tengo 15 años o más",
+  "terminos": {
+   "titulo": "Términos de compra",
+   "secciones": [
+    {
+     "titulo": "Qué es este sitio",
+     "parrafos": [
+      "Parky Films es un proyecto académico de demostración. No es un cine real: las películas, funciones, pagos y entradas son simulados y no dan derecho a ningún servicio fuera de la aplicación.",
+      "El comprobante de compra es simulado. No es una factura del SRI ni tiene valor tributario."
+     ]
+    },
+    {
+     "titulo": "Cuentas",
+     "parrafos": [
+      "Para tener una cuenta necesitas declarar que tienes 15 años o más. Es una declaración: no verificamos la edad en línea. En la sala se puede pedir la cédula o el carné.",
+      "Cuida tu contraseña. Lo que se compra desde tu cuenta queda a tu nombre."
+     ]
+    },
+    {
+     "titulo": "Entradas",
+     "parrafos": [
+      "Cada compra tiene un código con QR que vale para todo el grupo y se usa una sola vez. Se puede validar desde 60 minutos antes de la función hasta que termina. El mismo QR sirve para retirar en el bar lo que compraste con las entradas.",
+      "La clasificación por edades es la de cada película. No se venden entradas de niño para películas 15+ ni 18+.",
+      "Las tarifas reducidas exigen mostrar un documento en la entrada."
+     ]
+    },
+    {
+     "titulo": "Promociones",
+     "parrafos": [
+      "Se aplican solas al calcular la compra y se ven antes de pagar. Cada entrada y cada producto lleva un solo descuento, el que más te conviene: no se suman.",
+      "Las tarifas de niño, tercera edad y discapacidad nunca se pierden por una promoción. Si la promoción sale más barata, pagas la promoción; si no, tu tarifa.",
+      "Las de entradas dependen del día y la hora de la función; las del bar, del día en que retiras. El cine puede encender o apagar una promoción, pero no cambia lo que ya compraste."
+     ]
+    },
+    {
+     "titulo": "Cancelaciones y cambios",
+     "parrafos": [
+      "Puedes cancelar desde «Mis compras» hasta los minutos que indique cada compra antes de la función, salvo que la entrada ya se haya usado o el bar haya empezado a preparar tu pedido. El reembolso vuelve al mismo medio de pago. Si ya gastaste puntos que ganaste con esa compra, su valor se descuenta del reembolso.",
+      "Si el cine cancela una función, se devuelve todo lo pagado y los puntos usados, excepto los productos del bar que ya se entregaron. No se entregan vales.",
+      "Si el cine cambia la fecha u hora de una función, tu entrada sigue valiendo para el nuevo horario. Puedes aceptarlo o pedir el reembolso total hasta que empiece."
+     ]
+    },
+    {
+     "titulo": "Bar",
+     "parrafos": [
+      "Un pedido del bar se retira el día de la función o, si compras solo productos, el día que elijas entre hoy y los 7 siguientes.",
+      "Para retirarlo muestra en el bar el QR de tu compra. También puedes pedir que lo preparen escaneando el código de la pantalla del bar. Un pedido solo de bar se puede cancelar mientras esté en «pagado».",
+      "Si no retiras tu pedido ese día (o antes de que termine tu función) pasa a «no retirado» y no se devuelve el dinero."
+     ]
+    },
+    {
+     "titulo": "Reseñas",
+     "parrafos": [
+      "Tus reseñas y respuestas se publican con tu nombre. El cine puede ocultar una reseña ofensiva, falsa o con datos personales, y volver a mostrarla. Mientras está oculta tampoco se ven sus respuestas."
+     ]
+    },
+    {
+     "titulo": "Puntos y niveles",
+     "parrafos": [
+      "100 puntos equivalen a 1 USD de descuento. Los puntos no se cambian por dinero.",
+      "Los niveles cuentan los días en que fuiste al cine durante los últimos 12 meses. El regalo de cumpleaños se entrega una vez al año, si la fecha de nacimiento lleva guardada al menos 30 días."
+     ]
+    }
+   ]
+  },
+  "privacidad": {
+   "titulo": "Política de privacidad",
+   "secciones": [
+    {
+     "id": "responsable",
+     "titulo": "Quién responde por tus datos",
+     "parrafos": [
+      "Parky Films, proyecto académico. Machala, El Oro, Ecuador (dirección de demostración). Escríbenos desde la página de Soporte. El teléfono y el WhatsApp que ves en el sitio son ficticios."
+     ]
+    },
+    {
+     "id": "datos",
+     "titulo": "Qué datos guardamos y para qué",
+     "parrafos": [
+      "Cuenta: nombre, correo y contraseña cifrada (o tu identificador de Google), para que puedas entrar y recibir tus comprobantes.",
+      "Perfil, solo si tú lo completas: apellido, teléfono, documento y fecha de nacimiento. La fecha de nacimiento sirve para el regalo de cumpleaños.",
+      "Preferencias, solo si las eliges: géneros y formato de sala favoritos. Sirven para ordenar la cartelera a tu gusto.",
+      "Actividad: películas favoritas, historial, reseñas, respuestas, sugerencias y mensajes a Soporte.",
+      "Compras: funciones, asientos, productos, puntos, importes y datos de facturación, para entregarte lo comprado y atender cancelaciones.",
+      "Tarjetas de prueba: solo marca, 4 últimos dígitos y vencimiento. Nunca el número completo ni el código de seguridad.",
+      "Seguridad: si pides cambiar la contraseña, guardamos la dirección IP y el navegador desde los que se pidió.",
+      "La base legal es la ejecución de la compra que pides y, para promociones y recomendaciones, tu permiso."
+     ]
+    },
+    {
+     "id": "permisos",
+     "titulo": "Permisos opcionales",
+     "parrafos": [
+      "Promociones: avisos comerciales. Recomendaciones: usar tus compras para sugerirte películas. Los dos empiezan apagados, se cambian en tu perfil y puedes retirarlos cuando quieras."
+     ]
+    },
+    {
+     "id": "conservacion",
+     "titulo": "Cuánto tiempo y qué pasa al eliminar tu cuenta",
+     "parrafos": [
+      "Guardamos tus datos mientras tengas la cuenta. Al eliminarla borramos o hacemos anónimos tus datos personales. Las compras se conservan sin saber de quién son, porque cuentan en las ventas del cine. Tus reseñas quedan como «Cuenta eliminada».",
+      "Las copias de seguridad hechas antes de eliminar la cuenta todavía pueden contener tus datos."
+     ]
+    },
+    {
+     "id": "derechos",
+     "titulo": "Tus derechos",
+     "parrafos": [
+      "La Ley Orgánica de Protección de Datos Personales te permite pedir acceso, rectificación, eliminación y oponerte a un tratamiento. Puedes corregir tus datos en tu perfil, eliminar la cuenta desde allí o escribirnos desde Soporte. Respondemos en un máximo de 15 días.",
+      "No compartimos tus datos con terceros para publicidad."
+     ]
+    },
+    {
+     "id": "terceros",
+     "titulo": "Servicios de otras empresas",
+     "parrafos": [
+      "Solo intervienen cuando tú los usas, y cada uno trata tus datos según su propia política.",
+      "Google: si entras con tu cuenta de Google, recibimos tu nombre, correo, identificador y foto. La foto se carga desde sus servidores.",
+      "YouTube: el tráiler se carga cuando pulsas «Ver el tráiler», no antes.",
+      "PayPal: solo si eliges su entorno oficial de pruebas. El «PayPal simulado» ocurre dentro de Parky Films y no envía nada a PayPal.",
+      "Los comprobantes y los enlaces para cambiar la contraseña se envían por un servicio de correo."
+     ]
+    },
+    {
+     "id": "cookies",
+     "titulo": "Cookies y lo que se guarda en tu navegador o teléfono",
+     "parrafos": [
+      "En el navegador guardamos tu sesión, tu carrito y, mientras pagas, la referencia de ese pago. Si no hay conexión con el servidor, también tus favoritas y tu historial recientes. Hay una cookie temporal solo al entrar con Google. No usamos cookies de publicidad ni de seguimiento.",
+      "En la app guardamos tu sesión cifrada, tu carrito, la cartelera y tus próximas entradas con su QR, para que puedas mostrarlas sin conexión. No entran en las copias de seguridad del teléfono. Al cerrar la sesión se borran la sesión, el carrito y las entradas.",
+      "Los avisos de tus funciones se programan en el propio teléfono, solo si los permites."
+     ]
+    }
+   ]
+  }
+ },
+ "resenas": [
+  {
+   "id": 5,
+   "usuarioId": 100,
+   "usuarioNombre": "Camila R.",
+   "peliculaId": 2,
+   "titulo": "Un cierre a la altura",
+   "contenido": "Más íntima y más triste que las dos anteriores. El sonido de la sala hace temblar el asiento. Zendaya se lleva la película.",
+   "puntuacion": 5,
+   "diasAtras": 14,
+   "totalLikes": 11,
+   "totalDislikes": 0,
+   "respuestas": [
+    {
+     "id": 4,
+     "usuarioId": 101,
+     "usuarioNombre": "Andrés V.",
+     "contenido": "El diseño de sonido es de otro planeta."
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "usuarioId": 102,
+   "usuarioNombre": "Lucía M.",
+   "peliculaId": 2,
+   "titulo": "Villeneuve no falla",
+   "contenido": "No es para quien busca acción sin parar. Es una tragedia enorme y preciosa, y cada plano parece un cuadro.",
+   "puntuacion": 5,
+   "diasAtras": 21,
+   "totalLikes": 2,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 7,
+   "usuarioId": 103,
+   "usuarioNombre": "Mateo P.",
+   "peliculaId": 2,
+   "titulo": "Hermosa pero densa",
+   "contenido": "Vuelvan a ver la segunda antes de ir. La mitad es política, y a mí justo eso me encantó.",
+   "puntuacion": 4,
+   "diasAtras": 5,
+   "totalLikes": 7,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 1,
+   "usuarioId": 104,
+   "usuarioNombre": "Daniela C.",
+   "peliculaId": 1,
+   "titulo": "Se sintió como 2019 otra vez",
+   "contenido": "La sala entera gritó cuando apareció el primer X-Men. Downey da miedo de verdad: no hay ni un gesto de Tony ahí.",
+   "puntuacion": 5,
+   "diasAtras": 9,
+   "totalLikes": 5,
+   "totalDislikes": 0,
+   "respuestas": [
+    {
+     "id": 1,
+     "usuarioId": 105,
+     "usuarioNombre": "Sebastián L.",
+     "contenido": "Lo mejor fue el silencio de la sala al final."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "usuarioId": 106,
+   "usuarioNombre": "Valeria G.",
+   "peliculaId": 1,
+   "titulo": "Muchísimos personajes, pero funciona",
+   "contenido": "Al principio cuesta seguir tantos frentes. A partir de la mitad no te suelta. Le quito un punto porque algunos salen dos minutos.",
+   "puntuacion": 4,
+   "diasAtras": 16,
+   "totalLikes": 10,
+   "totalDislikes": 0,
+   "respuestas": [
+    {
+     "id": 2,
+     "usuarioId": 107,
+     "usuarioNombre": "Joaquín T.",
+     "contenido": "Totalmente de acuerdo con lo de los personajes."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "usuarioId": 108,
+   "usuarioNombre": "Paula S.",
+   "peliculaId": 1,
+   "titulo": "Véanla en pantalla grande",
+   "contenido": "La pelea del tercer acto justifica la entrada IMAX. Quédense hasta el final de los créditos.",
+   "puntuacion": 5,
+   "diasAtras": 23,
+   "totalLikes": 1,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 4,
+   "usuarioId": 109,
+   "usuarioNombre": "Nicolás A.",
+   "peliculaId": 1,
+   "titulo": "Entretenida, no perfecta",
+   "contenido": "Me gustó Doom, pero hay que haber visto muchas cosas antes para entenderla. Mi mamá salió perdida.",
+   "puntuacion": 3,
+   "diasAtras": 7,
+   "totalLikes": 6,
+   "totalDislikes": 0,
+   "respuestas": [
+    {
+     "id": 3,
+     "usuarioId": 100,
+     "usuarioNombre": "Camila R.",
+     "contenido": "A mi papá le pasó lo mismo, jaja."
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "usuarioId": 101,
+   "usuarioNombre": "Andrés V.",
+   "peliculaId": 3,
+   "titulo": "Distinta a lo que esperaba",
+   "contenido": "Se ve como un thriller de época. Deva Cassel está muy bien y la fotografía es preciosa.",
+   "puntuacion": 4,
+   "diasAtras": 8,
+   "totalLikes": 0,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 15,
+   "usuarioId": 102,
+   "usuarioNombre": "Lucía M.",
+   "peliculaId": 4,
+   "titulo": "La tradición navideña que merecemos",
+   "contenido": "Más sangre, más chistes y un David Harbour que se nota feliz. No la lleven con niños.",
+   "puntuacion": 4,
+   "diasAtras": 15,
+   "totalLikes": 5,
+   "totalDislikes": 1,
+   "respuestas": [
+    {
+     "id": 7,
+     "usuarioId": 103,
+     "usuarioNombre": "Mateo P.",
+     "contenido": "Avisar lo de los niños es importante, vi a varios en la sala."
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "usuarioId": 104,
+   "usuarioNombre": "Daniela C.",
+   "peliculaId": 4,
+   "titulo": "Divertida y ya",
+   "contenido": "La primera sorprendía más. Igual, la pelea en la fábrica de juguetes vale la pena.",
+   "puntuacion": 3,
+   "diasAtras": 22,
+   "totalLikes": 10,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 10,
+   "usuarioId": 105,
+   "usuarioNombre": "Sebastián L.",
+   "peliculaId": 5,
+   "titulo": "Risas aseguradas en familia",
+   "contenido": "Fuimos tres generaciones y nos reímos todos. De Niro contra Ariana Grande es lo que no sabía que necesitaba.",
+   "puntuacion": 4,
+   "diasAtras": 3,
+   "totalLikes": 8,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 11,
+   "usuarioId": 106,
+   "usuarioNombre": "Valeria G.",
+   "peliculaId": 5,
+   "titulo": "Más de lo mismo, y está bien",
+   "contenido": "Repite varios chistes de las anteriores, pero el del polígrafo me sigue haciendo reír.",
+   "puntuacion": 3,
+   "diasAtras": 10,
+   "totalLikes": 13,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 12,
+   "usuarioId": 107,
+   "usuarioNombre": "Joaquín T.",
+   "peliculaId": 6,
+   "titulo": "Mi hija salió queriendo ser bruja",
+   "contenido": "La relación entre mamá e hija está muy bien contada. Los fondos son una locura de color.",
+   "puntuacion": 5,
+   "diasAtras": 17,
+   "totalLikes": 4,
+   "totalDislikes": 1,
+   "respuestas": [
+    {
+     "id": 6,
+     "usuarioId": 108,
+     "usuarioNombre": "Paula S.",
+     "contenido": "La mía ya pidió el disfraz."
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "usuarioId": 109,
+   "usuarioNombre": "Nicolás A.",
+   "peliculaId": 6,
+   "titulo": "Muy linda",
+   "contenido": "Tiene un par de canciones pegajosas y el villano sorprende. Ideal para ir con niños desde los seis años.",
+   "puntuacion": 4,
+   "diasAtras": 24,
+   "totalLikes": 9,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 8,
+   "usuarioId": 100,
+   "usuarioNombre": "Camila R.",
+   "peliculaId": 7,
+   "titulo": "Mejor que el libro en un par de escenas",
+   "contenido": "Joseph Zada es Haymitch, sin discusión. Lloré con lo que ya sabía que iba a pasar.",
+   "puntuacion": 5,
+   "diasAtras": 12,
+   "totalLikes": 12,
+   "totalDislikes": 0,
+   "respuestas": [
+    {
+     "id": 5,
+     "usuarioId": 101,
+     "usuarioNombre": "Andrés V.",
+     "contenido": "Yo también leí el libro y salí igual."
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "usuarioId": 102,
+   "usuarioNombre": "Lucía M.",
+   "peliculaId": 7,
+   "titulo": "Dura, como tenía que ser",
+   "contenido": "La arena es la más bonita y la más cruel de la saga. Se siente un poco larga en la primera hora.",
+   "puntuacion": 4,
+   "diasAtras": 19,
+   "totalLikes": 3,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 17,
+   "usuarioId": 103,
+   "usuarioNombre": "Mateo P.",
+   "peliculaId": 8,
+   "titulo": "Dickens con miedo de verdad",
+   "contenido": "El segundo fantasma me dio pesadillas. Johnny Depp está contenido, y se agradece.",
+   "puntuacion": 4,
+   "diasAtras": 6,
+   "totalLikes": 1,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 18,
+   "usuarioId": 104,
+   "usuarioNombre": "Daniela C.",
+   "peliculaId": 8,
+   "titulo": "Muy oscura, literalmente",
+   "contenido": "Buena ambientación, aunque algunas escenas casi no se ven. El final me emocionó.",
+   "puntuacion": 3,
+   "diasAtras": 13,
+   "totalLikes": 6,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 19,
+   "usuarioId": 105,
+   "usuarioNombre": "Sebastián L.",
+   "peliculaId": 9,
+   "titulo": "Un caos bien hecho",
+   "contenido": "Los más pequeños no pararon de reír. Es corta, colorida y no trata a los niños como tontos.",
+   "puntuacion": 4,
+   "diasAtras": 20,
+   "totalLikes": 11,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 20,
+   "usuarioId": 106,
+   "usuarioNombre": "Valeria G.",
+   "peliculaId": 10,
+   "titulo": "Salí con ganas de subir gradas",
+   "contenido": "No hace falta que te guste el boxeo. Es la historia de alguien que se la jugó por una idea.",
+   "puntuacion": 5,
+   "diasAtras": 4,
+   "totalLikes": 2,
+   "totalDislikes": 0,
+   "respuestas": [
+    {
+     "id": 8,
+     "usuarioId": 107,
+     "usuarioNombre": "Joaquín T.",
+     "contenido": "Anthony Ippolito es idéntico, impresiona."
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "usuarioId": 108,
+   "usuarioNombre": "Paula S.",
+   "peliculaId": 11,
+   "titulo": "Tonta en el mejor sentido",
+   "contenido": "Los golpes suenan como en el juego y no se toma en serio. Blanka se roba la película.",
+   "puntuacion": 4,
+   "diasAtras": 11,
+   "totalLikes": 7,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 22,
+   "usuarioId": 109,
+   "usuarioNombre": "Nicolás A.",
+   "peliculaId": 12,
+   "titulo": "Tom Cruise como nunca lo vieron",
+   "contenido": "Incómoda, ruidosa y muy graciosa. No sé si entendí el final, pero sigo pensando en él.",
+   "puntuacion": 4,
+   "diasAtras": 18,
+   "totalLikes": 12,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 24,
+   "usuarioId": 100,
+   "usuarioNombre": "Camila R.",
+   "peliculaId": 13,
+   "titulo": "Buen terror, poco Resident Evil",
+   "contenido": "Como película de zombis es excelente. Como fan de los juegos esperaba más guiños.",
+   "puntuacion": 3,
+   "diasAtras": 9,
+   "totalLikes": 8,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 23,
+   "usuarioId": 101,
+   "usuarioNombre": "Andrés V.",
+   "peliculaId": 13,
+   "titulo": "Por fin una que da miedo",
+   "contenido": "Dura poco más de hora y media y no da respiro. Se siente como jugar con dos balas y sin mapa.",
+   "puntuacion": 4,
+   "diasAtras": 2,
+   "totalLikes": 3,
+   "totalDislikes": 0,
+   "respuestas": [
+    {
+     "id": 9,
+     "usuarioId": 102,
+     "usuarioNombre": "Lucía M.",
+     "contenido": "La escena del túnel, no puedo más."
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "usuarioId": 103,
+   "usuarioNombre": "Mateo P.",
+   "peliculaId": 14,
+   "titulo": "Nostalgia de la buena",
+   "contenido": "Sandra Bullock y Nicole Kidman tienen la misma magia. Fui con mis tías y salimos encantadas.",
+   "puntuacion": 4,
+   "diasAtras": 10,
+   "totalLikes": 2,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 25,
+   "usuarioId": 104,
+   "usuarioNombre": "Daniela C.",
+   "peliculaId": 15,
+   "titulo": "El Peter más solo y el mejor",
+   "contenido": "Tom Holland hace su mejor trabajo. Vuelve a ser un héroe de barrio y eso le sienta perfecto.",
+   "puntuacion": 5,
+   "diasAtras": 16,
+   "totalLikes": 13,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 26,
+   "usuarioId": 105,
+   "usuarioNombre": "Sebastián L.",
+   "peliculaId": 15,
+   "titulo": "Punisher y Spidey, quién diría",
+   "contenido": "La química entre los dos sostiene la película. La acción por las calles está muy bien filmada.",
+   "puntuacion": 4,
+   "diasAtras": 23,
+   "totalLikes": 4,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 27,
+   "usuarioId": 106,
+   "usuarioNombre": "Valeria G.",
+   "peliculaId": 16,
+   "titulo": "Cine con mayúsculas",
+   "contenido": "Tres horas que se pasan volando. La secuencia del cíclope en pantalla grande no se olvida.",
+   "puntuacion": 5,
+   "diasAtras": 7,
+   "totalLikes": 9,
+   "totalDislikes": 1,
+   "respuestas": [
+    {
+     "id": 10,
+     "usuarioId": 107,
+     "usuarioNombre": "Joaquín T.",
+     "contenido": "Verla en casa no es lo mismo."
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "usuarioId": 108,
+   "usuarioNombre": "Paula S.",
+   "peliculaId": 17,
+   "titulo": "Bonita, pero ya la había visto",
+   "contenido": "Los paisajes son increíbles y las canciones siguen funcionando. No aporta mucho más que la animada.",
+   "puntuacion": 3,
+   "diasAtras": 17,
+   "totalLikes": 7,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 29,
+   "usuarioId": 109,
+   "usuarioNombre": "Nicolás A.",
+   "peliculaId": 18,
+   "titulo": "Cumple",
+   "contenido": "Los niños felices. Para los adultos hay varios chistes sobre el cine mudo que no esperaba.",
+   "puntuacion": 3,
+   "diasAtras": 21,
+   "totalLikes": 5,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 28,
+   "usuarioId": 100,
+   "usuarioNombre": "Camila R.",
+   "peliculaId": 19,
+   "titulo": "Otra vez me hicieron llorar",
+   "contenido": "Pensé que ya no quedaba nada por contar, y Jessie me demostró que sí.",
+   "puntuacion": 4,
+   "diasAtras": 14,
+   "totalLikes": 0,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 36,
+   "usuarioId": 101,
+   "usuarioNombre": "Andrés V.",
+   "peliculaId": 20,
+   "titulo": "Humor muy de la saga",
+   "contenido": "Si te gustaban las primeras, te vas a reír. Si no, mejor otra.",
+   "puntuacion": 3,
+   "diasAtras": 24,
+   "totalLikes": 12,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 32,
+   "usuarioId": 102,
+   "usuarioNombre": "Lucía M.",
+   "peliculaId": 21,
+   "titulo": "Eso es todo",
+   "contenido": "Miranda sigue siendo Miranda. Me gustó que hablara de lo que pasó con las revistas.",
+   "puntuacion": 4,
+   "diasAtras": 19,
+   "totalLikes": 6,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 31,
+   "usuarioId": 103,
+   "usuarioNombre": "Mateo P.",
+   "peliculaId": 22,
+   "titulo": "Los conciertos valen la entrada",
+   "contenido": "Las escenas en el escenario te hacen sentir ahí. La parte familiar se queda un poco corta.",
+   "puntuacion": 4,
+   "diasAtras": 12,
+   "totalLikes": 1,
+   "totalDislikes": 0,
+   "respuestas": []
+  },
+  {
+   "id": 30,
+   "usuarioId": 104,
+   "usuarioNombre": "Daniela C.",
+   "peliculaId": 23,
+   "titulo": "Para fans de siempre",
+   "contenido": "Rosalina y la música del juego me sacaron una sonrisa enorme. Pasa todo muy rápido.",
+   "puntuacion": 4,
+   "diasAtras": 5,
+   "totalLikes": 10,
+   "totalDislikes": 1,
+   "respuestas": []
+  },
+  {
+   "id": 33,
+   "usuarioId": 105,
+   "usuarioNombre": "Sebastián L.",
+   "peliculaId": 24,
+   "titulo": "Mi favorita del año",
+   "contenido": "Ciencia, humor y una amistad que nadie ve venir. Vayan sin leer nada antes.",
+   "puntuacion": 5,
+   "diasAtras": 3,
+   "totalLikes": 11,
+   "totalDislikes": 1,
+   "respuestas": [
+    {
+     "id": 11,
+     "usuarioId": 106,
+     "usuarioNombre": "Valeria G.",
+     "contenido": "Rocky merece todos los premios."
+    }
+   ]
+  }
+ ]
+}

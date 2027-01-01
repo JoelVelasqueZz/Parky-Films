@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "ParkyFilms"
-include(":app", ":core:model", ":core:data", ":core:designsystem")
+include(":app", ":core:model", ":core:data", ":core:designsystem", ":core:demo")

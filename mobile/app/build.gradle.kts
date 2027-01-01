@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,9 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
+
+// La clave vive fuera del repositorio: -Pparky.firma=<ruta del archivo de propiedades>. Sin ella, el APK sale sin firmar
+val signingFile = providers.gradleProperty("parky.firma").orNull?.let(::File)
 
 android {
     namespace = "com.parkyfilms.app"
@@ -19,19 +24,44 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // La API local: «adb reverse» lleva este puerto al computador
         buildConfigField("String", "API_ORIGIN", "\"http://localhost:3100\"")
+        buildConfigField("boolean", "DEMO", "false")
+    }
+    signingConfigs {
+        if (signingFile != null) create("demo") {
+            val keys = Properties().apply { signingFile.inputStream().use(::load) }
+            storeFile = signingFile.resolveSibling(keys.getProperty("storeFile"))
+            storePassword = keys.getProperty("storePassword")
+            keyAlias = keys.getProperty("keyAlias")
+            keyPassword = keys.getProperty("keyPassword")
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // La versión para probar sin servidor: se instala junto a la normal y no sale a internet
+        create("demo") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".demo"
+            buildConfigField("String", "API_ORIGIN", "\"file:///android_asset\"")
+            buildConfigField("boolean", "DEMO", "true")
+            signingConfig = signingConfigs.findByName("demo")
         }
     }
     buildFeatures { compose = true; buildConfig = true }
     androidResources { localeFilters += "es" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // Los dobles de la API sirven a las pruebas de lógica y a las de pantalla
-    sourceSets { for (tests in listOf("test", "androidTest")) named(tests) { kotlin.directories += "src/sharedTest/kotlin" } }
+    sourceSets {
+        for (tests in listOf("test", "androidTest")) named(tests) { kotlin.directories += "src/sharedTest/kotlin" }
+        // Con quién habla la app: la API, o la demo dentro del teléfono
+        for (type in listOf("debug", "release")) named(type) { kotlin.directories += "src/server/kotlin" }
+        // Las imágenes que serviría la API
+        named("demo") { assets.directories += "../../backend/public" }
+    }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
@@ -39,6 +69,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
+    "demoImplementation"(project(":core:demo"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.activity.compose)

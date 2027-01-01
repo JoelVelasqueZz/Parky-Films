@@ -33,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.parkyfilms.app.BuildConfig
 import com.parkyfilms.app.R
 import com.parkyfilms.app.auth.Field
 import com.parkyfilms.app.auth.FormFailure
@@ -99,7 +100,7 @@ fun PickupScreen(orderId: String?, onBack: () -> Unit, scanner: CodeScanner = re
                 open?.let { CollectTicket(it) }
                 if (open == null && orders.any { it.state == BarOrderState.PREPARING }) Notice(stringResource(R.string.pickup_preparing))
                 Column { for (order in orders) if (order.state != BarOrderState.READY && order != open) OrderRow(order, { chosen = order.orderId }.takeIf { order in state.due }) }
-                if (state.waiting) Ask(form, model, scanner)
+                if (state.waiting && !BuildConfig.DEMO) Ask(form, model, scanner)
             }
         }
     }

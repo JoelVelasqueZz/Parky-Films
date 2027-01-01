@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) open(intent)
-        setContent { ParkyTheme { ParkyApp(app = app) } }
+        setContent { ParkyTheme { if (BuildConfig.DEMO) DemoFrame { ParkyApp(app = app) } else ParkyApp(app = app) } }
     }
 
     override fun onNewIntent(intent: Intent) {

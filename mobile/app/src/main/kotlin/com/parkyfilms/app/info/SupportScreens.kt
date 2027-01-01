@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.parkyfilms.app.BuildConfig
 import com.parkyfilms.app.R
 import com.parkyfilms.app.auth.Field
 import com.parkyfilms.app.auth.FormFailure
@@ -163,6 +164,10 @@ fun QuestionsScreen(onBack: () -> Unit, onSupport: () -> Unit) {
                 Question(title, answer, open == i) { open = if (open == i) null else i }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
+        }
+        if (BuildConfig.DEMO) {
+            Text(stringResource(R.string.demo_questions), Modifier.padding(top = 8.dp), MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            return@FormPage
         }
         SectionTitle(stringResource(R.string.no_answer_here), Modifier.padding(top = 16.dp))
         ParkyButton(stringResource(R.string.write_support), onSupport, Modifier.fillMaxWidth(), ButtonKind.Secondary)

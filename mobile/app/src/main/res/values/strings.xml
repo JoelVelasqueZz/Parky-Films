@@ -191,6 +191,8 @@
     <string name="request_answer">Respuesta: %1$s</string>
     <string name="questions">Preguntas frecuentes</string>
     <string name="no_answer_here">¿No está tu pregunta?</string>
+    <string name="demo_notice">Demo: datos de ejemplo, no se cobra nada</string>
+    <string name="demo_questions">Son las respuestas de la versión completa, que trabaja con un servidor. La demo guarda todo en este teléfono.</string>
     <string name="write_support">Escribir a soporte</string>
     <string name="about">Parky Films %1$s. Proyecto académico: no es un cine real y los pagos son de prueba.</string>
 
