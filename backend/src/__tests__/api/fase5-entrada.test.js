@@ -29,6 +29,11 @@ describe('Validar la entrada', () => {
     expect(JSON.stringify(resultado)).not.toMatch(/ana@cine\.test|Ana Prueba|Usuario cliente|cliente@cine\.test/);
   });
 
+  test('cada tarifa lleva el mismo nombre con que se compró: la web y la app lo buscan así', async () => {
+    const { codigo } = await entrada(30, ['A1', 'A2:nino', 'A3:tercera_edad', 'A4:discapacidad']);
+    expect((await validar(codigo)).tipos).toEqual({ adulto: 1, nino: 1, tercera_edad: 1, discapacidad: 1 });
+  });
+
   test('solo una vez: la segunda lectura dice cuándo se usó', async () => {
     const { codigo } = await entrada(30);
     await validar(codigo);

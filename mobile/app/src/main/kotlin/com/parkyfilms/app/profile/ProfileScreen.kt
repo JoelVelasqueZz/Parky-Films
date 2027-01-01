@@ -95,10 +95,11 @@ fun ProfileScreen(open: (Route) -> Unit, padding: PaddingValues, model: ProfileV
         }
         HorizontalDivider(Modifier.padding(horizontal = ParkyTheme.margin, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         LinkRow(stringResource(R.string.questions), { open(Questions) }, icon = ParkyIcon.Help)
-        LinkRow(stringResource(R.string.support), { open(Support) }, icon = ParkyIcon.Mail)
+        if (!BuildConfig.DEMO) LinkRow(stringResource(R.string.support), { open(Support) }, icon = ParkyIcon.Mail)
         LinkRow(stringResource(R.string.terms), { open(LegalText(privacy = false)) }, icon = ParkyIcon.Document)
         LinkRow(stringResource(R.string.privacy_policy), { open(LegalText(privacy = true)) }, icon = ParkyIcon.Eye)
-        if (user != null) {
+        // La demo no tiene cuentas que cerrar ni que eliminar
+        if (user != null && !BuildConfig.DEMO) {
             LinkRow(stringResource(R.string.sign_out), { leaving = true }, icon = ParkyIcon.Exit)
             LinkRow(stringResource(R.string.delete_account), { open(DeleteAccount) }, icon = ParkyIcon.Trash, color = MaterialTheme.colorScheme.error)
         }

@@ -8,13 +8,13 @@ Compra tu entrada en la web o en el teléfono, elige asiento y snacks, paga con 
 
 *La compra se hace en la web y la entrada se valida en la app, contra el mismo servidor. Los clientes y las ventas de las imágenes son ficticios.*
 
-[Qué hace](#qué-hace) · [Capturas](#capturas) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas) · [Cómo ejecutarlo](#cómo-ejecutarlo) · [Real, simulado y pendiente](#qué-es-real-qué-es-simulado-y-qué-falta) · [Mi rol](#mi-rol-y-créditos)
+[Qué hace](#qué-hace) · [Capturas](#capturas) · [Instalar la app](#instalar-la-app) · [Arquitectura](#arquitectura) · [Decisiones técnicas](#decisiones-técnicas) · [Cómo ejecutarlo](#cómo-ejecutarlo) · [Real, simulado y pendiente](#qué-es-real-qué-es-simulado-y-qué-falta) · [Mi rol](#mi-rol-y-créditos)
 
 ## In English
 
 Parky Films is a full movie theater system: an Angular web app, a native Android app and a Node.js API sharing one PostgreSQL database. Customers pick seats and snacks, pay with a test card and get a QR ticket; staff scan it at the door; admins manage showtimes, prices and stock.
 
-What I would look at first: seats that cannot be sold twice even under concurrent payments, idempotent checkout, server-side pricing with promotions that never cost the customer more than their reduced fare, tickets that open offline, and an end-to-end test that buys a ticket and validates it at the door on every pull request. Payments are simulated and there is no public deployment; it runs locally with Docker. The interface and the rest of this document are in Spanish.
+What I would look at first: seats that cannot be sold twice even under concurrent payments, idempotent checkout, server-side pricing with promotions that never cost the customer more than their reduced fare, tickets that open offline, and an end-to-end test that buys a ticket and validates it at the door on every pull request. Payments are simulated and there is no public deployment; it runs locally with Docker, and an offline Android demo (customer side only) is available in [Releases](https://github.com/JoelVelasqueZz/Parky-Films/releases). The interface and the rest of this document are in Spanish.
 
 ## Qué hace
 
@@ -50,6 +50,27 @@ What I would look at first: seats that cannot be sold twice even under concurren
 **App para Android:** cartelera, asientos, pago, entrada y validación en la puerta.
 
 ![Cinco pantallas de la app: cartelera, asientos, pago, entrada con QR y validación en la puerta](docs/img/app.webp)
+
+## Instalar la app
+
+La demo para Android se prueba sin servidor, sin internet y sin crear una cuenta. Sirve desde Android 8.
+
+1. En el teléfono, abre [Releases](https://github.com/JoelVelasqueZz/Parky-Films/releases) y descarga `parky-films-demo-1.0.apk`.
+2. Abre el archivo. Android avisará de que no viene de Google Play y pedirá permitir la instalación desde el navegador.
+3. Toca **Instalar** y abre **Parky Films Demo**. Entras directo con una clienta ficticia.
+
+| Funciona en la demo | Solo en la versión completa |
+|---|---|
+| Cartelera, estrenos, búsqueda y fichas | **Modo empleado**: puerta, bar y canjes |
+| Asientos, snacks, promociones y pago de prueba, aprobado o rechazado | Crear cuenta, Google y contraseñas |
+| Entrada con QR, recordatorio, historial y cancelación con reembolso | Correos, soporte y eliminar la cuenta |
+| Puntos, recompensas, favoritas y reseñas | Compras compartidas con la web y cambios de horario |
+
+Un aviso amarillo recuerda siempre que es una demo. Nada sale del teléfono: la app no tiene permiso de internet. Lo que hagas se guarda ahí y se borra al desinstalarla. Solo el tráiler se abre aparte, en YouTube. No se actualiza sola.
+
+**El modo empleado está en la versión completa**, porque validar una entrada exige un servidor que sepa si ya se usó. Para probarlo, [ejecuta el proyecto](#cómo-ejecutarlo) y entra en la app con la cuenta de empleado.
+
+![Modo empleado en la versión completa: puerta con las funciones de hoy, entrada válida, entrada ya usada y cola del bar](docs/img/empleado.webp)
 
 ## Arquitectura
 
@@ -118,7 +139,7 @@ npm start           # web en http://localhost:4200
 
 Abre <http://localhost:4200>. Hay una cuenta de administrador, una de empleado y una de cliente; sus correos y contraseñas están en el arreglo `USERS` de [`backend/db/seed.js`](backend/db/seed.js). **Son solo para tu equipo:** no las uses en un servidor público.
 
-La app se instala con los pasos de [`mobile/README.md`](mobile/README.md).
+La app completa se instala con los pasos de [`mobile/README.md`](mobile/README.md). Para verla sin servidor está la [demo](#instalar-la-app).
 
 ### Otros comandos
 
@@ -180,7 +201,7 @@ EMAIL_PASSWORD=la-contraseña-de-aplicación
 | Real | Simulado | Falta |
 |---|---|---|
 | Reservas, precios, promociones, puntos, reembolsos y QR, con sus reglas en el servidor | Los pagos: tarjetas de prueba y PayPal simulado. Nadie escribe un número de tarjeta | Una versión publicada: hoy se ejecuta en tu equipo |
-| Cuentas, roles, sesiones y permisos | La factura: no es un comprobante del SRI | La app publicada: necesita una API con HTTPS y una firma propia |
+| Cuentas, roles, sesiones y permisos | La factura: no es un comprobante del SRI | La app completa publicada: necesita una API con HTTPS. La [demo](#instalar-la-app) funciona sin ella |
 | Correos, Google y PayPal *sandbox*, si se configuran | El cine, los horarios, los clientes y las ventas | Avisos por internet en el teléfono: un cambio de horario se ve al abrir la app |
 
 Otros límites: la edad se declara y se comprueba con un documento en la puerta; la cámara del navegador necesita `localhost` o HTTPS; los textos legales son de un proyecto académico.

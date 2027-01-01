@@ -45,6 +45,18 @@ Si tu base es de una versión anterior, ejecuta antes `npm run migrate` en la ra
 
 La versión de depuración solo admite HTTP sin cifrar hacia `localhost`. La versión `release` todavía apunta a esa misma dirección y no lo admite: publicarla exige una API con HTTPS.
 
+### La demo, sin servidor
+
+La variante `demo` cambia la API por una que vive en el teléfono ([`core/demo`](core/demo)). Tiene otro identificador, así que se instala junto a la normal, y no lleva el permiso de internet. Qué incluye está en el [README principal](../README.md#instalar-la-app).
+
+```bash
+./gradlew installDemo -Pparky.firma=/ruta/fuera/del/repositorio/firma.properties
+```
+
+El archivo tiene `storeFile` (una ruta relativa a él), `storePassword`, `keyAlias` y `keyPassword`. Sin esa propiedad, `assembleDemo` genera un APK sin firmar, que no se puede instalar.
+
+Los precios, las promociones y los puntos siguen las reglas del servidor: `PricingTest` los compara con compras hechas en la API real. Si cambian las reglas o el catálogo, `node core/demo/exportar.mjs http://localhost:3100/api` vuelve a generar los datos. **Hace compras de prueba:** úsalo solo con una base temporal.
+
 ### Entrar con Google (opcional)
 
 El botón aparece cuando la API tiene sus credenciales de Google. Además, en el mismo proyecto de Google Cloud:
@@ -71,6 +83,7 @@ app/                 Navegación y pantallas, una carpeta por función
 core/model/          Tipos de la API y reglas sin Android
 core/data/           Red, sesión, caché, reserva, carrito, pago y entradas
 core/designsystem/   Colores, tipografía y componentes
+core/demo/           API de la demo, con datos de ejemplo
 ```
 
 Cada pantalla tiene un `ViewModel` con un solo estado. Todo lo que habla con el servidor pasa por la interfaz `ParkyApi`, y las pruebas la reemplazan por un doble.

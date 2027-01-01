@@ -13,7 +13,7 @@ const relevant = (shows) =>
 
 /** Lo que ve el personal: cuántos son, de qué tipo y para qué función. Nada de quién compró */
 const summary = (show) => {
-  const tipos = { adulto: 0, nino: 0, ...show.tipos };
+  const tipos = { adulto: 0, nino: 0, ...Object.fromEntries(show.tipos) };
   return {
     personas: Object.values(tipos).reduce((total, cantidad) => total + Number(cantidad), 0),
     tipos,

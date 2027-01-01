@@ -1,0 +1,5237 @@
+{
+ "cuentas": [
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "11:00",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 5.5,
+      "precioNormal": 5.5
+     }
+    ],
+    "productos": [],
+    "promociones": [],
+    "subtotal": 5.5,
+    "cargoServicio": 0.28,
+    "impuestos": 0.46,
+    "totalSinDescuento": 6.24,
+    "total": 6.24,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 6
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "11:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 19.13,
+    "cargoServicio": 0.96,
+    "impuestos": 1.61,
+    "totalSinDescuento": 21.7,
+    "total": 21.7,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 21
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "11:40",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 6.5,
+      "precioNormal": 6.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15.68,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 1.8
+     }
+    ],
+    "subtotal": 37.96,
+    "cargoServicio": 1.9,
+    "impuestos": 3.19,
+    "totalSinDescuento": 43.05,
+    "total": 43.05,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 43
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "12:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 8.5,
+      "precioNormal": 8.5
+     },
+     {
+      "precio": 9.56,
+      "precioNormal": 9.56
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 41.56,
+    "cargoServicio": 2.08,
+    "impuestos": 3.49,
+    "totalSinDescuento": 47.13,
+    "total": 46.76,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 46
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "14:00",
+    "formato": "2D",
+    "precio": 9
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.5,
+      "precioNormal": 4.5
+     },
+     {
+      "precio": 4.5,
+      "precioNormal": 4.5
+     },
+     {
+      "precio": 9,
+      "precioNormal": 9
+     },
+     {
+      "precio": 10.13,
+      "precioNormal": 10.13
+     },
+     {
+      "precio": 13.5,
+      "precioNormal": 13.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 63.13,
+    "cargoServicio": 3.16,
+    "impuestos": 5.3,
+    "totalSinDescuento": 71.59,
+    "total": 71.59,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 71
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "14:30",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 6.19,
+      "precioNormal": 6.19
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [],
+    "subtotal": 24.94,
+    "cargoServicio": 1.25,
+    "impuestos": 2.1,
+    "totalSinDescuento": 28.29,
+    "total": 28.29,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 28
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "14:30",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 41.88,
+    "cargoServicio": 2.09,
+    "impuestos": 3.52,
+    "totalSinDescuento": 47.49,
+    "total": 47.49,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 47
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "15:10",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 9.75,
+      "precioNormal": 9.75
+     }
+    ],
+    "productos": [],
+    "promociones": [],
+    "subtotal": 17.88,
+    "cargoServicio": 0.89,
+    "impuestos": 1.5,
+    "totalSinDescuento": 20.27,
+    "total": 19.9,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 19
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-02",
+    "hora": "16:40",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 12,
+      "precioNormal": 12
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 35.13,
+    "cargoServicio": 1.76,
+    "impuestos": 2.95,
+    "totalSinDescuento": 39.84,
+    "total": 39.84,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 39
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "11:00",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 0,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 5.5,
+      "precioNormal": 5.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 14.26,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Domingo en familia",
+      "ahorro": 2.75
+     },
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 4.74
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.85
+     }
+    ],
+    "subtotal": 39.8,
+    "cargoServicio": 1.99,
+    "impuestos": 3.34,
+    "totalSinDescuento": 45.13,
+    "total": 45.13,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 45
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "11:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 19,
+    "cargoServicio": 0.95,
+    "impuestos": 1.6,
+    "totalSinDescuento": 21.55,
+    "total": 21.55,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 21
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "11:40",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 6.5,
+      "precioNormal": 6.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 32.88,
+    "cargoServicio": 1.64,
+    "impuestos": 2.76,
+    "totalSinDescuento": 37.28,
+    "total": 36.91,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 36
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "12:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 8.5,
+      "precioNormal": 8.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [],
+    "subtotal": 40.01,
+    "cargoServicio": 2,
+    "impuestos": 3.36,
+    "totalSinDescuento": 45.37,
+    "total": 45.37,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 45
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "14:00",
+    "formato": "2D",
+    "precio": 9
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 0,
+      "precioNormal": 4.5
+     },
+     {
+      "precio": 6.75,
+      "precioNormal": 6.75
+     },
+     {
+      "precio": 6.75,
+      "precioNormal": 6.75
+     },
+     {
+      "precio": 9,
+      "precioNormal": 9
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Domingo en familia",
+      "ahorro": 4.5
+     },
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 55.88,
+    "cargoServicio": 2.79,
+    "impuestos": 4.69,
+    "totalSinDescuento": 63.36,
+    "total": 63.36,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 63
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "14:30",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 0,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 5.5,
+      "precioNormal": 5.5
+     },
+     {
+      "precio": 6.19,
+      "precioNormal": 6.19
+     }
+    ],
+    "productos": [],
+    "promociones": [
+     {
+      "nombre": "Domingo en familia",
+      "ahorro": 2.75
+     }
+    ],
+    "subtotal": 18.57,
+    "cargoServicio": 0.93,
+    "impuestos": 1.56,
+    "totalSinDescuento": 21.06,
+    "total": 21.06,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 21
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "14:50",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 8.55,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.95
+     }
+    ],
+    "subtotal": 12.8,
+    "cargoServicio": 0.64,
+    "impuestos": 1.08,
+    "totalSinDescuento": 14.52,
+    "total": 14.15,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 14
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "15:10",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 6.5,
+      "precioNormal": 6.5
+     },
+     {
+      "precio": 7.31,
+      "precioNormal": 7.31
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15.68,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 1.8
+     }
+    ],
+    "subtotal": 37.14,
+    "cargoServicio": 1.86,
+    "impuestos": 3.12,
+    "totalSinDescuento": 42.12,
+    "total": 42.12,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 42
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-03",
+    "hora": "16:20",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 9,
+      "precioNormal": 9
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 32,
+    "cargoServicio": 1.6,
+    "impuestos": 2.69,
+    "totalSinDescuento": 36.29,
+    "total": 36.29,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 36
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "11:00",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 6.6,
+      "precioNormal": 8.25
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.65
+     }
+    ],
+    "subtotal": 37.73,
+    "cargoServicio": 1.89,
+    "impuestos": 3.17,
+    "totalSinDescuento": 42.79,
+    "total": 42.79,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 42
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "11:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 9.6,
+      "precioNormal": 12
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 2.4
+     }
+    ],
+    "subtotal": 48.35,
+    "cargoServicio": 2.42,
+    "impuestos": 4.06,
+    "totalSinDescuento": 54.83,
+    "total": 54.46,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 54
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "11:40",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 7.8,
+      "precioNormal": 9.75
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 8.55,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.95
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.95
+     }
+    ],
+    "subtotal": 42.6,
+    "cargoServicio": 2.13,
+    "impuestos": 3.58,
+    "totalSinDescuento": 48.31,
+    "total": 48.31,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 48
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "12:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     }
+    ],
+    "productos": [],
+    "promociones": [],
+    "subtotal": 10.63,
+    "cargoServicio": 0.53,
+    "impuestos": 0.89,
+    "totalSinDescuento": 12.05,
+    "total": 12.05,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 12
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "14:00",
+    "formato": "2D",
+    "precio": 9
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.5,
+      "precioNormal": 4.5
+     },
+     {
+      "precio": 6.75,
+      "precioNormal": 6.75
+     },
+     {
+      "precio": 9,
+      "precioNormal": 9
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 27.38,
+    "cargoServicio": 1.37,
+    "impuestos": 2.3,
+    "totalSinDescuento": 31.05,
+    "total": 31.05,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 31
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "14:30",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 5.5,
+      "precioNormal": 5.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 14.26,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 4.74
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.85
+     }
+    ],
+    "subtotal": 39.8,
+    "cargoServicio": 1.99,
+    "impuestos": 3.34,
+    "totalSinDescuento": 45.13,
+    "total": 44.76,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 44
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "15:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 8.5,
+      "precioNormal": 8.5
+     },
+     {
+      "precio": 8.5,
+      "precioNormal": 8.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 49.01,
+    "cargoServicio": 2.45,
+    "impuestos": 4.12,
+    "totalSinDescuento": 55.58,
+    "total": 55.58,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 55
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "15:10",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 26.38,
+    "cargoServicio": 1.32,
+    "impuestos": 2.22,
+    "totalSinDescuento": 29.92,
+    "total": 29.92,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 29
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-04",
+    "hora": "16:20",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [],
+    "subtotal": 28.75,
+    "cargoServicio": 1.44,
+    "impuestos": 2.42,
+    "totalSinDescuento": 32.61,
+    "total": 32.61,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 32
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "11:00",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 3.85,
+      "precioNormal": 5.5
+     },
+     {
+      "precio": 5.78,
+      "precioNormal": 6.19
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Martes de cine",
+      "ahorro": 2.06
+     },
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 45.76,
+    "cargoServicio": 2.29,
+    "impuestos": 3.84,
+    "totalSinDescuento": 51.89,
+    "total": 51.52,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 51
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "11:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6.4,
+      "precioNormal": 8
+     },
+     {
+      "precio": 9,
+      "precioNormal": 9
+     }
+    ],
+    "productos": [],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.6
+     }
+    ],
+    "subtotal": 23.4,
+    "cargoServicio": 1.17,
+    "impuestos": 1.97,
+    "totalSinDescuento": 26.54,
+    "total": 26.54,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 26
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "11:40",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 7.31,
+      "precioNormal": 7.31
+     },
+     {
+      "precio": 7.8,
+      "precioNormal": 9.75
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.95
+     },
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 33.62,
+    "cargoServicio": 1.68,
+    "impuestos": 2.82,
+    "totalSinDescuento": 38.12,
+    "total": 38.12,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 38
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "12:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 17.1,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 2.75
+     }
+    ],
+    "subtotal": 29,
+    "cargoServicio": 1.45,
+    "impuestos": 2.44,
+    "totalSinDescuento": 32.89,
+    "total": 32.89,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 32
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "14:00",
+    "formato": "2D",
+    "precio": 9
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.5,
+      "precioNormal": 4.5
+     },
+     {
+      "precio": 9.45,
+      "precioNormal": 13.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Martes de cine",
+      "ahorro": 4.05
+     }
+    ],
+    "subtotal": 28.95,
+    "cargoServicio": 1.45,
+    "impuestos": 2.43,
+    "totalSinDescuento": 32.83,
+    "total": 32.46,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 32
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "14:30",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 3.85,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 5.78,
+      "precioNormal": 8.25
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Martes de cine",
+      "ahorro": 2.75
+     }
+    ],
+    "subtotal": 33.88,
+    "cargoServicio": 1.69,
+    "impuestos": 2.85,
+    "totalSinDescuento": 38.42,
+    "total": 38.42,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 38
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "14:30",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 8.5,
+      "precioNormal": 8.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [],
+    "subtotal": 44.26,
+    "cargoServicio": 2.21,
+    "impuestos": 3.72,
+    "totalSinDescuento": 50.19,
+    "total": 50.19,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 50
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "15:10",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 6.5,
+      "precioNormal": 6.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 57.77,
+    "cargoServicio": 2.89,
+    "impuestos": 4.85,
+    "totalSinDescuento": 65.51,
+    "total": 65.51,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 65
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-05",
+    "hora": "16:40",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 6,
+      "precioNormal": 6
+     }
+    ],
+    "productos": [],
+    "promociones": [],
+    "subtotal": 6,
+    "cargoServicio": 0.3,
+    "impuestos": 0.5,
+    "totalSinDescuento": 6.8,
+    "total": 6.43,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 6
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "11:00",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 4.4,
+      "precioNormal": 5.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.1
+     },
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 15.66,
+    "cargoServicio": 0.78,
+    "impuestos": 1.32,
+    "totalSinDescuento": 17.76,
+    "total": 17.76,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 17
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "11:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15.68,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 1.8
+     }
+    ],
+    "subtotal": 39.33,
+    "cargoServicio": 1.97,
+    "impuestos": 3.3,
+    "totalSinDescuento": 44.6,
+    "total": 44.6,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 44
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "11:40",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 5.2,
+      "precioNormal": 6.5
+     },
+     {
+      "precio": 7.31,
+      "precioNormal": 7.31
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 13,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.3
+     },
+     {
+      "nombre": "Miércoles de canguil",
+      "ahorro": 2
+     }
+    ],
+    "subtotal": 33.64,
+    "cargoServicio": 1.68,
+    "impuestos": 2.83,
+    "totalSinDescuento": 38.15,
+    "total": 38.15,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 38
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "12:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 6.8,
+      "precioNormal": 8.5
+     },
+     {
+      "precio": 9.56,
+      "precioNormal": 9.56
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.7
+     },
+     {
+      "nombre": "Miércoles de canguil",
+      "ahorro": 1.75
+     }
+    ],
+    "subtotal": 48.86,
+    "cargoServicio": 2.44,
+    "impuestos": 4.1,
+    "totalSinDescuento": 55.4,
+    "total": 55.03,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 55
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "14:00",
+    "formato": "2D",
+    "precio": 9
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 9,
+      "precioNormal": 9
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [],
+    "subtotal": 27.75,
+    "cargoServicio": 1.39,
+    "impuestos": 2.33,
+    "totalSinDescuento": 31.47,
+    "total": 31.47,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 31
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "14:20",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 6.19,
+      "precioNormal": 6.19
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 42.32,
+    "cargoServicio": 2.12,
+    "impuestos": 3.56,
+    "totalSinDescuento": 48,
+    "total": 48,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 48
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "14:30",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 12.75,
+      "precioNormal": 12.75
+     }
+    ],
+    "productos": [],
+    "promociones": [],
+    "subtotal": 21.25,
+    "cargoServicio": 1.06,
+    "impuestos": 1.78,
+    "totalSinDescuento": 24.09,
+    "total": 24.09,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 24
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "15:10",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 9.75,
+      "precioNormal": 9.75
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 28.26,
+    "cargoServicio": 1.41,
+    "impuestos": 2.37,
+    "totalSinDescuento": 32.04,
+    "total": 31.67,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 31
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-06",
+    "hora": "16:50",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 8,
+      "precioNormal": 8
+     },
+     {
+      "precio": 12,
+      "precioNormal": 12
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 14.26,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 4.74
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.85
+     }
+    ],
+    "subtotal": 57.91,
+    "cargoServicio": 2.9,
+    "impuestos": 4.86,
+    "totalSinDescuento": 65.67,
+    "total": 65.67,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 65
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "11:00",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 19.13,
+    "cargoServicio": 0.96,
+    "impuestos": 1.61,
+    "totalSinDescuento": 21.7,
+    "total": 21.7,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 21
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "11:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 31.5,
+    "cargoServicio": 1.58,
+    "impuestos": 2.65,
+    "totalSinDescuento": 35.73,
+    "total": 35.73,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 35
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "11:40",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 5.2,
+      "precioNormal": 6.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.3
+     }
+    ],
+    "subtotal": 33.71,
+    "cargoServicio": 1.69,
+    "impuestos": 2.83,
+    "totalSinDescuento": 38.23,
+    "total": 37.86,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 37
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "12:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 6.8,
+      "precioNormal": 8.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.7
+     },
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 57.19,
+    "cargoServicio": 2.86,
+    "impuestos": 4.8,
+    "totalSinDescuento": 64.85,
+    "total": 64.85,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 64
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "14:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 8,
+      "precioNormal": 8
+     },
+     {
+      "precio": 9,
+      "precioNormal": 9
+     }
+    ],
+    "productos": [],
+    "promociones": [],
+    "subtotal": 33,
+    "cargoServicio": 1.65,
+    "impuestos": 2.77,
+    "totalSinDescuento": 37.42,
+    "total": 37.42,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 37
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "14:00",
+    "formato": "2D",
+    "precio": 9
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 6.75,
+      "precioNormal": 6.75
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 8.55,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.95
+     }
+    ],
+    "subtotal": 15.3,
+    "cargoServicio": 0.77,
+    "impuestos": 1.29,
+    "totalSinDescuento": 17.36,
+    "total": 17.36,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 17
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "14:40",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 5.5,
+      "precioNormal": 5.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15.68,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 1.8
+     }
+    ],
+    "subtotal": 31.58,
+    "cargoServicio": 1.58,
+    "impuestos": 2.65,
+    "totalSinDescuento": 35.81,
+    "total": 35.44,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 35
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "14:50",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 8.5,
+      "precioNormal": 8.5
+     },
+     {
+      "precio": 9.56,
+      "precioNormal": 9.56
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 37.31,
+    "cargoServicio": 1.87,
+    "impuestos": 3.13,
+    "totalSinDescuento": 42.31,
+    "total": 42.31,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 42
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-07",
+    "hora": "15:10",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 3.25,
+      "precioNormal": 3.25
+     },
+     {
+      "precio": 7.31,
+      "precioNormal": 7.31
+     },
+     {
+      "precio": 9.75,
+      "precioNormal": 9.75
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 45.06,
+    "cargoServicio": 2.25,
+    "impuestos": 3.78,
+    "totalSinDescuento": 51.09,
+    "total": 51.09,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 51
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "11:00",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 6.6,
+      "precioNormal": 8.25
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.65
+     }
+    ],
+    "subtotal": 37.73,
+    "cargoServicio": 1.89,
+    "impuestos": 3.17,
+    "totalSinDescuento": 42.79,
+    "total": 42.79,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 42
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "11:00",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 8.55,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.95
+     }
+    ],
+    "subtotal": 38.8,
+    "cargoServicio": 1.94,
+    "impuestos": 3.26,
+    "totalSinDescuento": 44,
+    "total": 43.63,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 43
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "11:40",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 7.8,
+      "precioNormal": 9.75
+     }
+    ],
+    "productos": [],
+    "promociones": [
+     {
+      "nombre": "Matiné",
+      "ahorro": 1.95
+     }
+    ],
+    "subtotal": 12.68,
+    "cargoServicio": 0.63,
+    "impuestos": 1.06,
+    "totalSinDescuento": 14.37,
+    "total": 14.37,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 14
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "12:00",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.25,
+      "precioNormal": 4.25
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     },
+     {
+      "precio": 6.38,
+      "precioNormal": 6.38
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 24.14,
+    "cargoServicio": 1.21,
+    "impuestos": 2.03,
+    "totalSinDescuento": 27.38,
+    "total": 27.38,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 27
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "14:00",
+    "formato": "2D",
+    "precio": 9
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.5,
+      "precioNormal": 4.5
+     },
+     {
+      "precio": 6.75,
+      "precioNormal": 6.75
+     },
+     {
+      "precio": 6.75,
+      "precioNormal": 6.75
+     },
+     {
+      "precio": 9,
+      "precioNormal": 9
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 14.26,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 7.65,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 4.74
+     },
+     {
+      "nombre": "Combo con tu entrada",
+      "ahorro": 0.85
+     }
+    ],
+    "subtotal": 48.91,
+    "cargoServicio": 2.45,
+    "impuestos": 4.11,
+    "totalSinDescuento": 55.47,
+    "total": 55.47,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 55
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "14:30",
+    "formato": "2D",
+    "precio": 5.5
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    },
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 37,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 2.75,
+      "precioNormal": 2.75
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 4.13,
+      "precioNormal": 4.13
+     },
+     {
+      "precio": 5.5,
+      "precioNormal": 5.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 35.64,
+    "cargoServicio": 1.78,
+    "impuestos": 2.99,
+    "totalSinDescuento": 40.41,
+    "total": 40.04,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 40
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "14:30",
+    "formato": "4DX",
+    "precio": 8.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 8.5,
+      "precioNormal": 8.5
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 30,
+    "cargoServicio": 1.5,
+    "impuestos": 2.52,
+    "totalSinDescuento": 34.02,
+    "total": 34.02,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 34
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "15:10",
+    "formato": "3D",
+    "precio": 6.5
+   },
+   "asientos": [
+    {
+     "vip": false,
+     "tipo": "nino"
+    },
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     },
+     {
+      "precio": 4.88,
+      "precioNormal": 4.88
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [],
+    "subtotal": 28.51,
+    "cargoServicio": 1.43,
+    "impuestos": 2.4,
+    "totalSinDescuento": 32.34,
+    "total": 32.34,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 32
+   }
+  },
+  {
+   "funcion": {
+    "fecha": "2027-01-08",
+    "hora": "16:40",
+    "formato": "IMAX",
+    "precio": 8
+   },
+   "asientos": [
+    {
+     "vip": true,
+     "tipo": "tercera_edad"
+    },
+    {
+     "vip": false,
+     "tipo": "discapacidad"
+    },
+    {
+     "vip": false,
+     "tipo": "adulto"
+    }
+   ],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [
+     {
+      "precio": 4,
+      "precioNormal": 4
+     },
+     {
+      "precio": 6,
+      "precioNormal": 6
+     },
+     {
+      "precio": 8,
+      "precioNormal": 8
+     }
+    ],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 7.13,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [
+     {
+      "nombre": "Noche para dos",
+      "ahorro": 2.37
+     }
+    ],
+    "subtotal": 51.38,
+    "cargoServicio": 2.57,
+    "impuestos": 4.32,
+    "totalSinDescuento": 58.27,
+    "total": 58.27,
+    "pideFacturacion": true,
+    "maximo": 50,
+    "porGanar": 58
+   }
+  },
+  {
+   "retiro": "2027-01-01",
+   "asientos": [],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [],
+    "productos": [
+     {
+      "subtotal": 9.5,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 9.5,
+    "cargoServicio": 0.48,
+    "impuestos": 0.8,
+    "totalSinDescuento": 10.78,
+    "total": 10.78,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 10
+   }
+  },
+  {
+   "retiro": "2027-01-02",
+   "asientos": [],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 1,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [],
+    "productos": [
+     {
+      "subtotal": 19,
+      "subtotalNormal": 19
+     },
+     {
+      "subtotal": 8.5,
+      "subtotalNormal": 8.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 27.5,
+    "cargoServicio": 1.38,
+    "impuestos": 2.31,
+    "totalSinDescuento": 31.19,
+    "total": 31.19,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 31
+   }
+  },
+  {
+   "retiro": "2027-01-03",
+   "asientos": [],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 3,
+     "tamanoId": 2,
+     "extrasIds": [
+      1,
+      3
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [],
+    "productos": [
+     {
+      "subtotal": 15,
+      "subtotalNormal": 15
+     }
+    ],
+    "promociones": [],
+    "subtotal": 15,
+    "cargoServicio": 0.75,
+    "impuestos": 1.26,
+    "totalSinDescuento": 17.01,
+    "total": 17.01,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 17
+   }
+  },
+  {
+   "retiro": "2027-01-04",
+   "asientos": [],
+   "productos": [
+    {
+     "productoId": 10,
+     "cantidad": 1,
+     "tamanoId": 4,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 12,
+     "cantidad": 2,
+     "tamanoId": 9,
+     "extrasIds": [
+      7
+     ],
+     "notas": ""
+    },
+    {
+     "productoId": 26,
+     "cantidad": 2,
+     "tamanoId": 23,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [],
+    "productos": [
+     {
+      "subtotal": 6,
+      "subtotalNormal": 6
+     },
+     {
+      "subtotal": 8,
+      "subtotalNormal": 8
+     },
+     {
+      "subtotal": 7.5,
+      "subtotalNormal": 7.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 21.5,
+    "cargoServicio": 1.08,
+    "impuestos": 1.81,
+    "totalSinDescuento": 24.39,
+    "total": 24.39,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 24
+   }
+  },
+  {
+   "retiro": "2027-01-05",
+   "asientos": [],
+   "productos": [
+    {
+     "productoId": 3,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 24,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [
+      17,
+      16,
+      18
+     ],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [],
+    "productos": [
+     {
+      "subtotal": 12.5,
+      "subtotalNormal": 12.5
+     },
+     {
+      "subtotal": 6.25,
+      "subtotalNormal": 6.25
+     }
+    ],
+    "promociones": [],
+    "subtotal": 18.75,
+    "cargoServicio": 0.94,
+    "impuestos": 1.58,
+    "totalSinDescuento": 21.27,
+    "total": 21.27,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 21
+   }
+  },
+  {
+   "retiro": "2027-01-06",
+   "asientos": [],
+   "productos": [
+    {
+     "productoId": 32,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 3,
+     "cantidad": 2,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    },
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [],
+    "productos": [
+     {
+      "subtotal": 1.25,
+      "subtotalNormal": 1.25
+     },
+     {
+      "subtotal": 25,
+      "subtotalNormal": 25
+     },
+     {
+      "subtotal": 9.5,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 35.75,
+    "cargoServicio": 1.79,
+    "impuestos": 3,
+    "totalSinDescuento": 40.54,
+    "total": 40.54,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 40
+   }
+  },
+  {
+   "retiro": "2027-01-07",
+   "asientos": [],
+   "productos": [
+    {
+     "productoId": 2,
+     "cantidad": 1,
+     "tamanoId": null,
+     "extrasIds": [],
+     "notas": ""
+    }
+   ],
+   "puntos": 0,
+   "disponibles": 50,
+   "esperado": {
+    "entradas": [],
+    "productos": [
+     {
+      "subtotal": 9.5,
+      "subtotalNormal": 9.5
+     }
+    ],
+    "promociones": [],
+    "subtotal": 9.5,
+    "cargoServicio": 0.48,
+    "impuestos": 0.8,
+    "totalSinDescuento": 10.78,
+    "total": 10.78,
+    "pideFacturacion": false,
+    "maximo": 50,
+    "porGanar": 10
+   }
+  }
+ ],
+ "recorrido": {
+  "inicial": 50,
+  "retiro": "2027-01-02",
+  "compras": [
+   {
+    "productos": [
+     {
+      "productoId": 2,
+      "cantidad": 2,
+      "tamanoId": null,
+      "extrasIds": [],
+      "notas": ""
+     },
+     {
+      "productoId": 1,
+      "cantidad": 1,
+      "tamanoId": null,
+      "extrasIds": [],
+      "notas": ""
+     }
+    ],
+    "puntos": 0,
+    "total": 31.19,
+    "ganados": 31,
+    "saldo": 81
+   },
+   {
+    "productos": [
+     {
+      "productoId": 10,
+      "cantidad": 1,
+      "tamanoId": 4,
+      "extrasIds": [],
+      "notas": ""
+     },
+     {
+      "productoId": 12,
+      "cantidad": 2,
+      "tamanoId": 9,
+      "extrasIds": [
+       7
+      ],
+      "notas": ""
+     },
+     {
+      "productoId": 26,
+      "cantidad": 2,
+      "tamanoId": 23,
+      "extrasIds": [],
+      "notas": ""
+     }
+    ],
+    "puntos": 81,
+    "total": 23.58,
+    "ganados": 23,
+    "saldo": 23
+   },
+   {
+    "productos": [
+     {
+      "productoId": 32,
+      "cantidad": 1,
+      "tamanoId": null,
+      "extrasIds": [],
+      "notas": ""
+     }
+    ],
+    "puntos": 0,
+    "total": 1.41,
+    "ganados": 1,
+    "saldo": 24
+   }
+  ],
+  "cancelaciones": [
+   {
+    "compra": 0,
+    "reembolso": 31.12,
+    "puntosDevueltos": 0,
+    "puntosRetirados": 24,
+    "puntosFaltantes": 7,
+    "valorFaltantes": 0.07,
+    "saldo": 0
+   },
+   {
+    "compra": 1,
+    "reembolso": 23.58,
+    "puntosDevueltos": 81,
+    "puntosRetirados": 23,
+    "puntosFaltantes": 0,
+    "valorFaltantes": 0,
+    "saldo": 58
+   },
+   {
+    "compra": 2,
+    "reembolso": 1.41,
+    "puntosDevueltos": 0,
+    "puntosRetirados": 1,
+    "puntosFaltantes": 0,
+    "valorFaltantes": 0,
+    "saldo": 57
+   }
+  ]
+ }
+}

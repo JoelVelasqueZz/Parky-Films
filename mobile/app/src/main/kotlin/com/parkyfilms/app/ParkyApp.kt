@@ -160,7 +160,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ParkyApp(navigator: Navigator = rememberNavigator(), app: AppViewModel = hiltViewModel()) {
     val dark = isSystemInDarkTheme()
-    SystemBarIcons(darkStatus = !dark && !navigator.current.darkTop, darkNavigation = !dark && !navigator.current.darkAll)
+    SystemBarIcons(darkStatus = BuildConfig.DEMO || !dark && !navigator.current.darkTop, darkNavigation = !dark && !navigator.current.darkAll)
     val links = remember(navigator) {
         MovieLinks(
             onMovie = { navigator.open(MovieDetail(it)) },

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Parky Films Demo</string>
+    <string name="about">Parky Films Demo %1$s. Lo que haces se queda en este teléfono y se borra al desinstalarla. Proyecto académico: no es un cine real.</string>
+    <string name="email_needs_password">El correo es de ejemplo: en la demo no se puede cambiar.</string>
+    <string name="no_favorites_help">Toca el corazón de una película y la encontrarás aquí.</string>
+    <string name="tastes_help">Las películas de estos géneros salen primero en «Elegidas para ti». Se guarda al tocar.</string>
+</resources>

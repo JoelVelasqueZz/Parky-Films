@@ -4,12 +4,9 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import com.parkyfilms.app.BuildConfig
 import com.parkyfilms.app.common.CinemaClock
 import com.parkyfilms.app.common.SystemCinemaClock
 import com.parkyfilms.core.data.booking.Uptime
-import com.parkyfilms.core.data.network.ParkyApi
-import com.parkyfilms.core.data.network.createParkyApi
 import com.parkyfilms.core.data.session.KeystoreCipher
 import com.parkyfilms.core.data.session.SessionStore
 import com.parkyfilms.core.data.session.dataStoreIn
@@ -38,9 +35,6 @@ object AppModule {
 
     @Provides @Singleton
     fun session(store: DataStore<Preferences>, scope: CoroutineScope) = SessionStore(store, KeystoreCipher(), scope)
-
-    @Provides @Singleton
-    fun api(session: SessionStore): ParkyApi = createParkyApi(BuildConfig.API_ORIGIN, session)
 
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): ParkyDatabase = ParkyDatabase.open(context)
